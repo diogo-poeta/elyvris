@@ -1,0 +1,438 @@
+{
+ "label_version": "1.5",
+ "atlas_version": "atlas-v1",
+ "blocks": [
+  {
+   "block": "Ag_JohnsonChristy1972__air",
+   "particle": "Ag_JohnsonChristy1972",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Ag_JohnsonChristy1972__air.json",
+   "counts": {
+    "resonance": 2749,
+    "not_plasmon": 8,
+    "anapole": 0,
+    "kerker": 222
+   }
+  },
+  {
+   "block": "Ag_JohnsonChristy1972__silica",
+   "particle": "Ag_JohnsonChristy1972",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Ag_JohnsonChristy1972__silica.json",
+   "counts": {
+    "resonance": 3276,
+    "not_plasmon": 136,
+    "anapole": 0,
+    "kerker": 309
+   }
+  },
+  {
+   "block": "Ag_JohnsonChristy1972__water",
+   "particle": "Ag_JohnsonChristy1972",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Ag_JohnsonChristy1972__water.json",
+   "counts": {
+    "resonance": 3133,
+    "not_plasmon": 84,
+    "anapole": 0,
+    "kerker": 288
+   }
+  },
+  {
+   "block": "Ag_McPeak2015__air",
+   "particle": "Ag_McPeak2015",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Ag_McPeak2015__air.json",
+   "counts": {
+    "resonance": 2637,
+    "not_plasmon": 13,
+    "anapole": 0,
+    "kerker": 223
+   }
+  },
+  {
+   "block": "Ag_McPeak2015__silica",
+   "particle": "Ag_McPeak2015",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Ag_McPeak2015__silica.json",
+   "counts": {
+    "resonance": 3327,
+    "not_plasmon": 135,
+    "anapole": 0,
+    "kerker": 292
+   }
+  },
+  {
+   "block": "Ag_McPeak2015__water",
+   "particle": "Ag_McPeak2015",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Ag_McPeak2015__water.json",
+   "counts": {
+    "resonance": 3142,
+    "not_plasmon": 86,
+    "anapole": 0,
+    "kerker": 280
+   }
+  },
+  {
+   "block": "Al_Rakic1995__air",
+   "particle": "Al_Rakic1995",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Al_Rakic1995__air.json",
+   "counts": {
+    "resonance": 1179,
+    "not_plasmon": 0,
+    "anapole": 0,
+    "kerker": 27
+   }
+  },
+  {
+   "block": "Al_Rakic1995__silica",
+   "particle": "Al_Rakic1995",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Al_Rakic1995__silica.json",
+   "counts": {
+    "resonance": 2502,
+    "not_plasmon": 0,
+    "anapole": 0,
+    "kerker": 147
+   }
+  },
+  {
+   "block": "Al_Rakic1995__water",
+   "particle": "Al_Rakic1995",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Al_Rakic1995__water.json",
+   "counts": {
+    "resonance": 2078,
+    "not_plasmon": 0,
+    "anapole": 0,
+    "kerker": 90
+   }
+  },
+  {
+   "block": "Au_JohnsonChristy1972__air",
+   "particle": "Au_JohnsonChristy1972",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Au_JohnsonChristy1972__air.json",
+   "counts": {
+    "resonance": 987,
+    "not_plasmon": 349,
+    "anapole": 0,
+    "kerker": 148
+   }
+  },
+  {
+   "block": "Au_JohnsonChristy1972__silica",
+   "particle": "Au_JohnsonChristy1972",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Au_JohnsonChristy1972__silica.json",
+   "counts": {
+    "resonance": 1828,
+    "not_plasmon": 660,
+    "anapole": 0,
+    "kerker": 265
+   }
+  },
+  {
+   "block": "Au_JohnsonChristy1972__water",
+   "particle": "Au_JohnsonChristy1972",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Au_JohnsonChristy1972__water.json",
+   "counts": {
+    "resonance": 1590,
+    "not_plasmon": 554,
+    "anapole": 0,
+    "kerker": 230
+   }
+  },
+  {
+   "block": "Au_McPeak2015__air",
+   "particle": "Au_McPeak2015",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Au_McPeak2015__air.json",
+   "counts": {
+    "resonance": 1041,
+    "not_plasmon": 340,
+    "anapole": 0,
+    "kerker": 142
+   }
+  },
+  {
+   "block": "Au_McPeak2015__silica",
+   "particle": "Au_McPeak2015",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Au_McPeak2015__silica.json",
+   "counts": {
+    "resonance": 1925,
+    "not_plasmon": 644,
+    "anapole": 0,
+    "kerker": 275
+   }
+  },
+  {
+   "block": "Au_McPeak2015__water",
+   "particle": "Au_McPeak2015",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Au_McPeak2015__water.json",
+   "counts": {
+    "resonance": 1661,
+    "not_plasmon": 539,
+    "anapole": 0,
+    "kerker": 229
+   }
+  },
+  {
+   "block": "GaP_AspnesStudna1983__air",
+   "particle": "GaP_AspnesStudna1983",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "GaP_AspnesStudna1983__air.json",
+   "counts": {
+    "resonance": 4942,
+    "not_plasmon": 0,
+    "anapole": 378,
+    "kerker": 345
+   }
+  },
+  {
+   "block": "GaP_AspnesStudna1983__silica",
+   "particle": "GaP_AspnesStudna1983",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "GaP_AspnesStudna1983__silica.json",
+   "counts": {
+    "resonance": 6210,
+    "not_plasmon": 0,
+    "anapole": 319,
+    "kerker": 303
+   }
+  },
+  {
+   "block": "GaP_AspnesStudna1983__water",
+   "particle": "GaP_AspnesStudna1983",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "GaP_AspnesStudna1983__water.json",
+   "counts": {
+    "resonance": 5817,
+    "not_plasmon": 0,
+    "anapole": 372,
+    "kerker": 377
+   }
+  },
+  {
+   "block": "Ge_AspnesStudna1983__air",
+   "particle": "Ge_AspnesStudna1983",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "Ge_AspnesStudna1983__air.json",
+   "counts": {
+    "resonance": 1371,
+    "not_plasmon": 0,
+    "anapole": 5,
+    "kerker": 34
+   }
+  },
+  {
+   "block": "Ge_AspnesStudna1983__silica",
+   "particle": "Ge_AspnesStudna1983",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "Ge_AspnesStudna1983__silica.json",
+   "counts": {
+    "resonance": 2634,
+    "not_plasmon": 0,
+    "anapole": 65,
+    "kerker": 56
+   }
+  },
+  {
+   "block": "Ge_AspnesStudna1983__water",
+   "particle": "Ge_AspnesStudna1983",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "Ge_AspnesStudna1983__water.json",
+   "counts": {
+    "resonance": 2286,
+    "not_plasmon": 0,
+    "anapole": 23,
+    "kerker": 43
+   }
+  },
+  {
+   "block": "Si_Green2008__air",
+   "particle": "Si_Green2008",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Si_Green2008__air.json",
+   "counts": {
+    "resonance": 6381,
+    "not_plasmon": 0,
+    "anapole": 456,
+    "kerker": 569
+   }
+  },
+  {
+   "block": "Si_Green2008__silica",
+   "particle": "Si_Green2008",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Si_Green2008__silica.json",
+   "counts": {
+    "resonance": 8366,
+    "not_plasmon": 0,
+    "anapole": 526,
+    "kerker": 453
+   }
+  },
+  {
+   "block": "Si_Green2008__water",
+   "particle": "Si_Green2008",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    1200.0
+   ],
+   "file": "Si_Green2008__water.json",
+   "counts": {
+    "resonance": 7888,
+    "not_plasmon": 0,
+    "anapole": 520,
+    "kerker": 497
+   }
+  },
+  {
+   "block": "TiO2_Jolivet2023__air",
+   "particle": "TiO2_Jolivet2023",
+   "medium": "air",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "TiO2_Jolivet2023__air.json",
+   "counts": {
+    "resonance": 5438,
+    "not_plasmon": 0,
+    "anapole": 434,
+    "kerker": 286
+   }
+  },
+  {
+   "block": "TiO2_Jolivet2023__silica",
+   "particle": "TiO2_Jolivet2023",
+   "medium": "silica",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "TiO2_Jolivet2023__silica.json",
+   "counts": {
+    "resonance": 5731,
+    "not_plasmon": 0,
+    "anapole": 303,
+    "kerker": 65
+   }
+  },
+  {
+   "block": "TiO2_Jolivet2023__water",
+   "particle": "TiO2_Jolivet2023",
+   "medium": "water",
+   "wavelength_nm": [
+    300.0,
+    826.0
+   ],
+   "file": "TiO2_Jolivet2023__water.json",
+   "counts": {
+    "resonance": 5623,
+    "not_plasmon": 0,
+    "anapole": 369,
+    "kerker": 138
+   }
+  }
+ ]
+}

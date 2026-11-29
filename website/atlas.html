@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas explorer · Elyvris</title>
+  <meta name="description" content="Resonance maps of homogeneous spheres from the Elyvris Resonance Atlas: nine optical-constant datasets in air, water and silica, with exact Mie spectra calculated in the browser.">
+  <meta name="theme-color" content="#11161C">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="home.css?v=5">
+  <link rel="stylesheet" href="atlas.css?v=6">
+  <script type="module" src="atlas.js?v=6"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark.svg" width="34" height="36" alt="">Elyvris</a>
+    <nav aria-label="Main navigation">
+      <a href="studio.html">Studio</a>
+      <a href="research.html">Research</a>
+      <a href="atlas.html" aria-current="page">Atlas</a>
+      <a href="play.html">Grid</a>
+    </nav>
+  </header>
+
+  <!-- Only this dark band uses the cyberpunk theme; the site header and footer stay as on every page. -->
+  <main id="main" class="hud">
+   <div class="wrap-wide">
+    <header class="hud-head">
+      <p class="hud-kicker"><span class="blip" aria-hidden="true"></span>Elyvris // Resonance Atlas // spheres // in development</p>
+      <h1>Atlas explorer</h1>
+      <p class="hud-lede">Pick a material, a surrounding medium and a radius. The map shows which multipole dominates
+        for every size and colour; the spectrum shows the chosen sphere in full. All values are exact Mie theory for a
+        homogeneous sphere under plane-wave light: simulation, not measurement.</p>
+      <div class="hud-statusbar">
+        <!-- The visible line types itself out; screen readers get the whole sentence once, from #status. -->
+        <p class="hud-status" id="status-line"><span id="status-typed" aria-hidden="true">SYS &gt; loading Atlas data…</span><span id="status" class="visually-hidden" role="status">Loading Atlas data…</span></p>
+        <button type="button" id="sfx-toggle" aria-pressed="true" title="Interface sounds, made in your browser">Sound <span class="sfx-state">on</span></button>
+      </div>
+    </header>
+
+    <div class="hud-grid">
+      <!-- Input -->
+      <section class="panel p-input" aria-labelledby="t-input">
+        <header class="panel-bar"><h2 id="t-input">Sphere input</h2><span class="panel-tag">A</span></header>
+        <div class="panel-body controls">
+          <label>Material <span class="hint">optical-constant dataset</span>
+            <select id="particle"></select>
+          </label>
+          <label>Medium
+            <select id="medium">
+              <option value="air">Air (n = 1)</option>
+              <option value="water">Water</option>
+              <option value="silica">Silica glass</option>
+            </select>
+          </label>
+          <div class="radius-row">
+            <label for="radius">Radius</label>
+            <input id="radius" type="range" min="5" max="300" step="1" value="100" aria-describedby="radius-unit">
+            <input id="radius-num" type="number" min="5" max="300" step="1" value="100" aria-label="Radius in nanometres">
+            <span id="radius-unit">nm</span>
+          </div>
+          <fieldset class="seg">
+            <legend>Horizontal axis</legend>
+            <label><input type="radio" name="unit" value="nm" checked> Wavelength (nm)</label>
+            <label><input type="radio" name="unit" value="eV"> Photon energy (eV)</label>
+          </fieldset>
+        </div>
+      </section>
+
+      <!-- Readout -->
+      <section class="panel p-readout" aria-labelledby="t-readout">
+        <header class="panel-bar"><h2 id="t-readout">Sphere readout</h2><span class="panel-tag" id="readout-tag">r = 100 nm</span></header>
+        <div class="panel-body stats">
+          <div class="stat"><span class="stat-label">Strongest scattering at</span><span class="stat-value" id="st-peak">–</span></div>
+          <div class="stat"><span class="stat-label">Peak Q<sub>sca</sub></span><span class="stat-value" id="st-q">–</span></div>
+          <div class="stat"><span class="stat-label">Dominant multipole there</span><span class="stat-value accent" id="st-dom">–</span></div>
+          <div class="stat"><span class="stat-label">Atlas labels at this radius</span><span class="stat-value" id="st-labels">–</span></div>
+        </div>
+      </section>
+
+      <!-- Optical constants -->
+      <section class="panel p-nk" aria-labelledby="t-nk">
+        <header class="panel-bar"><h2 id="t-nk">Optical constants</h2><span class="panel-tag">n + ik</span></header>
+        <div class="panel-body">
+          <canvas id="nk" role="img" aria-label="Refractive index n and extinction coefficient k of the chosen material, and the index of the medium"></canvas>
+          <p class="mini-legend" id="nk-legend"><span class="k-n">— n particle</span> <span class="k-k">— k particle</span> <span class="k-m">··· n medium</span></p>
+        </div>
+      </section>
+
+      <!-- Map -->
+      <section class="panel p-map" aria-labelledby="t-map">
+        <header class="panel-bar"><h2 id="t-map">Resonance map</h2>
+          <div class="panel-tools">
+            <button type="button" id="zoom-reset" disabled>Reset zoom</button>
+            <button type="button" id="map-png">PNG</button>
+          </div>
+        </header>
+        <div class="panel-body">
+          <div class="plot">
+            <canvas id="map" role="img" aria-label="Resonance map: sphere radius against wavelength or photon energy, coloured by the strongest multipole"></canvas>
+            <canvas id="map-ov" class="overlay" aria-hidden="true"></canvas>
+          </div>
+          <p id="map-readout" class="readout" aria-live="polite">Point to read a value · click to choose a radius · drag a box to zoom (mouse) · double-click to reset.</p>
+          <p id="map-caption" class="caption"></p>
+        </div>
+      </section>
+
+      <!-- Map legend -->
+      <section class="panel p-maplegend" aria-labelledby="t-mapleg">
+        <header class="panel-bar"><h2 id="t-mapleg">Map legend</h2></header>
+        <div class="panel-body legend">
+          <p class="legend-title">Colour: strongest multipole</p>
+          <ul id="map-legend"></ul>
+          <p class="legend-title">Labels (rules v1.5)</p>
+          <ul>
+            <li><label><input type="checkbox" id="show-res" checked><span class="sym sym-dot"></span>Resonance peak</label></li>
+            <li><label><input type="checkbox" id="show-np" checked><span class="sym sym-cross"></span>Metallic feature, not a plasmon</label></li>
+            <li><label><input type="checkbox" id="show-ana" checked><span class="sym sym-ana"></span>Electric anapole</label></li>
+            <li><label><input type="checkbox" id="show-ker" checked><span class="sym sym-ker"></span>First Kerker point</label></li>
+            <li><span class="sym sym-sel"></span>Chosen radius</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Spectrum -->
+      <section class="panel p-spec" aria-labelledby="t-spec">
+        <header class="panel-bar"><h2 id="t-spec">Spectrum of the chosen sphere</h2>
+          <div class="panel-tools">
+            <button type="button" id="log-toggle" aria-pressed="false">Log scale</button>
+            <button type="button" id="spec-png">PNG</button>
+            <button type="button" id="spec-csv">CSV</button>
+          </div>
+        </header>
+        <div class="panel-body">
+          <div class="plot">
+            <canvas id="spectrum" role="img" aria-label="Efficiency spectrum of the chosen sphere"></canvas>
+            <canvas id="spec-ov" class="overlay" aria-hidden="true"></canvas>
+          </div>
+          <p id="spec-readout" class="readout" aria-live="polite"></p>
+          <p id="spec-caption" class="caption"></p>
+        </div>
+      </section>
+
+      <!-- Curves -->
+      <section class="panel p-curves" aria-labelledby="t-curves">
+        <header class="panel-bar"><h2 id="t-curves">Curves</h2></header>
+        <div class="panel-body legend">
+          <p class="legend-title">Efficiency Q (tick to show)</p>
+          <ul id="curve-list"></ul>
+        </div>
+      </section>
+
+      <!-- Labels -->
+      <section class="panel p-labels" aria-labelledby="t-labels">
+        <header class="panel-bar"><h2 id="t-labels">Labels at this radius</h2><span class="panel-tag" id="labels-tag">0</span></header>
+        <div class="panel-body">
+          <ul id="spec-labels" class="label-list"></ul>
+        </div>
+      </section>
+
+      <!-- Compare -->
+      <section class="panel p-compare" aria-labelledby="t-compare">
+        <header class="panel-bar"><h2 id="t-compare">Compare</h2><span class="panel-tag tag-b">B</span></header>
+        <div class="panel-body controls">
+          <label class="check"><input type="checkbox" id="cmp-on"> Overlay a second sphere B, same radius</label>
+          <label>Material B <select id="particle-b"></select></label>
+          <label>Medium B
+            <select id="medium-b">
+              <option value="air">Air (n = 1)</option>
+              <option value="water">Water</option>
+              <option value="silica">Silica glass</option>
+            </select>
+          </label>
+          <p class="hint">B is drawn in red on the spectrum: solid Q<sub>sca</sub>, dashed Q<sub>ext</sub>. The CSV then has B's columns too.</p>
+        </div>
+      </section>
+
+      <!-- Notes -->
+      <section class="panel p-notes" aria-labelledby="t-notes">
+        <header class="panel-bar"><h2 id="t-notes">What this shows, and what it does not</h2></header>
+        <div class="panel-body">
+          <ul class="notes">
+            <li><strong>Exact theory, recalculated here.</strong> The spectrum is calculated in your browser with the Atlas's own Mie method (Bohren &amp; Huffman 1983). Checked against 120 stored Atlas points (efficiencies agree to about 1 part in 10<sup>13</sup>) and against 14 published cases (Validation panel below).</li>
+            <li><strong>Labels come from fixed rules.</strong> Resonances, anapoles and Kerker points were found by the Elyvris labelling rules v1.5 on the stored Atlas data, not drawn by hand.</li>
+            <li><strong>Only homogeneous spheres.</strong> No substrate, shell or other shape yet. Real particles differ in size, shape and optical constants.</li>
+            <li><strong>No machine-learning prediction here.</strong> The predictor is still being tested.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Validation, tier 1: exact maths against published values (atlas-validation.js) -->
+      <section class="panel p-valid" aria-labelledby="t-valid">
+        <header class="panel-bar"><h2 id="t-valid">Validation · exact maths</h2>
+          <div class="panel-tools">
+            <span class="panel-tag" id="valid-tag">14 cases</span>
+            <button type="button" id="valid-run">Run again</button>
+          </div>
+        </header>
+        <div class="panel-body">
+          <!-- The visible line decodes itself; screen readers get the whole sentence once, from #valid-status. -->
+          <p class="valid-summary" id="valid-line"><span id="valid-typed" aria-hidden="true">DIAG &gt; standing by: the checks run when this panel comes into view.</span><span id="valid-status" class="visually-hidden" role="status"></span></p>
+          <p class="hint valid-hint">In each cell: this page's value on top, the published value (ref) below.<span class="swipe-note"> Swipe the table sideways to see all columns.</span></p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Validation table: page values against published values">
+            <table class="valid-table">
+              <thead>
+                <tr>
+                  <th scope="col">Case</th>
+                  <th scope="col" class="math">m = n + ik</th>
+                  <th scope="col" class="math">x</th>
+                  <th scope="col">Q<sub>ext</sub></th>
+                  <th scope="col">Q<sub>sca</sub></th>
+                  <th scope="col">Q<sub>back</sub></th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody id="valid-rows"></tbody>
+            </table>
+          </div>
+          <p class="caption"><strong>What this checks.</strong> The page's own Mie code, the same one that draws the spectrum above,
+            recalculates each sphere when this panel comes into view and compares the result with the published value. A value
+            agrees when the page's number, rounded to the digits the source prints, equals the published number. m is the
+            refractive index of the sphere relative to the medium, and x = 2π r n<sub>medium</sub> / λ is the size parameter.
+            The cases go from very small to very large spheres (x from 0.055 to 10 000) and from transparent to strongly absorbing
+            (m up to 10 + 10i). This tests the calculation. It does not test the optical-constant data or real particles: that
+            needs a comparison with measurements, which is not on this page yet.</p>
+          <ul class="sources">
+            <li><strong>BH 1983:</strong> C. F. Bohren and D. R. Huffman, <cite>Absorption and Scattering of Light by Small Particles</cite> (Wiley, 1983), sample calculation of the BHMIE program: m = 1.55, r = 0.525 µm, λ = 0.6328 µm. Values as used in the test suite of <a href="https://github.com/scottprahl/miepython" rel="noopener noreferrer">miepython</a>.</li>
+            <li><strong>Du a–m:</strong> H. Du, “Mie-scattering calculation,” Appl. Opt. 43, 1951–1956 (2004), <a href="https://doi.org/10.1364/AO.43.001951" rel="noopener noreferrer">doi:10.1364/AO.43.001951</a>, Table 1. Values as transcribed in the test suite of <a href="https://github.com/ovidiopr/scattnlay" rel="noopener noreferrer">scattnlay</a>.</li>
+            <li>Checked on 29 November 2026 against these two transcriptions; the book and the paper themselves were not read for this check. An absorbing sphere is written m = n + ik with k ≥ 0, as in the rest of the Atlas.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+   </div>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Diogo Poeta</p>
+        <p class="foot-role">Photonics R&amp;D | Optical Systems and Simulation | PhD Physicist</p>
+      </div>
+      <nav class="foot-links" aria-label="Professional profiles">
+        <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/diogo-poeta" rel="noopener noreferrer">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar</a>
+        <a href="https://orcid.org/0009-0002-1451-5147" rel="noopener noreferrer">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Diogo-Poeta" rel="noopener noreferrer">ResearchGate</a>
+      </nav>
+    </div>
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <details class="credits letters">
+        <summary>E · L · Y · ν · R · I · S</summary>
+        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
+      </details>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>
