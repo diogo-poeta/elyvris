@@ -186,6 +186,13 @@
 .valid-table .v-none { color: var(--text-dim); }
 .valid-table .v-res { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); }
 .valid-table .bad .v-page, .valid-table .v-res.bad { color: var(--red); }
+.valid-table td.wrap { white-space: normal; min-width: 15em; }
+.valid-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 8px; padding-left: 8px; border-left: 3px solid var(--yellow); font: 700 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); }
+.valid-sub span { font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; color: var(--text-dim); }
+.valid-sub:not(:first-child) { margin-top: 26px; padding-top: 0; }
+.caption-list { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; font: 13px/1.55 var(--sans); color: var(--text-dim); }
+.caption-list strong { color: var(--text); }
+.caption-list li::marker { color: var(--red); }
 .sources { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; font: 12.5px/1.5 var(--sans); color: var(--text-dim); }
 .sources strong { color: var(--text); }
 .sources li::marker { color: var(--red); }

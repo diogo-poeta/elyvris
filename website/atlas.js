@@ -11,7 +11,7 @@
 
 import { sphere } from "./atlas-mie.js";
 import { sfx, decode, typeOut, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
-import { runCases, significantDigits } from "./atlas-validation.js";
+import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
 
 const HC = 1239.841984;   // h c in eV nm: photon energy E (eV) = HC / wavelength (nm)
 const DATASET_NAMES = {
@@ -877,9 +877,10 @@ function setRadius(r) {
   redrawAll();
 }
 
-// ---------------------------------------------------------------- validation (tier 1, exact maths)
-// Published reference spheres (atlas-validation.js), recalculated with the same sphere() that draws
-// the spectrum. Runs once when the panel first comes into view, and again on "Run again".
+// ---------------------------------------------------------------- validation
+// Tier 1: published reference spheres, recalculated with the same sphere() that draws the
+// spectrum. Tier 2: features of two published simulations (atlas-validation.js, runTier2).
+// Runs once when the panel first comes into view, and again on "Run again".
 
 const fmtIndex = ([n, k]) => (k ? `${n} + ${k}i` : `${n}`);
 
@@ -928,38 +929,86 @@ function buildValidationRows(rows) {
   }
 }
 
+// Tier 2 rows: published feature, this page's value, the rule, the result.
+function buildTier2Rows(t2) {
+  const body = $("valid2-rows");
+  body.replaceChildren();
+  for (const r of t2.rows) {
+    const tr = document.createElement("tr");
+    tr.className = "wait";
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = r.src === "fu" ? "Fu 2013" : "Miroshnichenko 2015";
+    const page = cell("", r.ok ? "" : "bad");
+    const span = document.createElement("span");
+    span.className = "v-page"; span.textContent = r.page; span.dataset.final = r.page;
+    page.append(span);
+    tr.append(th, cell(r.what, "wrap"), cell(r.published), page, cell(r.rule),
+      cell(r.ok ? "✓ consistent" : "✗ differs", r.ok ? "v-res" : "v-res bad"));
+    body.append(tr);
+  }
+}
+
+// One summary line: the visible text decodes itself, screen readers get the sentence once.
+function summary(prefix, text, fail) {
+  $(`${prefix}-status`).textContent = text;
+  $(`${prefix}-line`).classList.toggle("fail", fail);
+  decode($(`${prefix}-typed`), `DIAG > ${text}`, 500);
+}
+
 let validBusy = false;
-function runValidation(withSound = false) {
+async function runValidation(withSound = false) {
   if (validBusy) return;
   validBusy = true;
   $("valid-run").disabled = true;
+
+  // Tier 1: exact maths.
   const t0 = performance.now();
   const rows = runCases(sphere);
   const ms = performance.now() - t0;
   buildValidationRows(rows);
   const passed = rows.filter((r) => r.ok).length;
   const worst = Math.max(...rows.flatMap((r) => r.checks.map((k) => k.rel)));
-  const text = `${passed} / ${rows.length} cases agree with the published values to every printed digit · ` +
+  const text1 = `${passed} / ${rows.length} cases agree with the published values to every printed digit · ` +
     `largest difference ${worst.toExponential(1)} (relative) · recalculated in your browser in ${Math.max(1, Math.round(ms))} ms`;
+
+  // Tier 2: published simulations. Needs the stored silicon data (Green 2008, in air).
+  let t2 = null, text2;
+  try {
+    t2 = runTier2(await loadBlock("Si_Green2008__air"));
+    buildTier2Rows(t2);
+    const ok2 = t2.rows.filter((r) => r.ok).length;
+    text2 = `${ok2} / ${t2.rows.length} features consistent with the published simulations · ` +
+      `front + back halves = total scattering to ${t2.fu.sumCheck.toExponential(0)} · recalculated in ${Math.max(1, Math.round(t2.ms))} ms`;
+  } catch (e) {
+    $("valid2-rows").replaceChildren();
+    text2 = `could not load the silicon data for tier 2: ${e.message}`;
+  }
+  const passed2 = t2 ? t2.rows.filter((r) => r.ok).length : 0;
+  const total = rows.length + (t2 ? t2.rows.length : 6);
+  const allOk = passed === rows.length && t2 !== null && t2.ok;
+
   const finish = () => {
-    $("valid-status").textContent = text;
-    $("valid-line").classList.toggle("fail", passed < rows.length);
-    decode($("valid-typed"), `DIAG > ${text}`, 500);
-    $("valid-tag").textContent = `${passed}/${rows.length} pass`;
+    summary("valid", text1, passed < rows.length);
+    summary("valid2", text2, !(t2 && t2.ok));
+    $("valid-tag").textContent = `${passed + passed2}/${total} pass`;
     validBusy = false;
     $("valid-run").disabled = false;
-    if (withSound) (passed === rows.length ? sfx.ready : sfx.error)();
+    if (withSound) (allOk ? sfx.ready : sfx.error)();
   };
-  const trs = [...$("valid-rows").children];
+  const trs = [...$("valid-rows").children, ...$("valid2-rows").children];
   if (reducedMotion()) { trs.forEach((tr) => tr.classList.remove("wait")); finish(); return; }
-  $("valid-typed")._target = null;
-  $("valid-typed").textContent = `DIAG > recalculating ${rows.length} reference spheres…`;
+  for (const [p, n] of [["valid", `${rows.length} reference spheres`], ["valid2", "6 published features"]]) {
+    $(`${p}-typed`)._target = null;
+    $(`${p}-typed`).textContent = `DIAG > recalculating ${n}…`;
+  }
   trs.forEach((tr, i) => setTimeout(() => {
     tr.classList.remove("wait");
     tr.classList.add("flash");
     for (const s of tr.querySelectorAll(".v-page")) decode(s, s.dataset.final, 260);
     if (i === trs.length - 1) setTimeout(finish, 300);
   }, 70 * i));
+  if (!trs.length) finish();
 }
 
 function wireValidation() {

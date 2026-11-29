@@ -10,8 +10,8 @@
   <meta name="theme-color" content="#11161C">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="home.css?v=5">
-  <link rel="stylesheet" href="atlas.css?v=6">
-  <script type="module" src="atlas.js?v=6"></script>
+  <link rel="stylesheet" href="atlas.css?v=7">
+  <script type="module" src="atlas.js?v=7"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
 </head>
 <body>
@@ -184,7 +184,7 @@
         <header class="panel-bar"><h2 id="t-notes">What this shows, and what it does not</h2></header>
         <div class="panel-body">
           <ul class="notes">
-            <li><strong>Exact theory, recalculated here.</strong> The spectrum is calculated in your browser with the Atlas's own Mie method (Bohren &amp; Huffman 1983). Checked against 120 stored Atlas points (efficiencies agree to about 1 part in 10<sup>13</sup>) and against 14 published cases (Validation panel below).</li>
+            <li><strong>Exact theory, recalculated here.</strong> The spectrum is calculated in your browser with the Atlas's own Mie method (Bohren &amp; Huffman 1983). Checked against 120 stored Atlas points (efficiencies agree to about 1 part in 10<sup>13</sup>) and against published values (Validation panel below).</li>
             <li><strong>Labels come from fixed rules.</strong> Resonances, anapoles and Kerker points were found by the Elyvris labelling rules v1.5 on the stored Atlas data, not drawn by hand.</li>
             <li><strong>Only homogeneous spheres.</strong> No substrate, shell or other shape yet. Real particles differ in size, shape and optical constants.</li>
             <li><strong>No machine-learning prediction here.</strong> The predictor is still being tested.</li>
@@ -192,15 +192,16 @@
         </div>
       </section>
 
-      <!-- Validation, tier 1: exact maths against published values (atlas-validation.js) -->
+      <!-- Validation against published values (atlas-validation.js): tier 1 exact maths, tier 2 published simulations -->
       <section class="panel p-valid" aria-labelledby="t-valid">
-        <header class="panel-bar"><h2 id="t-valid">Validation · exact maths</h2>
+        <header class="panel-bar"><h2 id="t-valid">Validation</h2>
           <div class="panel-tools">
-            <span class="panel-tag" id="valid-tag">14 cases</span>
+            <span class="panel-tag" id="valid-tag">20 checks</span>
             <button type="button" id="valid-run">Run again</button>
           </div>
         </header>
         <div class="panel-body">
+          <h3 class="valid-sub">Tier 1 · exact maths <span>14 published spheres, compared digit by digit</span></h3>
           <!-- The visible line decodes itself; screen readers get the whole sentence once, from #valid-status. -->
           <p class="valid-summary" id="valid-line"><span id="valid-typed" aria-hidden="true">DIAG &gt; standing by: the checks run when this panel comes into view.</span><span id="valid-status" class="visually-hidden" role="status"></span></p>
           <p class="hint valid-hint">In each cell: this page's value on top, the published value (ref) below.<span class="swipe-note"> Swipe the table sideways to see all columns.</span></p>
@@ -231,6 +232,44 @@
             <li><strong>BH 1983:</strong> C. F. Bohren and D. R. Huffman, <cite>Absorption and Scattering of Light by Small Particles</cite> (Wiley, 1983), sample calculation of the BHMIE program: m = 1.55, r = 0.525 µm, λ = 0.6328 µm. Values as used in the test suite of <a href="https://github.com/scottprahl/miepython" rel="noopener noreferrer">miepython</a>.</li>
             <li><strong>Du a–m:</strong> H. Du, “Mie-scattering calculation,” Appl. Opt. 43, 1951–1956 (2004), <a href="https://doi.org/10.1364/AO.43.001951" rel="noopener noreferrer">doi:10.1364/AO.43.001951</a>, Table 1. Values as transcribed in the test suite of <a href="https://github.com/ovidiopr/scattnlay" rel="noopener noreferrer">scattnlay</a>.</li>
             <li>Checked on 29 November 2026 against these two transcriptions; the book and the paper themselves were not read for this check. An absorbing sphere is written m = n + ik with k ≥ 0, as in the rest of the Atlas.</li>
+          </ul>
+
+          <h3 class="valid-sub">Tier 2 · published simulations <span>6 features that two papers calculated</span></h3>
+          <p class="valid-summary" id="valid2-line"><span id="valid2-typed" aria-hidden="true">DIAG &gt; standing by.</span><span id="valid2-status" class="visually-hidden" role="status"></span></p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Validation table: features of published simulations against this page">
+            <table class="valid-table">
+              <thead>
+                <tr>
+                  <th scope="col">Paper</th>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Published</th>
+                  <th scope="col">This page</th>
+                  <th scope="col">Rule</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody id="valid2-rows"></tbody>
+            </table>
+          </div>
+          <ul class="caption-list">
+            <li><strong>Fu 2013:</strong> a silicon sphere of radius 75 nm in air. The paper plots “forward and backward scattering
+              cross-sections” but gives no formula; here they are the power scattered into the front half and the back half
+              (angles below and above 90°), from the Mie amplitudes S<sub>1</sub>, S<sub>2</sub> (Bohren &amp; Huffman eq. 4.74).
+              The paper does not say which silicon optical constants it used; this page uses Green 2008, the Atlas dataset.
+              Changing the dataset moves such features by 5–11 nm in the Atlas's own tests, hence the 10 nm rule.</li>
+            <li><strong>Miroshnichenko 2015:</strong> a sphere of refractive index n = 4 at 550 nm (in air; the paper does not
+              state the medium). The anapole is where the Mie coefficient a<sub>1</sub> is zero: the page finds that diameter
+              and its own Mie code then gives |a<sub>1</sub>| there. The Cartesian dipole p is the volume integral of the
+              polarisation inside the sphere; for a sphere it is proportional to j<sub>1</sub>(mx), so p = 0 where
+              mx = 4.4934, the first zero of j<sub>1</sub>. The Atlas's Python check, which integrates the internal field
+              numerically, finds the same diameter (196.75 nm on a 0.25 nm grid).</li>
+            <li>These are simulations compared with published simulations, not measurements. The rules allow for inputs the
+              papers do not state and for numbers they give only roughly (“~8”, “around 196 nm”).</li>
+          </ul>
+          <ul class="sources">
+            <li><strong>Fu 2013:</strong> Y. H. Fu et al., “Directional visible light scattering by silicon nanoparticles,” Nat. Commun. 4, 1527 (2013), <a href="https://doi.org/10.1038/ncomms2538" rel="noopener noreferrer">doi:10.1038/ncomms2538</a>, Fig. 1 and its text.</li>
+            <li><strong>Miroshnichenko 2015:</strong> A. E. Miroshnichenko et al., “Nonradiating anapole modes in dielectric nanoparticles,” Nat. Commun. 6, 8069 (2015), <a href="https://doi.org/10.1038/ncomms9069" rel="noopener noreferrer">doi:10.1038/ncomms9069</a>, Fig. 2 and its text.</li>
+            <li>Both papers were read on 29 November 2026.</li>
           </ul>
         </div>
       </section>
