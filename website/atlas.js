@@ -733,6 +733,8 @@ function downloadCSV() {
     "# Method: Bohren & Huffman (1983) Mie theory, float64, orders to n_stop = x + 4 x^(1/3) + 2. Q = cross-section / (pi r^2).",
     "# Columns Qsca_<channel>: partial scattering efficiency of that multipole (n4plus = all orders n >= 4).",
     `# Exported ${new Date().toISOString()} from atlas.html.`,
+    "# Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Credit: Elyvris Resonance Atlas, D. Poeta, https://diogo-poeta.github.io/elyvris/atlas.html",
+    "# The optical constants come from the refractiveindex.info database (CC0); please also cite the original papers named above.",
   ].filter(Boolean);
   const chCols = CH_CSV.map((c) => `Qsca_${c}`);
   const cols = ["wavelength_nm", "energy_eV", "n", "k", "n_medium", "Q_ext", "Q_sca", "Q_abs", "Q_back", ...chCols];
@@ -784,7 +786,11 @@ function downloadPNG(canvas, title, items, name, sound = true) {
     }
   });
   ctx.fillStyle = C.dim; ctx.font = '11px "Cascadia Mono", Consolas, monospace';
-  ctx.fillText("Elyvris Resonance Atlas · exact Mie theory · simulation, not measurement", 12, top + h + bottom - 10);
+  // Credit line (data licence CC BY 4.0, decision D-020); a shorter one when the figure is narrow.
+  const credit = ["Elyvris Resonance Atlas · D. Poeta · CC BY 4.0 · exact Mie theory · simulation, not measurement",
+    "Elyvris Resonance Atlas · D. Poeta · CC BY 4.0 · simulation", "Elyvris Resonance Atlas · D. Poeta · CC BY 4.0"]
+    .find((t, i, all) => ctx.measureText(t).width <= w - 24 || i === all.length - 1);
+  ctx.fillText(credit, 12, top + h + bottom - 10);
   out.toBlob((b) => save(name, b, sound), "image/png");
 }
 
