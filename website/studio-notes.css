@@ -1,6 +1,5 @@
 .studio-mast .notes-open { margin-left: auto; white-space: nowrap; }
 .studio-mast .notes-open + .guide-button { margin-left: 0; }
-.studio-mast .nav-placeholder { color: var(--muted, #65616d); padding: 9px 14px; cursor: default; }
 .studio-notes {
   position: fixed; z-index: 90; width: min(440px, calc(100vw - 16px));
   height: min(470px, calc(100dvh - 16px)); max-height: calc(100vh - 16px);
@@ -20,5 +19,4 @@
   .studio-page .site-header { height: auto; min-height: 62px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; gap: 6px 12px; }
   .studio-page .site-header nav { order: 4; width: 100%; }
   .studio-mast .notes-open { margin-left: auto; }
-  .studio-mast .nav-placeholder { padding: 8px; }
 }

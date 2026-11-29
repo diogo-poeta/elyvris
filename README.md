@@ -33,6 +33,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Good places to start: [`good first issue
 
 - **Code:** [MIT](LICENSE).
 - **Text and figures by Diogo Poeta:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Atlas explorer data** (`website/atlas-data/`, and the CSV and PNG files that `atlas.html` makes): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); credit "Elyvris Resonance Atlas, D. Poeta". The optical constants in it come from the [refractiveindex.info database](https://github.com/polyanskiy/refractiveindex.info-database) (CC0); each file names the original paper. The rest of the Resonance Atlas (solver, full data store, predictor) is not published.
 - **Not covered:** PDFs and `website/documents/` (publishers' or authors' terms); the Elyvris name and logo (`website/favicon.svg`, `website/assets/brand/`, `website/assets/app/`), all rights reserved.
 
 ## Citing
