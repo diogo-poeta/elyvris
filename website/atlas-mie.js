@@ -90,6 +90,56 @@ export function efficiencies(c) {
            Q_sca_a: qScaA, Q_sca_b: qScaB };
 }
 
+// Gauss-Legendre nodes and weights on [-1, 1] (Newton iteration on the Legendre polynomial P_N).
+function gaussLegendre(N) {
+  const nodes = new Float64Array(N), weights = new Float64Array(N);
+  for (let i = 0; i < Math.ceil(N / 2); i++) {
+    let z = Math.cos(Math.PI * (i + 0.75) / (N + 0.5)), dp = 1;
+    for (let it = 0; it < 100; it++) {
+      let p1 = 1, p2 = 0;
+      for (let j = 1; j <= N; j++) { const p3 = p2; p2 = p1; p1 = ((2 * j - 1) * z * p2 - (j - 1) * p3) / j; }
+      dp = N * (z * p1 - p2) / (z * z - 1);
+      const step = p1 / dp;
+      z -= step;
+      if (Math.abs(step) < 1e-16) break;
+    }
+    nodes[i] = -z; nodes[N - 1 - i] = z;
+    weights[i] = weights[N - 1 - i] = 2 / ((1 - z * z) * dp * dp);
+  }
+  return { nodes, weights };
+}
+
+/**
+ * Power scattered into the forward half (theta < 90 deg) and the backward half (theta > 90 deg),
+ * as efficiencies (cross-section / pi r^2). With mu = cos(theta):
+ *   Q_fwd = (1/x^2) integral from 0 to 1 of (|S1|^2 + |S2|^2) dmu,   Q_bwd: the same from -1 to 0,
+ * the same for unpolarised and for linearly polarised light (after the integral over azimuth).
+ * S1, S2 are the amplitude functions (Bohren & Huffman eq. 4.74), with pi_n, tau_n from their
+ * eq. 4.47. The integrand is a polynomial in mu of degree <= 2 n_stop, so Gauss-Legendre with more
+ * than n_stop points is exact up to rounding. Check: Q_fwd + Q_bwd = Q_sca.
+ */
+export function hemispheres(c) {
+  const { x, a, b } = c, N = a.length;
+  const nMu = Math.max(16, N + 2);
+  const { nodes, weights } = gaussLegendre(nMu);
+  const out = [0, 0];
+  for (const [half, shift] of [[0, 1], [1, -1]]) {        // mu in [0, 1], then [-1, 0]
+    for (let i = 0; i < nMu; i++) {
+      const mu = (nodes[i] + shift) / 2, w = weights[i] / 2;
+      let piPrev = 0, piN = 1, S1 = [0, 0], S2 = [0, 0];
+      for (let n = 1; n <= N; n++) {
+        if (n > 1) { const next = ((2 * n - 1) * mu * piN - n * piPrev) / (n - 1); piPrev = piN; piN = next; }
+        const tau = n * mu * piN - (n + 1) * piPrev;
+        const f = (2 * n + 1) / (n * (n + 1));
+        S1 = add(S1, scale(add(scale(a[n - 1], piN), scale(b[n - 1], tau)), f));
+        S2 = add(S2, scale(add(scale(a[n - 1], tau), scale(b[n - 1], piN)), f));
+      }
+      out[half] += w * (abs2(S1) + abs2(S2));
+    }
+  }
+  return { Q_fwd: out[0] / (x * x), Q_bwd: out[1] / (x * x) };
+}
+
 /** One sphere: vacuum wavelength and radius in nm, particle index [n, k], real medium index. */
 export function sphere(wavelengthNm, radiusNm, nParticle, nMedium) {
   const x = 2 * Math.PI * nMedium * radiusNm / wavelengthNm;
