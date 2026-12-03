@@ -5,8 +5,8 @@
   "start_url": "studio.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f5f2",
-  "theme_color": "#f6f5f2",
+  "background_color": "#0A0D12",
+  "theme_color": "#0A0D12",
   "lang": "en",
   "categories": ["education", "productivity", "utilities"],
   "icons": [

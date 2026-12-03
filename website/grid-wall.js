@@ -14,7 +14,7 @@
   const VOX = 0.12;        // voxel edge length
   const NEAR = 0.6;        // anything closer than this to the camera is not drawn
   const RIFT = 0.17;       // how far (radians) the two halves part when access is granted
-  const BG = '#02040a';
+  const BG = '#0a0d12';   // theme --void
   const MODES = ['idle', 'scan', 'denied', 'granted', 'inside'];
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -34,9 +34,11 @@
     };
   }
 
+  // Column colours from the middle of the wall to its edges: an amber core of light (theme --beam)
+  // fading through violet (--violet, the layers) into deep violet at the frayed edges.
   const STOPS = [
-    [0.00, 48, 92, 255], [0.15, 104, 60, 255], [0.32, 196, 40, 240],
-    [0.50, 255, 38, 140], [0.68, 230, 22, 60], [0.86, 160, 10, 26], [1.00, 100, 4, 14]
+    [0.00, 214, 146, 56], [0.14, 186, 124, 92], [0.30, 150, 108, 176],
+    [0.50, 128, 98, 214], [0.68, 104, 74, 184], [0.86, 74, 48, 136], [1.00, 46, 26, 86]
   ];
   const LUT = new Float32Array(256 * 3);
   for (let i = 0; i < 256; i++) {
@@ -167,8 +169,8 @@
       haze.width = w; haze.height = h;
       const g = haze.getContext('2d');
       const grd = g.createRadialGradient(w / 2, h * 0.52, 0, w / 2, h * 0.52, Math.max(w, h) * 0.7);
-      grd.addColorStop(0, 'rgba(60,22,110,0.55)');
-      grd.addColorStop(0.45, 'rgba(34,8,52,0.35)');
+      grd.addColorStop(0, 'rgba(62,42,112,0.55)');
+      grd.addColorStop(0.45, 'rgba(32,20,52,0.35)');
       grd.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = grd;
       g.fillRect(0, 0, w, h);
@@ -220,9 +222,9 @@
       sPh[i] = Math.random() * 6.28;
       sAge[i] = 0;
       const k = Math.random();
-      if (k < 0.6) { sR[i] = 255; sG[i] = 120; sB[i] = 200; }
-      else if (k < 0.85) { sR[i] = 255; sG[i] = 235; sB[i] = 250; }
-      else { sR[i] = 110; sG[i] = 240; sB[i] = 255; }
+      if (k < 0.6) { sR[i] = 190; sG[i] = 165; sB[i] = 240; }
+      else if (k < 0.85) { sR[i] = 255; sG[i] = 240; sB[i] = 220; }
+      else { sR[i] = 255; sG[i] = 196; sB[i] = 110; }
     }
     function resetParticles() {
       pLife.fill(0);
@@ -323,7 +325,7 @@
         spawn(rr * sn, y, D - R + rr * cs,
           -sn * sp + s * 0.06 + gauss() * 0.6, (y + 1.5) * 0.08 + gauss() * 0.5 + 0.3, -cs * sp,
           1.6 + Math.random() * 2.2,
-          LUT[li] * 0.6 + 102, LUT[li + 1] * 0.6 + 70, LUT[li + 2] * 0.6 + 90, 0);
+          LUT[li] * 0.6 + 100, LUT[li + 1] * 0.6 + 80, LUT[li + 2] * 0.6 + 64, 0);
       }
       // The stream that pours out of the rift and past the camera.
       if (mode === 'granted' && modeT > 0.08) {
@@ -334,12 +336,12 @@
           const side = Math.random() < 0.5 ? -1 : 1;
           const th = side * RIFT * P.rift * (0.55 + 0.6 * Math.random());
           const y = -12 + Math.random() * 20.5, rr = R - Math.random() * 2;
-          const cyan = Math.random() < 0.55;
+          const warm = Math.random() < 0.55;
           const li = lutIndex(th * 2.2) * 3;
           spawn(rr * Math.sin(th), y, D - R + rr * Math.cos(th),
             side * (1.5 + 6 * Math.random()), (Math.random() - 0.5) * 2.4 + y * 0.05, -(13 + 20 * Math.random()),
             3.5,
-            cyan ? 120 : LUT[li], cyan ? 245 : LUT[li + 1], cyan ? 255 : LUT[li + 2], 1);
+            warm ? 255 : LUT[li], warm ? 214 : LUT[li + 1], warm ? 150 : LUT[li + 2], 1);
         }
       } else streamAcc = 0;
       // Move the loose particles: a gentle swirling drift plus a little buoyancy.
@@ -472,9 +474,9 @@
           if (b < 0.008) continue;
           // Colour: the column colour, tinted by the events.
           let r = cr0, g = cg0, bl = cb0;
-          if (crest > 0.02) { const m = Math.min(1, crest * 0.45); r += (255 - r) * m; g += (120 - g) * m; bl += (215 - bl) * m; }
-          if (band > 0.02) { const m = band * 0.75; r += (110 - r) * m; g += (245 - g) * m; bl += (255 - bl) * m; }
-          if (lip > 0.02) { const m = Math.min(1, lip * 0.6); r += (255 - r) * m; g += (235 - g) * m; bl += (255 - bl) * m; }
+          if (crest > 0.02) { const m = Math.min(1, crest * 0.45); r += (255 - r) * m; g += (214 - g) * m; bl += (160 - bl) * m; }
+          if (band > 0.02) { const m = band * 0.75; r += (255 - r) * m; g += (196 - g) * m; bl += (100 - bl) * m; }
+          if (lip > 0.02) { const m = Math.min(1, lip * 0.6); r += (255 - r) * m; g += (242 - g) * m; bl += (224 - bl) * m; }
           if (red > 0.01) { const m = red * 0.85; r += (255 - r) * m; g += (24 - g) * m; bl += (48 - bl) * m; }
           // Size: a fixed voxel edge shrinks as 1/z. Sub-pixel voxels are drawn dimmer instead.
           let size = VOX * inv;
@@ -571,7 +573,7 @@
       ctx.globalAlpha = 0.55 * bl; ctx.drawImage(h2, 0, 0, W, H);
       ctx.globalAlpha = 0.75 * bl; ctx.drawImage(h3, 0, 0, W, H);
 
-      // Light pouring through the rift: a tall soft ellipse (cyan core, pink rim).
+      // Light pouring through the rift: a tall soft ellipse (warm white core, amber body, violet rim).
       if (P.rift > 0.01) {
         const zc = D - P.camZ;
         const cx = W / 2 - f * P.camX / zc;
@@ -582,10 +584,10 @@
         ctx.translate(cx, (yTop + H) / 2 + H * 0.05);
         ctx.scale(Math.max(2, half * 0.85), (H - yTop) * 0.62);
         const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-        g.addColorStop(0, 'rgba(235,255,255,' + a.toFixed(3) + ')');
-        g.addColorStop(0.25, 'rgba(63,243,255,' + (a * 0.55).toFixed(3) + ')');
-        g.addColorStop(0.65, 'rgba(255,46,136,' + (a * 0.18).toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(255,46,136,0)');
+        g.addColorStop(0, 'rgba(255,246,228,' + a.toFixed(3) + ')');
+        g.addColorStop(0.25, 'rgba(239,182,83,' + (a * 0.55).toFixed(3) + ')');
+        g.addColorStop(0.65, 'rgba(163,140,217,' + (a * 0.18).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(163,140,217,0)');
         ctx.globalAlpha = 1;
         ctx.fillStyle = g;
         ctx.fillRect(-1, -1, 2, 2);
@@ -622,9 +624,9 @@
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.035 * P.gain;
         const rg = ctx.createLinearGradient(0, ry, 0, ry + H * 0.12);
-        rg.addColorStop(0, 'rgba(255,90,176,0)');
-        rg.addColorStop(0.5, 'rgba(255,90,176,1)');
-        rg.addColorStop(1, 'rgba(255,90,176,0)');
+        rg.addColorStop(0, 'rgba(239,182,83,0)');
+        rg.addColorStop(0.5, 'rgba(239,182,83,1)');
+        rg.addColorStop(1, 'rgba(239,182,83,0)');
         ctx.fillStyle = rg;
         ctx.fillRect(0, ry, W, H * 0.12);
       }
