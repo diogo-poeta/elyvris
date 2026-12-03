@@ -12,6 +12,10 @@
 
 [Studio](https://diogo-poeta.github.io/elyvris/studio.html) turns 3D shapes into a [gdsfactory](https://github.com/gdsfactory/gdsfactory) layout script, a GDS file and a [Meep](https://github.com/NanoComp/meep) geometry list, and draws pasted code. It runs in the browser; nothing is uploaded. It draws; it does not simulate.
 
+## Coating designer
+
+[Coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser; nothing is uploaded.
+
 ## Research
 
 Articles and theses, readable on the [research page](https://diogo-poeta.github.io/elyvris/research.html).

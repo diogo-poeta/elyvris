@@ -24,5 +24,7 @@ jobs:
         run: python3 website/scripts/check-site.py
       - name: Grid coating lab verification
         run: node --test website/scripts/check-grid-optics.cjs
+      - name: Coating designer engine verification
+        run: node --test website/scripts/check-coating-engine.cjs
       - name: Studio checks in Chrome
         run: python3 website/scripts/run_browser_checks.py --browser google-chrome --timeout 240 --stall 60 --attempts 2
