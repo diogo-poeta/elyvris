@@ -10,6 +10,7 @@
     userDomain: 'grid.elyvris.invalid',
     bucket: 'grid-files',
     idleMinutes: 30,          // lock automatically after this long without activity
+    openToMembers: false,     // false: only the founder may enter. true: every invited member may enter the Grid world
     maxFileMB: 50
   });
 })();

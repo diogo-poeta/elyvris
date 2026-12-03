@@ -159,6 +159,7 @@
     withdraw: id => rpc('grid_withdraw_invite', { invite_id: id })
   };
 
-  window.GridAPI = Object.freeze({ signIn, signUp, signOut, resume, changePassword, items, files, invites, coating, GridError,
+  // token: a valid access token for the signed-in member (the Grid world joins its private channel with it).
+  window.GridAPI = Object.freeze({ signIn, signUp, signOut, resume, changePassword, items, files, invites, coating, GridError, token,
     user: () => session && session.user, handle: () => session ? handle(session.user.email) : '' });
 })();

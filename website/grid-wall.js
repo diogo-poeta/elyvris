@@ -677,7 +677,7 @@
       step(dt);
     }
     function schedule() {
-      if (!raf && !dead && !still && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && !dead && !still && !paused && !document.hidden) raf = requestAnimationFrame(frame);
     }
 
     // ---------- Reduced motion: one calm static frame ----------
@@ -781,6 +781,14 @@
       }
     }
 
+    // While the Grid world covers the wall, the wall stops drawing.
+    var paused = false;   // var: schedule() may run before this line
+    function pause(on) {
+      paused = !!on;
+      if (paused) { if (raf) cancelAnimationFrame(raf); raf = 0; }
+      else { lastNow = performance.now(); schedule(); }
+    }
+
     function destroy() {
       if (dead) return;
       dead = true;
@@ -806,7 +814,7 @@
       schedule();
     }
 
-    return { intro, setMode, destroy };
+    return { intro, setMode, destroy, pause };
   }
 
   window.GridWall = Object.freeze({ create });
