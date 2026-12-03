@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coating designer · Elyvris</title>
+  <meta name="description" content="Design anti-reflection and mirror coatings with measured optical constants, and check how they hold up to layer thickness errors. Exact thin-film optics, free, in the browser.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=2">
+  <link rel="stylesheet" href="coating.css?v=2">
+  <script defer src="theme.js"></script>
+  <script defer src="coating-engine.js?v=1"></script>
+  <script defer src="coating.js?v=2"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html" aria-current="page">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="coat">
+    <div class="wrap">
+      <header class="coat-head">
+        <p class="eyebrow">Thin films · free · runs in your browser</p>
+        <h1>Coating designer</h1>
+        <p class="lede">Design an anti-reflection coating or a mirror with measured optical constants, then see how it holds up when the layers come out a few percent off.</p>
+        <p class="method">Exact thin-film optics with absorption, any angle, s and p light. Material data from published measurements, each with its reference. Simulation, not measurement.</p>
+      </header>
+
+      <div class="coat-grid">
+        <section class="panel c-setup" aria-labelledby="t-setup">
+          <header class="panel-bar"><h2 id="t-setup">Set up</h2></header>
+          <form class="controls" id="setup" novalidate>
+            <label>Goal
+              <select id="goal">
+                <option value="ar">Anti-reflection: lowest reflectance</option>
+                <option value="hr">Mirror: highest reflectance</option>
+              </select>
+            </label>
+            <div class="pair">
+              <label>From (nm) <input id="from" type="number" min="250" max="2000" step="5" value="420" inputmode="numeric"></label>
+              <label>To (nm) <input id="to" type="number" min="250" max="2000" step="5" value="680" inputmode="numeric"></label>
+            </div>
+            <div class="pair">
+              <label>Angle (°) <input id="angle" type="number" min="0" max="70" step="1" value="0" inputmode="numeric"></label>
+              <label>Light
+                <select id="pol">
+                  <option value="avg">Unpolarised</option>
+                  <option value="s">s-polarised</option>
+                  <option value="p">p-polarised</option>
+                </select>
+              </label>
+            </div>
+            <label>Substrate <select id="substrate"></select></label>
+            <fieldset class="mats">
+              <legend>Layer materials <span class="hint">· n at the band centre</span></legend>
+              <div id="materials"></div>
+            </fieldset>
+            <label>Number of layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
+            <div class="actions">
+              <button type="submit" class="btn" id="design">Design coating</button>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel c-result" aria-labelledby="t-result">
+          <header class="panel-bar">
+            <h2 id="t-result">Reflectance</h2>
+            <div class="legend" aria-hidden="true">
+              <span class="lg lg-design">Design</span><span class="lg lg-bare">Bare substrate</span><span class="lg lg-tol" id="lg-tol" hidden>With thickness errors, 10 to 90 %</span>
+            </div>
+          </header>
+          <div class="chart-wrap">
+            <canvas id="chart" width="720" height="380" role="img" aria-label="Reflectance against wavelength"></canvas>
+            <p class="readout" id="readout" aria-hidden="true"></p>
+          </div>
+          <dl class="figures" id="figures"></dl>
+        </section>
+
+        <section class="panel c-layers" aria-labelledby="t-layers">
+          <header class="panel-bar">
+            <h2 id="t-layers">Layers</h2>
+            <div class="panel-tools">
+              <button type="button" id="add">Add layer</button>
+              <button type="button" id="refine">Refine thicknesses</button>
+            </div>
+          </header>
+          <p class="hint">From the air side down to the substrate. Edit any thickness or material; the spectrum follows.</p>
+          <div class="table-wrap">
+            <table class="layers">
+              <thead><tr><th scope="col">#</th><th scope="col">Material</th><th scope="col">Thickness (nm)</th><th scope="col">n at centre</th><th scope="col">Quarter waves</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel c-tol" aria-labelledby="t-tol">
+          <header class="panel-bar"><h2 id="t-tol">Tolerance</h2></header>
+          <p class="hint">Each layer gets its own random thickness error, drawn from a normal distribution. This is how a real coating run scatters.</p>
+          <div class="controls tol-controls">
+            <div class="pair">
+              <label>Error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
+              <label>Coatings simulated <input id="samples" type="number" min="20" max="2000" step="10" value="300" inputmode="numeric"></label>
+            </div>
+            <div class="actions"><button type="button" class="btn btn-quiet" id="tolerance">Check tolerance</button></div>
+          </div>
+          <p class="tol-result" id="tol-result"></p>
+        </section>
+
+        <section class="panel c-export" aria-labelledby="t-export">
+          <header class="panel-bar"><h2 id="t-export">Keep this design</h2></header>
+          <p class="hint">The design record holds everything needed to reproduce the result: inputs, layers, materials with their sources, results and the engine version.</p>
+          <div class="actions wrap-actions">
+            <button type="button" id="save-json">Design record (JSON)</button>
+            <button type="button" id="save-csv">Spectrum (CSV)</button>
+            <button type="button" id="copy">Copy layer list</button>
+          </div>
+          <p class="offer">Need this for your own process, materials or deposition data? Design studies and tolerance reports are available. <a href="#contact">Get in touch</a>.</p>
+        </section>
+      </div>
+
+      <section class="about" aria-labelledby="t-about">
+        <h2 id="t-about">Materials and method</h2>
+        <div class="about-grid">
+          <div>
+            <h3>Method</h3>
+            <p>Characteristic-matrix method for a stack of homogeneous, isotropic films (H. A. Macleod, <i>Thin-Film Optical Filters</i>), with complex indices, oblique incidence and s and p polarisation. Checked against an independent calculation with a different formulation (Rouard's recursion) to machine precision, and against textbook cases.</p>
+            <p>Limits: light comes from air; only the coated front face counts (the back face of the substrate is not included); the substrate is taken as non-absorbing; films are uniform, with sharp interfaces. Real films depend on how they were deposited, so your own measured n and k can differ from the data here.</p>
+            <p>Designs come from a pattern search on the thicknesses from several seeded starting stacks, so the same inputs give the same design. It finds good local designs, not a proven global optimum.</p>
+          </div>
+          <div>
+            <h3>Optical constants</h3>
+            <p class="hint">From the refractiveindex.info database (public domain, CC0). Published points are used as they are, joined by straight lines between them.</p>
+            <ul class="refs" id="refs"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Diogo Poeta</p>
+        <p class="foot-role">Photonics R&amp;D | Optical Systems and Simulation | PhD Physicist</p>
+      </div>
+      <nav class="foot-links" aria-label="Professional profiles">
+        <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/diogo-poeta" rel="noopener noreferrer">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar</a>
+        <a href="https://orcid.org/0009-0002-1451-5147" rel="noopener noreferrer">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Diogo-Poeta" rel="noopener noreferrer">ResearchGate</a>
+      </nav>
+    </div>
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <details class="credits letters">
+        <summary>E · L · Y · ν · R · I · S</summary>
+        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
+      </details>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>

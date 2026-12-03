@@ -124,6 +124,9 @@ a:hover { color: var(--beam); text-decoration-color: var(--beam); }
   .top nav a { padding: 6px 8px; }
   .foot { margin-top: 64px; }
 }
+@media (max-width: 420px) {
+  .top nav a { padding: 6px 5px; font-size: 12.5px; }
+}
 @media (max-width: 360px) {
   .brand span, .brand-name { display: none; }
 }

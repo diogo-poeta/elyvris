@@ -1,5 +1,30 @@
 # Development journal
 
+## 2026-12-03: Coating designer
+
+### Request and decisions
+
+- First free tool of the plan in "Elyvris: Vision and First 90 Days": a thin-film coating designer built from the Grid coating lab, on its own page (`coating.html`), on a branch, checked by the owner before it goes live.
+- Physics: characteristic-matrix method with complex indices, any angle, s and p light. Front face only, light from air, non-absorbing substrate; these limits are stated on the page.
+- Materials: MgF2, SiO2, Al2O3, HfO2, Ta2O5, Nb2O5, TiO2 films and N-BK7 and fused silica substrates, from the refractiveindex.info database (CC0). The source files are kept unchanged in `website/scripts/fixtures/materials/`; `make_coating_materials.py` builds `coating-materials.json` (250 to 2000 nm) and every material on the page shows its reference.
+- Design: seeded multi-start pattern search on thicknesses, so the same inputs give the same design; layers under 5 nm are removed and the rest refined. Tolerance: Monte Carlo with an independent normal thickness error per layer, reported as 10th, 50th and 90th percentiles.
+- Results can be kept as a JSON design record (inputs, layers, materials with sources, results, engine version), a CSV spectrum, or a shareable link.
+- Navigation: Coatings added to every page; the header tightens at 420 px and below, and the Studio header scrolls sideways on small phones.
+
+### Scope and assistance
+
+Written by Claude Code at the owner's request. No existing physics, solver or data code changed. The Grid world work stays on its own branch.
+
+### Validation
+
+- `check-coating-engine.cjs`, 9 tests, added to CI: agreement with an independent Rouard-recursion calculation (`make_coating_reference.py`, 240 cases with absorbing layers, 0 to 75 degrees, s and p) to 1e-12 (observed about 2e-15); Fresnel and Brewster cases; ideal quarter-wave layer; energy conservation for lossless stacks; agreement with the Grid coating lab; catalogue indices of N-BK7 (1.5168) and fused silica (1.4585) at 587.56 nm; reproducible designs that beat bare glass; zero-error tolerance equal to the nominal spectrum.
+- Site structure and links, private-data scan, Grid optics and Studio browser suites: passed.
+- Page checked at 1440, 390 and 320 px wide: no page errors, no horizontal overflow.
+
+### Limitations
+
+Thin-film n and k depend on how a film is deposited; the data are examples from published films, not the user's process. Not yet reviewed by the owner against their own measurements.
+
 ## 2026-12-03 — One design for the whole site
 
 ### Request and decisions
