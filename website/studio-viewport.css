@@ -168,8 +168,9 @@
   .viewport-figure { margin-left: auto; }
 }
 @container viewport (max-width: 340px) {
-  .viewport-head h2 .viewport-icon { display: none; }
-  .viewer .view-directions button { padding-inline: 6px; }
+  /* Room for the four directions and the companion: the heading stays for screen readers. */
+  .viewer .viewport-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .viewer .view-directions button { padding-inline: 8px; }
 }
 @media print {
   .viewer .viewport-tools, .viewer .view-directions, .viewer .stage-measure { display: none; }

@@ -52,7 +52,7 @@
 .cl-notebook small { grid-column: 2; color: var(--muted); overflow-wrap: anywhere; }
 .cl-nb-score { grid-row: span 2; color: #8cf8cb; font: 600 14px/1.4 var(--mono); }
 .cl-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 2px; vertical-align: -1px; }
-.cl-learned { margin-top: 12px !important; color: var(--muted) !important; font: 12px/1.5 var(--mono); }
+.gn-agent .cl-learned { margin-top: 12px !important; color: var(--muted) !important; font: 12px/1.5 var(--mono); }
 .cl-moves { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .cl-moves li { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 2px 10px; align-items: center; font: 12px/1.4 var(--mono); color: var(--text); }
 .cl-moves small { grid-column: 1 / -1; color: var(--muted); }

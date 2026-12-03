@@ -27,7 +27,7 @@
 .gn-metrics { margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--gn-line); border-bottom: 1px solid var(--gn-line); }
 .gn-metrics div { padding: 14px clamp(10px, 1.6vw, 18px); background: var(--surface); }
 .gn-metrics dt { font: 500 10.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.gn-metrics dd { margin: 6px 0 0; font: 500 clamp(15px, 2.2vw, 24px)/1.2 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
+.gn-metrics dd { margin: 6px 0 0; font: 500 clamp(15px, 1.9vw, 22px)/1.25 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
 .gn-metrics div:first-child dd { color: var(--beam); }
 .gn-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 .gn-layout > section { min-width: 0; padding: clamp(14px, 2.4vw, 26px); }
@@ -39,6 +39,7 @@
 .gn-agent h3 { margin: 0; font: 500 19px/1.3 var(--display); color: var(--gn-agent, var(--violet)); }
 .gn-agent-head span, .gn-agent small { color: var(--muted); font: 12px/1.5 var(--mono); }
 .gn-agent p { margin: 6px 0 2px; color: var(--text); font-size: 15px; }
+.gn-agent > small { display: block; margin-top: 6px; }
 .gn-console-foot { padding: 14px clamp(14px, 2.5vw, 24px) 16px; border-top: 1px solid var(--gn-line); }
 .gn-caption { margin: 0; max-width: 90ch; color: var(--text-2); font-size: 14px; line-height: 1.55; }
 .gn-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

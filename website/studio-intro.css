@@ -83,6 +83,5 @@ html.si-lock { overflow: hidden; }
 @media (max-width: 560px) {
   .si-card { padding: 24px 18px 18px; }
   .si-card h2 { font-size: 26px; padding-right: 36px; }
-  .si-label { font-size: 15px; }
   .si-start { width: 100%; }
 }

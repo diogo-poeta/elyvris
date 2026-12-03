@@ -16,7 +16,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 body.locked::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 40; background: repeating-linear-gradient(180deg, #0000 0 2px, #00000014 2px 3px); }
 
 /* ---------- Header (shared .top, overlay variant) ---------- */
-.top.is-overlay { background: linear-gradient(180deg, color-mix(in srgb, var(--void) 72%, transparent), transparent); }
+.top.is-overlay { background: linear-gradient(180deg, color-mix(in srgb, var(--void) 55%, transparent), color-mix(in srgb, var(--void) 0%, transparent)); }
 .top.is-overlay .top-in { width: min(100% - 32px, 1440px); }
 .top.is-overlay nav a:not([aria-current]) { color: color-mix(in srgb, var(--text-2) 88%, transparent); }
 /* Inside, content scrolls under the header, so it becomes the usual glass bar. */
@@ -27,7 +27,7 @@ body.unlocked .top.is-overlay {
 
 /* ---------- Gate ---------- */
 /* overflow + margin:auto on the monitor: centred when it fits, scrollable (never cut off) when it does not. */
-#gateLayer { position: fixed; inset: 0; display: grid; padding: calc(var(--header-h) + 12px) 16px 16px; overflow-y: auto; }
+#gateLayer { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--header-h) + 12px) 16px 16px; overflow-y: auto; }
 .wall-status {
   position: fixed; left: 16px; right: 16px; bottom: 6vh; margin: 0; text-align: center;
   color: color-mix(in srgb, var(--beam) 88%, transparent); font: 500 12px/1.5 var(--mono); letter-spacing: .32em; text-transform: uppercase;
