@@ -1,175 +1,204 @@
-:root {
-  --paper: #F5F2EB;
-  --paper-2: #ECE7DC;
-  --ink: #14191F;
-  --ink-2: #3A4049;
-  --muted: #646A73;
-  --rule: #D8D2C6;
-  --amber: #E3A646;
-  --amber-ink: #8A5A10;      /* amber dark enough to read as text on paper */
-  --stage: #11161C;
-  --stage-line: #E9E4D8;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --wrap: 1120px;
-  color-scheme: light;
-}
+/* Elyvris home. Loads after theme.css and uses only its tokens (see docs/DESIGN.md).
+   The hero is a dark stage with a live scene (home-scene.js): a beam of light crosses
+   three violet layers and unfolds into a spectrum. Below it, four doors and the name. */
 
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(560px, calc(100svh - var(--header-h) - 48px), 920px);
+  padding: 72px 0 88px;
+  overflow: hidden;
+}
+.hero-scene {
+  position: absolute; inset: 0; z-index: -1;
+  width: 100%; height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+/* Fades the scene into the page below it. */
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; height: 120px;
+  background: linear-gradient(to bottom, rgba(10, 13, 18, 0), var(--void));
+  pointer-events: none;
+}
+.hero-in { width: min(var(--wrap), 100% - 32px); }
+.hero-copy { max-width: 33rem; }
+.hero-copy > * { animation: hero-in var(--slow) var(--ease) both; }
+.hero-copy > :nth-child(2) { animation-delay: .06s; }
+.hero-copy > :nth-child(3) { animation-delay: .12s; }
+.hero-copy > :nth-child(4) { animation-delay: .18s; }
+.hero-copy > :nth-child(5) { animation-delay: .24s; }
+.ey-intro:not(.ey-done) .hero-copy > * { animation-play-state: paused; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+
+.hero .eyebrow { margin-bottom: 20px; }
+.hero h1 {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 17px/1.6 var(--sans);
-  text-rendering: optimizeLegibility;
+  font-size: clamp(64px, 9.4vw, 132px);
+  line-height: .92;
+  letter-spacing: -.025em;
 }
-img, svg { display: block; max-width: 100%; }
-a { color: inherit; text-decoration-color: var(--amber); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-a:hover { color: var(--amber-ink); }
-:focus-visible { outline: 2px solid var(--amber-ink); outline-offset: 3px; border-radius: 2px; }
-
-.wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
-.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 10; }
-.skip:focus { left: 8px; }
-
-/* Header */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
-.brand { display: inline-flex; align-items: center; gap: 10px; font: 600 21px/1 var(--serif); letter-spacing: .01em; text-decoration: none; }
-.brand img { width: 30px; height: auto; }
-.top nav { display: flex; gap: 26px; font-size: 15px; }
-.top nav a { text-decoration: none; color: var(--ink-2); }
-.top nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); }
-
-/* Accessible page heading without a visible hero title. */
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-
-/* Hero */
-.hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 64px; align-items: center; padding: 88px 0 72px; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.005em; }
-.hero h1 { font-size: clamp(46px, 7vw, 84px); line-height: 1.02; margin: 0 0 26px; }
-.lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); max-width: 34em; margin: 0 0 36px; }
-
-.tour-tile {
-  display: inline-flex; align-items: center; gap: 16px; padding: 12px 22px 12px 12px;
-  background: var(--ink); color: var(--paper); border: 0; border-radius: 999px;
-  font: inherit; text-align: left; cursor: pointer;
-  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 10px 30px -14px rgba(20,25,31,.55);
-  transition: transform .2s ease, box-shadow .2s ease;
+.hero-motto {
+  margin: 14px 0 0;
+  font: italic 400 clamp(22px, 2.3vw, 30px)/1.25 var(--display);
+  color: var(--violet);
 }
-.tour-tile:hover { transform: translateY(-1px); box-shadow: 0 14px 34px -14px rgba(20,25,31,.65); }
-.tour-tile-art svg { width: 56px; height: 56px; }
-.tile-ring { fill: none; stroke: rgba(245,242,235,.25); stroke-width: 1.5; }
-.tile-wave { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; opacity: .55; stroke-dasharray: 6 4; animation: tile-flow 2.4s linear infinite; }
-.tile-play { fill: var(--paper); }
-@keyframes tile-flow { to { stroke-dashoffset: -20; } }
-.tour-tile-text { display: grid; gap: 2px; }
-.tour-tile-text strong { font: 500 19px/1.2 var(--serif); }
-.tour-tile-text span { font-size: 14px; color: rgba(245,242,235,.72); }
-
-.hero-mark { margin: 0; }
-.hero-mark img { width: min(300px, 100%); margin: 0 auto 28px; }
-.hero-mark figcaption { font-size: 14px; line-height: 1.55; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
-.hero-mark figcaption strong { color: var(--ink); font-weight: 600; }
-
-/* Section titles */
-.section-title { font-size: 30px; margin: 0 0 28px; padding-top: 22px; border-top: 1px solid var(--ink); }
-
-/* Where to go: two boxes under the hero, in the same style as the Research cards */
-.ways { padding: 8px 0 72px; }
-.ways ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.ways a { display: flex; align-items: center; padding: 26px 28px; background: var(--paper-2); border-top: 3px solid var(--amber); border-radius: 0 0 8px 8px; text-decoration: none; color: var(--ink); transition: background .2s; }
-.ways a:hover, .ways a:focus-visible { background: #E4DDCE; }
-.way-title { font: 500 clamp(28px, 3.2vw, 38px)/1.1 var(--serif); }
-.way-title::after { content: " →"; color: var(--amber); font-size: .7em; }
-.ways a:hover .way-title, .ways a:focus-visible .way-title { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-
-.arrow { font-weight: 600; }
-.arrow::after { content: " →"; }
-
-/* Footer */
-.foot { background: var(--ink); color: var(--paper); padding: 56px 0 28px; }
-.foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px; padding-bottom: 36px; border-bottom: 1px solid rgba(245,242,235,.16); }
-.foot-name { font: 500 30px/1.1 var(--serif); margin: 0 0 6px; }
-.foot-role { margin: 0; color: rgba(245,242,235,.7); }
-.foot-links { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-start; }
-.foot-links a { color: var(--paper); text-decoration-color: rgba(227,166,70,.7); }
-.foot-links a:hover { color: var(--amber); }
-.foot-small { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 12px 24px; padding-top: 18px; font-size: 13px; color: rgba(245,242,235,.55); }
-.credits summary { cursor: pointer; list-style: none; }
-.credits summary::-webkit-details-marker { display: none; }
-.credits summary:hover { color: rgba(245,242,235,.85); }
-.credits p { max-width: 40em; margin: 10px 0 0; line-height: 1.55; color: rgba(245,242,235,.75); }
-.letters summary { letter-spacing: .08em; }
-.letters b { color: var(--amber); font-weight: 600; }
-.foot-small > p { margin: 0; }
-@media (max-width: 760px) {
-  .foot-small { grid-template-columns: 1fr; }
+.lede {
+  margin: 28px 0 36px;
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text-2);
 }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions .btn { min-height: 46px; padding: 11px 22px; font-size: 15px; }
+.tour-tile { padding-left: 14px; }
+.tour-tile-art { width: 20px; height: 20px; flex: none; }
+.tour-tile-art circle { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .45; }
+.tour-tile-art path { fill: currentColor; }
 
-/* Tour dialog */
+/* ---------- Doors ---------- */
+.doors { padding-top: 40px; }
+.doors-head { margin-bottom: 36px; }
+.doors-head h2, .name h2 { margin: 0; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; }
+.door-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+}
+.door-list > li { min-width: 0; }
+.door-list > li:nth-child(2) { transition-delay: .08s; }
+.door-list > li:nth-child(4) { transition-delay: .08s; }
+.door {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 340px;
+  height: 100%;
+  padding: 26px 30px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color var(--slow) var(--ease), background var(--slow) var(--ease);
+}
+/* The beam: a thin line of light that crosses the top edge on hover. */
+.door::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: var(--beam);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--slow) var(--ease);
+}
+.door:hover, .door:focus-visible { color: var(--text); border-color: var(--line-2); background: var(--surface-2); }
+.door:hover::before, .door:focus-visible::before { transform: scaleX(1); }
+.door:focus-visible { outline-offset: 4px; border-radius: var(--radius); }
+
+.door-top { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: .14em; color: var(--muted); }
+.door-tag { padding: 5px 9px; border: 1px solid rgba(163, 140, 217, .35); border-radius: 999px; color: var(--violet); letter-spacing: .1em; text-transform: uppercase; font-size: 10.5px; }
+.door-go { margin-left: auto; font: 400 20px/1 var(--sans); letter-spacing: 0; color: var(--muted); transition: transform var(--slow) var(--ease), color var(--fast); }
+.door:hover .door-go, .door:focus-visible .door-go { color: var(--beam); transform: translateX(4px); }
+
+.door-art { align-self: center; justify-self: center; width: min(260px, 82%); height: auto; margin: 18px 0 22px; overflow: visible; }
+.door-art path, .door-art circle, .door-art ellipse { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.da-faint { stroke: var(--line-2); stroke-width: 1; }
+.da-form { stroke: var(--text-2); stroke-width: 1.2; opacity: .7; }
+.da-layer { stroke: var(--violet); stroke-width: 1.4; opacity: .75; }
+.da-beam {
+  stroke: var(--beam); stroke-width: 1.6;
+  stroke-dasharray: 2 7; opacity: .4;
+  transition: opacity var(--slow) var(--ease), stroke-dasharray var(--slow) var(--ease);
+}
+.door:hover .da-beam, .door:focus-visible .da-beam { stroke-dasharray: 400 0; opacity: 1; }
+
+.door-title { font: 500 clamp(30px, 3vw, 40px)/1.05 var(--display); letter-spacing: -.01em; }
+.door-text { margin-top: 10px; max-width: 28em; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+
+/* ---------- The name ---------- */
+.name { padding-top: 120px; }
+.name-fig {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 56px;
+  max-width: 920px; margin: 0 auto;
+}
+.name-fig img { width: 132px; height: auto; }
+.name-fig figcaption {
+  font: 400 clamp(20px, 2.1vw, 26px)/1.5 var(--display);
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.name-fig .eyebrow { display: block; }
+.name-fig strong { color: var(--text); font-weight: 500; }
+.name-fig em { color: var(--text); }
+
+/* ---------- Tour dialog ---------- */
 .tour {
-  width: min(960px, 100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 14px;
-  background: var(--stage); color: var(--stage-line); overflow: auto;
-  box-shadow: 0 40px 120px -30px rgba(0,0,0,.6);
+  width: min(960px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px);
+  padding: 0; border: 1px solid var(--line-2); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); overflow: auto;
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8);
 }
-.tour::backdrop { background: rgba(17,22,28,.62); backdrop-filter: blur(3px); }
-.tour[open] { animation: tour-open .45s cubic-bezier(.2,.8,.2,1); }
-@keyframes tour-open { from { opacity: 0; transform: translateY(14px) scale(.97); } }
-.tour-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 0 22px; }
-.tour-head p { margin: 0; font-size: 13px; letter-spacing: .02em; color: rgba(233,228,216,.6); }
-.tour-close { background: none; border: 0; color: var(--stage-line); font-size: 28px; line-height: 1; cursor: pointer; padding: 4px 8px; }
-.tour-stage { padding: 4px 18px 0; }
-.tour-stage svg { width: 100%; height: auto; aspect-ratio: 800 / 420; max-height: calc(100dvh - 370px); min-height: 150px; margin: 0 auto; }
-.tour-caption { padding: 6px 28px 4px; min-height: 172px; }
-.tour-count { margin: 0 0 4px; font-size: 13px; color: rgba(233,228,216,.55); }
-.tour-caption h2 { font-size: 28px; margin: 0 0 8px; color: #fff; }
-.tour-caption p { margin: 0; max-width: 46em; line-height: 1.6; color: rgba(233,228,216,.85); }
-.tour-actions[hidden] { display: none; }
-.tour-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px !important; }
-.button { display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--amber); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
-.button:hover { color: var(--ink); background: #F0B85C; }
-.button-quiet { background: transparent; color: var(--stage-line); box-shadow: inset 0 0 0 1px rgba(233,228,216,.4); }
-.button-quiet:hover { background: rgba(233,228,216,.08); color: #fff; }
-.tour-controls { display: flex; align-items: center; gap: 6px; padding: 12px 22px 20px; }
-.tour-controls button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(233,228,216,.28); background: transparent; color: var(--stage-line); font-size: 16px; cursor: pointer; }
-.tour-controls button:hover { border-color: var(--amber); color: var(--amber); }
+.tour::backdrop { background: rgba(5, 7, 10, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tour[open] { animation: tour-open .45s var(--ease); }
+@keyframes tour-open { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.tour-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 0 24px; }
+.tour-head p { margin: 0; font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.tour-close { width: 38px; height: 38px; border: 0; border-radius: 999px; background: none; color: var(--text-2); font-size: 26px; line-height: 1; cursor: pointer; transition: background var(--fast), color var(--fast); }
+.tour-close:hover { background: var(--surface-2); color: var(--text); }
+.tour-stage { margin: 10px 18px 0; border-radius: var(--radius-sm); background: var(--void); }
+.tour-stage svg { width: 100%; height: auto; aspect-ratio: 800 / 420; max-height: calc(100dvh - 380px); min-height: 150px; margin: 0 auto; }
+.tour-caption { padding: 18px 28px 4px; min-height: 172px; }
+.tour-count { margin: 0 0 6px; font: 500 12px/1.4 var(--mono); letter-spacing: .1em; color: var(--beam); }
+.tour-caption h2 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; }
+.tour-caption p { margin: 0; max-width: 46em; line-height: 1.6; color: var(--text-2); }
+.tour-caption .tour-actions[hidden] { display: none; }
+.tour-caption .tour-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.tour-controls { display: flex; align-items: center; gap: 6px; padding: 14px 24px 22px; }
+.tour-controls button { width: 40px; height: 40px; flex: none; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-size: 15px; cursor: pointer; transition: border-color var(--fast), color var(--fast), background var(--fast); }
+.tour-controls button:hover { border-color: var(--beam); color: var(--beam); background: var(--beam-soft); }
 .tour-progress { flex: 1; display: flex; gap: 6px; margin-left: 12px; }
-.tour-progress span { flex: 1; height: 3px; border-radius: 2px; background: rgba(233,228,216,.18); overflow: hidden; cursor: pointer; }
-.tour-progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+.tour-progress span { flex: 1; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; cursor: pointer; }
+.tour-progress i { display: block; height: 100%; width: 0; background: var(--beam); }
 
-/* Tour drawing classes (SVG) */
-.t-label { fill: rgba(233,228,216,.85); font: 15px var(--sans); }
-.t-small { fill: rgba(233,228,216,.6); font: 13px var(--sans); }
-.t-sym { fill: #fff; font: italic 22px var(--serif); }
-.t-wave { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.t-wave-2 { fill: none; stroke: #8FB7D9; stroke-width: 2.2; }
-.t-wave-sum { fill: none; stroke: #fff; stroke-width: 2.6; }
-.t-line { fill: none; stroke: rgba(233,228,216,.55); stroke-width: 1.2; }
-.t-dash { fill: none; stroke: rgba(233,228,216,.35); stroke-width: 1; stroke-dasharray: 4 5; }
-.t-slab { fill: rgba(233,228,216,.1); stroke: rgba(233,228,216,.45); stroke-width: 1; }
-.t-sub { fill: rgba(233,228,216,.05); stroke: rgba(233,228,216,.25); stroke-width: 1; }
+/* Tour drawing classes (SVG, drawn by tour.js) */
+.t-label { fill: var(--text); fill-opacity: .88; font: 15px var(--sans); }
+.t-small { fill: var(--text-2); font: 13px var(--sans); }
+.t-sym { fill: var(--text); font: italic 22px var(--display); }
+.t-wave { fill: none; stroke: var(--beam); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.t-wave-2 { fill: none; stroke: var(--violet); stroke-width: 2.2; }
+.t-wave-sum { fill: none; stroke: var(--text); stroke-width: 2.6; }
+.t-line { fill: none; stroke: var(--text-2); stroke-opacity: .6; stroke-width: 1.2; }
+.t-dash { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 4 5; }
+.t-slab { fill: var(--violet-soft); stroke: rgba(163, 140, 217, .45); stroke-width: 1; }
+.t-sub { fill: rgba(236, 231, 220, .03); stroke: var(--line-2); stroke-width: 1; }
 
-/* Phones and small tablets */
+/* ---------- Narrow screens ---------- */
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 40px; }
-  .hero-mark img { width: 180px; margin-left: 0; }
-  .top nav { gap: 16px; }
+  .hero { align-items: flex-start; min-height: 0; padding: 44px 0 clamp(300px, 86vw, 400px); }
+  .hero-copy { max-width: 36rem; }
+  .door-list { grid-template-columns: 1fr; gap: 14px; }
+  .door-list > li:nth-child(n) { transition-delay: 0s; }
+  .door { min-height: 0; padding: 22px 22px 24px; }
+  .door-art { width: min(220px, 70%); margin: 14px 0 18px; }
+  .name { padding-top: 88px; }
+  .name-fig { grid-template-columns: 1fr; gap: 28px; }
+  .name-fig img { width: 92px; }
 }
-@media (max-width: 520px) {
-  .top { flex-wrap: wrap; }
-  body { font-size: 16px; }
-  .lede { font-size: 18px; }
-  .ways ul { grid-template-columns: 1fr; gap: 12px; }
-  .ways a { padding: 20px 22px; }
-  .tour-tile { border-radius: 18px; padding-right: 16px; }
-  .tour-caption { padding: 4px 18px; min-height: 230px; }
-  .tour-caption h2 { font-size: 23px; }
-  .tour-stage { padding: 0 6px; }
+@media (max-width: 640px) {
+  .hero h1 { font-size: clamp(56px, 18vw, 80px); }
+  .lede { margin: 22px 0 28px; font-size: 16px; }
+  .hero-actions .btn { min-height: 44px; padding: 10px 18px; }
+  .doors { padding-top: 24px; }
+  .doors-head { margin-bottom: 24px; }
+  .tour-head { padding-left: 18px; }
+  .tour-stage { margin: 8px 10px 0; }
+  .tour-caption { padding: 14px 18px 4px; min-height: 230px; }
+  .tour-caption h2 { font-size: 24px; }
   .tour-controls { padding: 10px 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile-wave { animation: none; }
+  .hero-copy > * { animation: none; }
   .tour[open] { animation: none; }
-  .tour-tile { transition: none; }
 }

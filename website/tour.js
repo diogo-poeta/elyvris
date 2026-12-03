@@ -49,9 +49,9 @@
         const cx = 470, cy = 210, R = 34, lambda = 120;
         const defs = el('defs');
         const glow = el('radialGradient', { id: 'tour-glow-1' }, defs);
-        el('stop', { offset: '0', 'stop-color': '#E3A646', 'stop-opacity': '0.8' }, glow);
-        el('stop', { offset: '1', 'stop-color': '#E3A646', 'stop-opacity': '0' }, glow);
-        const rings = [0, 1, 2, 3].map(() => el('circle', { cx, cy, fill: 'none', stroke: '#E3A646', 'stroke-width': 2 }));
+        el('stop', { offset: '0', 'stop-color': '#EFB653', 'stop-opacity': '0.8' }, glow);
+        el('stop', { offset: '1', 'stop-color': '#EFB653', 'stop-opacity': '0' }, glow);
+        const rings = [0, 1, 2, 3].map(() => el('circle', { cx, cy, fill: 'none', stroke: '#EFB653', 'stroke-width': 2 }));
         el('path', { d: `M40 ${cy} H${cx - R}`, class: 't-dash' });
         const wave = el('path', { class: 't-wave' });
         el('circle', { cx, cy, r: R, class: 't-slab' });
@@ -86,15 +86,15 @@
         ].map(([a, b], i) => {
           const g = el('g');
           el('rect', { x: 40, y: 92 + i * 86, width: 200, height: 62, rx: 10, class: 't-slab' }, g);
-          label(58, 118 + i * 86, a, 't-label', g).setAttribute('fill', '#E3A646');
+          label(58, 118 + i * 86, a, 't-label', g).setAttribute('fill', '#EFB653');
           label(58, 140 + i * 86, b, 't-small', g);
           return g;
         });
         const arrows = [0, 1, 2].map(i => el('path', { d: `M248 ${123 + i * 86} L350 210`, class: 't-line' }));
         const box = el('g');
-        el('rect', { x: 354, y: 150, width: 120, height: 120, rx: 14, fill: 'rgba(227,166,70,.12)', stroke: '#E3A646', 'stroke-width': 1.5 }, box);
+        el('rect', { x: 354, y: 150, width: 120, height: 120, rx: 14, fill: 'rgba(239,182,83,.12)', stroke: '#EFB653', 'stroke-width': 1.5 }, box);
         const q = label(395, 232, '?', 't-sym', box);
-        q.style.font = 'italic 64px var(--serif)';
+        q.style.font = 'italic 64px var(--display)';
         const out = el('path', { d: 'M482 210 H540', class: 't-line' });
         const names = ['plasmon', 'electric dipole (Mie)', 'magnetic dipole (Mie)', 'anapole', 'Fano line shape', 'Kerker effect']
           .map((n, i) => label(556, 84 + i * 54, n, 't-label'));
@@ -111,7 +111,7 @@
           names.forEach((node, i) => {
             const shown = ramp(p, 0.45 + i * 0.06, 0.5 + i * 0.06);
             node.style.opacity = shown;
-            node.setAttribute('fill', p > 0.85 && i === lit ? '#E3A646' : 'rgba(233,228,216,.85)');
+            node.setAttribute('fill', p > 0.85 && i === lit ? '#EFB653' : 'rgba(233,228,216,.85)');
           });
         };
       }
@@ -123,7 +123,7 @@
         const step = (x, w, title, sub) => {
           const g = el('g');
           el('rect', { x, y: 110, width: w, height: 150, rx: 12, class: 't-slab' }, g);
-          label(x + 14, 136, title, 't-label', g).setAttribute('fill', '#E3A646');
+          label(x + 14, 136, title, 't-label', g).setAttribute('fill', '#EFB653');
           label(x + 14, 156, sub, 't-small', g);
           return g;
         };
@@ -131,7 +131,7 @@
         // A small spectrum inside the first box.
         el('path', { d: curve(46, 176, x => 236 - 56 / (1 + ((x - 120) / 12) ** 2) - 20 / (1 + ((x - 78) / 8) ** 2), 2), class: 't-wave' }, s1);
         const s2 = step(230, 170, 'multipoles', 'how much of each');
-        const bars = [['ED', 0.35, '#E3A646'], ['MD', 0.9, '#8FB7D9'], ['EQ', 0.25, '#E9E4D8'], ['MQ', 0.5, '#A38CD9']].map(([n, h, c], i) => {
+        const bars = [['ED', 0.35, '#EFB653'], ['MD', 0.9, '#8FB7D9'], ['EQ', 0.25, '#E9E4D8'], ['MQ', 0.5, '#A38CD9']].map(([n, h, c], i) => {
           const r = el('rect', { x: 250 + i * 36, width: 22, fill: c, 'fill-opacity': 0.8 }, s2);
           label(250 + i * 36, 252, n, 't-small', s2);
           return { r, h };
@@ -173,7 +173,7 @@
         const bandsG = el('g', { 'clip-path': 'url(#tour-atlas-clip)' });
         const bands = [
           ['magnetic dipole', 7.0, '#8FB7D9'],
-          ['electric dipole', 5.2, '#E3A646'],
+          ['electric dipole', 5.2, '#EFB653'],
           ['anapole', 3.9, '#A38CD9'],
           ['magnetic quadrupole', 4.6, '#E9E4D8']
         ];
@@ -186,7 +186,7 @@
           }
           el('path', { d, fill: 'none', stroke: colour, 'stroke-width': 9, 'stroke-opacity': 0.55, 'stroke-linecap': 'round' }, bandsG);
         });
-        const scan = el('path', { stroke: '#E3A646', 'stroke-width': 1.5 });
+        const scan = el('path', { stroke: '#EFB653', 'stroke-width': 1.5 });
         label(X1 - 128, Y0 + 26, 'wavelength (nm) →', 't-small');
         label(X0 - 4, Y0 + 26, '300', 't-small');
         label(X1 - 30, Y0 + 44, '1200', 't-small');
@@ -237,8 +237,8 @@
         // Disk: a short cylinder.
         const disk = el('g');
         const [dx, dy] = iso(-0.6, -1.2), dz = 0.8 * k, rx = 1.6 * k * 1.2247, ry = 1.6 * k * 0.7071;
-        el('path', { d: `M${dx - rx} ${dy} V${dy - dz} A${rx} ${ry} 0 0 0 ${dx + rx} ${dy - dz} V${dy} A${rx} ${ry} 0 0 1 ${dx - rx} ${dy} Z`, fill: '#E3A646', 'fill-opacity': 0.35, stroke: '#E3A646', 'stroke-width': 1.2 }, disk);
-        el('ellipse', { cx: dx, cy: dy - dz, rx, ry, fill: '#E3A646', 'fill-opacity': 0.55, stroke: '#E3A646', 'stroke-width': 1.2 }, disk);
+        el('path', { d: `M${dx - rx} ${dy} V${dy - dz} A${rx} ${ry} 0 0 0 ${dx + rx} ${dy - dz} V${dy} A${rx} ${ry} 0 0 1 ${dx - rx} ${dy} Z`, fill: '#EFB653', 'fill-opacity': 0.35, stroke: '#EFB653', 'stroke-width': 1.2 }, disk);
+        el('ellipse', { cx: dx, cy: dy - dz, rx, ry, fill: '#EFB653', 'fill-opacity': 0.55, stroke: '#EFB653', 'stroke-width': 1.2 }, disk);
         // Code panel.
         el('rect', { x: 440, y: 64, width: 330, height: 250, rx: 10, fill: 'rgba(0,0,0,.25)', stroke: 'rgba(233,228,216,.25)' });
         const lines = [
@@ -260,9 +260,9 @@
         const total = lines.reduce((n, [t]) => n + t.length, 0);
         const tags = ['.gds layout', 'paper figure', 'no install'].map((t, i) => {
           const g = el('g', { transform: `translate(${440 + i * 114} 342)` });
-          el('rect', { x: 0, y: 0, width: 104, height: 30, rx: 15, fill: 'none', stroke: '#E3A646', 'stroke-width': 1.2 }, g);
+          el('rect', { x: 0, y: 0, width: 104, height: 30, rx: 15, fill: 'none', stroke: '#EFB653', 'stroke-width': 1.2 }, g);
           const tx = label(14, 20, t, 't-small', g);
-          tx.setAttribute('fill', '#E3A646');
+          tx.setAttribute('fill', '#EFB653');
           return g;
         });
         return (p) => {
@@ -290,9 +290,9 @@
         el('path', { d: 'M110 50 H690', class: 't-dash' });
         const road = stops.map((name, i) => {
           const g = el('g', { transform: `translate(${110 + i * 193} 50)` });
-          el('circle', { r: 7, fill: i === 0 ? '#E3A646' : 'none', stroke: i === 0 ? '#E3A646' : 'rgba(233,228,216,.6)', 'stroke-width': 1.5 }, g);
+          el('circle', { r: 7, fill: i === 0 ? '#EFB653' : 'none', stroke: i === 0 ? '#EFB653' : 'rgba(233,228,216,.6)', 'stroke-width': 1.5 }, g);
           const t = label(-46, 30, name, 't-small', g);
-          if (i === 0) { t.setAttribute('fill', '#E3A646'); label(-46, 48, 'now', 't-small', g); }
+          if (i === 0) { t.setAttribute('fill', '#EFB653'); label(-46, 48, 'now', 't-small', g); }
           return g;
         });
         // The Elyvris mark assembles, as in the old last scene.
@@ -312,7 +312,7 @@
         const beamLength = 330;
         beam.setAttribute('stroke-dasharray', String(beamLength));
         const word = label(460, 252, 'Elyvris', 't-sym');
-        word.style.font = '500 46px var(--serif)';
+        word.style.font = '500 46px var(--display)';
         const motto = label(462, 286, 'Light, unfolded.', 't-label');
         return (p) => {
           road.forEach((g, i) => { g.style.opacity = ramp(p, 0.02 + i * 0.08, 0.1 + i * 0.08); });

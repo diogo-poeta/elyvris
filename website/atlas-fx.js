@@ -1,19 +1,21 @@
-// Atlas explorer (atlas.html): interface sounds and text effects for the HUD theme.
+// Atlas explorer (atlas.html): optional interface sounds, and quiet text updates.
 //
 // Sounds: soft mallet-and-glass chimes, synthesised here with the Web Audio API (sine partials,
 // a short generated room reverb, a gentle low-pass). There are no audio files and nothing is
 // copied from anywhere. Notes use simple musical intervals so they sound pleasant together.
-// Sound starts only after the visitor's first click or key press (browsers require that), can
-// be switched off with the "Sound" button, and that choice is remembered in this browser.
+// Sound is off until the visitor switches it on with the speaker button (opt-in, 3 Dec 2026);
+// it plays only after a click or key press (browsers require that), and the choice is
+// remembered in this browser.
 // The radius controls and the resonance map make no sound (Diogo's choice, 29 Nov 2026).
-// Text effects are skipped when the visitor's system asks for reduced motion.
+// Changed values fade in briefly (a CSS class); nothing moves when the visitor's system asks
+// for reduced motion.
 
 const KEY = "elyvris-atlas-sound";
 let live = null;              // { ctx, v }: made on the first sound
 let enabled = readSetting();
 
 function readSetting() {
-  try { return localStorage.getItem(KEY) !== "off"; } catch { return true; }
+  try { return localStorage.getItem(KEY) === "on"; } catch { return false; }
 }
 
 export const soundOn = () => enabled;
@@ -136,34 +138,19 @@ export const sfx = {
   error: () => play("error"),
 };
 
-// "Decode" a text: random glyphs settle into the final text from left to right.
-const GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&*+=<>/|";
-export function decode(el, text, ms = 340) {
+// Show a new value: the text is set at once and fades in softly (class "is-fresh" in atlas.css).
+// The name is kept from the earlier glyph effect so that atlas.js needs no change in its calls.
+export function decode(el, text) {
   if (el._target === text) return;
   el._target = text;
-  cancelAnimationFrame(el._raf || 0);
-  if (reducedMotion()) { el.textContent = text; return; }
-  const start = performance.now();
-  const step = (now) => {
-    const p = Math.min(1, (now - start) / ms);
-    const n = Math.floor(p * text.length);
-    let s = text.slice(0, n);
-    for (let i = n; i < text.length; i++) s += text[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-    el.textContent = s;
-    if (p < 1) el._raf = requestAnimationFrame(step);
-  };
-  el._raf = requestAnimationFrame(step);
+  el.textContent = text;
+  if (reducedMotion()) return;
+  el.classList.remove("is-fresh");
+  void el.offsetWidth;            // restart the fade
+  el.classList.add("is-fresh");
 }
 
-// Type a line of text one character at a time (the status line).
-export function typeOut(el, text, perChar = 9) {
-  clearTimeout(el._typing);
-  if (reducedMotion()) { el.textContent = text; return; }
-  let i = 0;
-  const next = () => {
-    i = Math.min(text.length, i + 2);
-    el.textContent = text.slice(0, i);
-    if (i < text.length) el._typing = setTimeout(next, perChar * 2);
-  };
-  next();
+// Set the status line (formerly typed out character by character).
+export function typeOut(el, text) {
+  el.textContent = text;
 }

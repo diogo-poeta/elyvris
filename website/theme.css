@@ -1,0 +1,138 @@
+/* Elyvris theme: the shared base for every page.
+   One dark stage, one beam of amber light, violet for the layers it passes through.
+   Page stylesheets load after this one and use only these tokens. See docs/DESIGN.md. */
+:root {
+  /* Surfaces, darkest to lightest */
+  --void: #0A0D12;          /* page background */
+  --surface: #11161D;       /* panels, cards */
+  --surface-2: #171D26;     /* raised: inputs, hover */
+  --surface-3: #1F2731;     /* pressed, selected */
+  --glass: rgba(17, 22, 29, .78); /* translucent panel over a full-screen scene */
+  --line: rgba(236, 231, 220, .09);
+  --line-2: rgba(236, 231, 220, .16);
+
+  /* Text */
+  --text: #ECE7DC;          /* warm white, the old paper colour */
+  --text-2: #B4B8BF;
+  --muted: #858B95;
+
+  /* Light */
+  --beam: #EFB653;          /* amber: the path of light, the only call to action colour */
+  --beam-soft: rgba(239, 182, 83, .14);
+  --beam-ink: #1A1207;      /* text on amber */
+  --beam-hover: #F5C677;    /* amber under the pointer */
+  --violet: #A38CD9;        /* the layers of the mark */
+  --violet-soft: rgba(163, 140, 217, .14);
+  --violet-deep: #6A4D95;
+  --danger: #E7777B;
+  --ok: #7FCFA3;
+
+  /* Type */
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Shape and motion */
+  --radius: 14px;
+  --radius-sm: 8px;
+  --wrap: 1200px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --fast: .18s;
+  --slow: .6s;
+  --header-h: 64px;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--void);
+  color: var(--text);
+  font: 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -.01em; text-wrap: balance; color: var(--text); }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: rgba(239, 182, 83, .55); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--beam); text-decoration-color: var(--beam); }
+:focus-visible { outline: 2px solid var(--beam); outline-offset: 3px; border-radius: 3px; }
+::selection { background: var(--violet); color: var(--void); }
+
+.wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--beam); color: var(--beam-ink); padding: 8px 12px; border-radius: var(--radius-sm); }
+.skip:focus { left: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.eyebrow { margin: 0 0 12px; font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--beam); }
+
+/* Header: one line, sticky, glass over whatever is behind it.
+   <header class="top"><div class="wrap top-in"><a class="brand">…</a><nav>…</nav></div></header> */
+.top {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(10, 13, 18, .72);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--header-h); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font: 500 20px/1 var(--display); letter-spacing: .01em; text-decoration: none; }
+.brand:hover { color: var(--text); }
+.brand img { width: 26px; height: auto; }
+.top nav { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.top nav a { padding: 7px 12px; border-radius: 999px; color: var(--text-2); text-decoration: none; transition: color var(--fast), background var(--fast); }
+.top nav a:hover { color: var(--text); background: var(--surface-2); }
+.top nav a[aria-current="page"] { color: var(--text); background: var(--surface-3); box-shadow: inset 0 -2px 0 var(--beam); }
+.top.is-overlay { position: fixed; inset: 0 0 auto; background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 18px; border: 1px solid transparent; border-radius: 999px; background: var(--beam); color: var(--beam-ink); font: 600 14px/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: transform var(--fast) var(--ease), background var(--fast), border-color var(--fast), color var(--fast); }
+.btn:hover { color: var(--beam-ink); background: var(--beam-hover); transform: translateY(-1px); }
+.btn-quiet { background: transparent; color: var(--text); border-color: var(--line-2); }
+.btn-quiet:hover { color: var(--text); background: var(--surface-2); border-color: var(--text-2); }
+
+/* Footer: quiet, one row on desktop. */
+.foot { margin-top: 96px; padding: 40px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 20px 32px; padding-bottom: 24px; }
+.foot-name { margin: 0 0 4px; color: var(--text); font: 500 22px/1.2 var(--display); }
+.foot-role { margin: 0; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.foot-links a { color: var(--text-2); text-decoration: none; }
+.foot-links a:hover { color: var(--beam); }
+.foot-small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; }
+.foot-small > p { margin: 0; }
+.credits summary { cursor: pointer; list-style: none; }
+.credits summary::-webkit-details-marker { display: none; }
+.credits summary:hover { color: var(--text); }
+.credits p { max-width: 40em; margin: 10px 0 0; line-height: 1.55; color: var(--text-2); }
+.letters summary { letter-spacing: .12em; }
+.letters b { color: var(--beam); font-weight: 600; }
+
+/* Reveal on scroll: add .reveal to an element; theme.js adds .is-in when it enters the view. */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.reveal.is-in { opacity: 1; transform: none; }
+@media (scripting: none) { .reveal { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  :root { --header-h: 56px; }
+  .brand { font-size: 18px; }
+  .brand img { width: 22px; }
+  .top nav { gap: 0; font-size: 13px; }
+  .top nav a { padding: 6px 8px; }
+  .foot { margin-top: 64px; }
+}
+@media (max-width: 360px) {
+  .brand span, .brand-name { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #000; }
+  .top, .foot, .skip { display: none; }
+}
