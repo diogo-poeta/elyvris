@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elyvris</title>
   <meta name="description" content="Explore optics and photonics through practical design tools and published research. Atlas, now in development, aims to map and predict optical resonances from materials and geometry.">
-  <meta name="theme-color" content="#11161C">
+  <meta name="theme-color" content="#0A0D12">
   <meta property="og:title" content="Elyvris">
   <meta property="og:description" content="Optics and photonics design tools and published research by Diogo Poeta, with Atlas resonance mapping and prediction in development.">
   <meta property="og:type" content="website">
@@ -17,12 +17,15 @@
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
-  <link rel="stylesheet" href="home.css?v=5">
-  <link rel="stylesheet" href="intro-loader.css?v=3">
-  <script src="intro-loader.js?v=4"></script>
-  <script defer src="tour.js?v=2"></script>
+  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="home.css?v=6">
+  <link rel="stylesheet" href="intro-loader.css?v=4">
+  <script src="intro-loader.js?v=5"></script>
+  <script defer src="theme.js?v=1"></script>
+  <script defer src="home-scene.js?v=1"></script>
+  <script defer src="tour.js?v=3"></script>
 </head>
-<body>
+<body class="home">
   <div class="ey-loader" aria-hidden="true">
     <!-- Ray paths traced with Snell's law (indices exaggerated, 1.40 to 1.62, so the fan is visible):
          every colour bends towards the base, red the least (24°), violet the most (39°). -->
@@ -38,45 +41,108 @@
         <path d="M334.5 114.2 L590 225"/>
       </g>
     </svg>
-    <p class="ld-count"><span>Unfolding light</span><b></b></p>
   </div>
   <a class="skip" href="#main">Skip to content</a>
-
-  <header class="top wrap">
-    <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark.svg" width="34" height="36" alt="">Elyvris</a>
-    <nav aria-label="Main navigation">
-      <a href="studio.html">Studio</a>
-      <a href="research.html">Research</a>
-      <a href="atlas.html">Atlas</a>
-      <a href="play.html">Grid</a>
-    </nav>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
   </header>
 
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-text">
-        <h1 id="hero-title" class="visually-hidden">Elyvris</h1>
-        <p class="lede">Explore optics and photonics through practical design tools and published research. Atlas, now in development, aims to map and predict optical resonances from materials and geometry.</p>
-        <button class="tour-tile" type="button" aria-haspopup="dialog" aria-controls="tour">
-          <span class="tour-tile-art" aria-hidden="true">
-            <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" class="tile-ring"/><path class="tile-wave" d="M8 40 Q 16 22 24 40 T 40 40 T 56 40 T 72 40"/><path class="tile-play" d="M33 28 L54 40 L33 52 Z"/></svg>
-          </span>
-          <span class="tour-tile-text"><strong>What is Elyvris?</strong></span>
-        </button>
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero-scene" id="hero-scene" aria-hidden="true"></canvas>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">Computational photonics</p>
+          <h1 id="hero-title">Elyvris</h1>
+          <p class="hero-motto">Light, unfolded.</p>
+          <p class="lede">Explore optics and photonics through practical design tools and published research. Atlas, now in development, aims to map and predict optical resonances from materials and geometry.</p>
+          <div class="hero-actions">
+            <button class="btn tour-tile" type="button" aria-haspopup="dialog" aria-controls="tour">
+              <svg class="tour-tile-art" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M8 6.2 L14 10 L8 13.8 Z"/></svg>
+              <span class="tour-tile-text">What is Elyvris?</span>
+            </button>
+            <a class="btn btn-quiet" href="#explore">Explore</a>
+          </div>
+        </div>
       </div>
-      <figure class="hero-mark">
-        <img src="assets/brand/elyvris-mark.svg" width="320" height="340" alt="The Elyvris mark: three layers crossed by a continuous amber path of light">
-        <figcaption><strong>Elyvris</strong> comes from the Greek <em>lyō</em>, “to unfold, to set free” (the root of <em>analysis</em>), the Greek letter <em>ν</em> that physicists use for the frequency of light, and <em>Iris</em>, the rainbow.</figcaption>
-      </figure>
     </section>
 
-    <nav class="ways wrap" aria-label="Where to go">
-      <ul>
-        <li id="tools"><a href="studio.html"><span class="way-title">Studio</span></a></li>
-        <li id="research"><a href="research.html"><span class="way-title">Research</span></a></li>
+    <section class="doors wrap" id="explore" aria-labelledby="doors-title">
+      <div class="doors-head reveal">
+        <p class="eyebrow">Explore</p>
+        <h2 id="doors-title">Four ways in</h2>
+      </div>
+      <ul class="door-list">
+        <li id="tools" class="reveal">
+          <a class="door" href="studio.html">
+            <span class="door-top"><span class="door-num">01</span><span class="door-go" aria-hidden="true">→</span></span>
+            <svg class="door-art" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="da-faint" d="M16 74 L100 102 L184 74 L100 46 Z"/>
+              <path class="da-form" d="M36 70 L100 91 L120 84 L56 63 Z M36 70 V62 L56 55 L120 76 V84 M100 91 V83 L36 62 M100 83 L120 76"/>
+              <path class="da-layer" d="M120 56 V44 M156 56 V44 M120 56 A18 7 0 0 0 156 56"/>
+              <ellipse class="da-layer" cx="138" cy="44" rx="18" ry="7"/>
+              <path class="da-beam" d="M4 30 L138 50 L196 58"/>
+            </svg>
+            <span class="door-title">Studio</span>
+            <span class="door-text">Build 3D nanostructures in the browser and export gdsfactory and Meep code.</span>
+          </a>
+        </li>
+        <li class="reveal">
+          <a class="door" href="atlas.html">
+            <span class="door-top"><span class="door-num">02</span><span class="door-tag">In development</span><span class="door-go" aria-hidden="true">→</span></span>
+            <svg class="door-art" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="da-faint" d="M112 100 H192 M112 100 V14"/>
+              <path class="da-layer" d="M118 92 Q150 70 186 22 M126 96 Q160 74 190 46 M140 98 Q170 84 192 70"/>
+              <circle class="da-form" cx="54" cy="56" r="22"/>
+              <ellipse class="da-faint" cx="54" cy="56" rx="22" ry="7"/>
+              <path class="da-beam" d="M4 56 H32 M76 56 H104"/>
+            </svg>
+            <span class="door-title">Atlas</span>
+            <span class="door-text">A resonance map of spheres, computed with exact Mie theory.</span>
+          </a>
+        </li>
+        <li id="research" class="reveal">
+          <a class="door" href="research.html">
+            <span class="door-top"><span class="door-num">03</span><span class="door-go" aria-hidden="true">→</span></span>
+            <svg class="door-art" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="da-faint" d="M86 18 H146 V104 H86 Z"/>
+              <path class="da-form" d="M74 10 H134 V96 H74 Z"/>
+              <path class="da-layer" d="M84 26 H124 M84 36 H124 M84 46 H112 M84 62 H124 M84 72 H118"/>
+              <path class="da-beam" d="M4 84 L74 66 M134 50 L196 34"/>
+            </svg>
+            <span class="door-title">Research</span>
+            <span class="door-text">Four journal articles and two theses, to read in the page.</span>
+          </a>
+        </li>
+        <li class="reveal">
+          <a class="door" href="play.html">
+            <span class="door-top"><span class="door-num">04</span><span class="door-go" aria-hidden="true">→</span></span>
+            <svg class="door-art" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="da-faint" d="M10 104 H190 M30 86 H170 M46 72 H154 M58 61 H142 M67 53 H133 M100 44 V104 M100 44 L70 104 M100 44 L40 104 M100 44 L10 104 M100 44 L130 104 M100 44 L160 104 M100 44 L190 104"/>
+              <path class="da-layer" d="M100 44 V14"/>
+              <path class="da-beam" d="M4 20 L100 44 L196 20"/>
+            </svg>
+            <span class="door-title">Grid</span>
+            <span class="door-text">An immersive experiment.</span>
+          </a>
+        </li>
       </ul>
-    </nav>
+    </section>
 
+    <section class="name wrap reveal" aria-label="About the name">
+      <figure class="name-fig">
+        <img src="assets/brand/elyvris-mark-light.svg" width="320" height="340" alt="The Elyvris mark: three layers crossed by a continuous amber path of light">
+        <figcaption><span class="eyebrow">The name</span><strong>Elyvris</strong> comes from the Greek <em>lyō</em>, “to unfold, to set free” (the root of <em>analysis</em>), the Greek letter <em>ν</em> that physicists use for the frequency of light, and <em>Iris</em>, the rainbow.</figcaption>
+      </figure>
+    </section>
   </main>
 
   <footer class="foot" id="contact">
@@ -115,7 +181,7 @@
       <p class="tour-count"><span id="tour-index">1</span> of <span id="tour-total">6</span></p>
       <h2 id="tour-heading"></h2>
       <p id="tour-text"></p>
-      <p class="tour-actions" id="tour-actions" hidden><a class="button" href="studio.html">Open Studio</a><a class="button button-quiet" href="research.html">Read the research</a></p>
+      <p class="tour-actions" id="tour-actions" hidden><a class="btn" href="studio.html">Open Studio</a><a class="btn btn-quiet" href="research.html">Read the research</a></p>
     </div>
     <div class="tour-controls">
       <button type="button" id="tour-prev" aria-label="Previous scene">‹</button>

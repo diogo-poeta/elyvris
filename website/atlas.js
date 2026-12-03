@@ -6,8 +6,8 @@
 // Features: map zoom (drag a box), wavelength or photon-energy axis, curve choice, log scale,
 // a second sphere B to compare, CSV of the spectrum, PNG of each figure (with title and legend),
 // and a validation table: published reference spheres recalculated live (atlas-validation.js).
-// HUD effects: plots sweep in from left to right after a big change, linked cursors on the map
-// and the spectrum, decoding numbers, interface sounds (atlas-fx.js). No effect changes a value.
+// Effects: plots sweep in from left to right after a big change (a thin line of light), linked
+// cursors on the map and the spectrum, optional interface sounds (atlas-fx.js). No effect changes a value.
 
 import { sphere } from "./atlas-mie.js";
 import { sfx, decode, typeOut, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
@@ -21,12 +21,16 @@ const DATASET_NAMES = {
 const MEDIUM_NAMES = { air: "air", water: "water", silica: "silica glass" };
 // Multipole channels: ED a1, MD b1, EQ a2, MQ b2, EO a3, MO b3, all orders n >= 4 together.
 const PAL = ["#4aa3ff", "#ff8a3d", "#3ee07f", "#ffd447", "#ff6fd8", "#b18cff", "#9aa7ad"];
+// Plot colours. Data (keep: they carry meaning and appear in the legends and captions):
+// cyan, amber, red, white, grey, medium. Chrome (the shared Elyvris theme, theme.css):
+// text, dim, frame, grid, bg, cursor, select, beam, title.
 const C = {
-  text: "#f4e4e1", dim: "#c29a97", cyan: "#38f2ff", frame: "rgba(255,79,94,.55)", title: "#ff4f5e",
-  grid: "rgba(255,79,94,.08)", red: "#ff3d57", amber: "#ffb547", bg: "#0c0608",
-  white: "#f2fffd", grey: "#8d9aa0",
+  cyan: "#38f2ff", red: "#ff3d57", amber: "#ffb547", white: "#f2fffd", grey: "#8d9aa0", medium: "#c29a97",
+  text: "#ECE7DC", dim: "#B4B8BF", title: "#ECE7DC", frame: "rgba(236,231,220,.16)", grid: "rgba(236,231,220,.055)",
+  bg: "#11161D", cursor: "rgba(236,231,220,.6)", select: "#A38CD9", beam: "#EFB653",
 };
-const FONT = '12px "Cascadia Mono", Consolas, Menlo, monospace';
+const MONO = 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace';
+const FONT = `12px ${MONO}`;
 const TOTALS = [
   { key: "Q_sca", name: "Q_sca · total scattering", colour: C.white, width: 2.4, dash: [], swatch: "", on: true },
   { key: "Q_ext", name: "Q_ext · extinction", colour: "#7fd8cc", width: 1.6, dash: [6, 4], swatch: "dashed", on: true },
@@ -55,7 +59,7 @@ function particleName(id) {
 
 function setStatus(text, isError = false) {
   $("status").textContent = text;                 // read once by screen readers
-  typeOut($("status-typed"), `SYS > ${text}`);    // typed out on screen
+  typeOut($("status-typed"), text);                // shown on screen
   $("status-line").classList.toggle("error", isError);
   if (isError) sfx.error();
 }
@@ -169,7 +173,7 @@ function overlayContext(ov) {
   return ctx;
 }
 
-// The sweep: while state.reveal < 1 only the left part of a plot is drawn, with a bright edge.
+// The sweep: while state.reveal < 1 only the left part of a plot is drawn, with a thin amber edge.
 function clipData(ctx, box) {
   ctx.beginPath(); ctx.rect(box.l, box.t, box.w * state.reveal, box.h); ctx.clip();
 }
@@ -177,11 +181,10 @@ function drawScanEdge(ctx, box) {
   if (state.reveal >= 1) return;
   const x = box.l + box.w * state.reveal;
   const grad = ctx.createLinearGradient(x - 40, 0, x, 0);
-  grad.addColorStop(0, "rgba(56,242,255,0)"); grad.addColorStop(1, "rgba(56,242,255,.28)");
+  grad.addColorStop(0, "rgba(239,182,83,0)"); grad.addColorStop(1, "rgba(239,182,83,.12)");
   ctx.fillStyle = grad; ctx.fillRect(x - 40, box.t, 40, box.h);
-  ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.shadowColor = C.cyan; ctx.shadowBlur = 12;
+  ctx.strokeStyle = C.beam; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(x, box.t); ctx.lineTo(x, box.t + box.h); ctx.stroke();
-  ctx.shadowBlur = 0;
 }
 
 // Sweep all three plots in from left to right (after a new material, axis or zoom).
@@ -278,7 +281,7 @@ function drawMap() {
     }
   }
   // Dim the colours a little so the marks on top stay readable.
-  ctx.fillStyle = "rgba(12,6,8,.16)"; ctx.fillRect(box.l, box.t, box.w, box.h);
+  ctx.fillStyle = "rgba(17,22,29,.16)"; ctx.fillRect(box.l, box.t, box.w, box.h);
 
   const xt = niceTicks(g.xr[0], g.xr[1], Math.max(3, Math.floor(box.w / 95)));
   const yt = niceTicks(v.r0, v.r1, Math.max(3, Math.floor(box.h / 60)));
@@ -330,46 +333,37 @@ function drawMapOverlay() {
   if (state.drag && state.drag.zoom) {
     const { x0, y0, x1, y1 } = state.drag;
     const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0), h = Math.abs(y1 - y0);
-    ctx.fillStyle = "rgba(56,242,255,.12)"; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = C.cyan; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(x + .5, y + .5, w, h); ctx.setLineDash([]);
-    corners(ctx, x, y, w, h);
+    ctx.fillStyle = "rgba(163,140,217,.14)"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = C.select; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(x + .5, y + .5, w, h); ctx.setLineDash([]);
     return;
   }
   const hv = state.hover; if (!hv) return;
   const x = g.X(hv.wl);
   if (x < box.l || x > box.l + box.w) return;
   ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.w, box.h); ctx.clip();
-  ctx.strokeStyle = "rgba(150,248,255,.75)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = C.cursor; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, box.t); ctx.lineTo(Math.round(x) + .5, box.t + box.h); ctx.stroke();
   if (hv.src === "map") {
     const y = g.Y(hv.r);
     ctx.beginPath(); ctx.moveTo(box.l, Math.round(y) + .5); ctx.lineTo(box.l + box.w, Math.round(y) + .5); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.strokeStyle = C.cyan; ctx.lineWidth = 1.5; ctx.strokeRect(x - 6, y - 6, 12, 12);
+    ctx.strokeStyle = C.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.stroke();
     tagBox(ctx, `${fmtX(hv.wl)} · r ${Math.round(hv.r)} nm`, x, y, box);
   }
   ctx.restore();
 }
 
-// Small HUD brackets at the corners of a rectangle.
-function corners(ctx, x, y, w, h, s = 8) {
-  ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.beginPath();
-  for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
-    ctx.moveTo(cx + dx * s, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * s);
-  }
-  ctx.stroke();
-}
-
 // A label in a dark box next to a cursor point, kept inside the plot.
 function tagBox(ctx, text, x, y, box) {
-  ctx.font = '11.5px "Cascadia Mono", Consolas, monospace';
-  const w = ctx.measureText(text).width + 12, h = 20;
+  ctx.font = `11.5px ${MONO}`;
+  const w = ctx.measureText(text).width + 16, h = 22;
   let bx = x + 12, by = y - h - 10;
   if (bx + w > box.l + box.w) bx = x - 12 - w;
   if (by < box.t) by = y + 10;
-  ctx.fillStyle = "rgba(12,6,8,.92)"; ctx.fillRect(bx, by, w, h);
-  ctx.strokeStyle = C.cyan; ctx.lineWidth = 1; ctx.strokeRect(bx + .5, by + .5, w - 1, h - 1);
-  ctx.fillStyle = C.cyan; ctx.fillRect(bx, by, 3, h);
+  ctx.fillStyle = "rgba(23,29,38,.94)"; ctx.strokeStyle = C.frame; ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx + .5, by + .5, w - 1, h - 1, 6); else ctx.rect(bx + .5, by + .5, w - 1, h - 1);
+  ctx.fill(); ctx.stroke();
   ctx.fillStyle = C.text; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.fillText(text, bx + 8, by + h / 2 + 1);
 }
@@ -488,7 +482,7 @@ function drawNK() {
     ctx.stroke(); ctx.setLineDash([]);
   };
   for (const { d: s, main } of sets) {
-    line(s, s.n_medium, main ? C.dim : "rgba(255,61,87,.6)", 1.2, [2, 3]);
+    line(s, s.n_medium, main ? C.medium : "rgba(255,61,87,.6)", 1.2, [2, 3]);
     line(s, s.n, main ? C.cyan : C.red, main ? 2 : 1.4, []);
     line(s, s.k, main ? C.amber : C.red, main ? 2 : 1.4, main ? [] : [5, 3]);
   }
@@ -557,7 +551,6 @@ function drawSpectrum() {
   const order = [...series.filter((x) => x.c.key.startsWith("ch")), ...series.filter((x) => !x.c.key.startsWith("ch")), ...bSeries];
   for (const { c, d: dd, s: ss } of order) {
     ctx.strokeStyle = c.colour; ctx.lineWidth = c.width; ctx.setLineDash(c.dash);
-    if (c.key === "Q_sca" && dd === d) { ctx.shadowColor = "rgba(242,255,253,.6)"; ctx.shadowBlur = 6; }
     ctx.beginPath();
     let first = true;
     dd.wl.forEach((wl, i) => {
@@ -565,12 +558,12 @@ function drawSpectrum() {
       const x = X(wl), y = Y(curveValue(ss, c.key, i));
       if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
     });
-    ctx.stroke(); ctx.shadowBlur = 0; ctx.setLineDash([]);
+    ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.restore();
   drawScanEdge(ctx, box);
   // Tags above the plot, in up to three rows; a tag with no free place is left out (the list has them all).
-  ctx.font = '11px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.font = `11px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
   const tagColour = { res: C.white, np: C.grey, ana: C.cyan, ker: C.amber };
   const rowEnd = [-1e9, -1e9, -1e9];
   const edge = box.l + box.w * state.reveal;
@@ -595,7 +588,7 @@ function drawSpecOverlay() {
   if (!hv) return;
   const x = g.X(hv.wl);
   if (x < box.l || x > box.l + box.w) return;
-  ctx.strokeStyle = "rgba(150,248,255,.8)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = C.cursor; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, box.t); ctx.lineTo(Math.round(x) + .5, box.t + box.h); ctx.stroke();
   ctx.setLineDash([]);
   for (const { c, d, s } of g.series) {
@@ -654,7 +647,7 @@ function updateStats() {
   decode($("st-q"), s.Q_sca[im].toFixed(2));
   decode($("st-dom"), d.channels[ic]);
   decode($("st-labels"), String(labelsAtRadius(d, state.radius).length));
-  decode($("readout-tag"), `r = ${state.radius} nm`, 200);
+  decode($("readout-tag"), `r = ${state.radius} nm`);
 }
 
 function buildLegends() {
@@ -757,7 +750,7 @@ function downloadPNG(canvas, title, items, name, sound = true) {
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.width / dpr, h = canvas.height / dpr;
   const tmp = document.createElement("canvas").getContext("2d");
-  tmp.font = '12px "Cascadia Mono", Consolas, monospace';
+  tmp.font = FONT;
   // lay out legend items in rows
   const rowsOut = []; let row = [], x = 12;
   for (const it of items) {
@@ -772,10 +765,10 @@ function downloadPNG(canvas, title, items, name, sound = true) {
   const ctx = out.getContext("2d");
   ctx.scale(dpr, dpr);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h + top + bottom);
-  ctx.fillStyle = C.title; ctx.font = 'bold 13px "Cascadia Mono", Consolas, monospace'; ctx.textBaseline = "middle";
+  ctx.fillStyle = C.title; ctx.font = `600 13px ${MONO}`; ctx.textBaseline = "middle";
   ctx.fillText(title, 12, top / 2);
   ctx.drawImage(canvas, 0, top, w, h);
-  ctx.font = '12px "Cascadia Mono", Consolas, monospace';
+  ctx.font = FONT;
   rowsOut.forEach((r, ri) => {
     const y = top + h + 14 + ri * 20 + 6;
     for (const it of r) {
@@ -785,7 +778,7 @@ function downloadPNG(canvas, title, items, name, sound = true) {
       ctx.fillStyle = C.text; ctx.fillText(it.text, it.x + 34, y);
     }
   });
-  ctx.fillStyle = C.dim; ctx.font = '11px "Cascadia Mono", Consolas, monospace';
+  ctx.fillStyle = C.dim; ctx.font = `11px ${MONO}`;
   // Credit line (data licence CC BY 4.0, decision D-020); a shorter one when the figure is narrow.
   const credit = ["Elyvris Resonance Atlas · D. Poeta · CC BY 4.0 · exact Mie theory · simulation, not measurement",
     "Elyvris Resonance Atlas · D. Poeta · CC BY 4.0 · simulation", "Elyvris Resonance Atlas · D. Poeta · CC BY 4.0"]
@@ -810,14 +803,14 @@ function mapPNG() {
   if ($("show-ana").checked) items.push({ text: "electric anapole", mark: "ana" });
   if ($("show-ker").checked) items.push({ text: "first Kerker point", mark: "ker" });
   items.push({ text: `chosen radius ${state.radius} nm`, mark: "sel" });
-  downloadPNG($("map"), `RESONANCE MAP · ${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · labels v${d.label_version}`, items, `elyvris-atlas-map_${d.block}.png`, false);
+  downloadPNG($("map"), `Resonance map · ${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · labels v${d.label_version}`, items, `elyvris-atlas-map_${d.block}.png`, false);
 }
 
 function specPNG() {
   const d = state.A;
   const items = visibleCurves().map((c) => ({ text: c.name, colour: c.colour, dash: c.dash }));
   if (state.B) items.push({ text: `B ${particleName(state.B.particle)} in ${MEDIUM_NAMES[state.B.medium]}: Q_sca`, colour: C.red }, { text: "B: Q_ext", colour: C.red, dash: [6, 4] });
-  downloadPNG($("spectrum"), `SPECTRUM · ${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · r = ${state.radius} nm`, items, `elyvris-atlas-spectrum_${slug()}.png`);
+  downloadPNG($("spectrum"), `Spectrum · ${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · r = ${state.radius} nm`, items, `elyvris-atlas-spectrum_${slug()}.png`);
 }
 
 // ---------------------------------------------------------------- wiring
@@ -955,11 +948,11 @@ function buildTier2Rows(t2) {
   }
 }
 
-// One summary line: the visible text decodes itself, screen readers get the sentence once.
+// One summary line: the visible text for the eye, screen readers get the sentence once.
 function summary(prefix, text, fail) {
   $(`${prefix}-status`).textContent = text;
   $(`${prefix}-line`).classList.toggle("fail", fail);
-  decode($(`${prefix}-typed`), `DIAG > ${text}`, 500);
+  decode($(`${prefix}-typed`), text);
 }
 
 let validBusy = false;
@@ -1006,12 +999,12 @@ async function runValidation(withSound = false) {
   if (reducedMotion()) { trs.forEach((tr) => tr.classList.remove("wait")); finish(); return; }
   for (const [p, n] of [["valid", `${rows.length} reference spheres`], ["valid2", "6 published features"]]) {
     $(`${p}-typed`)._target = null;
-    $(`${p}-typed`).textContent = `DIAG > recalculating ${n}…`;
+    $(`${p}-typed`).textContent = `Recalculating ${n}…`;
   }
   trs.forEach((tr, i) => setTimeout(() => {
     tr.classList.remove("wait");
     tr.classList.add("flash");
-    for (const s of tr.querySelectorAll(".v-page")) decode(s, s.dataset.final, 260);
+    for (const s of tr.querySelectorAll(".v-page")) decode(s, s.dataset.final);
     if (i === trs.length - 1) setTimeout(finish, 300);
   }, 70 * i));
   if (!trs.length) finish();

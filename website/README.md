@@ -29,8 +29,10 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 
 | Page | Main files |
 | --- | --- |
-| [Home](index.html) | `project-home.css`, `tour.js`, `intro-loader.js` |
+| All pages | `theme.css`, `theme.js` (shared design system, see `docs/DESIGN.md`) |
+| [Home](index.html) | `home.css`, `home-scene.js`, `tour.js`, `intro-loader.js` |
 | [Research](research.html) | `research-reader.js`, `papers.css`, `documents/` |
+| [Atlas](atlas.html) | `atlas.js`, `atlas.css`, `atlas-mie.js`, `atlas-validation.js`, `atlas-data/` |
 | [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `materials-data.json` |
 | [Grid](play.html) | `grid.js`, `grid-api.js`, `grid-lab.js`, `grid-coating-lab.js` |
 

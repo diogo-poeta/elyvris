@@ -188,7 +188,7 @@
 
   var FOV = 32 * Math.PI / 180;
   var FIT_MARGIN = 1.25;
-  var GRID = hex('#373c50'), GRID_AXIS = hex('#565d77');
+  var GRID = hex('#2a313c'), GRID_AXIS = hex('#4a5260');   // quiet lines on the theme's dark stage
   var PAPER = [1, 1, 1];          // background of an exported figure
   var MAX_FIGURE = 4096;          // largest figure side in pixels
   var AXIS_COLORS = [hex('#E0786C'), hex('#7FC08A'), hex('#7AA7E8')];

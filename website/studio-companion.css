@@ -56,7 +56,7 @@
 .sc-meow-mouth { opacity: 0; }
 .sc-art .sc-open { fill: #3A2A22; stroke-width: 1; }
 .sc-art .sc-tongue { fill: var(--sc-pink); stroke: none; }
-.sc-meow { font: italic 600 13px Georgia, 'Times New Roman', serif; fill: #f5f0ff; opacity: 0; transform-box: fill-box; transform-origin: 0% 100%; }
+.sc-meow { font: italic 600 13px Georgia, 'Times New Roman', serif; fill: var(--text); opacity: 0; transform-box: fill-box; transform-origin: 0% 100%; }
 .sc-companion.is-meowing .sc-mouth, .sc-companion.is-meowing .sc-closed { opacity: 0; }
 .sc-companion.is-meowing .sc-meow-mouth, .sc-companion.is-meowing .sc-meow,
 .sc-companion.is-meowing .sc-art .sc-squeeze { opacity: 1; }
