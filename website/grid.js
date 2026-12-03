@@ -4,6 +4,8 @@
   const C = window.GRID_CONFIG, API = window.GridAPI;
   const founderDoor = new URLSearchParams(location.search).has('founder');
   const isFounder = () => API.invites.isAdmin();
+  // Who may come inside: the founder, or every member once the Grid is opened to them (grid-config.js).
+  const mayEnter = async () => !!(C && C.openToMembers) || isFounder();
   const still = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const connected = C && !/YOUR-/.test(C.url + C.key);
@@ -53,14 +55,14 @@
     wall.setMode('idle');
     const who = await resumed;
     if (who) {
-      if (await isFounder()) {
-        await typeLine('SESSION TOKEN ....... VALID · FOUNDER', 'ok');
+      if (await mayEnter()) {
+        await typeLine('SESSION TOKEN ....... VALID', 'ok');
         await wait(still ? 200 : 700);
         return enter(false);
       }
       await API.signOut();                // a saved session that is not the founder's
     }
-    if (!founderDoor) return notReleased();
+    if (!founderDoor && !(C && C.openToMembers)) return notReleased();
     gate.hidden = false;
     if (!connected) say('GRID NOT CONNECTED YET', 'bad');
     user.focus({ preventScroll: true });
@@ -77,8 +79,8 @@
     try {
       await API.signIn(name, pass);
       key.value = '';
-      if (!(await isFounder())) {
-        // Right key, but not the founder's account: the Grid is not open to it yet.
+      if (!(await mayEnter())) {
+        // Right key, but the Grid is not open to this account yet.
         await API.signOut();
         throw Object.assign(new Error('not the founder'), { status: 403 });
       }
@@ -171,6 +173,7 @@
   }
   async function lock(reason) {
     clearTimeout(idleTimer);
+    window.GridWorld?.close();
     window.GridLab?.close();
     await API.signOut();
     // Reloading wipes everything that was shown; the intro then plays again.
@@ -189,7 +192,35 @@
     API.invites.isAdmin().then(ok => { $('inviteBtn').hidden = !ok; });
     ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, armIdle, { passive: true }));
     armIdle();
+    startWorld();
   }
+
+  // ---------- The world ----------
+  // Inside, you arrive in the Grid world. The panels (your sector and the lab as lists) stay one click away,
+  // and are all there is on devices without WebGL.
+  let inWorld = false;
+  function setView(toWorld) {
+    inWorld = toWorld;
+    document.body.classList.toggle('in-world', toWorld);
+    $('viewToggle').textContent = toWorld ? 'Panels' : 'World';
+    if (toWorld) { wall.pause?.(true); window.GridWorld.show(); }
+    else { window.GridWorld?.hide(); wall.pause?.(false); }
+  }
+  function startWorld() {
+    const go = () => {
+      if (!window.GridWorld || !window.GridWorld.supported()) return;
+      try {
+        window.GridWorld.open($('gridWorld'), {
+          onOpenEntry: x => { setView(false); GridSpace.openEntry(x); },
+          onOpenLab: () => { setView(false); $('gridCoatingTitle')?.scrollIntoView({ block: 'start' }); }
+        });
+      } catch (err) { console.error(err); window.GridWorld.close(); return; }
+      $('viewToggle').hidden = false;
+      setView(true);
+    };
+    if (window.GridWorld) go(); else document.addEventListener('gridworld-ready', go, { once: true });
+  }
+  $('viewToggle').addEventListener('click', () => setView(!inWorld));
   $('lockGrid').addEventListener('click', () => lock('user'));
   $('changeKey').addEventListener('click', () => GridSpace.changePassword());
   $('inviteBtn').addEventListener('click', () => GridSpace.invites());

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://soyrjjixmdwwtffqpccn.supabase.co http://127.0.0.1:8774 http://localhost:8774; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://soyrjjixmdwwtffqpccn.supabase.co wss://soyrjjixmdwwtffqpccn.supabase.co http://127.0.0.1:8774 http://localhost:8774 ws://127.0.0.1:8774 ws://localhost:8774; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
@@ -15,16 +15,18 @@
   <link rel="stylesheet" href="grid.css?v=6">
   <link rel="stylesheet" href="grid-lab.css?v=2">
   <link rel="stylesheet" href="grid-coating-lab.css?v=3">
+  <link rel="stylesheet" href="grid-world.css?v=1">
   <script defer src="theme.js"></script>
-  <script defer src="grid-config.js?v=1"></script>
-  <script defer src="grid-api.js?v=6"></script>
-  <script defer src="grid-wall.js?v=2"></script>
+  <script defer src="grid-config.js?v=2"></script>
+  <script defer src="grid-api.js?v=7"></script>
+  <script defer src="grid-wall.js?v=3"></script>
   <script defer src="grid-optics.js?v=1"></script>
   <script defer src="grid-coating.js?v=1"></script>
   <script defer src="grid-coating-lab.js?v=1"></script>
   <script defer src="grid-lab.js?v=1"></script>
-  <script defer src="grid-space.js?v=4"></script>
-  <script defer src="grid.js?v=7"></script>
+  <script defer src="grid-space.js?v=6"></script>
+  <script defer src="grid.js?v=8"></script>
+  <script type="module" src="grid-world.js?v=1"></script>
 </head>
 <body class="locked">
   <a class="skip" href="#main">Skip to content</a>
@@ -79,9 +81,11 @@
   </section>
 
   <div id="spaceShell" hidden>
+    <div id="gridWorld" hidden></div>
     <div class="grid-top" role="region" aria-label="Your session">
       <span class="grid-actions">
         <span class="who" id="who"></span>
+        <button id="viewToggle" type="button" hidden>Panels</button>
         <button id="inviteBtn" type="button" hidden>Invite</button>
         <button id="changeKey" type="button">Change key</button>
         <button id="lockGrid" type="button">Lock</button>

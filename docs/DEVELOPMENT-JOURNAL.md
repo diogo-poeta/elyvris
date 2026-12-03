@@ -1,5 +1,24 @@
 # Development journal
 
+## 2026-12-03 — The Grid world
+
+### Request and decisions
+
+- Goal: the Grid as a place people can be in, in the spirit of a lit digital world, original to Elyvris (no borrowed vehicles, characters or names). Members only; avatars are figures of light in the member's own hue with the name above; first version has the world, your body, other people live, talking, and your work as places. VR later.
+- The world (`website/grid-world.js`, three.js 0.187.0 vendored because the page allows only its own scripts): a plaza with a beacon, four districts for reports, simulations, data and notes, one monolith per entry, and the Coating lab with its three agents. E opens an entry or the lab in the panels; a World / Panels button switches views.
+- Live presence (`website/grid-presence.js`): one private Supabase Realtime channel joined with the member's login token; presence for who is here, broadcast for movement and speech; nothing stored. Needs the `realtime.messages` policies in `docs/grid-world.md`, which are not applied yet.
+- Entry stays founder only (`openToMembers: false` in `grid-config.js`) until the owner switches it.
+
+### Scope and assistance
+
+Written by Claude Code in this session. The Grid's entries, files, invites and Coating lab code are unchanged apart from `openEntry` in `grid-space.js` and the pause hook in `grid-wall.js`.
+
+### Validation
+
+- Site structure and links, private-data scan, Grid optics 13 of 13, Studio browser suites (code 11, py 578, gds 11, ui 106): passed.
+- Headless Chromium against a local stand-in for Supabase with three walking members: arrival, walking, running, looking, talking, opening a monolith, the lab, World / Panels, Lock, and two browsers seeing and hearing each other. Phone 390 × 844 with touch: joystick, Talk, chat. No page errors.
+- Not tested: Safari, Firefox, a real phone GPU, the real Supabase Realtime service.
+
 ## 2026-12-03 — One design for the whole site
 
 ### Request and decisions

@@ -316,5 +316,14 @@
     note.focus();
   }
 
-  window.GridSpace = Object.freeze({ open, changePassword, invites });
+  // Open one entry from outside the list (the Grid world's monoliths).
+  async function openEntry(x) {
+    if (!root || !x) return;
+    if (!entries.some(e => e.id === x.id)) { try { entries = await API.items.list() || []; } catch (_) {} }
+    detail(entries.find(e => e.id === x.id) || x);
+    // Coming from the world, the entry lives further down the page: bring it into view below the header.
+    requestAnimationFrame(() => scrollTo(0, root.getBoundingClientRect().top + scrollY - 96));
+  }
+
+  window.GridSpace = Object.freeze({ open, openEntry, changePassword, invites });
 })();
