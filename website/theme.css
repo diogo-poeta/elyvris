@@ -7,6 +7,7 @@
   --surface: #11161D;       /* panels, cards */
   --surface-2: #171D26;     /* raised: inputs, hover */
   --surface-3: #1F2731;     /* pressed, selected */
+  --glass: rgba(17, 22, 29, .78); /* translucent panel over a full-screen scene */
   --line: rgba(236, 231, 220, .09);
   --line-2: rgba(236, 231, 220, .16);
 

@@ -1,5 +1,23 @@
 # Development journal
 
+## 2026-12-03 — One design for the whole site
+
+### Request and decisions
+
+- Goal: immersive, clean, simple, for every page. One shared design system (`website/theme.css`, `website/theme.js`, rules in `docs/DESIGN.md`): a dark stage, amber for light and the single primary action, violet for layers, a serif for titles, sans for reading, mono for numbers.
+- Same sticky header and footer on every page; Grid uses the overlay variant over its full-screen scene.
+- Home: a live hero (a beam through three layers that unfolds into a spectrum, static under reduced motion) and four doors. Research: a timeline and a full-screen reader. Atlas: the cyberpunk styling replaced by a calm instrument; data colours unchanged; sound now opt-in. Studio and Notes: one dark workspace; `styles.css` and `brand.css` removed. Grid: scene recoloured to amber and violet, panels as glass.
+
+### Scope and assistance
+
+Claude Code agents restyled one page each in parallel; the parent agent wrote the shared theme, integrated and verified. No physics, solver or data code changed; colour constants in plotting and 3D code only.
+
+### Validation
+
+- Site structure and local links: passed (6 pages, 116 links). Private-data scan: passed. Grid optics: 13 of 13.
+- Studio browser suites: code 11, py 578, gds 11, ui 106, all passed. Studio notes check: 10 of 10. Atlas checks run in the browser: Mie 120 cases, validation, sound, all passed.
+- Every page screenshotted at 1440, 390 and 320 wide: no page errors, no horizontal overflow.
+
 ## 2026-11-26 — Studio notes and Atlas navigation
 
 ### Request and decisions
