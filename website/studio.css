@@ -44,7 +44,7 @@
 }
 .head-tools button:hover { background: var(--surface-2); border-color: var(--text-2); }
 .head-tools #project-save { color: var(--beam-ink); background: var(--beam); border-color: var(--beam); font-weight: 600; }
-.head-tools #project-save:hover { background: #F5C677; border-color: #F5C677; }
+.head-tools #project-save:hover { background: var(--beam-hover); border-color: var(--beam-hover); }
 .example-picker { position: relative; display: flex; align-items: center; }
 .example-picker > svg { position: absolute; left: 14px; z-index: 1; pointer-events: none; color: var(--violet); }
 .head-tools .example-picker select {

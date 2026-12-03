@@ -29,7 +29,7 @@
 .n-btn[aria-pressed="true"] { background: var(--violet-soft); border-color: rgba(163, 140, 217, .45); color: var(--text); }
 .n-btn:disabled { opacity: .4; cursor: default; background: transparent; border-color: var(--line); }
 .n-primary { background: var(--beam); border-color: var(--beam); color: var(--beam-ink); font-weight: 600; }
-.n-primary:hover { background: #F5C677; border-color: #F5C677; color: var(--beam-ink); }
+.n-primary:hover { background: var(--beam-hover); border-color: var(--beam-hover); color: var(--beam-ink); }
 .n-danger:hover { border-color: var(--danger); color: var(--danger); background: transparent; }
 .n-small { min-height: 28px; padding: 0 10px; font-size: 12px; }
 

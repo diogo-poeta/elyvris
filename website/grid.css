@@ -72,7 +72,7 @@ body.unlocked .top.is-overlay {
 .line.ok { color: var(--violet); text-shadow: 0 0 8px color-mix(in srgb, var(--violet) 35%, transparent); }
 .line.warn { color: var(--beam); text-shadow: 0 0 10px var(--glow-beam); }
 
-.gate-form { position: relative; z-index: 1; margin-top: clamp(14px, 3.5vh, 28px); display: grid; gap: 6px; }
+.gate-form { position: relative; z-index: 1; margin-top: clamp(14px, 3.5vh, 28px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .gate-form[hidden] { display: none; }
 #invite { margin-top: 0; }
 .gate-form label { margin-top: 8px; color: var(--violet); font-size: 11px; letter-spacing: .22em; text-shadow: none; }
