@@ -1,7 +1,7 @@
-const CACHE = 'elyvris-studio-v3';
+const CACHE = 'elyvris-studio-v4';
 const PAGE = 'studio.html';
 // Files the page loads later, which are not written in studio.html itself.
-const EXTRA = ['materials-data.json', 'favicon.svg', 'studio.webmanifest', 'assets/brand/elyvris-mark.svg', 'assets/app/icon-192.png', 'assets/app/icon-512.png', 'notes.html', 'home.css', 'notes.css', 'notes.js'];
+const EXTRA = ['materials-data.json', 'favicon.svg', 'studio.webmanifest', 'assets/brand/elyvris-mark.svg', 'assets/app/icon-192.png', 'assets/app/icon-512.png', 'notes.html', 'theme.css', 'theme.js', 'notes.css', 'notes.js'];
 const KEPT = /\.(?:html|js|css|json|svg|png|webmanifest)$/;
 
 /* The address of a file without its "?v=7" part: one copy per file, whatever its version. */

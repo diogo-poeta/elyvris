@@ -15,8 +15,9 @@
     return nm >= 1000 ? Number((nm / 1000).toPrecision(3)) + ' µm' : Number(nm.toPrecision(3)) + ' nm';
   }
 
-  /* The page's stage background (studio-viewport.css): radial-gradient(ellipse at 54% 44%, ...), farthest-corner. */
-  var STAGE = [[0, '#2c3043'], [0.51, '#1b2030'], [1, '#121623']], STAGE_EDGE = '#121623';
+  /* The page's stage background (studio-viewport.css): radial-gradient(ellipse at 54% 44%, ...), farthest-corner,
+     from the theme's --surface-2, --surface and --void. */
+  var STAGE = [[0, '#171D26'], [0.51, '#11161D'], [1, '#0A0D12']], STAGE_EDGE = '#0A0D12';
   function paintStage(ctx, W, H) {
     var cx = 0.54 * W, cy = 0.44 * H, sx = Math.max(cx, W - cx), sy = Math.max(cy, H - cy);
     var rx = Math.SQRT2 * sx, ry = Math.SQRT2 * sy;            // the farthest corner is at (sx, sy) from the centre
@@ -30,7 +31,7 @@
 
   var THEMES = {
     paper: { ink: INK, box: 'rgba(255,255,255,0.92)', boxLine: '#6b6b6b', fill: '#ffffff' },
-    screen: { ink: '#e8eaf2', box: 'rgba(18,22,35,0.86)', boxLine: '#8a8fa6', fill: STAGE_EDGE },
+    screen: { ink: '#ECE7DC', box: 'rgba(17,22,29,0.88)', boxLine: '#858B95', fill: STAGE_EDGE },
     none: { ink: INK, box: 'rgba(255,255,255,0.92)', boxLine: '#6b6b6b', fill: null }
   };
 
