@@ -111,7 +111,8 @@ a:hover { color: var(--beam); text-decoration-color: var(--beam); }
 
 /* Reveal on scroll: add .reveal to an element; theme.js adds .is-in when it enters the view. */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
-.reveal.is-in, .no-js .reveal { opacity: 1; transform: none; }
+.reveal.is-in { opacity: 1; transform: none; }
+@media (scripting: none) { .reveal { opacity: 1; transform: none; } }
 
 @media (max-width: 640px) {
   :root { --header-h: 56px; }
