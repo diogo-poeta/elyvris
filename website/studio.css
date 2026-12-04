@@ -249,3 +249,11 @@
   .studio-page { background: #fff; color: #000; }
   .stage-top, .stage-bottom, .add-row, .say-form, .panel-tools, .head-tools { display: none; }
 }
+
+/* Five main links plus the Studio tools do not fit on the smallest phones: the link row scrolls within itself. */
+@media (max-width: 420px) {
+  .studio-mast .top-in { gap: 6px; }
+  .studio-mast nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .studio-mast nav::-webkit-scrollbar { display: none; }
+  .studio-mast nav a { flex: none; }
+}
