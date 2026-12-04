@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -217,6 +217,34 @@
     return { band, means, p10: pct(means, 0.1), p50: pct(means, 0.5), p90: pct(means, 0.9), spread, samples };
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, constant, AIR, at, solve, spectrum, grid, cost, meanR, refine, design, tolerance, rng,
+  // How often a simulated run meets a spec on the mean reflectance in the band.
+  // Anti-reflection: mean R at most spec. Mirror: mean R at least spec.
+  function passRate(means, spec, kind) {
+    return means.filter(m => kind === 'hr' ? m >= spec : m <= spec).length / means.length;
+  }
+
+  // The largest thickness error (1 sigma, relative) at which a share `yieldTarget` of runs still meets the spec.
+  // Bisection on the spread with the same random draws each time, so the answer is reproducible.
+  // Returns 0 when even the design itself fails the spec, and `hi` when the spec holds even at `hi`.
+  function maxSpread(stack, goal, spec, { yieldTarget = 0.9, samples = 200, seed = 7, step = 2, lo = 0.0005, hi = 0.2, iterations = 9 } = {}) {
+    const ok = spread => passRate(tolerance(stack, goal, { spread, samples, seed, step }).means, spec, goal.kind) >= yieldTarget;
+    if (!ok(0)) return 0;
+    if (ok(hi)) return hi;
+    if (!ok(lo)) return lo / 2;
+    for (let i = 0; i < iterations; i++) { const mid = Math.sqrt(lo * hi); if (ok(mid)) lo = mid; else hi = mid; }
+    return lo;
+  }
+
+  // What a thickness error in one layer alone does: mean R with that layer `delta` too thin and too thick.
+  function layerImpact(stack, goal, { delta = 0.02, step = 2 } = {}) {
+    const g = { ...goal, step };
+    const mean = s => { const sp = spectrum(s, g); return sp.reduce((a, p) => a + p.R, 0) / sp.length; };
+    return stack.layers.map((_, i) => {
+      const shift = f => ({ ...stack, layers: stack.layers.map((l, j) => j === i ? { ...l, thickness: l.thickness * f } : l) });
+      return { thinner: mean(shift(1 - delta)), thicker: mean(shift(1 + delta)) };
+    });
+  }
+
+  return Object.freeze({ VERSION, library, makeMaterial, constant, AIR, at, solve, spectrum, grid, cost, meanR, refine, design, tolerance, passRate, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

@@ -1,5 +1,28 @@
 # Development journal
 
+## 2026-12-04: Coating tolerance report
+
+### Request and decisions
+
+- Next step of the 90-day plan after the Coating designer went live: the tolerance report, the deliverable a coating company would pay for and the sample to show in first conversations.
+- `coating-report.html` opens from the designer's "Tolerance report" link with the design in the link, and prints as an A4 sheet (or PDF from the browser's print dialog).
+- Contents: summary (design mean R, specification, share of simulated runs meeting it, the largest thickness error at which 90 % of runs still pass), the spectrum with the spread from thickness errors, the layer table with the effect of an error in each layer alone and the most sensitive layers, an error budget at 0.5, 1, 2, 3 and 5 % errors, conditions, method and limits, material references, a link that reproduces the report, and an offer of a report on the reader's own process.
+- Default specification: twice the design's own loss, rounded to a usual value; editable, as are the error and the number of runs.
+- Engine 1.1.0 adds `passRate`, `maxSpread` (bisection on the error with fixed random draws, so the answer is reproducible) and `layerImpact`. The chart moved to `coating-chart.js`, shared by the designer and the report.
+
+### Scope and assistance
+
+Written by Claude Code at the owner's request. Existing optics unchanged.
+
+### Validation
+
+- `check-coating-engine.cjs`: 11 tests, all passing; new: pass rates, a design that misses its own spec gives 0, a tight spec allows less error than a loose one, at the returned error at least 90 % of runs pass and at 1.2 times it fewer do; single-layer errors of zero reproduce the design and errors in either direction do not improve an optimised design.
+- Site structure and links (8 pages), private-data scan, Grid optics: passed. Designer and report in Chromium at 1440 and 390 px: no page errors, no horizontal overflow; report printed to A4 PDF and checked; anti-reflection and mirror designs, and a link with no design.
+
+### Limitations
+
+Thickness errors are independent between layers; correlated drifts and index changes are not modelled. Chromium only.
+
 ## 2026-12-03: Coating designer
 
 ### Request and decisions
