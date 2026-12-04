@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="theme.css?v=2">
   <link rel="stylesheet" href="coating.css?v=2">
   <script defer src="theme.js"></script>
-  <script defer src="coating-engine.js?v=1"></script>
-  <script defer src="coating.js?v=2"></script>
+  <script defer src="coating-engine.js?v=2"></script>
+  <script defer src="coating-chart.js?v=1"></script>
+  <script defer src="coating.js?v=3"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -123,8 +124,9 @@
 
         <section class="panel c-export" aria-labelledby="t-export">
           <header class="panel-bar"><h2 id="t-export">Keep this design</h2></header>
-          <p class="hint">The design record holds everything needed to reproduce the result: inputs, layers, materials with their sources, results and the engine version.</p>
+          <p class="hint">The tolerance report is a printable summary for a coating run: yield against your spec, the thickness error the design can take, and its most critical layers. The design record holds everything needed to reproduce the result.</p>
           <div class="actions wrap-actions">
+            <a class="btn btn-quiet" id="report" href="coating-report.html">Tolerance report</a>
             <button type="button" id="save-json">Design record (JSON)</button>
             <button type="button" id="save-csv">Spectrum (CSV)</button>
             <button type="button" id="copy">Copy layer list</button>

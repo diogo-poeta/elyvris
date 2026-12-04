@@ -16,7 +16,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=1');
+      worker = new Worker('coating-worker.js?v=2');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, id }); });
@@ -96,36 +96,15 @@
   // ---------- chart ----------
   let plot = null;
   function draw() {
-    const cv = $('chart'), dpr = window.devicePixelRatio || 1;
-    const w = cv.clientWidth || 720, h = Math.round(w * (w < 520 ? 0.72 : 0.52));
-    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     const v = view(), step = Math.max(0.5, (v.to - v.from) / 400);
     const goal = goalOf(), stack = stackOf(), bare = { layers: [], substrate: stack.substrate };
     const pts = E.spectrum(stack, { from: v.from, to: v.to, step, angle: goal.angle, pol: goal.pol });
     const bp = E.spectrum(bare, { from: v.from, to: v.to, step, angle: goal.angle, pol: goal.pol });
-    const hr = state.goal === 'hr';
-    let ymax = hr ? 1 : Math.max(...bp.map(p => p.R), ...pts.filter(p => p.nm >= state.from && p.nm <= state.to).map(p => p.R), tol ? Math.max(...tol.band.map(p => p.p90)) : 0) * 1.15;
-    if (!hr) { const steps = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1]; ymax = steps.find(s => s >= ymax) || 1; }
-    const m = { l: 52, r: 14, t: 14, b: 40 }, W = w - m.l - m.r, H = h - m.t - m.b;
-    const X = nm => m.l + (nm - v.from) / (v.to - v.from) * W, Y = r => m.t + H - Math.min(1.05, r / ymax) * H;
-    plot = { v, X, Y, m, W, H, pts, bp };
-    const ink = css('--text-2') || '#B4B8BF', grid = css('--line') || 'rgba(236,231,220,.09)', beam = css('--beam') || '#EFB653', violet = css('--violet') || '#A38CD9';
-    g.fillStyle = 'rgba(239, 182, 83, .06)'; g.fillRect(X(state.from), m.t, X(state.to) - X(state.from), H);
-    g.font = '12px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = ink; g.strokeStyle = grid; g.lineWidth = 1;
-    for (let i = 0; i <= 5; i++) { const r = ymax * i / 5, y = Y(r); g.beginPath(); g.moveTo(m.l, y); g.lineTo(m.l + W, y); g.stroke(); g.textAlign = 'right'; g.fillText((r * 100).toFixed(ymax < 0.02 ? 2 : ymax < 0.1 ? 1 : 0) + ' %', m.l - 8, y + 4); }
-    const span = v.to - v.from, tick = [10, 20, 25, 50, 100, 200, 250, 500].find(s => span / s <= 8) || 500;
-    g.textAlign = 'center';
-    for (let nm = Math.ceil(v.from / tick) * tick; nm <= v.to; nm += tick) { const x = X(nm); g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, m.t + H); g.stroke(); g.fillText(String(nm), x, m.t + H + 18); }
-    g.fillText('Wavelength (nm)', m.l + W / 2, h - 4);
-    if (tol) {
-      g.fillStyle = 'rgba(163, 140, 217, .28)'; g.beginPath();
-      tol.band.forEach((p, i) => i ? g.lineTo(X(p.nm), Y(p.p90)) : g.moveTo(X(p.nm), Y(p.p90)));
-      [...tol.band].reverse().forEach(p => g.lineTo(X(p.nm), Y(p.p10))); g.closePath(); g.fill();
-    }
-    const line = (arr, colour, width, dash) => { g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash || []); g.beginPath(); arr.forEach((p, i) => i ? g.lineTo(X(p.nm), Y(p.R)) : g.moveTo(X(p.nm), Y(p.R))); g.stroke(); g.setLineDash([]); };
-    line(bp, ink, 1.25, [5, 4]);
-    if (state.layers.length) line(pts, beam, 2.25);
+    plot = window.CoatingChart.draw($('chart'), {
+      view: v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design: pts, bare: bp, showDesign: state.layers.length > 0,
+      tol: tol ? tol.band : null,
+      colours: { ink: css('--text-2') || '#B4B8BF', grid: css('--line') || 'rgba(236,231,220,.09)', beam: css('--beam') || '#EFB653', bandFill: 'rgba(239, 182, 83, .06)', tolFill: 'rgba(163, 140, 217, .28)' },
+    });
     $('lg-tol').hidden = !tol;
     figures(goal, stack, bare);
   }
@@ -230,7 +209,9 @@
   const describe = () => ['Air', ...state.layers.map(l => `${lib[l.material].label} ${l.thickness.toFixed(1)} nm`), lib[state.substrate].label].join(' | ');
   function save() {
     const s = { g: state.goal, f: state.from, t: state.to, a: state.angle, p: state.pol, s: state.substrate, m: state.materials, c: state.count, l: state.layers.map(l => [l.material, l.thickness]) };
-    try { history.replaceState(null, '', '#d=' + encodeURIComponent(JSON.stringify(s))); } catch (_) {}
+    const hash = '#d=' + encodeURIComponent(JSON.stringify(s));
+    try { history.replaceState(null, '', hash); } catch (_) {}
+    const rep = $('report'); if (rep) rep.href = 'coating-report.html' + hash;
   }
   function load() {
     const h = location.hash.match(/^#d=(.+)$/); if (!h) return false;
