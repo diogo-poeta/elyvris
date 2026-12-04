@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coating tolerance report · Elyvris</title>
+  <meta name="description" content="A printable tolerance report for a thin-film coating design: yield against a specification, the thickness error the design can take, and its most critical layers.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=2">
+  <link rel="stylesheet" href="coating-report.css?v=1">
+  <script defer src="theme.js"></script>
+  <script defer src="coating-engine.js?v=2"></script>
+  <script defer src="coating-chart.js?v=1"></script>
+  <script defer src="coating-report.js?v=1"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating-report.html">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top screen-only">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html" aria-current="page">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="rep">
+    <div class="wrap">
+      <form class="rep-tools screen-only" id="tools" novalidate aria-label="Report settings">
+        <a class="back" id="back" href="coating.html">← Back to the designer</a>
+        <label>Specification, mean R (%) <input id="spec" type="number" min="0" max="100" step="0.01" inputmode="decimal"></label>
+        <label>Thickness error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
+        <label>Runs simulated <input id="samples" type="number" min="50" max="2000" step="50" value="400" inputmode="numeric"></label>
+        <div class="rep-actions">
+          <button type="submit" class="btn btn-quiet" id="update">Update</button>
+          <button type="button" class="btn" id="print">Print or save as PDF</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <article class="sheet" id="sheet" aria-labelledby="r-title">
+        <header class="sheet-head">
+          <p class="sheet-brand"><img src="assets/brand/elyvris-mark.svg" width="18" height="20" alt=""> Elyvris · Coating tolerance report</p>
+          <p class="sheet-id" id="r-id"></p>
+        </header>
+        <h1 id="r-title">Coating tolerance report</h1>
+        <p class="sheet-sub" id="r-sub"></p>
+
+        <section aria-labelledby="h-summary">
+          <h2 id="h-summary">Summary</h2>
+          <dl class="keys" id="r-keys"></dl>
+          <p class="verdict" id="r-verdict"></p>
+        </section>
+
+        <section aria-labelledby="h-spectrum" class="keep">
+          <h2 id="h-spectrum">Reflectance</h2>
+          <canvas id="r-chart" width="720" height="360" role="img" aria-label="Reflectance against wavelength, with the spread from thickness errors"></canvas>
+          <p class="legend"><span class="lg lg-design">Design</span><span class="lg lg-tol" id="r-lg-tol">Thickness errors, 10 to 90 % of runs</span><span class="lg lg-bare" id="r-lg-bare">Bare substrate</span></p>
+        </section>
+
+        <section aria-labelledby="h-layers" class="keep">
+          <h2 id="h-layers">Layers</h2>
+          <p class="note" id="r-layers-note"></p>
+          <div class="table-wrap"><table class="t" id="r-layers"></table></div>
+          <p class="note" id="r-critical"></p>
+        </section>
+
+        <section aria-labelledby="h-budget" class="keep">
+          <h2 id="h-budget">Error budget</h2>
+          <p class="note">Mean reflectance in the band over all simulated runs, for growing thickness errors. Every layer gets its own random error, drawn from a normal distribution.</p>
+          <div class="table-wrap"><table class="t" id="r-budget"></table></div>
+        </section>
+
+        <section aria-labelledby="h-conditions" class="keep">
+          <h2 id="h-conditions">Conditions and method</h2>
+          <dl class="conds" id="r-conds"></dl>
+          <p class="note">Characteristic-matrix method for homogeneous, isotropic films with complex indices (H. A. Macleod, <i>Thin-Film Optical Filters</i>), checked against an independent calculation to machine precision. Light comes from air; only the coated front face counts; the substrate is taken as non-absorbing; films are uniform with sharp interfaces. Thickness errors are independent between layers; real runs can also drift together or change a film's index, which this report does not include.</p>
+        </section>
+
+        <section aria-labelledby="h-materials" class="keep">
+          <h2 id="h-materials">Optical constants</h2>
+          <ul class="refs" id="r-refs"></ul>
+          <p class="note">From the refractiveindex.info database (public domain, CC0). Films depend on how they were deposited: the n and k of your own films can differ from these.</p>
+        </section>
+
+        <footer class="sheet-foot">
+          <p>Simulation, not measurement. Reproduce this report with the link below, or open it in the free Coating designer.</p>
+          <p class="link" id="r-link"></p>
+          <p>A report on your own process, with your measured n and k, your thickness control and your specification, is available from Diogo Poeta, PhD physicist (thin films, ALD and UV optics): <span class="contact">linkedin.com/in/diogo-poeta</span>.</p>
+        </footer>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot screen-only" id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Diogo Poeta</p>
+        <p class="foot-role">Photonics R&amp;D | Optical Systems and Simulation | PhD Physicist</p>
+      </div>
+      <nav class="foot-links" aria-label="Professional profiles">
+        <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/diogo-poeta" rel="noopener noreferrer">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar</a>
+        <a href="https://orcid.org/0009-0002-1451-5147" rel="noopener noreferrer">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Diogo-Poeta" rel="noopener noreferrer">ResearchGate</a>
+      </nav>
+    </div>
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>
