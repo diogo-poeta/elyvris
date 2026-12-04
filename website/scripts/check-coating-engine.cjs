@@ -95,3 +95,26 @@ test('tolerance with no error reproduces the nominal spectrum; errors widen it',
   const wide = E.tolerance(s, goal, { spread: 0.05, samples: 100 });
   assert.ok(wide.p90 > wide.p10);
 });
+
+test('yield and the largest tolerable thickness error are consistent', () => {
+  const goal = { kind: 'ar', from: 420, to: 680 };
+  const s = stackOf([['MgF2', 94.6], ['Ta2O5', 127.8], ['MgF2', 33.1], ['Ta2O5', 14.3]], lib.NBK7);
+  const nominal = E.meanR(s, goal, 2);
+  assert.equal(E.passRate([0.001, 0.002, 0.003, 0.004], 0.0025, 'ar'), 0.5);
+  assert.equal(E.passRate([0.98, 0.99, 0.995], 0.99, 'hr'), 2 / 3);
+  // A spec the design itself misses gives 0; a loose spec allows larger errors than a tight one.
+  assert.equal(E.maxSpread(s, goal, nominal * 0.5, { samples: 60 }), 0);
+  const tight = E.maxSpread(s, goal, 0.002, { samples: 100 }), loose = E.maxSpread(s, goal, 0.005, { samples: 100 });
+  assert.ok(tight > 0.001 && tight < loose && loose < 0.2, `tight ${tight}, loose ${loose}`);
+  // At the returned error, at least 90 % of runs pass; at 1.2 times it, fewer do.
+  const pass = spread => E.passRate(E.tolerance(s, goal, { spread, samples: 100 }).means, 0.002, 'ar');
+  assert.ok(pass(tight) >= 0.9 && pass(tight * 1.2) < 0.9);
+});
+
+test('single-layer errors: no error reproduces the design; the result moves away from an optimum either way', () => {
+  const goal = { kind: 'ar', from: 420, to: 680, angle: 0, pol: 'avg' };
+  const d = E.design({ layers: [], substrate: lib.NBK7 }, goal, { materials: [lib.MgF2, lib.Ta2O5], layers: 4, starts: 4, seed: 3 }).stack;
+  const nominal = E.meanR(d, goal, 2);
+  for (const x of E.layerImpact(d, goal, { delta: 0 })) { close(x.thinner, nominal, 1e-15, 'thinner'); close(x.thicker, nominal, 1e-15, 'thicker'); }
+  for (const x of E.layerImpact(d, goal, { delta: 0.02 })) assert.ok(Math.max(x.thinner, x.thicker) >= nominal - 1e-9);
+});
