@@ -6,12 +6,13 @@
 
   // How strong the evidence for one interface is, best first.
   const LEVELS = Object.freeze({
-    direct: 'Reported',                 // a source states this film was grown directly on this surface
-    stack: 'In one reported stack',     // both appear in one reported stack, but the order was not in what was read
-    film: 'Film reported elsewhere',    // the film has records, none on this surface
-    none: 'No record yet',
+    direct: 'Reported',          // a source states this film was grown directly on this surface
+    stack: 'Same stack',         // both appear in one reported stack, but the order was not in what was read
+    film: 'Other surfaces',      // the film has records, none on this surface
+    none: 'No record',
     same: 'Same material',
   });
+  const EVIDENCE = Object.freeze({ 'database entry': 'From the data note', abstract: 'From the abstract', 'bibliographic record': 'Citation only' });
   const RANK = ['direct', 'stack', 'film', 'none'];
 
   function family(technique) {
@@ -90,11 +91,17 @@
     const ref = r.reference;
     return [ref.authors, ref.title, `${ref.journal} (${ref.year})`].filter(Boolean).join(', ');
   }
+  // Short citation for tight spaces: first author, journal, year.
+  function short(r) {
+    const ref = r.reference, a = ref.authors ? ref.authors.split(',')[0].trim().replace(/^(?:[A-Z][a-z]?\.\s*)+/, '') : null; // surname only
+    const first = a ? (/et al\.?$/.test(a) || ref.authors.includes(',') ? a.replace(/\s*et al\.?$/, '') + ' et al.' : a) : null;
+    return [first, `${ref.journal} (${ref.year})`].filter(Boolean).join(', ');
+  }
   function conditions(r) {
     const t = r.temperature_C;
     const temp = t == null ? null : Array.isArray(t) ? (t[0] == null ? `up to ${t[1]} °C` : `${t[0]} to ${t[1]} °C`) : `${t} °C`;
     return [r.technique, r.process, temp, r.tool, r.thickness_nm != null ? `${r.thickness_nm} nm` : null].filter(Boolean);
   }
 
-  root.CoatingProcesses = Object.freeze({ create, cite, conditions, family, LEVELS });
+  root.CoatingProcesses = Object.freeze({ create, cite, short, conditions, family, LEVELS, EVIDENCE });
 })(typeof self !== 'undefined' ? self : this);

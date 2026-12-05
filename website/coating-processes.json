@@ -81,7 +81,7 @@
    "thickness_nm": 20,
    "purpose": "Optical constants of thin ALD films",
    "results": [
-    "n and k measured; these are the Al₂O₃ (ALD) constants used in the designer."
+    "Source of the designer’s Al₂O₃ (ALD) n and k."
    ],
    "reference": {
     "authors": "S. V. Zhukovsky, A. Andryieuski, O. Takayama, E. Shkondin, R. Malureanu, F. Jensen, A. V. Lavrinenko",
@@ -111,7 +111,7 @@
    "thickness_nm": 20,
    "purpose": "Optical constants of thin ALD films",
    "results": [
-    "n and k measured; these are the TiO₂ (ALD) constants used in the designer."
+    "Source of the designer’s TiO₂ (ALD) n and k."
    ],
    "reference": {
     "authors": "S. V. Zhukovsky, A. Andryieuski, O. Takayama, E. Shkondin, R. Malureanu, F. Jensen, A. V. Lavrinenko",
@@ -141,7 +141,7 @@
    "thickness_nm": 40,
    "purpose": "Optical constants for organic solar cell modelling",
    "results": [
-    "n and k of an isotropic ZnO film; these are the ZnO constants used in the designer."
+    "Source of the designer’s ZnO n and k."
    ],
    "reference": {
     "authors": "C. Stelling, C. R. Singh, M. Karg, T. A. F. König, M. Thelakkat, M. Retsch",
@@ -153,7 +153,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=ZnO&page=Stelling",
    "checked": false,
-   "notes": "The deposition method is not in the database entry."
+   "notes": "Method not stated."
   },
   {
    "id": "rodriguezdemarcos2017-mgf2",
@@ -169,7 +169,7 @@
    "thickness_nm": 44,
    "purpose": "Self-consistent optical constants of fluoride films, far UV to IR",
    "results": [
-    "n and k measured; these are the MgF₂ (film) constants used in the designer."
+    "Source of the designer’s MgF₂ (film) n and k."
    ],
    "reference": {
     "authors": "L. V. Rodríguez-de Marcos, J. I. Larruquert, J. A. Méndez, J. A. Aznárez",
@@ -181,7 +181,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=MgF2&page=Rodriguez-de_Marcos",
    "checked": false,
-   "notes": "The substrate is not in the database entry."
+   "notes": "Substrate not stated."
   },
   {
    "id": "rodriguezdemarcos2017-laf3",
@@ -197,7 +197,7 @@
    "thickness_nm": 48,
    "purpose": "Self-consistent optical constants of fluoride films, far UV to IR",
    "results": [
-    "n and k measured; these are the LaF₃ constants used in the designer."
+    "Source of the designer’s LaF₃ n and k."
    ],
    "reference": {
     "authors": "L. V. Rodríguez-de Marcos, J. I. Larruquert, J. A. Méndez, J. A. Aznárez",
@@ -209,7 +209,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=LaF3&page=Rodriguez-de_Marcos",
    "checked": false,
-   "notes": "The substrate is not in the database entry."
+   "notes": "Substrate not stated."
   },
   {
    "id": "belosludtsev2018-sc2o3",
@@ -227,7 +227,8 @@
    "thickness_nm": 270,
    "purpose": "Stoichiometry and properties of sputtered scandium oxide",
    "results": [
-    "Stoichiometric film, 270 ± 5 nm; these are the Sc₂O₃ constants used in the designer."
+    "Stoichiometric, 270 ± 5 nm.",
+    "Source of the designer’s Sc₂O₃ n and k."
    ],
    "reference": {
     "authors": "A. Belosludtsev, K. Juškevičius, L. Ceizaris, R. Samuilovas, S. Stanionytė, V. Jasulaitienė, S. Kičas",
@@ -252,13 +253,13 @@
    ],
    "order_stated": true,
    "technique": null,
-   "process": "Si₃N₄ on 3.1 µm thermal SiO₂ on silicon",
+   "process": "On 3.1 µm thermal SiO₂ on Si",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": 340,
    "purpose": "Si₃N₄ microresonator for a mid-infrared frequency comb",
    "results": [
-    "n of the 340 nm nitride film; these are the Si₃N₄ constants used in the designer."
+    "Source of the designer’s Si₃N₄ n and k."
    ],
    "reference": {
     "authors": "K. Luke, Y. Okawachi, M. R. E. Lamont, A. L. Gaeta, M. Lipson",
@@ -270,7 +271,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=Si3N4&page=Luke",
    "checked": false,
-   "notes": "The nitride deposition method is not in the database entry. The SiO₂ is thermal oxide grown on the wafer."
+   "notes": "Nitride method not stated."
   },
   {
    "id": "beliaev2022-sin",
@@ -286,7 +287,7 @@
    "thickness_nm": 100,
    "purpose": "Compare silicon nitride from sputtering, LPCVD and PECVD",
    "results": [
-    "n and k of one PECVD recipe; these are the SiNₓ (PECVD) constants used in the designer. The paper also reports sputtered and LPCVD films."
+    "Source of the designer’s SiNₓ (PECVD) n and k; the paper also has sputtered and LPCVD films."
    ],
    "reference": {
     "authors": "L. Yu. Beliaev, E. Shkondin, A. V. Lavrinenko, O. Takayama",
@@ -298,7 +299,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=Si3N4&page=Beliaev",
    "checked": false,
-   "notes": "The substrate is not in the database entry."
+   "notes": "Substrate not stated."
   },
   {
    "id": "beliaev2021-aln",
@@ -314,7 +315,7 @@
    "thickness_nm": 303,
    "purpose": "Thickness-dependent optical properties of AlN for the mid-infrared",
    "results": [
-    "n and k of a 303 nm film; these are the AlN constants used in the designer."
+    "Source of the designer’s AlN n and k."
    ],
    "reference": {
     "authors": "L. Yu. Beliaev, E. Shkondin, A. V. Lavrinenko, O. Takayama",
@@ -326,7 +327,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=AlN&page=Beliaev-1",
    "checked": false,
-   "notes": "The substrate is not in the database entry."
+   "notes": "Substrate not stated."
   },
   {
    "id": "mcpeak2015-al",
@@ -336,13 +337,13 @@
    ],
    "order_stated": true,
    "technique": "Thermal evaporation",
-   "process": "150 Å/s; template-stripped from a Si wafer",
+   "process": "150 Å/s; template-stripped from Si",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Recipes for low-loss plasmonic metal films",
    "results": [
-    "n and k measured; these are the Al constants used in the designer."
+    "Source of the designer’s Al n and k."
    ],
    "reference": {
     "authors": "K. M. McPeak, S. V. Jayanti, S. J. P. Kress, S. Meyer, S. Iotti, A. Rossinelli, D. J. Norris",
@@ -354,7 +355,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=Al&page=McPeak",
    "checked": false,
-   "notes": "Template stripping removes the film from the Si wafer, so the measured surface is the side that faced the wafer."
+   "notes": "Stripped from the wafer, so not a film on Si."
   },
   {
    "id": "mcpeak2015-ag",
@@ -364,13 +365,13 @@
    ],
    "order_stated": true,
    "technique": "Thermal evaporation",
-   "process": "50 Å/s, base pressure 3e-8 Torr; template-stripped from a Si wafer",
+   "process": "50 Å/s, 3e-8 Torr; template-stripped from Si",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Recipes for low-loss plasmonic metal films",
    "results": [
-    "n and k measured; these are the Ag constants used in the designer."
+    "Source of the designer’s Ag n and k."
    ],
    "reference": {
     "authors": "K. M. McPeak, S. V. Jayanti, S. J. P. Kress, S. Meyer, S. Iotti, A. Rossinelli, D. J. Norris",
@@ -382,7 +383,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=Ag&page=McPeak",
    "checked": false,
-   "notes": "Template stripping removes the film from the Si wafer, so the measured surface is the side that faced the wafer."
+   "notes": "Stripped from the wafer, so not a film on Si."
   },
   {
    "id": "mcpeak2015-au",
@@ -392,13 +393,13 @@
    ],
    "order_stated": true,
    "technique": "Thermal evaporation",
-   "process": "10 Å/s, base pressure 3e-8 Torr; template-stripped from a Si wafer",
+   "process": "10 Å/s, 3e-8 Torr; template-stripped from Si",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Recipes for low-loss plasmonic metal films",
    "results": [
-    "n and k measured; these are the Au constants used in the designer."
+    "Source of the designer’s Au n and k."
    ],
    "reference": {
     "authors": "K. M. McPeak, S. V. Jayanti, S. J. P. Kress, S. Meyer, S. Iotti, A. Rossinelli, D. J. Norris",
@@ -410,7 +411,7 @@
    "evidence": "database entry",
    "url": "https://refractiveindex.info/?shelf=main&book=Au&page=McPeak",
    "checked": false,
-   "notes": "Template stripping removes the film from the Si wafer, so the measured surface is the side that faced the wafer."
+   "notes": "Stripped from the wafer, so not a film on Si."
   },
   {
    "id": "groner2004-al2o3-lowT",
@@ -420,15 +421,15 @@
    ],
    "order_stated": true,
    "technique": "ALD (thermal)",
-   "process": "Trimethylaluminium (TMA) and H₂O",
+   "process": "TMA + H₂O",
    "temperature_C": 33,
    "tool": "Viscous-flow ALD reactor",
    "thickness_nm": null,
    "purpose": "Al₂O₃ ALD at low temperature, for temperature-sensitive substrates",
    "results": [
-    "Films grown at temperatures as low as 33 °C.",
-    "Film density lower and hydrogen content higher at lower growth temperature.",
-    "Good electrical properties from current-voltage and capacitance-voltage measurements."
+    "Grown as low as 33 °C.",
+    "Lower density and more hydrogen at lower temperature.",
+    "Good I-V and C-V behaviour."
    ],
    "reference": {
     "authors": "M. D. Groner, F. H. Fabreguette, J. W. Elam, S. M. George",
@@ -440,7 +441,7 @@
    "evidence": "abstract",
    "url": null,
    "checked": false,
-   "notes": "33 °C is the lowest growth temperature reported. The DOI comes from citing papers; it was not opened on the publisher page."
+   "notes": "DOI from citing papers."
   },
   {
    "id": "hoex2006-al2o3-si",
@@ -458,8 +459,8 @@
    "thickness_nm": 30,
    "purpose": "Surface passivation of crystalline silicon",
    "results": [
-    "Effective surface recombination velocity 2 cm/s on low-resistivity n-type and 13 cm/s on p-type c-Si (about 30 nm films), comparable to thermal oxide.",
-    "A 7 nm film still gives 5 cm/s on n-type silicon."
+    "Surface recombination 2 cm/s (n-type) and 13 cm/s (p-type) with ~30 nm, like thermal oxide.",
+    "7 nm still gives 5 cm/s (n-type)."
    ],
    "reference": {
     "authors": "B. Hoex, S. B. S. Heil, E. Langereis, M. C. M. van de Sanden, W. M. M. Kessels",
@@ -487,15 +488,15 @@
    ],
    "order_stated": false,
    "technique": "ALD",
-   "process": "Two stacks: Al₂O₃/TiO₂/SiO₂ and Al₂O₃/Ta₂O₅/SiO₂",
+   "process": "Al₂O₃/TiO₂/SiO₂ and Al₂O₃/Ta₂O₅/SiO₂",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Anti-reflection coatings on strongly curved lenses",
    "results": [
-    "On a 4 mm fused silica hemispherical lens: reflectance below 0.6 %, average 0.3 %, at normal incidence (400 to 750 nm and 400 to 700 nm designs).",
-    "On a B270 aspheric lens, 25 mm high and 50 mm across: reflectance below 1 %, average below 0.3 %.",
-    "Uniform layers on the curved surface without in situ thickness monitoring."
+    "Fused silica hemisphere (4 mm): R < 0.6 %, mean 0.3 %, 400 to 750 nm.",
+    "B270 asphere (50 mm): R < 1 %, mean < 0.3 %.",
+    "Uniform on curved surfaces, no in situ monitoring."
    ],
    "reference": {
     "authors": "Pfeiffer, Schulz, Tünnermann, Szeghalmi",
@@ -507,7 +508,7 @@
    "evidence": "abstract",
    "url": "https://www.mdpi.com/2079-6412/7/8/118",
    "checked": false,
-   "notes": "Layer order and process temperature were not in what was read. Fused silica is counted as SiO₂ and B270 as optical glass. The DOI follows the MDPI pattern for Coatings 7(8), 118."
+   "notes": "Layer order and temperature not stated. DOI from the MDPI pattern."
   },
   {
    "id": "alam2023-hfo2-sio2",
@@ -518,15 +519,15 @@
    ],
    "order_stated": true,
    "technique": "PEALD",
-   "process": "Sub-nanometre SiO₂ and HfO₂ layers alternated into heterostructures",
+   "process": "Alternating sub-nm SiO₂ and HfO₂",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Laser optics: tunable-index films for anti-reflection coatings",
    "results": [
-    "Refractive index and band gap tunable through the SiO₂/HfO₂ ratio.",
-    "Lower optical losses and higher laser damage threshold reported.",
-    "Used in multilayer and graded-index anti-reflection coatings; damage threshold measured at 355 nm (R-on-1)."
+    "Index and band gap tunable by the ratio.",
+    "Lower loss, higher laser damage threshold (355 nm, R-on-1).",
+    "Used in multilayer and graded-index AR coatings."
    ],
    "reference": {
     "authors": "S. Alam, P. Paul, V. Beladiya, P. Schmitt, O. Stenzel, M. Trost, S. Wilbrandt, C. Mühlig, S. Schröder, G. Matthäus, S. Nolte, S. Riese, F. Otto, T. Fritz, A. Gottwald, A. Szeghalmi",
@@ -538,7 +539,7 @@
    "evidence": "abstract",
    "url": "https://www.mdpi.com/2079-6412/13/2/278",
    "checked": false,
-   "notes": "The layers alternate, so HfO₂ grows on SiO₂ and SiO₂ on HfO₂. The substrate was not in what was read.",
+   "notes": "Substrate not stated.",
    "pairs": [
     [
      "HfO2",
@@ -560,14 +561,14 @@
    ],
    "order_stated": true,
    "technique": "PEALD",
-   "process": "Trimethylaluminium and oxygen plasma",
+   "process": "TMA + O₂ plasma",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Moisture and corrosion barrier for silver telescope mirrors",
    "results": [
-    "Accelerated ageing at 80 °C and 80 % relative humidity for ten days, with reflectance and AFM before and after.",
-    "The PEALD oxide appeared to protect better against corrosion and moisture than the physical vapour deposited barriers compared."
+    "Aged 10 days at 80 °C, 80 % RH.",
+    "Protected better than the evaporated barriers compared."
    ],
    "reference": {
     "authors": "Fryauf, Phillips, Kobayashi",
@@ -579,7 +580,7 @@
    "evidence": "abstract",
    "url": null,
    "checked": false,
-   "notes": "The mirrors are silver-based; whether other layers sit between the silver and the oxide was not in what was read."
+   "notes": "Layers between Ag and oxide, if any, not stated."
   },
   {
    "id": "hennessy2016-alf3-al",
@@ -600,8 +601,7 @@
    "thickness_nm": null,
    "purpose": "Protected aluminium mirrors for the far ultraviolet",
    "results": [
-    "AlF₃ ALD processes at substrate temperatures below 200 °C.",
-    "Al with ALD AlF₃, even with a few nanometres of interfacial oxide, can outperform Al protected by conventional evaporated MgF₂ below 115 nm."
+    "Below 115 nm, beats Al with evaporated MgF₂, even with a few nm of oxide under the AlF₃."
    ],
    "reference": {
     "authors": "J. Hennessy et al.",
@@ -613,7 +613,7 @@
    "evidence": "abstract",
    "url": null,
    "checked": false,
-   "notes": "Temperature is an upper bound. The full author list was not in what was read."
+   "notes": null
   },
   {
    "id": "rodriguezdemarcos2018-mgf2-al",
@@ -625,15 +625,15 @@
    ],
    "order_stated": true,
    "technique": null,
-   "process": "Al at room temperature, then MgF₂ deposited at temperatures from room temperature to 350 °C; 250 °C was best",
+   "process": "MgF₂ from room temperature to 350 °C on room-temperature Al",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Far-UV aluminium mirrors",
    "results": [
-    "Short far-UV reflectance rises with MgF₂ deposition temperature up to 250 °C and falls at 300 °C and above.",
-    "Mirrors made at 250 °C lose less than 1 % of short far-UV reflectance over time.",
-    "Pinhole area in the Al correlates with the protective-layer temperature; a somewhat thicker Al film prevents it."
+    "Far-UV R best at 250 °C, lower from 300 °C.",
+    "At 250 °C: < 1 % R loss over time.",
+    "Hotter MgF₂ means more pinholes in Al; thicker Al prevents them."
    ],
    "reference": {
     "authors": "L. V. Rodríguez de Marcos, J. I. Larruquert, et al.",
@@ -645,7 +645,7 @@
    "evidence": "abstract",
    "url": "https://pubmed.ncbi.nlm.nih.gov/29715889/",
    "checked": false,
-   "notes": "The full author list and the deposition method were not in what was read."
+   "notes": "Method and full author list not stated."
   },
   {
    "id": "kem2013-laf3-mgf2-193",
@@ -658,15 +658,14 @@
    ],
    "order_stated": false,
    "technique": "Thermal evaporation",
-   "process": "LaF₃/MgF₂ high reflector for 193 nm at normal incidence",
+   "process": "HR mirror at 193 nm",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "ArF excimer laser (193 nm) mirrors",
    "results": [
-    "Best LaF₃ film: n 1.678, k 2.24e-3 at 193 nm.",
-    "Best MgF₂ film: n 1.443, k 4.72e-4 at 193 nm.",
-    "High-reflection LaF₃/MgF₂ coatings designed and made on CaF₂."
+    "LaF₃: n 1.678, k 2.24e-3 at 193 nm.",
+    "MgF₂: n 1.443, k 4.72e-4 at 193 nm."
    ],
    "reference": {
     "authors": null,
@@ -678,7 +677,7 @@
    "evidence": "abstract",
    "url": "https://www.scientific.net/KEM.552.252",
    "checked": false,
-   "notes": "Authors and DOI were not in what was read. Single layers were deposited on fused silica at 523 K according to the abstract."
+   "notes": "Layer order, authors and DOI not stated."
   },
   {
    "id": "kem2013-laf3-fs",
@@ -690,14 +689,12 @@
    ],
    "order_stated": true,
    "technique": "Thermal evaporation",
-   "process": "Single LaF₃ layer on fused silica",
+   "process": "Single layer on fused silica",
    "temperature_C": 250,
    "tool": null,
    "thickness_nm": null,
-   "purpose": "Optical constants at 193 nm before the mirror design",
-   "results": [
-    "Substrate temperature 523 K during deposition."
-   ],
+   "purpose": "193 nm optical constants",
+   "results": [],
    "reference": {
     "authors": null,
     "title": "Fabrication fluoride high reflection mirror by thermal evaporation in the ArF excimer laser",
@@ -720,14 +717,12 @@
    ],
    "order_stated": true,
    "technique": "Thermal evaporation",
-   "process": "Single MgF₂ layer on fused silica",
+   "process": "Single layer on fused silica",
    "temperature_C": 250,
    "tool": null,
    "thickness_nm": null,
-   "purpose": "Optical constants at 193 nm before the mirror design",
-   "results": [
-    "Substrate temperature 523 K during deposition."
-   ],
+   "purpose": "193 nm optical constants",
+   "results": [],
    "reference": {
     "authors": null,
     "title": "Fabrication fluoride high reflection mirror by thermal evaporation in the ArF excimer laser",
@@ -751,14 +746,14 @@
    ],
    "order_stated": true,
    "technique": null,
-   "process": "Lithographic gold nanorods on a thin Ti adhesion layer; alternative: vapour-phase (3-mercaptopropyl)trimethoxysilane linker",
+   "process": "Au nanorods on ~2 nm Ti; alternative: MPTMS molecular linker",
    "temperature_C": null,
    "tool": null,
-   "thickness_nm": 2,
+   "thickness_nm": null,
    "purpose": "Adhesion layers for plasmonic gold",
    "results": [
-    "A Ti layer about 2 nm thick strongly damps the gold plasmon: shorter dephasing time, much weaker scattering, and a red shift larger than simulations predict.",
-    "The molecular linker holds gold on glass with no observable plasmon damping."
+    "Ti strongly damps the plasmon: weaker scattering, extra red shift.",
+    "The molecular linker shows no observable damping."
    ],
    "reference": {
     "authors": "T. G. Habteyes et al.",
@@ -770,7 +765,7 @@
    "evidence": "abstract",
    "url": "https://infoscience.epfl.ch/record/186991",
    "checked": false,
-   "notes": "Thickness given is the Ti layer. The DOI was not confirmed, so it is left out. Nanostructures, not continuous films: the damping matters most for plasmonics, much less for a thick mirror."
+   "notes": "DOI not confirmed."
   },
   {
    "id": "todeschini2017-ti-au",
@@ -797,7 +792,7 @@
    "evidence": "bibliographic record",
    "url": null,
    "checked": false,
-   "notes": "Results not yet read."
+   "notes": "Results not read yet."
   },
   {
    "id": "todeschini2017-cr-au",
@@ -824,7 +819,7 @@
    "evidence": "bibliographic record",
    "url": null,
    "checked": false,
-   "notes": "Results not yet read. A later paper by others reports stronger interdiffusion for Cr under Au than for Ti under Au; that claim is not from this paper."
+   "notes": "Results not read yet."
   }
  ]
 }

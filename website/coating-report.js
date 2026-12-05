@@ -205,7 +205,7 @@
     const body = el('tbody');
     for (const x of r.interfaces) {
       const tr = el('tr');
-      const recs = x.level === 'direct' || x.level === 'stack' ? x.records.map(num).map(n => `[${n}]`).join(' ') : x.level === 'film' ? `${x.records.length} on other surfaces` : '';
+      const recs = x.level === 'direct' || x.level === 'stack' ? x.records.map(num).map(n => `[${n}]`).join(' ') : x.level === 'film' ? `${x.records.length} elsewhere` : '';
       [String(x.position), lib[x.top].label, lib[x.bottom].label + (x.onSubstrate ? ' (substrate)' : ''), fab.levels[x.level], recs].forEach(v => tr.append(el('td', '', v)));
       body.append(tr);
     }
@@ -214,11 +214,10 @@
       const li = el('li'); const ref = rec.reference;
       li.append(el('b', '', `[${i + 1}] `), document.createTextNode(P.cite(rec) + (ref.doi ? `, doi:${ref.doi}` : rec.url ? `, ${rec.url}` : '') + '. '));
       const cond = P.conditions(rec); if (cond.length) li.append(document.createTextNode(cond.join(', ') + '. '));
-      li.append(el('i', '', `Read from: ${rec.evidence}; ${rec.checked ? 'checked against the full paper' : 'not yet checked against the full paper'}.`));
+      li.append(el('i', '', P.EVIDENCE[rec.evidence] + (rec.checked ? ', checked.' : ', not yet checked.')));
       ol.append(li);
     });
-    const common = r.common.length ? `Every film in this stack has a record by ${r.common.join(' and by ')}.` : 'No single technique has a record for every film in this stack.';
-    if (cited.length) ol.append(el('li', 'fab-common', common)); else ol.append(el('li', 'fab-common', common + ' No interface of this stack has a direct record yet.'));
+    ol.append(el('li', 'fab-common', r.common.length ? `${r.common.join(' or ')} records cover every film.` : 'No technique has records for every film yet.'));
   }
 
   // ---------- start ----------
