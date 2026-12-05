@@ -219,6 +219,26 @@
     }
   }
 
+  // ---------- published designs ----------
+  // Records whose paper gives every layer and thickness carry a design; the menu lists those whose materials the designer has.
+  function published() {
+    const sel = $('published');
+    const ok = d => [d.substrate, ...d.layers_from_air.map(x => x[0])].every(id => lib[id]) && substrateIds.includes(d.substrate);
+    const list = fab ? fab.records.filter(r => r.design && ok(r.design)) : [];
+    for (const r of list) sel.add(new Option(`${r.design.name} · ${P.short(r)}`, r.id));
+    sel.hidden = !list.length;
+    sel.addEventListener('change', () => {
+      const r = list.find(x => x.id === sel.value); sel.value = ''; if (!r) return;
+      const d = r.design;
+      Object.assign(state, { goal: d.goal, from: d.band_nm[0], to: d.band_nm[1], angle: 0, pol: 'avg', substrate: d.substrate,
+        layers: d.layers_from_air.map(([material, thickness]) => ({ material, thickness })) });
+      const films = [...new Set(state.layers.map(l => l.material).filter(id => layerIds.includes(id)))];
+      if (films.length) state.materials = films;
+      buildInputs(); changed();
+      status(`${P.short(r)}. ${d.substitutions}`, 'ok');
+    });
+  }
+
   // ---------- record, exports, share link ----------
   function record() {
     const goal = goalOf(), stack = stackOf(), bare = { layers: [], substrate: stack.substrate };
@@ -287,10 +307,10 @@
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (err) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=1')).json()); } catch (_) { fab = null; } // the designer works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=3')).json()); } catch (_) { fab = null; } // the designer works without it
     // Without a design in the link, start from a classic four-layer broadband anti-reflection coating on N-BK7.
     if (!load() || !state.layers.length) state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
-    buildInputs(); refs(); renderRows(); draw(); fabrication(); save();
+    buildInputs(); refs(); renderRows(); draw(); fabrication(); save(); published();
     $('setup').addEventListener('submit', design);
     for (const id of ['goal', 'from', 'to', 'angle', 'pol', 'substrate', 'count']) $(id).addEventListener('change', () => {
       if (!readInputs()) return;

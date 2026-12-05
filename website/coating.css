@@ -40,6 +40,7 @@
 
 .coat .panel button:not(.btn) { min-height: 34px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--text-2); font: 500 13px/1.2 var(--sans); cursor: pointer; transition: color var(--fast), background var(--fast), border-color var(--fast); }
 .coat .panel button:not(.btn):hover:not(:disabled) { color: var(--text); background: var(--surface-2); border-color: var(--text-2); }
+.coat .panel-tools select { width: auto; max-width: 11rem; min-width: 0; min-height: 34px; padding: 6px 12px; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 13px/1.2 var(--sans); cursor: pointer; }
 .coat button:disabled { opacity: .45; cursor: default; transform: none; }
 
 /* Chart */
