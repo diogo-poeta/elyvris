@@ -4,6 +4,7 @@
   "version": "2026-12-05",
   "policy": "Each record holds only what the cited source states, as read in the place named in 'evidence'. Anything the source does not state is null. 'checked' becomes true only after the full paper has been read by the maintainer. Interfaces are matched by chemistry, not by exact process: a record shows that a combination has been made and reported, not that your process will work.",
   "evidence_levels": {
+   "full text": "The paper itself, read in full (open access).",
    "database entry": "The deposition note in the refractiveindex.info entry that the designer's optical constants come from.",
    "abstract": "The paper's abstract, read through an index or publisher page.",
    "bibliographic record": "Title and citation only: the record shows the combination was studied, without results."
@@ -34,7 +35,10 @@
   "Ti": "Ti",
   "Si": "Silicon",
   "glass": "Optical glass (N-BK7, B270 and similar)",
-  "sapphire": "Sapphire (crystalline Al₂O₃)"
+  "sapphire": "Sapphire (crystalline Al₂O₃)",
+  "NiO": "NiO",
+  "YF3": "YF₃",
+  "YbF3": "YbF₃"
  },
  "materials": {
   "MgF2": "MgF2",
@@ -820,6 +824,323 @@
    "url": null,
    "checked": false,
    "notes": "Results not read yet."
+  },
+  {
+   "substrates": [
+    "glass"
+   ],
+   "layers": [
+    "Al2O3",
+    "TiO2",
+    "SiO2",
+    "TiO2",
+    "SiO2",
+    "TiO2",
+    "MgF2"
+   ],
+   "order_stated": true,
+   "technique": "Ion-assisted e-beam evaporation",
+   "process": "Al₂O₃ 100.16 / TiO₂ 21.91 / SiO₂ 21.89 / TiO₂ 141.68 / SiO₂ 27.74 / TiO₂ 21.82 / MgF₂ 116.63 nm, from the glass; ion current 2 to 3 A, O₂ 0 to 20 sccm, 5e-4 Pa base",
+   "temperature_C": 300,
+   "tool": "ZZS720 e-beam coater with ion source (Chengdu Xingnan)",
+   "thickness_nm": null,
+   "purpose": "Broadband anti-reflection, 400 to 1100 nm",
+   "results": [
+    "Mean T 98.72 % over 400 to 1100 nm, both sides coated.",
+    "Second batch: 98.66 %; total thickness 451.41 ± 2.52 nm against 451.83 nm designed.",
+    "Layer 6 (TiO₂) is the most sensitive: −2 to +3 nm."
+   ],
+   "reference": {
+    "authors": "Z. Zheng et al.",
+    "title": "Preparation and performance investigation of broadband antireflection coatings in the visible and near-infrared spectral regions",
+    "journal": "Micromachines 17, 1077",
+    "year": 2026,
+    "doi": "10.3390/mi17091077"
+   },
+   "evidence": "full text",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13609015/",
+   "checked": false,
+   "notes": "K9 glass, counted as optical glass.",
+   "id": "zheng2026-iad-bbar"
+  },
+  {
+   "substrates": [
+    "glass"
+   ],
+   "layers": [
+    "Nb2O5"
+   ],
+   "order_stated": true,
+   "technique": "RF magnetron sputtering",
+   "process": "Nb₂O₅ ceramic target, 100 W, 3e-3 Torr, O₂/(O₂+Ar) 10 or 20 %",
+   "temperature_C": [
+    20,
+    400
+   ],
+   "tool": "SYSKEY RF sputtering system",
+   "thickness_nm": null,
+   "purpose": "Nb₂O₅ for anti-reflection on glass",
+   "results": [
+    "Amorphous even at 400 °C.",
+    "n at 550 nm rises with temperature: 2.14 to 2.34 (10 % O₂), 2.18 to 2.44 (20 % O₂).",
+    "At 20 % O₂, transmittance falls as temperature rises."
+   ],
+   "reference": {
+    "authors": "K.-N. Chen et al.",
+    "title": "Investigation of antireflection Nb2O5 thin films by the sputtering method under different deposition parameters",
+    "journal": "Micromachines 7, 151",
+    "year": 2016,
+    "doi": "10.3390/mi7090151"
+   },
+   "evidence": "full text",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6189702/",
+   "checked": false,
+   "notes": "Corning 1737 glass. Temperatures: room temperature, 200, 300 and 400 °C.",
+   "id": "chen2016-nb2o5-glass"
+  },
+  {
+   "substrates": [
+    "glass"
+   ],
+   "layers": [
+    "Y2O3",
+    "NiO",
+    "Ag",
+    "NiO",
+    "YbF3",
+    "TiO2"
+   ],
+   "order_stated": true,
+   "technique": "E-beam evaporation",
+   "process": "Y₂O₃ 22 / NiO 10 / Ag 120 / NiO 2 / YbF₃ 30 / TiO₂ 16 nm, from the glass; ~1e-6 Torr, no vacuum break; Ag at 4 nm/s",
+   "temperature_C": null,
+   "tool": "Custom e-beam evaporator (UC Santa Cruz)",
+   "thickness_nm": null,
+   "purpose": "Protected silver telescope mirror (\"UCO Ag 2018\")",
+   "results": [
+    "Annealed 30 min in air, 60 to 300 °C, then 80 °C / 80 % RH for 10 days.",
+    "Annealed below 200 °C: negligible corrosion; below 160 °C: reflectivity equal to or above the as-made mirror.",
+    "Above 200 °C: strong degradation from delamination and voids as Ag grains grow."
+   ],
+   "reference": {
+    "authors": "D. M. Fryauf, A. C. Phillips, N. P. Kobayashi",
+    "title": "Critical processing temperature for high performance protected silver thin film mirrors",
+    "journal": "arXiv:2104.08233",
+    "year": 2021,
+    "doi": null
+   },
+   "evidence": "full text",
+   "url": "https://arxiv.org/abs/2104.08233",
+   "checked": false,
+   "notes": "Journal version not stated in the preprint.",
+   "id": "fryauf2021-ucoag"
+  },
+  {
+   "substrates": [
+    "glass"
+   ],
+   "layers": [
+    "Y2O3",
+    "Ag",
+    "Al2O3"
+   ],
+   "order_stated": true,
+   "technique": "E-beam evaporation",
+   "process": "Y₂O₃ 22 / Ag 120 / Al₂O₃ 5 nm, from the glass",
+   "temperature_C": null,
+   "tool": "Custom e-beam evaporator (UC Santa Cruz)",
+   "thickness_nm": null,
+   "purpose": "Thinnest protection for silver",
+   "results": [
+    "5 nm Al₂O₃ is the minimum that encapsulates Ag in air (their earlier work).",
+    "Far less degradation on annealing than bare Ag."
+   ],
+   "reference": {
+    "authors": "D. M. Fryauf, A. C. Phillips, N. P. Kobayashi",
+    "title": "Critical processing temperature for high performance protected silver thin film mirrors",
+    "journal": "arXiv:2104.08233",
+    "year": 2021,
+    "doi": null
+   },
+   "evidence": "full text",
+   "url": "https://arxiv.org/abs/2104.08233",
+   "checked": false,
+   "notes": null,
+   "id": "fryauf2021-al2o3-ag"
+  },
+  {
+   "substrates": [
+    "Si"
+   ],
+   "layers": [
+    "Ag",
+    "Al2O3"
+   ],
+   "order_stated": true,
+   "technique": "RF magnetron sputtering (Ag); thermal ALD (Al₂O₃)",
+   "process": "Ag ~200 nm at 75 W, 3.5 mTorr Ar, 250 °C on HF-dipped Si; Al₂O₃ 5, 10 and 15 nm from TMA + H₂O, 100 ms pulses, 9 Torr",
+   "temperature_C": 150,
+   "tool": "Alliance Concept DP650 sputterer; Picosun R200 Advanced ALD",
+   "thickness_nm": null,
+   "purpose": "Protecting front-surface silver against atomic oxygen",
+   "results": [
+    "At least 15 nm (about 150 cycles at 150 °C) needed against oxygen plasma; 5 and 10 nm fail.",
+    "15 nm Al₂O₃ leaves R unchanged from 300 to 2500 nm.",
+    "Ag sputtering conditions had to be adjusted for the film to survive ALD at 150 °C."
+   ],
+   "reference": {
+    "authors": "P. Bulkin, S. Gaiaschi, P. Chapon, D. Daineka, N. Kundikova",
+    "title": "Protective coatings for front surface silver mirrors by atomic layer deposition",
+    "journal": "arXiv:1912.01000",
+    "year": 2019,
+    "doi": null
+   },
+   "evidence": "full text",
+   "url": "https://arxiv.org/abs/1912.01000",
+   "checked": false,
+   "notes": "Temperature is the ALD step.",
+   "id": "bulkin2019-ald-ag"
+  },
+  {
+   "substrates": [
+    "glass"
+   ],
+   "layers": [
+    "Y2O3",
+    "YF3",
+    "NiO",
+    "Ag",
+    "Al2O3",
+    "YF3",
+    "Al2O3"
+   ],
+   "order_stated": true,
+   "technique": "IAD and e-beam evaporation; thermal ALD top layer",
+   "process": "Y₂O₃ 25 (IAD) / YF₃ 20 (IAD) / NiO 3 / Ag 120 / Al₂O₃ 4 / YF₃ 40 nm at 50 °C, then AlOₓ 60 nm by ALD at 60 °C from TMA + H₂O or pure ozone",
+   "temperature_C": 60,
+   "tool": null,
+   "thickness_nm": null,
+   "purpose": "Silver telescope mirror protected by ALD AlOₓ",
+   "results": [
+    "As made: about 97 % R at 550 nm with either oxidant.",
+    "After 8 cycles of 19 h at 80 °C / 80 % RH: about 67 % (H₂O) against 84.3 % (pure ozone) at 550 nm."
+   ],
+   "reference": {
+    "authors": "S. A. Tornøe et al.",
+    "title": "Atomic layer deposited protective coating of aluminum oxide on silver-based telescope mirror: a comparison between a pure ozone and H2O precursor",
+    "journal": "arXiv:2305.05109",
+    "year": 2023,
+    "doi": null
+   },
+   "evidence": "full text",
+   "url": "https://arxiv.org/abs/2305.05109",
+   "checked": false,
+   "notes": "BK7 glass. The ALD tool is not named.",
+   "id": "tornoe2023-ozone-ag"
+  },
+  {
+   "substrates": [],
+   "layers": [
+    "Al",
+    "AlF3"
+   ],
+   "order_stated": true,
+   "technique": "E-beam evaporation (Al); ALE then ALD (AlF₃)",
+   "process": "Al 60 nm at 1.5 nm/s, <2e-9 Torr; native oxide etched with TMA + anhydrous HF from 225 to 300 °C, then 6 to 9 nm AlF₃ by ALD while cooling to 150 °C",
+   "temperature_C": [
+    150,
+    300
+   ],
+   "tool": "AJA International evaporator; Oxford OpAL ALD",
+   "thickness_nm": null,
+   "purpose": "Far-UV aluminium mirrors with less interfacial oxide",
+   "results": [
+    "Etch started at 225 °C: reflectance above the unetched control, and above bare Al near 200 nm.",
+    "Etch started at 300 °C: pitting deeper than 10 nm, lower reflectance."
+   ],
+   "reference": {
+    "authors": "J. Hennessy, C. S. Moore, K. Balasubramanian, A. D. Jewell, K. France, S. Nikzad",
+    "title": "Enhanced atomic layer etching of native aluminum oxide for ultraviolet optical applications",
+    "journal": "arXiv:1703.05469",
+    "year": 2017,
+    "doi": null
+   },
+   "evidence": "full text",
+   "url": "https://arxiv.org/abs/1703.05469",
+   "checked": false,
+   "notes": "Mirror substrate not stated in what was read.",
+   "id": "hennessy2017-ale-alf3-al"
+  },
+  {
+   "substrates": [
+    "SiO2"
+   ],
+   "layers": [
+    "SiO2",
+    "Ta2O5"
+   ],
+   "order_stated": true,
+   "technique": "Ion beam sputtering",
+   "process": "Alternating SiO₂ and Ti-doped Ta₂O₅ Bragg mirrors on 34 cm fused silica",
+   "temperature_C": null,
+   "tool": null,
+   "thickness_nm": null,
+   "purpose": "Advanced LIGO and Virgo test-mass mirrors",
+   "results": [
+    "More than 30 large optics coated, including the 20 Advanced LIGO arm-cavity mirrors.",
+    "Thickness uniformity over 34 cm was the main challenge of the sputter plume."
+   ],
+   "reference": {
+    "authors": "L. Pinard et al.",
+    "title": "Mirrors used in the LIGO interferometers for first detection of gravitational waves",
+    "journal": "Appl. Opt. 56, C11",
+    "year": 2017,
+    "doi": "10.1364/AO.56.000C11"
+   },
+   "evidence": "abstract",
+   "url": null,
+   "checked": false,
+   "notes": "Ti-doped Ta₂O₅ counted as Ta₂O₅.",
+   "id": "pinard2017-ligo",
+   "pairs": [
+    [
+     "Ta2O5",
+     "SiO2"
+    ],
+    [
+     "SiO2",
+     "Ta2O5"
+    ]
+   ]
+  },
+  {
+   "substrates": [],
+   "layers": [
+    "Ag"
+   ],
+   "order_stated": true,
+   "technique": "Magnetron sputtering",
+   "process": "Protected silver on the 8 m primary and 1 m secondary of Gemini South",
+   "temperature_C": null,
+   "tool": null,
+   "thickness_nm": null,
+   "purpose": "Large telescope mirrors",
+   "results": [
+    "Sputtering chosen to control the thickness of each layer of the multilayer.",
+    "Coated in March and May 2004."
+   ],
+   "reference": {
+    "authors": "M. Boccas et al.",
+    "title": "Coating the 8-m Gemini telescopes with protected silver",
+    "journal": "Proc. SPIE 5494",
+    "year": 2004,
+    "doi": "10.1117/12.548809"
+   },
+   "evidence": "abstract",
+   "url": null,
+   "checked": false,
+   "notes": "The protective layers are not named in what was read.",
+   "id": "boccas2004-gemini-ag"
   }
  ]
 }
