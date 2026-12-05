@@ -10,12 +10,12 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="coating.css?v=3">
+  <link rel="stylesheet" href="coating.css?v=4">
   <script defer src="theme.js"></script>
   <script defer src="coating-engine.js?v=3"></script>
   <script defer src="coating-chart.js?v=1"></script>
-  <script defer src="coating-processes.js?v=1"></script>
-  <script defer src="coating.js?v=4"></script>
+  <script defer src="coating-processes.js?v=2"></script>
+  <script defer src="coating.js?v=5"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -136,7 +136,7 @@
         </section>
         <section class="panel c-fab" aria-labelledby="t-fab">
           <header class="panel-bar"><h2 id="t-fab">Can it be made?</h2></header>
-          <p class="hint">Every interface of your stack, checked against published fabrication records: which film has been grown on which surface, by what technique, at what temperature. Matched by chemistry, not by your exact process. No record means none in this database yet, not that it cannot be done.</p>
+          <p class="hint">Each interface against published fabrication records, matched by chemistry. No record means none here yet, not impossible.</p>
           <p class="fab-summary" id="fab-summary"></p>
           <ol class="fab-list" id="fab-list"></ol>
         </section>
@@ -156,7 +156,7 @@
             <p class="hint">From the refractiveindex.info database (public domain, CC0). Published points are used as they are, joined by straight lines between them.</p>
             <ul class="refs" id="refs"></ul>
             <h3 class="about-h3">Fabrication records</h3>
-            <p>Each record holds only what its source states, read from the abstract or from the note that comes with the optical constants. Anything the source does not state is left empty. Records are marked as not yet checked until the full paper has been read. The records are in <a href="coating-processes.json">coating-processes.json</a>.</p>
+            <p>Each record holds only what its source states; the rest is left empty. Records stay marked not yet checked until the full paper is read. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
           </div>
         </div>
       </section>

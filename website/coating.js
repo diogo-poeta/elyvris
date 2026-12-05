@@ -187,13 +187,12 @@
   function recordItem(r) {
     const li = el('li', 'fab-rec');
     const ref = r.reference, href = ref.doi ? 'https://doi.org/' + ref.doi : r.url;
-    const cite = href ? Object.assign(el('a', null, P.cite(r)), { href, rel: 'noopener noreferrer' }) : el('span', null, P.cite(r));
+    const cite = href ? Object.assign(el('a', null, P.short(r)), { href, rel: 'noopener noreferrer', title: P.cite(r) }) : Object.assign(el('span', null, P.short(r)), { title: P.cite(r) });
     li.append(cite);
     const cond = P.conditions(r);
-    li.append(el('p', 'fab-cond', cond.length ? cond.join(' · ') : 'Technique and conditions not stated in what was read.'));
+    li.append(el('p', 'fab-cond', cond.length ? cond.join(' · ') : 'Conditions not stated'));
     if (r.results.length) { const ul = el('ul', 'fab-res'); for (const x of r.results) ul.append(el('li', null, x)); li.append(ul); }
-    if (r.notes) li.append(el('p', 'fab-note', r.notes));
-    li.append(el('p', 'fab-ev', `Source read: ${r.evidence}. ${r.checked ? 'Checked against the full paper.' : 'Not yet checked against the full paper.'}`));
+    li.append(el('p', 'fab-ev', [P.EVIDENCE[r.evidence] + (r.checked ? ', checked.' : ', not yet checked.'), r.notes].filter(Boolean).join(' ')));
     return li;
   }
   function fabrication() {
@@ -204,20 +203,15 @@
     if (!state.layers.length) { sum.textContent = 'Design or enter a coating to check its interfaces.'; return; }
     const r = fab.check(state.layers.map(l => l.material), state.substrate);
     const real = r.interfaces.filter(x => x.level !== 'same').length;
-    const parts = [`${r.counts.direct} of ${real} interface${real === 1 ? '' : 's'} reported directly`];
-    if (r.counts.stack) parts.push(`${r.counts.stack} in a reported stack`);
-    if (r.counts.film) parts.push(`${r.counts.film} with the film reported on other surfaces`);
-    if (r.counts.none) parts.push(`${r.counts.none} with no record yet`);
-    const common = r.common.length ? ` Every film in this stack has a record by ${r.common.join(' and by ')}.` : ' No single technique has a record for every film in this stack.';
-    sum.textContent = parts.join(', ') + '.' + common;
+    sum.textContent = `${r.counts.direct} of ${real} interface${real === 1 ? '' : 's'} reported · ` + (r.common.length ? `${r.common.join(' or ')} records cover every film` : 'no technique has records for every film yet');
     for (const x of r.interfaces) {
       const li = el('li', 'fab-item'); li.dataset.level = x.level;
       const head = el('div', 'fab-head');
-      head.append(el('span', 'fab-pos', String(x.position)), el('span', 'fab-pair', `${label(x.top)} on ${x.onSubstrate ? 'the ' + label(x.bottom) + ' substrate' : label(x.bottom)}`), el('span', 'fab-level', fab.levels[x.level]));
+      head.append(el('span', 'fab-pos', String(x.position)), el('span', 'fab-pair', `${label(x.top)} on ${label(x.bottom)}${x.onSubstrate ? ' (substrate)' : ''}`), el('span', 'fab-level', fab.levels[x.level]));
       li.append(head);
       if (x.records.length) {
         const d = el('details', 'fab-more');
-        const what = x.level === 'film' ? `${x.records.length} record${x.records.length > 1 ? 's' : ''} of ${fab.label(x.topChem)} on other surfaces` : `${x.records.length} record${x.records.length > 1 ? 's' : ''}`;
+        const what = `${x.records.length} record${x.records.length > 1 ? 's' : ''}`;
         d.append(el('summary', null, what));
         const ul = el('ul', 'fab-recs'); for (const rec of x.records) ul.append(recordItem(rec)); d.append(ul);
         li.append(d);
