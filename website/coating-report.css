@@ -62,6 +62,9 @@
 
 .refs { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--paper-ink-2); }
 .refs b { color: var(--paper-ink); font-weight: 600; }
+.fab-refs { margin-top: 12px; }
+.fab-refs i { color: var(--paper-muted); }
+.fab-refs .fab-common { margin-top: 4px; color: var(--paper-ink); }
 
 .sheet-foot { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--paper-line); font-size: 13px; line-height: 1.55; color: var(--paper-ink-2); }
 .sheet-foot p { margin: 0 0 8px; }

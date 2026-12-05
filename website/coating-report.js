@@ -4,14 +4,14 @@
   'use strict';
   const E = window.CoatingEngine;
   const $ = id => document.getElementById(id);
-  let lib = null, layerIds = [], substrateIds = [], design = null, settings = null, result = null;
+  let lib = null, layerIds = [], stackIds = [], substrateIds = [], design = null, settings = null, result = null, fab = null;
 
   // ---------- worker ----------
   let worker = null, nextId = 0;
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=2');
+      worker = new Worker('coating-worker.js?v=3');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
       worker.onerror = e => { for (const p of pending.values()) p.reject(new Error(e.message || 'The calculation stopped.')); pending.clear(); };
     }
@@ -36,7 +36,7 @@
         goal: s.g === 'hr' ? 'hr' : 'ar', from: +s.f || 420, to: +s.t || 680, angle: Math.min(70, Math.max(0, +s.a || 0)),
         pol: ['avg', 's', 'p'].includes(s.p) ? s.p : 'avg', substrate: okId(s.s, substrateIds) ? s.s : 'NBK7',
         materials: (s.m || []).filter(id => okId(id, layerIds)), count: +s.c || 4,
-        layers: (s.l || []).filter(([id, t]) => okId(id, layerIds) && Number.isFinite(+t) && +t >= 0).slice(0, 40).map(([id, t]) => ({ material: id, thickness: +t })),
+        layers: (s.l || []).filter(([id, t]) => okId(id, stackIds) && Number.isFinite(+t) && +t >= 0).slice(0, 40).map(([id, t]) => ({ material: id, thickness: +t })),
       };
       if (!(d.to - d.from >= 10) || !d.layers.length) return null;
       const extra = new URLSearchParams(m[2].replace(/^&/, ''));
@@ -148,7 +148,8 @@
     const body = el('tbody');
     design.layers.forEach((l, i) => {
       const nk = lib[l.material].nk(c), tr = el('tr', critical.has(i) ? 'crit' : '');
-      [String(i + 1), lib[l.material].label, l.thickness.toFixed(1), (nk.n * l.thickness / (c / 4)).toFixed(2), nk.n.toFixed(3) + (nk.k > 5e-5 ? ', ' + nk.k.toExponential(1) : ''), fmtR(r.impact[i].thinner), fmtR(r.impact[i].thicker)]
+      const metal = lib[l.material].role === 'metal';
+      [String(i + 1), lib[l.material].label, l.thickness.toFixed(1), metal ? 'metal' : (nk.n * l.thickness / (c / 4)).toFixed(2), nk.n.toFixed(3) + (nk.k > 5e-5 ? ', ' + (nk.k >= 0.01 ? nk.k.toFixed(2) : nk.k.toExponential(1)) : ''), fmtR(r.impact[i].thinner), fmtR(r.impact[i].thicker)]
         .forEach(v => tr.append(el('td', '', v)));
       body.append(tr);
     });
@@ -170,6 +171,8 @@
     }
     b.append(bb);
 
+    fabrication();
+
     // Conditions
     const conds = [
       ['Incident medium', 'Air, n = 1'], ['Angle of incidence', design.angle + '°'], ['Light', lightText[0].toUpperCase() + lightText.slice(1)],
@@ -190,14 +193,43 @@
     $('r-link').textContent = location.href.split('#')[0].replace(/coating-report\.html.*$/, 'coating-report.html') + location.hash;
   }
 
+  // ---------- fabrication evidence ----------
+  function fabrication() {
+    const t = $('r-fab'), ol = $('r-fab-refs'); t.innerHTML = ''; ol.innerHTML = '';
+    if (!fab) { $('r-fab-note').textContent = 'The fabrication records could not load, so this section is empty. Reload the page to try again.'; return; }
+    const P = window.CoatingProcesses, r = fab.check(design.layers.map(l => l.material), design.substrate);
+    const cited = [], num = rec => { let i = cited.indexOf(rec); if (i < 0) { cited.push(rec); i = cited.length - 1; } return i + 1; };
+    const head = el('thead'), hr = el('tr');
+    for (const h of ['Layer', 'Film', 'Grown on', 'Evidence', 'Records']) { const th = el('th', '', h); th.scope = 'col'; hr.append(th); }
+    head.append(hr); t.append(head);
+    const body = el('tbody');
+    for (const x of r.interfaces) {
+      const tr = el('tr');
+      const recs = x.level === 'direct' || x.level === 'stack' ? x.records.map(num).map(n => `[${n}]`).join(' ') : x.level === 'film' ? `${x.records.length} elsewhere` : '';
+      [String(x.position), lib[x.top].label, lib[x.bottom].label + (x.onSubstrate ? ' (substrate)' : ''), fab.levels[x.level], recs].forEach(v => tr.append(el('td', '', v)));
+      body.append(tr);
+    }
+    t.append(body);
+    cited.forEach((rec, i) => {
+      const li = el('li'); const ref = rec.reference;
+      li.append(el('b', '', `[${i + 1}] `), document.createTextNode(P.cite(rec) + (ref.doi ? `, doi:${ref.doi}` : rec.url ? `, ${rec.url}` : '') + '. '));
+      const cond = P.conditions(rec); if (cond.length) li.append(document.createTextNode(cond.join(', ') + '. '));
+      li.append(el('i', '', P.EVIDENCE[rec.evidence] + (rec.checked ? ', checked.' : ', not yet checked.')));
+      ol.append(li);
+    });
+    ol.append(el('li', 'fab-common', r.common.length ? `${r.common.join(' or ')} records cover every film.` : 'No technique has records for every film yet.'));
+  }
+
   // ---------- start ----------
   async function start() {
     try {
-      const data = await (await fetch('coating-materials.json?v=1')).json();
+      const data = await (await fetch('coating-materials.json?v=2')).json();
       lib = E.library(data);
-      layerIds = data.materials.filter(m => m.role === 'layer').map(m => m.id);
+      layerIds = data.materials.filter(m => m.role === 'layer').map(m => m.id);           // transparent films: the design search uses these
+      stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (_) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=3')).json()); } catch (_) { fab = null; } // the report works without it
     const p = parse();
     if (!p) {
       $('sheet').hidden = true; $('tools').querySelectorAll('label, .rep-actions').forEach(n => { n.hidden = true; });

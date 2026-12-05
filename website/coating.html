@@ -10,11 +10,12 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="coating.css?v=2">
+  <link rel="stylesheet" href="coating.css?v=6">
   <script defer src="theme.js"></script>
-  <script defer src="coating-engine.js?v=2"></script>
+  <script defer src="coating-engine.js?v=3"></script>
   <script defer src="coating-chart.js?v=1"></script>
-  <script defer src="coating.js?v=3"></script>
+  <script defer src="coating-processes.js?v=3"></script>
+  <script defer src="coating.js?v=7"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -35,10 +36,7 @@
   <main id="main" class="coat">
     <div class="wrap">
       <header class="coat-head">
-        <p class="eyebrow">Thin films · free · runs in your browser</p>
-        <h1>Coating designer</h1>
-        <p class="lede">Design an anti-reflection coating or a mirror with measured optical constants, then see how it holds up when the layers come out a few percent off.</p>
-        <p class="method">Exact thin-film optics with absorption, any angle, s and p light. Material data from published measurements, each with its reference. Simulation, not measurement.</p>
+        <h1>Coatings</h1>
       </header>
 
       <div class="coat-grid">
@@ -47,8 +45,8 @@
           <form class="controls" id="setup" novalidate>
             <label>Goal
               <select id="goal">
-                <option value="ar">Anti-reflection: lowest reflectance</option>
-                <option value="hr">Mirror: highest reflectance</option>
+                <option value="ar">Anti-reflection</option>
+                <option value="hr">Mirror</option>
               </select>
             </label>
             <div class="pair">
@@ -67,12 +65,12 @@
             </div>
             <label>Substrate <select id="substrate"></select></label>
             <fieldset class="mats">
-              <legend>Layer materials <span class="hint">· n at the band centre</span></legend>
+              <legend>Materials <span class="hint">· n at centre</span></legend>
               <div id="materials"></div>
             </fieldset>
-            <label>Number of layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
+            <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
             <div class="actions">
-              <button type="submit" class="btn" id="design">Design coating</button>
+              <button type="submit" class="btn" id="design">Design</button>
             </div>
             <p class="status" id="status" role="status" aria-live="polite"></p>
           </form>
@@ -82,7 +80,7 @@
           <header class="panel-bar">
             <h2 id="t-result">Reflectance</h2>
             <div class="legend" aria-hidden="true">
-              <span class="lg lg-design">Design</span><span class="lg lg-bare">Bare substrate</span><span class="lg lg-tol" id="lg-tol" hidden>With thickness errors, 10 to 90 %</span>
+              <span class="lg lg-design">Design</span><span class="lg lg-bare">Bare substrate</span><span class="lg lg-tol" id="lg-tol" hidden>Errors, 10–90 %</span>
             </div>
           </header>
           <div class="chart-wrap">
@@ -96,11 +94,11 @@
           <header class="panel-bar">
             <h2 id="t-layers">Layers</h2>
             <div class="panel-tools">
+              <select id="published" aria-label="Load a published design" hidden><option value="">Published</option></select>
               <button type="button" id="add">Add layer</button>
-              <button type="button" id="refine">Refine thicknesses</button>
+              <button type="button" id="refine">Refine</button>
             </div>
           </header>
-          <p class="hint">From the air side down to the substrate. Edit any thickness or material; the spectrum follows.</p>
           <div class="table-wrap">
             <table class="layers">
               <thead><tr><th scope="col">#</th><th scope="col">Material</th><th scope="col">Thickness (nm)</th><th scope="col">n at centre</th><th scope="col">Quarter waves</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
@@ -111,46 +109,44 @@
 
         <section class="panel c-tol" aria-labelledby="t-tol">
           <header class="panel-bar"><h2 id="t-tol">Tolerance</h2></header>
-          <p class="hint">Each layer gets its own random thickness error, drawn from a normal distribution. This is how a real coating run scatters.</p>
           <div class="controls tol-controls">
             <div class="pair">
               <label>Error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
-              <label>Coatings simulated <input id="samples" type="number" min="20" max="2000" step="10" value="300" inputmode="numeric"></label>
+              <label>Runs <input id="samples" type="number" min="20" max="2000" step="10" value="300" inputmode="numeric"></label>
             </div>
-            <div class="actions"><button type="button" class="btn btn-quiet" id="tolerance">Check tolerance</button></div>
+            <div class="actions"><button type="button" class="btn btn-quiet" id="tolerance">Run</button></div>
           </div>
           <p class="tol-result" id="tol-result"></p>
         </section>
 
         <section class="panel c-export" aria-labelledby="t-export">
-          <header class="panel-bar"><h2 id="t-export">Keep this design</h2></header>
-          <p class="hint">The tolerance report is a printable summary for a coating run: yield against your spec, the thickness error the design can take, and its most critical layers. The design record holds everything needed to reproduce the result.</p>
+          <header class="panel-bar"><h2 id="t-export">Export</h2></header>
           <div class="actions wrap-actions">
-            <a class="btn btn-quiet" id="report" href="coating-report.html">Tolerance report</a>
-            <button type="button" id="save-json">Design record (JSON)</button>
-            <button type="button" id="save-csv">Spectrum (CSV)</button>
-            <button type="button" id="copy">Copy layer list</button>
+            <a class="btn btn-quiet" id="report" href="coating-report.html">Report</a>
+            <button type="button" id="save-json">JSON</button>
+            <button type="button" id="save-csv">CSV</button>
+            <button type="button" id="copy">Copy layers</button>
           </div>
-          <p class="offer">Need this for your own process, materials or deposition data? Design studies and tolerance reports are available. <a href="#contact">Get in touch</a>.</p>
+        </section>
+        <section class="panel c-fab" aria-labelledby="t-fab">
+          <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
+          <p class="fab-summary" id="fab-summary"></p>
+          <ol class="fab-list" id="fab-list"></ol>
         </section>
       </div>
 
-      <section class="about" aria-labelledby="t-about">
-        <h2 id="t-about">Materials and method</h2>
+      <details class="about">
+        <summary><h2 id="t-about">Method and sources</h2></summary>
         <div class="about-grid">
           <div>
-            <h3>Method</h3>
-            <p>Characteristic-matrix method for a stack of homogeneous, isotropic films (H. A. Macleod, <i>Thin-Film Optical Filters</i>), with complex indices, oblique incidence and s and p polarisation. Checked against an independent calculation with a different formulation (Rouard's recursion) to machine precision, and against textbook cases.</p>
-            <p>Limits: light comes from air; only the coated front face counts (the back face of the substrate is not included); the substrate is taken as non-absorbing; films are uniform, with sharp interfaces. Real films depend on how they were deposited, so your own measured n and k can differ from the data here.</p>
-            <p>Designs come from a pattern search on the thicknesses from several seeded starting stacks, so the same inputs give the same design. It finds good local designs, not a proven global optimum.</p>
+            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum. Tolerance: independent normal thickness error per layer.</p>
+            <p>Fabrication records hold only what each source states, matched by chemistry. No record means none here yet. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
           </div>
           <div>
-            <h3>Optical constants</h3>
-            <p class="hint">From the refractiveindex.info database (public domain, CC0). Published points are used as they are, joined by straight lines between them.</p>
             <ul class="refs" id="refs"></ul>
           </div>
         </div>
-      </section>
+      </details>
     </div>
   </main>
 
