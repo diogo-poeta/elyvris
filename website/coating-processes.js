@@ -12,7 +12,7 @@
     none: 'No record',
     same: 'Same material',
   });
-  const EVIDENCE = Object.freeze({ 'database entry': 'From the data note', abstract: 'From the abstract', 'bibliographic record': 'Citation only' });
+  const EVIDENCE = Object.freeze({ 'full text': 'From the full text', 'database entry': 'From the data note', abstract: 'From the abstract', 'bibliographic record': 'Citation only' });
   const RANK = ['direct', 'stack', 'film', 'none'];
 
   function family(technique) {

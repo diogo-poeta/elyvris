@@ -57,11 +57,15 @@ test('interfaces are graded by how directly a source shows them', () => {
   assert.equal(lvl('Au', 'Cr'), 'direct');                 // Todeschini 2017
   assert.equal(lvl('HfO2', 'SiO2'), 'direct');             // Alam 2023, alternating layers
   assert.equal(lvl('SiO2', 'HfO2'), 'direct');
-  assert.equal(lvl('TiO2_ALD', 'Al2O3_ALD'), 'stack');     // Pfeiffer 2017: same stack, order not read
+  assert.equal(lvl('TiO2_ALD', 'Al2O3_ALD'), 'direct');    // Zheng 2026: TiO2 grown on Al2O3
+  assert.equal(lvl('Ta2O5', 'Al2O3'), 'stack');            // Pfeiffer 2017: same stack, order not read
+  assert.equal(lvl('MgF2', 'TiO2'), 'direct');              // Zheng 2026: MgF2 top layer on TiO2
+  assert.equal(lvl('Ta2O5', 'FusedSilica'), 'direct');      // Pinard 2017: alternating Ta2O5/SiO2
   assert.equal(lvl('Ta2O5', 'MgF2'), 'film');              // Ta2O5 has a record, not on MgF2
-  assert.equal(lvl('Nb2O5', 'NBK7'), 'none');              // no Nb2O5 record yet
+  assert.equal(lvl('Nb2O5', 'NBK7'), 'direct');            // Chen 2016: sputtered Nb2O5 on glass
   assert.equal(lvl('Al', 'Si'), 'film');                   // McPeak 2015 Al was template-stripped from Si, so it is not counted as Al on Si
-  assert.equal(lvl('Y2O3', 'Sapphire'), 'none');           // no Y2O3 film record yet
+  assert.equal(lvl('Y2O3', 'Sapphire'), 'film');           // Y2O3 grown on glass (Fryauf 2021), not on sapphire
+  assert.equal(P0.pair('sapphire', 'Si').level, 'none');   // no record grows sapphire as a film
   assert.equal(P0.check(['MgF2', 'MgF2_film'], 'NBK7').interfaces[0].level, 'same');
 });
 
