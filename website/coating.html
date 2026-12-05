@@ -10,11 +10,12 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="coating.css?v=2">
+  <link rel="stylesheet" href="coating.css?v=3">
   <script defer src="theme.js"></script>
-  <script defer src="coating-engine.js?v=2"></script>
+  <script defer src="coating-engine.js?v=3"></script>
   <script defer src="coating-chart.js?v=1"></script>
-  <script defer src="coating.js?v=3"></script>
+  <script defer src="coating-processes.js?v=1"></script>
+  <script defer src="coating.js?v=4"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -133,6 +134,12 @@
           </div>
           <p class="offer">Need this for your own process, materials or deposition data? Design studies and tolerance reports are available. <a href="#contact">Get in touch</a>.</p>
         </section>
+        <section class="panel c-fab" aria-labelledby="t-fab">
+          <header class="panel-bar"><h2 id="t-fab">Can it be made?</h2></header>
+          <p class="hint">Every interface of your stack, checked against published fabrication records: which film has been grown on which surface, by what technique, at what temperature. Matched by chemistry, not by your exact process. No record means none in this database yet, not that it cannot be done.</p>
+          <p class="fab-summary" id="fab-summary"></p>
+          <ol class="fab-list" id="fab-list"></ol>
+        </section>
       </div>
 
       <section class="about" aria-labelledby="t-about">
@@ -141,13 +148,15 @@
           <div>
             <h3>Method</h3>
             <p>Characteristic-matrix method for a stack of homogeneous, isotropic films (H. A. Macleod, <i>Thin-Film Optical Filters</i>), with complex indices, oblique incidence and s and p polarisation. Checked against an independent calculation with a different formulation (Rouard's recursion) to machine precision, and against textbook cases.</p>
-            <p>Limits: light comes from air; only the coated front face counts (the back face of the substrate is not included); the substrate is taken as non-absorbing; films are uniform, with sharp interfaces. Real films depend on how they were deposited, so your own measured n and k can differ from the data here.</p>
+            <p>Limits: light comes from air; only the coated front face counts (the back face of the substrate is not included); an absorbing substrate such as silicon keeps its k, and the transmittance shown is the light that enters it; films are uniform, with sharp interfaces. Real films depend on how they were deposited, so your own measured n and k can differ from the data here.</p>
             <p>Designs come from a pattern search on the thicknesses from several seeded starting stacks, so the same inputs give the same design. It finds good local designs, not a proven global optimum.</p>
           </div>
           <div>
             <h3>Optical constants</h3>
             <p class="hint">From the refractiveindex.info database (public domain, CC0). Published points are used as they are, joined by straight lines between them.</p>
             <ul class="refs" id="refs"></ul>
+            <h3 class="about-h3">Fabrication records</h3>
+            <p>Each record holds only what its source states, read from the abstract or from the note that comes with the optical constants. Anything the source does not state is left empty. Records are marked as not yet checked until the full paper has been read. The records are in <a href="coating-processes.json">coating-processes.json</a>.</p>
           </div>
         </div>
       </section>
