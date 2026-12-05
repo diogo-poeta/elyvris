@@ -1,7 +1,7 @@
 /* Coating designer: the chart is the stage, controls stay quiet. Built on theme.css tokens. */
-.coat { --pad: clamp(18px, 2.4vw, 26px); padding: 40px 0 0; }
-.coat-head { max-width: 760px; margin-bottom: 28px; }
-.coat-head h1 { margin: 0 0 12px; font-size: clamp(36px, 5vw, 54px); line-height: 1.05; }
+.coat { --pad: clamp(16px, 2vw, 22px); padding: 28px 0 0; }
+.coat-head { margin-bottom: 18px; }
+.coat-head h1 { margin: 0; font-size: clamp(28px, 3.4vw, 38px); line-height: 1.1; }
 .lede { margin: 0 0 10px; font-size: 18px; line-height: 1.55; color: var(--text); }
 .method { margin: 0; font-size: 14px; color: var(--text-2); }
 .hint { margin: 0 0 14px; font-size: 14px; color: var(--text-2); }
@@ -71,7 +71,7 @@
 .coat .layers button.rm { min-height: 30px; padding: 4px 12px; }
 
 /* Tolerance and export */
-.tol-result { margin: 14px 0 0; font-size: 15px; line-height: 1.55; color: var(--text); }
+.tol-result { margin: 14px 0 0; font: 13px/1.5 var(--mono); color: var(--text); }
 .tol-result:empty { display: none; }
 .offer { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
 .offer a { color: var(--beam); }
@@ -108,11 +108,16 @@
 .about p a:hover { color: var(--beam); }
 
 /* Materials and method */
-.about { margin-top: 48px; }
-.about h2 { margin: 0 0 18px; font-size: 28px; }
+.about { margin-top: 40px; }
+.about > summary { cursor: pointer; list-style: none; margin-bottom: 14px; }
+.about > summary::-webkit-details-marker { display: none; }
+.about > summary h2 { display: inline; margin: 0; font-size: 18px; color: var(--text-2); }
+.about > summary::after { content: ' +'; font: 16px var(--mono); color: var(--muted); }
+.about[open] > summary::after { content: ' −'; }
+.about > summary:hover h2 { color: var(--text); }
 .about h3 { margin: 0 0 10px; font-size: 19px; }
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.about p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--text-2); max-width: 62ch; }
+.about p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--text-2); max-width: 62ch; }
 .refs { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 .refs b { color: var(--text); font-weight: 600; }
 .refs .range { font-family: var(--mono); font-size: 12px; color: var(--muted); }
