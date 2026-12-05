@@ -10,7 +10,7 @@ const lib = E.library(data);
 const close = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (tolerance ${tol})`);
 const stackOf = (layers, substrate) => ({ layers: layers.map(([m, d]) => ({ material: typeof m === 'string' ? lib[m] : m, thickness: d })), substrate });
 
-test('matches the independent Rouard reference (240 cases: absorbing layers, 0 to 75 degrees, s and p)', () => {
+test('matches the independent Rouard reference (240 cases: absorbing layers and metals, absorbing substrates, 0 to 75 degrees, s and p)', () => {
   assert.equal(reference.cases.length, 240);
   for (const c of reference.cases) {
     const r = E.solve(stackOf(c.layers, lib[c.substrate]), c.nm, c.angle, c.pol);
@@ -68,11 +68,18 @@ test('the material data carry references and give the catalogue indices of the s
     assert.ok(m.reference && m.source && m.note, `${m.id} has its source`);
     for (let nm = m.range[0]; nm <= m.range[1]; nm += 25) {
       const { n, k } = m.nk(nm);
-      assert.ok(Number.isFinite(n) && n > 1 && n < 4 && k >= 0 && k < 2, `${m.id} at ${nm} nm: ${n}, ${k}`);
+      // Dielectrics: 1 < n < 4 and small k. Metals: large k. Silicon: n up to about 7 and k up to about 5 in the UV.
+      const ok = m.role === 'metal' ? n > 0 && n < 6 && k > 0.2 && k < 20
+        : m.id === 'Si' ? n > 1 && n < 7.5 && k >= 0 && k < 6
+        : n > 1 && n < 4 && k >= 0 && k < 2;
+      assert.ok(Number.isFinite(n) && Number.isFinite(k) && ok, `${m.id} at ${nm} nm: ${n}, ${k}`);
     }
   }
   close(lib.NBK7.nk(587.56).n, 1.5168, 5e-5, 'N-BK7 nd (SCHOTT catalogue)');
   close(lib.FusedSilica.nk(587.56).n, 1.4585, 5e-5, 'fused silica nd (Malitson)');
+  close(lib.Si.nk(633).n, 3.88, 0.02, 'silicon n at 633 nm');
+  close(lib.CaF2.nk(587.56).n, 1.4338, 5e-4, 'CaF2 nd');
+  close(lib.Sapphire.nk(587.56).n, 1.768, 1e-3, 'sapphire no at nd');
 });
 
 test('designing an anti-reflection coating beats bare glass and is reproducible', () => {

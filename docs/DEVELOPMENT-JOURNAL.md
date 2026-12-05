@@ -1,5 +1,31 @@
 # Development journal
 
+## 2026-12-05: More coating materials and fabrication records
+
+### Request and decisions
+
+- More materials, and a sourced system of what can be fabricated, under which conditions and with which tools, so a user can see what can be coated on what. Owner's choices: a sourced database checked in the browser (no AI service, no cost); ALD oxides, UV materials, metals for mirrors, nitrides and silicon first; the owner's own TiO2 data not now.
+- 17 new materials from the refractiveindex.info database (CC0), source files kept unchanged: Al2O3 and TiO2 (ALD), ZnO, MgF2 and LaF3 films, Sc2O3, Y2O3, Si3N4, PECVD SiNx, AlN; Al, Ag, Au (McPeak) and Cr (Johnson and Christy); CaF2, sapphire and silicon substrates. 26 in all. AlF3, ALD HfO2 and ZrO2 films are not in the database and were left out.
+- Metals have their own role: they can be used in any stack and refined, but the automatic design uses transparent films only.
+- Engine 1.2.0: an absorbing substrate (silicon) keeps its k; T is the light entering the substrate.
+- `coating-processes.json` holds 25 records: 12 from the deposition notes of the optical constants used in the designer, 13 from paper abstracts (ALD Al2O3 at low temperature and on silicon, ALD anti-reflection on curved lenses, PEALD HfO2/SiO2 for laser optics, PEALD Al2O3 on silver mirrors, ALD AlF3 and hot MgF2 on aluminium for the far UV, LaF3/MgF2 at 193 nm, Ti and Cr adhesion layers under gold). Each record holds only what its source states; anything not stated is null; every record is marked not yet checked until the owner reads the full paper.
+- `coating-processes.js` grades each interface of a stack: reported directly, in one reported stack (order not read), film reported on other surfaces, or no record yet. Matching is by chemistry. It also lists the techniques that have a record for every film in the stack. The designer has a "Can it be made?" panel; the report has a "Fabrication evidence" section with numbered sources; the design record (JSON) includes the evidence.
+- Bulk literature search (OpenAlex, Crossref) was blocked in this environment, and Elicit's API is not on the owner's plan, so papers were found by web search and their abstracts read through index pages.
+
+### Scope and assistance
+
+Written by Claude Code at the owner's request. Optics unchanged apart from the absorbing substrate.
+
+### Validation
+
+- `check-coating-engine.cjs`: 11 tests, all passing; the Rouard reference now includes metals and absorbing substrates (240 cases, 124 with metals), agreement to 1e-12; catalogue checks for silicon n(633 nm) 3.88, CaF2 nd 1.4338 and sapphire no 1.768.
+- `check-coating-processes.cjs`, 6 tests, added to CI: every designer material maps to a chemistry; records are complete, use known chemistries and evidence levels, have a DOI or URL, and a bibliographic record carries no results; records from the optical constants cite the same papers as the materials; interface grades and technique summaries on known cases.
+- Site structure and links, private-data scan, Grid optics: passed. Designer and report in Chromium at 1280 and 390 px: no page errors, no horizontal overflow; ALD anti-reflection design and tolerance on silicon; MgF2-protected Al mirror; report printed to A4 PDF.
+
+### Limitations
+
+25 records are a seed, not a survey: common processes such as evaporated or ion-assisted Ta2O5, SiO2 and MgF2 on glass have no records yet, so "no record" says nothing about feasibility. Abstract-level evidence only; adhesion, stress and durability are not graded.
+
 ## 2026-12-04: Coating tolerance report
 
 ### Request and decisions

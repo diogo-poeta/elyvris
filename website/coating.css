@@ -76,6 +76,37 @@
 .offer { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
 .offer a { color: var(--beam); }
 
+/* Fabrication evidence */
+.c-fab { grid-column: 1 / -1; }
+.fab-summary { margin: 0 0 14px; font-size: 15px; line-height: 1.55; color: var(--text); }
+.fab-summary:empty { display: none; }
+.fab-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.fab-item { padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-2); }
+.fab-item[data-level="direct"] { border-left-color: var(--beam); }
+.fab-item[data-level="stack"] { border-left-color: var(--violet); }
+.fab-item[data-level="film"] { border-left-color: var(--text-2); }
+.fab-head { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.fab-pos { font: 12px var(--mono); color: var(--muted); min-width: 1.5em; }
+.fab-pair { flex: 1 1 220px; font-size: 15px; color: var(--text); }
+.fab-level { font: 500 12px/1.4 var(--mono); color: var(--text-2); }
+.fab-item[data-level="direct"] .fab-level { color: var(--beam); }
+.fab-item[data-level="stack"] .fab-level { color: var(--violet); }
+.fab-item[data-level="none"] .fab-level, .fab-item[data-level="same"] .fab-level { color: var(--muted); }
+.fab-more { margin: 8px 0 0 calc(1.5em + 12px); }
+.fab-more summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
+.fab-more summary:hover { color: var(--text); }
+.fab-recs { margin: 10px 0 2px; padding: 0; list-style: none; display: grid; gap: 14px; }
+.fab-rec { font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.fab-rec > a, .fab-rec > span { color: var(--text); text-decoration-color: var(--line-2); }
+.fab-rec > a:hover { color: var(--beam); }
+.fab-cond { margin: 4px 0 0; font: 12.5px/1.5 var(--mono); color: var(--text-2); }
+.fab-res { margin: 6px 0 0; padding-left: 18px; }
+.fab-res li { margin: 2px 0; }
+.fab-note, .fab-ev { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.about-h3 { margin-top: 26px !important; }
+.about p a { color: var(--text-2); }
+.about p a:hover { color: var(--beam); }
+
 /* Materials and method */
 .about { margin-top: 48px; }
 .about h2 { margin: 0 0 18px; font-size: 28px; }
@@ -92,6 +123,8 @@
   .coat-grid { grid-template-columns: minmax(0, 1fr); }
   .c-setup { grid-row: auto; }
   .c-layers { grid-column: auto; }
+  .c-fab { grid-column: auto; }
+  .fab-more { margin-left: 0; }
   .about-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 420px) {
