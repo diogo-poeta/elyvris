@@ -229,7 +229,7 @@
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (_) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=1')).json()); } catch (_) { fab = null; } // the report works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=3')).json()); } catch (_) { fab = null; } // the report works without it
     const p = parse();
     if (!p) {
       $('sheet').hidden = true; $('tools').querySelectorAll('label, .rep-actions').forEach(n => { n.hidden = true; });

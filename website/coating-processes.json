@@ -9,7 +9,8 @@
    "abstract": "The paper's abstract, read through an index or publisher page.",
    "bibliographic record": "Title and citation only: the record shows the combination was studied, without results."
   },
-  "layers_order": "layers run from the substrate upwards. When 'order_stated' is false the source names the materials but the order was not in what was read."
+  "layers_order": "layers run from the substrate upwards. When 'order_stated' is false the source names the materials but the order was not in what was read.",
+  "designs": "A record whose paper gives every layer and thickness carries a design the designer can load: layers from the air side, designer material ids, and the substitutions made."
  },
  "chem": {
   "Al2O3": "Al₂O₃ (alumina)",
@@ -861,7 +862,47 @@
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13609015/",
    "checked": false,
    "notes": "K9 glass, counted as optical glass.",
-   "id": "zheng2026-iad-bbar"
+   "id": "zheng2026-iad-bbar",
+   "design": {
+    "name": "Broadband anti-reflection, 7 layers",
+    "goal": "ar",
+    "band_nm": [
+     400,
+     1100
+    ],
+    "substrate": "NBK7",
+    "layers_from_air": [
+     [
+      "MgF2_film",
+      116.63
+     ],
+     [
+      "TiO2",
+      21.82
+     ],
+     [
+      "SiO2",
+      27.74
+     ],
+     [
+      "TiO2",
+      141.68
+     ],
+     [
+      "SiO2",
+      21.89
+     ],
+     [
+      "TiO2",
+      21.91
+     ],
+     [
+      "Al2O3",
+      100.16
+     ]
+    ],
+    "substitutions": "K9 glass as N-BK7; the designer's MgF₂ film, TiO₂, SiO₂ and Al₂O₃ constants stand in for the paper's ion-assisted films."
+   }
   },
   {
    "substrates": [
@@ -966,7 +1007,31 @@
    "url": "https://arxiv.org/abs/2104.08233",
    "checked": false,
    "notes": null,
-   "id": "fryauf2021-al2o3-ag"
+   "id": "fryauf2021-al2o3-ag",
+   "design": {
+    "name": "Protected silver on glass",
+    "goal": "hr",
+    "band_nm": [
+     400,
+     1100
+    ],
+    "substrate": "NBK7",
+    "layers_from_air": [
+     [
+      "Al2O3",
+      5
+     ],
+     [
+      "Ag",
+      120
+     ],
+     [
+      "Y2O3",
+      22
+     ]
+    ],
+    "substitutions": "Glass as N-BK7; the designer's Al₂O₃, Ag and Y₂O₃ constants stand in for the paper's e-beam films."
+   }
   },
   {
    "substrates": [
@@ -999,7 +1064,27 @@
    "url": "https://arxiv.org/abs/1912.01000",
    "checked": false,
    "notes": "Temperature is the ALD step.",
-   "id": "bulkin2019-ald-ag"
+   "id": "bulkin2019-ald-ag",
+   "design": {
+    "name": "ALD-protected silver on silicon",
+    "goal": "hr",
+    "band_nm": [
+     400,
+     1400
+    ],
+    "substrate": "Si",
+    "layers_from_air": [
+     [
+      "Al2O3_ALD",
+      15
+     ],
+     [
+      "Ag",
+      200
+     ]
+    ],
+    "substitutions": "Evaporated Ag constants stand in for the paper's sputtered Ag; 15 nm is the thickness the paper found sufficient."
+   }
   },
   {
    "substrates": [

@@ -16,7 +16,7 @@
 
 [Coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser; nothing is uploaded.
 
-26 materials: dielectric films (evaporated, sputtered and ALD oxides, fluorides for the UV, silicon nitride and AlN), Al, Ag, Au and Cr for mirrors, and N-BK7, fused silica, CaF2, sapphire and silicon substrates. Every interface of a design is checked against sourced fabrication records (`website/coating-processes.json`): which film has been grown on which surface, by what technique and at what temperature, with the paper it comes from.
+26 materials: dielectric films (evaporated, sputtered and ALD oxides, fluorides for the UV, silicon nitride and AlN), Al, Ag, Au and Cr for mirrors, and N-BK7, fused silica, CaF2, sapphire and silicon substrates. Every interface of a design is checked against sourced fabrication records (`website/coating-processes.json`): which film has been grown on which surface, by what technique and at what temperature, with the paper it comes from. Published designs with every thickness given can be loaded as a starting point.
 
 ## Research
 

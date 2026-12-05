@@ -82,3 +82,35 @@ test('techniques that cover every film in the stack', () => {
   assert.deepEqual(P0.check([], 'Si').interfaces, []);
   for (const [t, f] of [['PEALD', 'ALD'], ['ALD (plasma-assisted)', 'ALD'], ['Thermal evaporation', 'Evaporation'], ['Reactive magnetron sputtering', 'Sputtering'], ['PECVD', 'CVD'], [null, null]]) assert.equal(P.family(t), f);
 });
+
+test('published designs match their records and load in the designer', () => {
+  const byId = Object.fromEntries(materials.materials.map(m => [m.id, m]));
+  const designs = db.records.filter(r => r.design);
+  assert.ok(designs.length >= 3);
+  for (const r of designs) {
+    const d = r.design, what = r.id;
+    assert.ok(r.order_stated && ['full text', 'database entry'].includes(r.evidence), `${what}: a design needs the order and every thickness from the source`);
+    assert.ok(typeof d.name === 'string' && d.name.length && typeof d.substitutions === 'string', `${what}: name and substitutions`);
+    assert.ok(['ar', 'hr'].includes(d.goal), `${what}: goal`);
+    assert.equal(byId[d.substrate] && byId[d.substrate].role, 'substrate', `${what}: substrate ${d.substrate}`);
+    assert.ok(r.substrates.includes(db.materials[d.substrate]), `${what}: substrate chemistry`);
+    // Same layers as the record, read from the air side.
+    assert.deepEqual(d.layers_from_air.map(([id]) => db.materials[id]), [...r.layers].reverse(), `${what}: layer chemistries`);
+    for (const [id, nm] of d.layers_from_air) {
+      assert.ok(byId[id] && ['layer', 'metal'].includes(byId[id].role), `${what}: ${id} is not a designer layer`);
+      assert.ok(nm > 0 && nm < 2000, `${what}: ${id} thickness`);
+    }
+    const [lo, hi] = d.band_nm;
+    assert.ok(hi - lo >= 10, `${what}: band`);
+    for (const id of [d.substrate, ...d.layers_from_air.map(x => x[0])]) {
+      const [a, b] = byId[id].range;
+      assert.ok(a <= lo && b >= hi, `${what}: ${id} data do not cover ${lo} to ${hi} nm`);
+    }
+    // Loaded, every interface is reported by this record.
+    const c = P0.check(d.layers_from_air.map(x => x[0]), d.substrate);
+    for (const x of c.interfaces) if (x.level !== 'same') assert.ok(x.level === 'direct' && x.records.includes(r), `${what}: interface ${x.position} is ${x.level}`);
+  }
+  // Zheng 2026: published thicknesses, air side first.
+  const z = db.records.find(r => r.id === 'zheng2026-iad-bbar').design;
+  assert.deepEqual(z.layers_from_air.map(x => x[1]), [116.63, 21.82, 27.74, 141.68, 21.89, 21.91, 100.16]);
+});
