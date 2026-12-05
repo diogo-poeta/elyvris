@@ -89,7 +89,7 @@
       for (const x of cells) { const td = document.createElement('td'); if (typeof x === 'string') td.textContent = x; else td.append(x); tr.append(td); }
       tb.append(tr);
     });
-    if (!state.layers.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'empty'; td.textContent = 'No layers yet: design a coating, or add a layer by hand.'; tr.append(td); tb.append(tr); }
+    if (!state.layers.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'empty'; td.textContent = 'No layers.'; tr.append(td); tb.append(tr); }
     $('refine').disabled = !state.layers.length || busy;
   }
 
@@ -138,37 +138,36 @@
     e && e.preventDefault();
     if (busy || !readInputs()) return;
     refreshMaterials();
-    if (!state.materials.length) { status('Choose at least one layer material.', 'error'); return; }
-    if (state.count > 1 && state.materials.length < 2) { status('A multilayer needs two materials, one with a high and one with a low index.', 'error'); return; }
-    setBusy(true); status(`Designing ${state.count} layer${state.count > 1 ? 's' : ''}…`);
+    if (!state.materials.length) { status('Choose a material.', 'error'); return; }
+    if (state.count > 1 && state.materials.length < 2) { status('Choose two materials.', 'error'); return; }
+    setBusy(true); status('Designing…');
     const t0 = performance.now();
     try {
       const r = await ask({ type: 'design', goal: goalOf(), substrate: state.substrate, materials: state.materials, layers: state.count, starts: state.count > 8 ? 6 : 10, seed: 1 });
       state.layers = r.layers; tol = null;
-      status(`Designed in ${((performance.now() - t0) / 1000).toFixed(1)} s. ${r.layers.length < state.count ? `Layers thinner than 5 nm cannot be deposited reliably, so they were removed, leaving ${r.layers.length}.` : ''}`, 'ok');
+      status(`Done, ${((performance.now() - t0) / 1000).toFixed(1)} s.${r.layers.length < state.count ? ` ${state.count - r.layers.length} layer${state.count - r.layers.length > 1 ? 's' : ''} under 5 nm removed.` : ''}`, 'ok');
       changed();
     } catch (err) { status('The design could not finish: ' + err.message, 'error'); }
     setBusy(false);
   }
   async function refine() {
     if (busy || !state.layers.length || !readInputs()) return;
-    setBusy(true); status('Refining thicknesses…');
-    try { const r = await ask({ type: 'refine', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate } }); state.layers = r.layers; tol = null; status('Thicknesses refined.', 'ok'); changed(); }
+    setBusy(true); status('Refining…');
+    try { const r = await ask({ type: 'refine', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate } }); state.layers = r.layers; tol = null; status('Refined.', 'ok'); changed(); }
     catch (err) { status('Refining failed: ' + err.message, 'error'); }
     setBusy(false);
   }
   async function tolerance() {
-    if (busy || !state.layers.length) { if (!state.layers.length) $('tol-result').textContent = 'Design or enter a coating first.'; return; }
+    if (busy || !state.layers.length) { if (!state.layers.length) $('tol-result').textContent = 'No layers.'; return; }
     if (!readInputs()) return;
     const spread = Math.min(20, Math.max(0.1, Number($('spread').value) || 2)) / 100, samples = Math.min(2000, Math.max(20, Math.round(Number($('samples').value) || 300)));
-    setBusy(true); $('tol-result').textContent = `Simulating ${samples} coatings…`;
+    setBusy(true); $('tol-result').textContent = `Running ${samples}…`;
     try {
       const r = await ask({ type: 'tolerance', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate }, spread, samples });
       tol = r.tolerance;
       const hr = state.goal === 'hr';
-      $('tol-result').textContent = hr
-        ? `With ${(spread * 100).toFixed(1)} % thickness errors, 80 % of the ${samples} simulated mirrors have a mean reflectance between ${fmt(tol.p10)} and ${fmt(tol.p90)}; the median is ${fmt(tol.p50)}.`
-        : `With ${(spread * 100).toFixed(1)} % thickness errors, 80 % of the ${samples} simulated coatings have a mean reflectance between ${fmt(tol.p10, 3)} and ${fmt(tol.p90, 3)}; the median is ${fmt(tol.p50, 3)}. The shaded band on the chart shows the spread at each wavelength.`;
+      const d = hr ? 2 : 3;
+      $('tol-result').textContent = `σ ${(spread * 100).toFixed(1)} %, ${samples} runs · mean R ${fmt(tol.p10, d)} to ${fmt(tol.p90, d)} (10–90 %) · median ${fmt(tol.p50, d)}`;
       draw(); save();
     } catch (err) { $('tol-result').textContent = 'The check could not finish: ' + err.message; }
     setBusy(false);
@@ -199,8 +198,8 @@
     const box = $('fab-list'), sum = $('fab-summary');
     if (!box) return;
     box.innerHTML = '';
-    if (!fab) { sum.textContent = 'The fabrication records could not load. Reload the page to try again.'; return; }
-    if (!state.layers.length) { sum.textContent = 'Design or enter a coating to check its interfaces.'; return; }
+    if (!fab) { sum.textContent = 'Records did not load.'; return; }
+    if (!state.layers.length) { sum.textContent = 'No layers.'; return; }
     const r = fab.check(state.layers.map(l => l.material), state.substrate);
     const real = r.interfaces.filter(x => x.level !== 'same').length;
     sum.textContent = `${r.counts.direct} of ${real} interface${real === 1 ? '' : 's'} reported · ` + (r.common.length ? `${r.common.join(' or ')} records cover every film` : 'no technique has records for every film yet');
@@ -289,12 +288,8 @@
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (err) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
     try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=1')).json()); } catch (_) { fab = null; } // the designer works without it
-    const restored = load();
-    if (!restored || !state.layers.length) {
-      // A ready example: a classic four-layer broadband anti-reflection coating on N-BK7.
-      state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
-      status('Example loaded: a four-layer anti-reflection coating on N-BK7. Change anything, or design your own.', 'ok');
-    } else status('Design restored from the link.', 'ok');
+    // Without a design in the link, start from a classic four-layer broadband anti-reflection coating on N-BK7.
+    if (!load() || !state.layers.length) state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
     buildInputs(); refs(); renderRows(); draw(); fabrication(); save();
     $('setup').addEventListener('submit', design);
     for (const id of ['goal', 'from', 'to', 'angle', 'pol', 'substrate', 'count']) $(id).addEventListener('change', () => {
@@ -310,7 +305,7 @@
     $('save-json').addEventListener('click', () => download('elyvris-coating-design.json', JSON.stringify(record(), null, 2) + '\n', 'application/json'));
     $('save-csv').addEventListener('click', () => download('elyvris-coating-spectrum.csv', csv(), 'text/csv'));
     $('copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(describe()); status('Layer list copied.', 'ok'); } catch (_) { status(describe(), 'ok'); }
+      try { await navigator.clipboard.writeText(describe()); status('Copied.', 'ok'); } catch (_) { status(describe(), 'ok'); }
     });
     $('chart').addEventListener('pointermove', hover);
     $('chart').addEventListener('pointerleave', () => { $('readout').textContent = ''; });
