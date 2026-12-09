@@ -19,6 +19,7 @@ python website/scripts/check-private-data.py
 python website/scripts/check-site.py
 node --test website/scripts/check-grid-optics.cjs
 node --test website/scripts/check-coating-engine.cjs
+node --test website/scripts/check-coating-processes.cjs
 python website/scripts/run_browser_checks.py
 ```
 
@@ -35,7 +36,7 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 | [Research](research.html) | `research-reader.js`, `papers.css`, `documents/` |
 | [Atlas](atlas.html) | `atlas.js`, `atlas.css`, `atlas-mie.js`, `atlas-validation.js`, `atlas-data/` |
 | [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `materials-data.json` |
-| [Coatings](coating.html) | `coating-engine.js` (optics, design, tolerance), `coating-chart.js`, `coating.js`, `coating-worker.js`, `coating.css`, `coating-materials.json` (built by `scripts/make_coating_materials.py`) |
+| [Coatings](coating.html) | `coating-engine.js` (optics, design, tolerance), `coating-chart.js`, `coating.js`, `coating-worker.js`, `coating.css`, `coating-materials.json` (built by `scripts/make_coating_materials.py`), `coating-processes.json` and `coating-processes.js` (fabrication records and interface matching) |
 | [Coating report](coating-report.html) | `coating-report.js`, `coating-report.css`; opened from the designer with the design in the link |
 | [Grid](play.html) | `grid.js`, `grid-api.js`, `grid-lab.js`, `grid-coating-lab.js` |
 

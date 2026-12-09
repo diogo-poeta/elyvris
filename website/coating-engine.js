@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -83,7 +83,7 @@
     };
     const eta0 = admittance([n0, 0]).eta;
     const sub_ = stack.substrate.nk(nm);
-    const etaS = admittance([sub_.n, 0]).eta;              // the substrate is taken as non-absorbing
+    const etaS = admittance([sub_.n, -(sub_.k || 0)]).eta; // absorbing substrates (silicon) keep their k; T is the light entering the substrate
     let m11 = [1, 0], m12 = [0, 0], m21 = [0, 0], m22 = [1, 0];
     for (const layer of stack.layers) {
       const q = layer.material.nk(nm), N = [q.n, -q.k];

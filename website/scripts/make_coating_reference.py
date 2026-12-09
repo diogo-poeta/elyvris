@@ -52,7 +52,7 @@ def fresnel(Ni, ci, Nj, cj, pol):
 
 def rouard(layers, substrate, nm, angle, pol):
     s0 = np.sin(np.radians(angle))           # ambient is air, n = 1
-    Ns = [1.0 + 0j] + [index(m, nm) for m, _ in layers] + [value(substrate["n"], nm) + 0j]
+    Ns = [1.0 + 0j] + [index(m, nm) for m, _ in layers] + [index(substrate, nm)]   # absorbing substrates keep k
     cs = [cos_in(N, s0) for N in Ns]
     r, t = fresnel(Ns[-2], cs[-2], Ns[-1], cs[-1], pol)
     for j in range(len(layers), 0, -1):
@@ -71,7 +71,7 @@ def rouard(layers, substrate, nm, angle, pol):
 
 def main():
     rng = np.random.default_rng(SEED)
-    layers_ = [m for m in MATERIALS if m["role"] == "layer"]
+    layers_ = [m for m in MATERIALS if m["role"] in ("layer", "metal")]
     subs = [m for m in MATERIALS if m["role"] == "substrate"]
     cases = []
     while len(cases) < CASES:

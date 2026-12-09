@@ -6,7 +6,7 @@
 
 **Website:** [diogo-poeta.github.io/elyvris](https://diogo-poeta.github.io/elyvris/)
 
-[![Elyvris: the Resonance Atlas (in development: exact physics, multipoles, written rules, resonance labels) and the Studio (a TiO₂ anapole metasurface in the 3D view, with its gdsfactory layout script).](docs/elyvris-overview.png)](https://diogo-poeta.github.io/elyvris/)
+[![Elyvris: the Resonance Atlas (in development: exact physics, multipoles, written rules, resonance labels), the Studio (a TiO₂ anapole metasurface in the 3D view) and the Coating designer (a four-layer anti-reflection coating on N-BK7 and its reflectance).](docs/elyvris-overview.png)](https://diogo-poeta.github.io/elyvris/)
 
 ## Studio
 
@@ -15,6 +15,8 @@
 ## Coating designer
 
 [Coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser; nothing is uploaded.
+
+26 materials: dielectric films (evaporated, sputtered and ALD oxides, fluorides for the UV, silicon nitride and AlN), Al, Ag, Au and Cr for mirrors, and N-BK7, fused silica, CaF2, sapphire and silicon substrates. Every interface of a design is checked against sourced fabrication records (`website/coating-processes.json`): which film has been grown on which surface, by what technique and at what temperature, with the paper it comes from. Published designs with every thickness given can be loaded as a starting point.
 
 ## Research
 
