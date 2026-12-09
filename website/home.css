@@ -1,6 +1,6 @@
 /* Elyvris home. Loads after theme.css and uses only its tokens (see docs/DESIGN.md).
    The hero is a dark stage with a live scene (home-scene.js): a beam of light crosses
-   three violet layers and unfolds into a spectrum. Below it, four doors and the name. */
+   three violet layers and unfolds into a spectrum. Below it, five doors and the name. */
 
 /* ---------- Hero ---------- */
 .hero {
@@ -66,11 +66,13 @@
 .doors-head h2, .name h2 { margin: 0; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; }
 .door-list {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px;
 }
-.door-list > li { min-width: 0; }
-.door-list > li:nth-child(2) { transition-delay: .08s; }
-.door-list > li:nth-child(4) { transition-delay: .08s; }
+/* Two tools across the top, then three. */
+.door-list > li { min-width: 0; grid-column: span 2; }
+.door-list > li:nth-child(-n+2) { grid-column: span 3; }
+.door-list > li:nth-child(2), .door-list > li:nth-child(4) { transition-delay: .08s; }
+.door-list > li:nth-child(5) { transition-delay: .16s; }
 .door {
   position: relative;
   display: grid;
@@ -102,7 +104,7 @@
 .door-go { margin-left: auto; font: 400 20px/1 var(--sans); letter-spacing: 0; color: var(--muted); transition: transform var(--slow) var(--ease), color var(--fast); }
 .door:hover .door-go, .door:focus-visible .door-go { color: var(--beam); transform: translateX(4px); }
 
-.door-art { align-self: center; justify-self: center; width: min(260px, 82%); height: auto; margin: 18px 0 22px; overflow: visible; }
+.door-art { align-self: center; justify-self: center; width: min(320px, 92%); height: auto; margin: 18px 0 22px; overflow: visible; }
 .door-art path, .door-art circle, .door-art ellipse { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .da-faint { stroke: var(--line-2); stroke-width: 1; }
 .da-form { stroke: var(--text-2); stroke-width: 1.2; opacity: .7; }
@@ -113,6 +115,31 @@
   transition: opacity var(--slow) var(--ease), stroke-dasharray var(--slow) var(--ease);
 }
 .door:hover .da-beam, .door:focus-visible .da-beam { stroke-dasharray: 400 0; opacity: 1; }
+/* Filled shapes and computed curves (drawn by scripts/make_home_art.mjs). */
+.door-art .da-dash { stroke-dasharray: 3 4; }
+.door-art .da-slab { fill: rgba(126, 170, 196, .30); stroke: rgba(150, 192, 214, .55); stroke-width: 1; }
+.door-art .da-slab-side { fill: rgba(96, 138, 162, .30); stroke: rgba(150, 192, 214, .35); stroke-width: 1; }
+.door-art .da-slab-side.da-dark { fill: rgba(70, 104, 126, .34); }
+.door-art .da-pillar { fill: rgba(239, 182, 83, .78); stroke: rgba(26, 18, 7, .35); stroke-width: .8; }
+.door-art .da-pillar.da-mid { fill: rgba(196, 146, 62, .8); }
+.door-art .da-pillar.da-dark { fill: rgba(150, 108, 44, .82); }
+.door-art .da-axis { stroke: var(--text-2); stroke-width: 1; opacity: .6; }
+.door-art .da-hi { fill: rgba(163, 140, 217, .62); stroke: none; }
+.door-art .da-lo { fill: rgba(236, 231, 220, .20); stroke: none; }
+.door-art .da-glass { fill: rgba(150, 192, 214, .10); stroke: var(--line-2); stroke-width: 1; }
+.door-art .da-band { fill: var(--beam-soft); stroke: none; opacity: .6; }
+.door-art .da-curve { stroke: var(--beam); stroke-width: 1.8; }
+.door-art .da-curve-v { stroke: var(--violet); stroke-width: 1.8; }
+.door-art .da-sphere { fill: rgba(163, 140, 217, .22); stroke: var(--text-2); stroke-width: 1.2; }
+.door-art .da-paper { fill: rgba(236, 231, 220, .06); stroke: var(--text-2); stroke-width: 1.1; }
+.door-art .da-paper.da-back { fill: rgba(236, 231, 220, .025); stroke: var(--line-2); }
+.door-art .da-fig { fill: rgba(239, 182, 83, .05); stroke: var(--line-2); stroke-width: 1; }
+.door-art .da-screen { fill: rgba(163, 140, 217, .07); stroke: var(--text-2); stroke-width: 1.2; }
+.door-art .da-gridline { stroke: var(--violet); stroke-width: 1; opacity: .55; }
+.door-art .da-sun { fill: rgba(239, 182, 83, .25); stroke: var(--beam); stroke-width: 1; }
+.door-art text { font: 500 8.5px/1 var(--mono); fill: var(--muted); letter-spacing: .02em; }
+.door-art text.da-v { fill: var(--violet); }
+.door-art text.da-a { fill: var(--beam); }
 
 .door-title { font: 500 clamp(30px, 3vw, 40px)/1.05 var(--display); letter-spacing: -.01em; }
 .door-text { margin-top: 10px; max-width: 28em; color: var(--text-2); font-size: 15px; line-height: 1.55; }
@@ -179,6 +206,7 @@
   .hero { align-items: flex-start; min-height: 0; padding: 44px 0 clamp(300px, 86vw, 400px); }
   .hero-copy { max-width: 36rem; }
   .door-list { grid-template-columns: 1fr; gap: 14px; }
+  .door-list > li:nth-child(n) { grid-column: auto; }
   .door-list > li:nth-child(n) { transition-delay: 0s; }
   .door { min-height: 0; padding: 22px 22px 24px; }
   .door-art { width: min(220px, 70%); margin: 14px 0 18px; }
