@@ -6,7 +6,7 @@
 
 **Website:** [diogo-poeta.github.io/elyvris](https://diogo-poeta.github.io/elyvris/)
 
-[![Elyvris: the Resonance Atlas (in development: exact physics, multipoles, written rules, resonance labels) and the Studio (a TiO₂ anapole metasurface in the 3D view, with its gdsfactory layout script).](docs/elyvris-overview.png)](https://diogo-poeta.github.io/elyvris/)
+[![Elyvris: the Resonance Atlas (in development: exact physics, multipoles, written rules, resonance labels), the Studio (a TiO₂ anapole metasurface in the 3D view) and the Coating designer (a four-layer anti-reflection coating on N-BK7 and its reflectance).](docs/elyvris-overview.png)](https://diogo-poeta.github.io/elyvris/)
 
 ## Studio
 
