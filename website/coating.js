@@ -78,13 +78,13 @@
       const tr = document.createElement('tr');
       const sel = document.createElement('select'); sel.setAttribute('aria-label', `Layer ${i + 1} material`);
       for (const id of stackIds) sel.add(new Option(lib[id].label + (lib[id].role === 'metal' ? ' (metal)' : ''), id, false, id === l.material));
-      sel.addEventListener('change', () => { l.material = sel.value; changed(); });
-      const th = document.createElement('input'); th.type = 'number'; th.min = '0'; th.max = '2000'; th.step = '0.1'; th.value = l.thickness; th.inputMode = 'decimal';
+      sel.addEventListener('change', () => { l.material = sel.value; edited(); });
+      const th = document.createElement('input'); th.type = 'number'; th.min = '0'; th.max = '2000'; th.step = '0.01'; th.value = l.thickness; th.inputMode = 'decimal';
       th.setAttribute('aria-label', `Layer ${i + 1} thickness in nm`);
-      th.addEventListener('change', () => { const v = Number(th.value); if (Number.isFinite(v) && v >= 0) { l.thickness = Math.round(v * 10) / 10; changed(); } else th.value = l.thickness; });
+      th.addEventListener('change', () => { const v = Number(th.value); if (Number.isFinite(v) && v >= 0) { l.thickness = Math.round(v * 100) / 100; edited(); } else th.value = l.thickness; });
       const q = lib[l.material].nk(c), n = q.n, metal = lib[l.material].role === 'metal';
       const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = 'Remove'; rm.setAttribute('aria-label', `Remove layer ${i + 1}`);
-      rm.addEventListener('click', () => { state.layers.splice(i, 1); changed(); });
+      rm.addEventListener('click', () => { state.layers.splice(i, 1); edited(); });
       const cells = [String(i + 1), sel, th, metal ? `${n.toFixed(2)}, k ${q.k.toFixed(2)}` : n.toFixed(3), metal ? 'metal' : (n * l.thickness / (c / 4)).toFixed(2), rm];
       for (const x of cells) { const td = document.createElement('td'); if (typeof x === 'string') td.textContent = x; else td.append(x); tr.append(td); }
       tb.append(tr);
@@ -175,8 +175,9 @@
   function addLayer() {
     const id = state.materials[0] || layerIds[0];
     state.layers.push({ material: id, thickness: Math.round(centre() / (4 * lib[id].nk(centre()).n) * 10) / 10 });
-    changed();
+    edited();
   }
+  function edited() { if ($('status').dataset.kind !== 'error') status(''); changed(); }
   function changed() { tol = null; $('tol-result').textContent = ''; renderRows(); draw(); fabrication(); save(); }
 
   // ---------- fabrication evidence ----------
@@ -231,7 +232,7 @@
       const r = list.find(x => x.id === sel.value); sel.value = ''; if (!r) return;
       const d = r.design;
       Object.assign(state, { goal: d.goal, from: d.band_nm[0], to: d.band_nm[1], angle: 0, pol: 'avg', substrate: d.substrate,
-        layers: d.layers_from_air.map(([material, thickness]) => ({ material, thickness })) });
+        count: Math.min(16, d.layers_from_air.length), layers: d.layers_from_air.map(([material, thickness]) => ({ material, thickness })) });
       const films = [...new Set(state.layers.map(l => l.material).filter(id => layerIds.includes(id)))];
       if (films.length) state.materials = films;
       buildInputs(); changed();
@@ -266,7 +267,8 @@
     for (const p of E.spectrum(stack, { from: v.from, to: v.to, step: 1, angle: goal.angle, pol: goal.pol })) lines.push([p.nm, p.R.toExponential(8), p.T.toExponential(8), p.A.toExponential(8), E.at(bare, p.nm, goal.angle, goal.pol).R.toExponential(8)].join(','));
     return lines.join('\n') + '\n';
   }
-  const describe = () => ['Air', ...state.layers.map(l => `${lib[l.material].label} ${l.thickness.toFixed(1)} nm`), lib[state.substrate].label].join(' | ');
+  const nmText = t => t.toFixed(Math.round(t * 100) % 10 ? 2 : 1); // 94.6, or 116.63 when a published design gives two decimals
+  const describe = () => ['Air', ...state.layers.map(l => `${lib[l.material].label} ${nmText(l.thickness)} nm`), lib[state.substrate].label].join(' | ');
   function save() {
     const s = { g: state.goal, f: state.from, t: state.to, a: state.angle, p: state.pol, s: state.substrate, m: state.materials, c: state.count, l: state.layers.map(l => [l.material, l.thickness]) };
     const hash = '#d=' + encodeURIComponent(JSON.stringify(s));
@@ -307,7 +309,7 @@
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (err) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=3')).json()); } catch (_) { fab = null; } // the designer works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=4')).json()); } catch (_) { fab = null; } // the designer works without it
     // Without a design in the link, start from a classic four-layer broadband anti-reflection coating on N-BK7.
     if (!load() || !state.layers.length) state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
     buildInputs(); refs(); renderRows(); draw(); fabrication(); save(); published();
