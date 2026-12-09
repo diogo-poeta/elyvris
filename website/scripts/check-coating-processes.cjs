@@ -16,6 +16,7 @@ test('every designer material maps to a known chemistry', () => {
     assert.ok(chems.has(db.materials[m.id]), `${m.id} maps to unknown chemistry ${db.materials[m.id]}`);
   }
   for (const id of Object.keys(db.materials)) assert.ok(materials.materials.some(m => m.id === id), `${id} is not a designer material`);
+  for (const [a, b] of Object.entries(db.same_as || {})) assert.ok(chems.has(a) && chems.has(b) && a !== b, `same_as ${a} -> ${b}`);
 });
 
 test('every record is complete and says only what its evidence can hold', () => {
@@ -25,6 +26,8 @@ test('every record is complete and says only what its evidence can hold', () => 
     assert.match(r.id, /^[a-z0-9-]+$/i, what); assert.ok(!ids.has(r.id), `duplicate id ${r.id}`); ids.add(r.id);
     assert.ok(Array.isArray(r.substrates) && Array.isArray(r.layers) && r.layers.length, `${what}: substrates and layers`);
     for (const c of [...r.substrates, ...r.layers, ...(r.pairs || []).flat()]) assert.ok(chems.has(c), `${what}: unknown chemistry ${c}`);
+    for (const [c, t] of Object.entries(r.layer_techniques || {})) assert.ok(r.layers.includes(c) && typeof t === 'string' && t.length, `${what}: layer_techniques ${c}`);
+    if (r.layer_techniques) assert.deepEqual(Object.keys(r.layer_techniques).sort(), [...new Set(r.layers)].sort(), `${what}: a technique for every film`);
     assert.equal(typeof r.order_stated, 'boolean', `${what}: order_stated`);
     assert.ok(levels.includes(r.evidence), `${what}: evidence "${r.evidence}"`);
     assert.equal(r.checked, false, `${what}: only the maintainer marks a record checked, after reading the full paper`);
@@ -60,7 +63,10 @@ test('interfaces are graded by how directly a source shows them', () => {
   assert.equal(lvl('TiO2_ALD', 'Al2O3_ALD'), 'direct');    // Zheng 2026: TiO2 grown on Al2O3
   assert.equal(lvl('Ta2O5', 'Al2O3'), 'stack');            // Pfeiffer 2017: same stack, order not read
   assert.equal(lvl('MgF2', 'TiO2'), 'direct');              // Zheng 2026: MgF2 top layer on TiO2
-  assert.equal(lvl('Ta2O5', 'FusedSilica'), 'direct');      // Pinard 2017: alternating Ta2O5/SiO2
+  assert.equal(lvl('Ta2O5', 'SiO2'), 'direct');             // Pinard 2017: Ta2O5 and SiO2 films alternate
+  assert.equal(lvl('Ta2O5', 'FusedSilica'), 'stack');       // ... on fused silica, but which film touches it is not stated
+  assert.equal(lvl('LaF3', 'FusedSilica'), 'direct');       // Kem 2013: single layer on fused silica
+  assert.equal(lvl('SiO2', 'FusedSilica'), 'same');         // a silica film on fused silica is the same material
   assert.equal(lvl('Ta2O5', 'MgF2'), 'film');              // Ta2O5 has a record, not on MgF2
   assert.equal(lvl('Nb2O5', 'NBK7'), 'direct');            // Chen 2016: sputtered Nb2O5 on glass
   assert.equal(lvl('Al', 'Si'), 'film');                   // McPeak 2015 Al was template-stripped from Si, so it is not counted as Al on Si
@@ -80,6 +86,11 @@ test('techniques that cover every film in the stack', () => {
   assert.ok(P0.check(['TiO2_ALD', 'Al2O3_ALD'], 'Si').common.includes('ALD'));
   assert.deepEqual(P0.check(['MgF2_film', 'Al2O3_ALD'], 'Si').common.filter(x => x === 'ALD'), []);
   assert.deepEqual(P0.check([], 'Si').interfaces, []);
+  // A stack that mixes techniques credits each film with its own: Bulkin 2019 sputtered the Ag and grew only the Al2O3 by ALD.
+  const ag = P0.check(['Ag'], 'Si').techniques.Ag;
+  assert.ok(!ag.includes('ALD') && ag.includes('Sputtering') && ag.includes('Evaporation'), ag.join());
+  assert.deepEqual(P0.check(['Al'], 'Si').techniques.Al, ['Evaporation']);            // Hennessy 2017: Al evaporated, AlF3 by ALD
+  assert.deepEqual(P.families('IAD and e-beam evaporation; thermal ALD top layer'), ['ALD', 'Evaporation']);
   for (const [t, f] of [['PEALD', 'ALD'], ['ALD (plasma-assisted)', 'ALD'], ['Thermal evaporation', 'Evaporation'], ['Reactive magnetron sputtering', 'Sputtering'], ['PECVD', 'CVD'], [null, null]]) assert.equal(P.family(t), f);
 });
 
@@ -113,4 +124,13 @@ test('published designs match their records and load in the designer', () => {
   // Zheng 2026: published thicknesses, air side first.
   const z = db.records.find(r => r.id === 'zheng2026-iad-bbar').design;
   assert.deepEqual(z.layers_from_air.map(x => x[1]), [116.63, 21.82, 27.74, 141.68, 21.89, 21.91, 100.16]);
+});
+
+test('short citations keep the surname only', () => {
+  const sh = a => P.short({ reference: { authors: a, journal: 'J', year: 2000 } });
+  assert.equal(sh('K.-N. Chen et al.'), 'Chen et al., J (2000)');
+  assert.equal(sh('L. V. Rodríguez de Marcos, J. I. Larruquert'), 'Rodríguez de Marcos et al., J (2000)');
+  assert.equal(sh('S. A. Tornøe et al.'), 'Tornøe et al., J (2000)');
+  assert.equal(sh('A. Author'), 'Author, J (2000)');
+  for (const r of db.records) assert.match(P.short(r), /^[^\s.,-]/, `${r.id}: ${P.short(r)}`);
 });

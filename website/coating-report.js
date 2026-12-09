@@ -4,6 +4,7 @@
   'use strict';
   const E = window.CoatingEngine;
   const $ = id => document.getElementById(id);
+  const nmText = t => t.toFixed(Math.round(t * 100) % 10 ? 2 : 1); // 94.6, or 116.63 when a published design gives two decimals
   let lib = null, layerIds = [], stackIds = [], substrateIds = [], design = null, settings = null, result = null, fab = null;
 
   // ---------- worker ----------
@@ -149,13 +150,13 @@
     design.layers.forEach((l, i) => {
       const nk = lib[l.material].nk(c), tr = el('tr', critical.has(i) ? 'crit' : '');
       const metal = lib[l.material].role === 'metal';
-      [String(i + 1), lib[l.material].label, l.thickness.toFixed(1), metal ? 'metal' : (nk.n * l.thickness / (c / 4)).toFixed(2), nk.n.toFixed(3) + (nk.k > 5e-5 ? ', ' + (nk.k >= 0.01 ? nk.k.toFixed(2) : nk.k.toExponential(1)) : ''), fmtR(r.impact[i].thinner), fmtR(r.impact[i].thicker)]
+      [String(i + 1), lib[l.material].label, nmText(l.thickness), metal ? 'metal' : (nk.n * l.thickness / (c / 4)).toFixed(2), nk.n.toFixed(3) + (nk.k > 5e-5 ? ', ' + (nk.k >= 0.01 ? nk.k.toFixed(2) : nk.k.toExponential(1)) : ''), fmtR(r.impact[i].thinner), fmtR(r.impact[i].thicker)]
         .forEach(v => tr.append(el('td', '', v)));
       body.append(tr);
     });
     t.append(body);
     $('r-critical').textContent = critical.size
-      ? `Most sensitive: ${[...critical].map(i => `layer ${i + 1} (${lib[design.layers[i].material].label}, ${design.layers[i].thickness.toFixed(1)} nm)`).join(' and ')}. Control ${critical.size > 1 ? 'these' : 'this one'} most tightly, for example with optical monitoring at the band centre.`
+      ? `Most sensitive: ${[...critical].map(i => `layer ${i + 1} (${lib[design.layers[i].material].label}, ${nmText(design.layers[i].thickness)} nm)`).join(' and ')}. Control ${critical.size > 1 ? 'these' : 'this one'} most tightly, for example with optical monitoring at the band centre.`
       : 'No single layer stands out: errors in any one layer change the result by about the same amount.';
 
     // Error budget
@@ -229,7 +230,7 @@
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (_) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=3')).json()); } catch (_) { fab = null; } // the report works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=4')).json()); } catch (_) { fab = null; } // the report works without it
     const p = parse();
     if (!p) {
       $('sheet').hidden = true; $('tools').querySelectorAll('label, .rep-actions').forEach(n => { n.hidden = true; });

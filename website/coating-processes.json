@@ -10,7 +10,9 @@
    "bibliographic record": "Title and citation only: the record shows the combination was studied, without results."
   },
   "layers_order": "layers run from the substrate upwards. When 'order_stated' is false the source names the materials but the order was not in what was read.",
-  "designs": "A record whose paper gives every layer and thickness carries a design the designer can load: layers from the air side, designer material ids, and the substitutions made."
+  "designs": "A record whose paper gives every layer and thickness carries a design the designer can load: layers from the air side, designer material ids, and the substitutions made.",
+  "layer_techniques": "When a stack mixes techniques, layer_techniques gives the technique for each film.",
+  "same_as": "Chemistries that are the same material but kept apart as evidence: a fused-silica substrate is not counted as a SiO₂ film surface."
  },
  "chem": {
   "Al2O3": "Al₂O₃ (alumina)",
@@ -19,7 +21,7 @@
   "HfO2": "HfO₂",
   "Ta2O5": "Ta₂O₅",
   "Nb2O5": "Nb₂O₅",
-  "SiO2": "SiO₂ (silica, fused silica)",
+  "SiO2": "SiO₂ (silica)",
   "Sc2O3": "Sc₂O₃",
   "Y2O3": "Y₂O₃",
   "MgF2": "MgF₂",
@@ -39,7 +41,8 @@
   "sapphire": "Sapphire (crystalline Al₂O₃)",
   "NiO": "NiO",
   "YF3": "YF₃",
-  "YbF3": "YbF₃"
+  "YbF3": "YbF₃",
+  "fused silica": "Fused silica"
  },
  "materials": {
   "MgF2": "MgF2",
@@ -64,7 +67,7 @@
   "Au": "Au",
   "Cr": "Cr",
   "NBK7": "glass",
-  "FusedSilica": "SiO2",
+  "FusedSilica": "fused silica",
   "CaF2": "CaF2",
   "Sapphire": "sapphire",
   "Si": "Si"
@@ -687,7 +690,7 @@
   {
    "id": "kem2013-laf3-fs",
    "substrates": [
-    "SiO2"
+    "fused silica"
    ],
    "layers": [
     "LaF3"
@@ -715,7 +718,7 @@
   {
    "id": "kem2013-mgf2-fs",
    "substrates": [
-    "SiO2"
+    "fused silica"
    ],
    "layers": [
     "MgF2"
@@ -849,7 +852,7 @@
    "results": [
     "Mean T 98.72 % over 400 to 1100 nm, both sides coated.",
     "Second batch: 98.66 %; total thickness 451.41 ± 2.52 nm against 451.83 nm designed.",
-    "Layer 6 (TiO₂) is the most sensitive: −2 to +3 nm."
+    "Most sensitive: the TiO₂ 21.82 nm layer, second from the air (layer 6 from the glass), tolerance −2 to +3 nm."
    ],
    "reference": {
     "authors": "Z. Zheng et al.",
@@ -913,9 +916,9 @@
    ],
    "order_stated": true,
    "technique": "RF magnetron sputtering",
-   "process": "Nb₂O₅ ceramic target, 100 W, 3e-3 Torr, O₂/(O₂+Ar) 10 or 20 %",
+   "process": "Nb₂O₅ ceramic target, 100 W, O₂/(O₂+Ar) 10 or 20 %; working pressure given as 5e-3 Torr in the methods and 3e-3 Torr in the results",
    "temperature_C": [
-    20,
+    null,
     400
    ],
    "tool": "SYSKEY RF sputtering system",
@@ -1084,6 +1087,10 @@
      ]
     ],
     "substitutions": "Evaporated Ag constants stand in for the paper's sputtered Ag; 15 nm is the thickness the paper found sufficient."
+   },
+   "layer_techniques": {
+    "Ag": "RF magnetron sputtering",
+    "Al2O3": "Thermal ALD"
    }
   },
   {
@@ -1121,7 +1128,14 @@
    "url": "https://arxiv.org/abs/2305.05109",
    "checked": false,
    "notes": "BK7 glass. The ALD tool is not named.",
-   "id": "tornoe2023-ozone-ag"
+   "id": "tornoe2023-ozone-ag",
+   "layer_techniques": {
+    "Y2O3": "Ion-assisted e-beam evaporation",
+    "YF3": "Ion-assisted and plain e-beam evaporation",
+    "NiO": "E-beam evaporation",
+    "Ag": "E-beam evaporation",
+    "Al2O3": "E-beam evaporation (4 nm) and thermal ALD (60 nm)"
+   }
   },
   {
    "substrates": [],
@@ -1154,17 +1168,21 @@
    "url": "https://arxiv.org/abs/1703.05469",
    "checked": false,
    "notes": "Mirror substrate not stated in what was read.",
-   "id": "hennessy2017-ale-alf3-al"
+   "id": "hennessy2017-ale-alf3-al",
+   "layer_techniques": {
+    "Al": "E-beam evaporation",
+    "AlF3": "ALE then ALD"
+   }
   },
   {
    "substrates": [
-    "SiO2"
+    "fused silica"
    ],
    "layers": [
     "SiO2",
     "Ta2O5"
    ],
-   "order_stated": true,
+   "order_stated": false,
    "technique": "Ion beam sputtering",
    "process": "Alternating SiO₂ and Ti-doped Ta₂O₅ Bragg mirrors on 34 cm fused silica",
    "temperature_C": null,
@@ -1185,7 +1203,7 @@
    "evidence": "abstract",
    "url": null,
    "checked": false,
-   "notes": "Ti-doped Ta₂O₅ counted as Ta₂O₅.",
+   "notes": "Ti-doped Ta₂O₅ counted as Ta₂O₅. Which film touches the substrate is not in the abstract; the two films alternate.",
    "id": "pinard2017-ligo",
    "pairs": [
     [
@@ -1227,5 +1245,8 @@
    "notes": "The protective layers are not named in what was read.",
    "id": "boccas2004-gemini-ag"
   }
- ]
+ ],
+ "same_as": {
+  "fused silica": "SiO2"
+ }
 }
