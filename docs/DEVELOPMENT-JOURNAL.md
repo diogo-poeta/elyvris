@@ -6,7 +6,7 @@
 
 - The home page and the README figure did not show the Coating designer, and the owner found the door illustrations too abstract.
 - Home page: five doors (Studio and Coatings on the first row, Atlas, Research and Grid on the second). Each illustration now shows what the tool shows: the Studio's TiO2 pillar metasurface on a silica slab with its axes; a coating's layer stack with its reflectance against bare glass; a sphere with its exact Mie spectrum split into the magnetic and electric dipoles; an article page with a figure; the Grid on a screen. The Atlas and Coatings curves are computed, not drawn: `scripts/make_home_art.mjs` draws all five from `atlas-mie.js` (n = 3.5 sphere, radius 90 nm, in air) and `coating-engine.js` (the designer's default four-layer coating on N-BK7).
-- README figure (`docs/elyvris-overview.png`): the logo and Atlas card row kept as it was; below it, current screenshots of the Studio (TiO2 anapole example) and the Coating designer (default design), side by side. The old Studio screenshot showed an outdated header.
+- README figure (`docs/elyvris-overview.png`): the logo and Atlas card row redrawn as before, with current screenshots of the Studio (TiO2 anapole example) and the Coating designer (default design) side by side below it; rendered at twice the resolution (3200 px wide) so it stays sharp on high-density screens. The old Studio screenshot showed an outdated header. The Atlas card now says the first Atlas (spheres of 7 materials in air, water and silica) can be explored in the browser, as the Atlas page does, instead of "being computed".
 
 ### Validation
 
