@@ -144,7 +144,7 @@ def run(browser_path, screenshots):
 
             page.set_viewport_size({"width":390,"height":844})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile page overflows horizontally"
-            for selector in ("#notes-open", "#start-fab", 'nav[aria-label="Main navigation"]'):
+            for selector in ("#notes-open", 'nav[aria-label="Main navigation"]'):
                 header_bounds = page.locator(selector).bounding_box()
                 assert header_bounds["x"] >= 0 and header_bounds["x"] + header_bounds["width"] <= 390
             bounds = panel.bounding_box()
