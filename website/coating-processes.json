@@ -1,7 +1,7 @@
 {
  "about": {
   "title": "Elyvris fabrication records",
-  "version": "2026-12-05",
+  "version": "2026-12-10",
   "policy": "Each record holds only what the cited source states, as read in the place named in 'evidence'. Anything the source does not state is null. 'checked' becomes true only after the full paper has been read by the maintainer. Interfaces are matched by chemistry, not by exact process: a record shows that a combination has been made and reported, not that your process will work.",
   "evidence_levels": {
    "full text": "The paper itself, read in full (open access).",
@@ -12,7 +12,8 @@
   "layers_order": "layers run from the substrate upwards. When 'order_stated' is false the source names the materials but the order was not in what was read.",
   "designs": "A record whose paper gives every layer and thickness carries a design the designer can load: layers from the air side, designer material ids, and the substitutions made.",
   "layer_techniques": "When a stack mixes techniques, layer_techniques gives the technique for each film.",
-  "same_as": "Chemistries that are the same material but kept apart as evidence: a fused-silica substrate is not counted as a SiO₂ film surface."
+  "same_as": "Chemistries that are the same material but kept apart as evidence: a fused-silica substrate is not counted as a SiO₂ film surface.",
+  "journal_version": "A record read from a preprint keeps the preprint as its reference; journal_version names the version later published in a journal, which was not read."
  },
  "chem": {
   "Al2O3": "Al₂O₃ (alumina)",
@@ -507,7 +508,7 @@
     "Uniform on curved surfaces, no in situ monitoring."
    ],
    "reference": {
-    "authors": "Pfeiffer, Schulz, Tünnermann, Szeghalmi",
+    "authors": "K. Pfeiffer, U. Schulz, A. Tünnermann, A. Szeghalmi",
     "title": "Antireflection coatings for strongly curved glass lenses by atomic layer deposition",
     "journal": "Coatings 7, 118",
     "year": 2017,
@@ -579,7 +580,7 @@
     "Protected better than the evaporated barriers compared."
    ],
    "reference": {
-    "authors": "Fryauf, Phillips, Kobayashi",
+    "authors": "D. M. Fryauf, A. C. Phillips, N. P. Kobayashi",
     "title": "Moisture barrier and chemical corrosion protection of silver-based telescope mirrors using aluminum oxide films by plasma-enhanced atomic layer deposition",
     "journal": "Proc. SPIE 8820, 88200Y",
     "year": 2013,
@@ -666,26 +667,27 @@
    ],
    "order_stated": false,
    "technique": "Thermal evaporation",
-   "process": "HR mirror at 193 nm",
+   "process": "HR mirror at 193 nm, normal incidence",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "ArF excimer laser (193 nm) mirrors",
    "results": [
     "LaF₃: n 1.678, k 2.24e-3 at 193 nm.",
-    "MgF₂: n 1.443, k 4.72e-4 at 193 nm."
+    "MgF₂: n 1.443, k 4.72e-4 at 193 nm.",
+    "HR coating: R above 98 % at 193 nm."
    ],
    "reference": {
-    "authors": null,
+    "authors": "Y. H. Chang, C. S. Jin, C. Li, J. C. Jin",
     "title": "Fabrication fluoride high reflection mirror by thermal evaporation in the ArF excimer laser",
     "journal": "Key Eng. Mater. 552, 252",
     "year": 2013,
-    "doi": null
+    "doi": "10.4028/www.scientific.net/KEM.552.252"
    },
    "evidence": "abstract",
    "url": "https://www.scientific.net/KEM.552.252",
    "checked": false,
-   "notes": "Layer order, authors and DOI not stated."
+   "notes": "Layer order not stated."
   },
   {
    "id": "kem2013-laf3-fs",
@@ -704,11 +706,11 @@
    "purpose": "193 nm optical constants",
    "results": [],
    "reference": {
-    "authors": null,
+    "authors": "Y. H. Chang, C. S. Jin, C. Li, J. C. Jin",
     "title": "Fabrication fluoride high reflection mirror by thermal evaporation in the ArF excimer laser",
     "journal": "Key Eng. Mater. 552, 252",
     "year": 2013,
-    "doi": null
+    "doi": "10.4028/www.scientific.net/KEM.552.252"
    },
    "evidence": "abstract",
    "url": "https://www.scientific.net/KEM.552.252",
@@ -732,11 +734,11 @@
    "purpose": "193 nm optical constants",
    "results": [],
    "reference": {
-    "authors": null,
+    "authors": "Y. H. Chang, C. S. Jin, C. Li, J. C. Jin",
     "title": "Fabrication fluoride high reflection mirror by thermal evaporation in the ArF excimer laser",
     "journal": "Key Eng. Mater. 552, 252",
     "year": 2013,
-    "doi": null
+    "doi": "10.4028/www.scientific.net/KEM.552.252"
    },
    "evidence": "abstract",
    "url": "https://www.scientific.net/KEM.552.252",
@@ -768,12 +770,12 @@
     "title": "Metallic adhesion layer induced plasmon damping and molecular linker as a nondamping alternative",
     "journal": "ACS Nano 6, 5702",
     "year": 2012,
-    "doi": null
+    "doi": "10.1021/nn301885u"
    },
    "evidence": "abstract",
    "url": "https://infoscience.epfl.ch/record/186991",
    "checked": false,
-   "notes": "DOI not confirmed."
+   "notes": null
   },
   {
    "id": "todeschini2017-ti-au",
@@ -791,7 +793,7 @@
    "purpose": "Adhesion layers under ultrathin gold",
    "results": [],
    "reference": {
-    "authors": "Todeschini, Bastos da Silva Fanta, Jensen, Wagner, Han",
+    "authors": "M. Todeschini, A. Bastos da Silva Fanta, F. Jensen, J. B. Wagner, A. Han",
     "title": "Influence of Ti and Cr adhesion layers on ultrathin Au films",
     "journal": "ACS Appl. Mater. Interfaces 9, 37374",
     "year": 2017,
@@ -818,7 +820,7 @@
    "purpose": "Adhesion layers under ultrathin gold",
    "results": [],
    "reference": {
-    "authors": "Todeschini, Bastos da Silva Fanta, Jensen, Wagner, Han",
+    "authors": "M. Todeschini, A. Bastos da Silva Fanta, F. Jensen, J. B. Wagner, A. Han",
     "title": "Influence of Ti and Cr adhesion layers on ultrathin Au films",
     "journal": "ACS Appl. Mater. Interfaces 9, 37374",
     "year": 2017,
@@ -971,12 +973,17 @@
     "title": "Critical processing temperature for high performance protected silver thin film mirrors",
     "journal": "arXiv:2104.08233",
     "year": 2021,
-    "doi": null
+    "doi": null,
+    "journal_version": {
+     "journal": "J. Astron. Telesc. Instrum. Syst. 7, 034002",
+     "year": 2021,
+     "doi": "10.1117/1.JATIS.7.3.034002"
+    }
    },
    "evidence": "full text",
    "url": "https://arxiv.org/abs/2104.08233",
    "checked": false,
-   "notes": "Journal version not stated in the preprint.",
+   "notes": null,
    "id": "fryauf2021-ucoag"
   },
   {
@@ -1004,7 +1011,12 @@
     "title": "Critical processing temperature for high performance protected silver thin film mirrors",
     "journal": "arXiv:2104.08233",
     "year": 2021,
-    "doi": null
+    "doi": null,
+    "journal_version": {
+     "journal": "J. Astron. Telesc. Instrum. Syst. 7, 034002",
+     "year": 2021,
+     "doi": "10.1117/1.JATIS.7.3.034002"
+    }
    },
    "evidence": "full text",
    "url": "https://arxiv.org/abs/2104.08233",
@@ -1061,7 +1073,12 @@
     "title": "Protective coatings for front surface silver mirrors by atomic layer deposition",
     "journal": "arXiv:1912.01000",
     "year": 2019,
-    "doi": null
+    "doi": null,
+    "journal_version": {
+     "journal": "Opt. Express 28, 15753",
+     "year": 2020,
+     "doi": "10.1364/OE.388546"
+    }
    },
    "evidence": "full text",
    "url": "https://arxiv.org/abs/1912.01000",
@@ -1122,7 +1139,12 @@
     "title": "Atomic layer deposited protective coating of aluminum oxide on silver-based telescope mirror: a comparison between a pure ozone and H2O precursor",
     "journal": "arXiv:2305.05109",
     "year": 2023,
-    "doi": null
+    "doi": null,
+    "journal_version": {
+     "journal": "J. Astron. Telesc. Instrum. Syst. 10, 044007",
+     "year": 2024,
+     "doi": "10.1117/1.JATIS.10.4.044007"
+    }
    },
    "evidence": "full text",
    "url": "https://arxiv.org/abs/2305.05109",
@@ -1162,7 +1184,12 @@
     "title": "Enhanced atomic layer etching of native aluminum oxide for ultraviolet optical applications",
     "journal": "arXiv:1703.05469",
     "year": 2017,
-    "doi": null
+    "doi": null,
+    "journal_version": {
+     "journal": "J. Vac. Sci. Technol. A 35, 041512",
+     "year": 2017,
+     "doi": "10.1116/1.4986945"
+    }
    },
    "evidence": "full text",
    "url": "https://arxiv.org/abs/1703.05469",
@@ -1235,7 +1262,7 @@
    "reference": {
     "authors": "M. Boccas et al.",
     "title": "Coating the 8-m Gemini telescopes with protected silver",
-    "journal": "Proc. SPIE 5494",
+    "journal": "Proc. SPIE 5494, 239",
     "year": 2004,
     "doi": "10.1117/12.548809"
    },

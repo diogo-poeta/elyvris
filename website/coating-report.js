@@ -12,7 +12,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=3');
+      worker = new Worker('coating-worker.js?v=4');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
       worker.onerror = e => { for (const p of pending.values()) p.reject(new Error(e.message || 'The calculation stopped.')); pending.clear(); };
     }
@@ -213,7 +213,7 @@
     t.append(body);
     cited.forEach((rec, i) => {
       const li = el('li'); const ref = rec.reference;
-      li.append(el('b', '', `[${i + 1}] `), document.createTextNode(P.cite(rec) + (ref.doi ? `, doi:${ref.doi}` : rec.url ? `, ${rec.url}` : '') + '. '));
+      li.append(el('b', '', `[${i + 1}] `), document.createTextNode(P.cite(rec) + (ref.doi ? `, doi:${ref.doi}` : rec.url ? `, ${rec.url}` : '') + (ref.journal_version ? `; journal version ${ref.journal_version.journal} (${ref.journal_version.year}), doi:${ref.journal_version.doi}` : '') + '. '));
       const cond = P.conditions(rec); if (cond.length) li.append(document.createTextNode(cond.join(', ') + '. '));
       li.append(el('i', '', P.EVIDENCE[rec.evidence] + (rec.checked ? ', checked.' : ', not yet checked.')));
       ol.append(li);
@@ -224,13 +224,13 @@
   // ---------- start ----------
   async function start() {
     try {
-      const data = await (await fetch('coating-materials.json?v=2')).json();
+      const data = await (await fetch('coating-materials.json?v=3')).json();
       lib = E.library(data);
       layerIds = data.materials.filter(m => m.role === 'layer').map(m => m.id);           // transparent films: the design search uses these
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (_) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=4')).json()); } catch (_) { fab = null; } // the report works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=5')).json()); } catch (_) { fab = null; } // the report works without it
     const p = parse();
     if (!p) {
       $('sheet').hidden = true; $('tools').querySelectorAll('label, .rep-actions').forEach(n => { n.hidden = true; });

@@ -1,5 +1,21 @@
 # Development journal
 
+## 2026-12-10: Reference check of the coating data
+
+### Request and decisions
+
+- Fill in the missing authors of the 2013 Key Engineering Materials paper on LaF3/MgF2 mirrors at 193 nm, and look for other mistakes.
+- Every DOI in `coating-processes.json` and `coating-materials.json` (30) was resolved at doi.org, and its title, authors, journal, volume, page and year compared with what is stored. The four arXiv records were compared with arXiv's own metadata.
+- Kem 2013: authors Y. H. Chang, C. S. Jin, C. Li, J. C. Jin and DOI 10.4028/www.scientific.net/KEM.552.252 added to its three records. The abstract also states that the HR coating on CaF2 reflects more than 98 % at 193 nm at normal incidence; added. The layer order is still not stated.
+- Habteyes 2012: DOI 10.1021/nn301885u confirmed and added ("DOI not confirmed" removed). Boccas 2004: page 239 added. Fryauf 2013, Pfeiffer 2017 and Todeschini 2017 now give author initials like the other records.
+- The four arXiv preprints (Fryauf 2021, Bulkin 2019, Tornøe 2023, Hennessy 2017) were later published in journals. Each record still cites the preprint, which is what was read, and now names the journal version (`journal_version`) with its DOI. The designer shows it as a link; the report lists it after the preprint.
+- Materials: two titles were shortened (Al-Kuhaili 2004 on HfO2, Johnson and Christy 1974) and the fused-silica reference (Malitson 1965) had none; full titles now. Only the reference strings changed in `coating-materials.json`.
+- Bug: the design worker fetched `coating-materials.json?v=1` while the pages fetched `v=2`, so a browser holding the old copy could give the worker a library without the materials added on 2026-12-05. All three now use `v=3`. `check-site.py` now fails when any file is loaded with two different cache keys.
+
+### Validation
+
+- Coating engine, fabrication records (now also checks `journal_version`), Grid optics, site structure and links, private-data scan: passed. In Chromium: journal links in the designer, the Kem record, the report with fabrication sources, the worker with LaF3 and ZnO, no page errors, no horizontal overflow at 390 px.
+
 ## 2026-12-09: Home page doors and README figure with Coatings
 
 ### Request and decisions
