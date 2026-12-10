@@ -1,0 +1,61 @@
+/* Workspace pages (Studio, Atlas, Coatings) on laptops and desktops.
+   The first screen (.screen-1) holds the controls and the display and fits the window: its .screen-fill row takes
+   the height left under the title. The part below (.screen-2) comes into place with one scroll (screens.js),
+   and it rises in as it arrives. Phones, small windows and print keep the normal page flow. */
+.screen-cue { display: none; }
+
+@media screen and (min-width: 1001px) and (min-height: 560px) {
+  .screen-1 {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: min(calc(100svh - var(--header-h) - 1px), 1080px);   /* the header and its 1px line */
+    padding-bottom: 44px;
+  }
+  .screen-1 > .screen-fill { flex: 1 1 0; min-height: 360px; }
+
+  /* The way down: a quiet label with a line that runs to it. */
+  .screen-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--muted);
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--fast), background var(--fast);
+  }
+  .screen-cue::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .screen-cue:hover { color: var(--text); background: var(--surface-2); }
+}
+
+@media screen and (min-width: 1001px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  html:has(.screen-1) { scroll-behavior: smooth; }
+  .screen-cue::after { animation: screen-nudge 2.4s var(--ease) infinite; }
+  @keyframes screen-nudge { 50% { transform: translateY(3px) rotate(45deg); } }
+
+  /* As the second part arrives, the first screen settles back and the second rises in. Browsers without
+     scroll-driven animations show both as they are. */
+  @supports (animation-timeline: view()) {
+    .screen-1 > .screen-fill { animation: screen-leave linear both; animation-timeline: view(); animation-range: exit 30% exit 100%; }
+    .screen-2 { animation: screen-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes screen-leave { to { opacity: .4; transform: scale(.985); } }
+    @keyframes screen-arrive { from { opacity: .25; transform: translateY(28px); } }
+  }
+}
