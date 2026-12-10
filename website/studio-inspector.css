@@ -41,7 +41,8 @@
 #object-count::before { content: "("; }
 #object-count::after { content: ")"; }
 
-.build .add-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.build .add-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.build .add-row button { flex: 1 1 calc(25% - 6px); min-width: 0; }   /* four, then three wider: no empty slot */
 .add-row button {
   display: flex;
   flex-direction: column;
@@ -56,10 +57,13 @@
   color: var(--text-2);
   font: 500 12px/1.2 var(--sans);
   cursor: pointer;
-  transition: background var(--fast), color var(--fast);
+  transition: background var(--fast), color var(--fast), transform var(--fast) var(--ease);
 }
 .add-row svg { width: 18px; height: 18px; fill: none; stroke: var(--violet); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .add-row button:hover { background: var(--surface-3); color: var(--text); }
+.add-row svg { transition: transform .3s var(--ease); }
+.add-row button:hover svg { transform: translateY(-2px) scale(1.08); }
+.add-row button:active { transform: scale(.97); }
 .build .say-form { margin-top: 10px; }
 .say-form input { flex: 1; min-width: 0; }
 .say-form button {
@@ -134,7 +138,10 @@
 .code #code-area:focus-visible { outline: 2px solid var(--beam); outline-offset: -2px; }
 
 @container inspector (min-width: 560px) {
-  .build .add-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .build .add-row button { flex-basis: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .add-row button, .add-row svg { transition: none; transform: none !important; }
 }
 @media (max-width: 1000px) {
   .code .code-tools { width: 100%; margin-left: 0; }
