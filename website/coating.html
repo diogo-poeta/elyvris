@@ -10,12 +10,13 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="coating.css?v=7">
+  <link rel="stylesheet" href="coating.css?v=8">
   <script defer src="theme.js"></script>
   <script defer src="coating-engine.js?v=3"></script>
-  <script defer src="coating-chart.js?v=1"></script>
+  <script defer src="coating-chart.js?v=2"></script>
+  <script defer src="coating-stack.js?v=1"></script>
   <script defer src="coating-processes.js?v=4"></script>
-  <script defer src="coating.js?v=9"></script>
+  <script defer src="coating.js?v=10"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -65,17 +66,18 @@
             </div>
             <label>Substrate <select id="substrate"></select></label>
             <fieldset class="mats">
-              <legend>Materials <span class="hint">· n at centre</span></legend>
+              <legend>Materials <span class="hint">n at centre</span></legend>
               <div id="materials"></div>
             </fieldset>
-            <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
-            <div class="actions">
+            <div class="go">
+              <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
               <button type="submit" class="btn" id="design">Design</button>
             </div>
             <p class="status" id="status" role="status" aria-live="polite"></p>
           </form>
         </section>
 
+        <div class="coat-main">
         <section class="panel c-result" aria-labelledby="t-result">
           <header class="panel-bar">
             <h2 id="t-result">Reflectance</h2>
@@ -84,6 +86,7 @@
             </div>
           </header>
           <div class="chart-wrap">
+            <span class="scan" aria-hidden="true"></span>
             <canvas id="chart" width="720" height="380" role="img" aria-label="Reflectance against wavelength"></canvas>
             <p class="readout" id="readout" aria-hidden="true"></p>
           </div>
@@ -99,14 +102,23 @@
               <button type="button" id="refine">Refine</button>
             </div>
           </header>
+          <div class="layers-body">
+          <figure class="stack-fig">
+            <svg id="stack" class="stack" role="img" aria-label="Cross-section of the coating: air, the layers to scale, the substrate, and the light reflected and passing through"></svg>
+            <figcaption class="mark-key">
+              <span class="mk mk-direct">Reported</span><span class="mk mk-stack">Same stack</span><span class="mk mk-film">Other surfaces</span><span class="mk mk-none">No record</span>
+            </figcaption>
+          </figure>
           <div class="table-wrap">
             <table class="layers">
-              <thead><tr><th scope="col">#</th><th scope="col">Material</th><th scope="col">Thickness (nm)</th><th scope="col">n at centre</th><th scope="col">Quarter waves</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+              <thead><tr><th scope="col">#</th><th scope="col">Material</th><th scope="col">Thickness (nm)</th><th scope="col"><abbr title="Refractive index at the band centre">n</abbr></th><th scope="col" class="qw"><abbr title="Optical thickness in quarter waves at the band centre">λ/4</abbr></th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
+          </div>
         </section>
 
+        <div class="coat-pair">
         <section class="panel c-tol" aria-labelledby="t-tol">
           <header class="panel-bar"><h2 id="t-tol">Tolerance</h2></header>
           <div class="controls tol-controls">
@@ -127,13 +139,17 @@
             <button type="button" id="save-csv">CSV</button>
             <button type="button" id="copy">Copy layers</button>
           </div>
+          <p class="stack-line" id="stack-line"></p>
         </section>
-        <section class="panel c-fab" aria-labelledby="t-fab">
-          <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
-          <p class="fab-summary" id="fab-summary"></p>
-          <ol class="fab-list" id="fab-list"></ol>
-        </section>
+        </div>
+        </div>
       </div>
+
+      <section class="panel c-fab" aria-labelledby="t-fab">
+        <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
+        <p class="fab-summary" id="fab-summary"></p>
+        <ol class="fab-list" id="fab-list"></ol>
+      </section>
 
       <details class="about">
         <summary><h2 id="t-about">Method and sources</h2></summary>
