@@ -24,6 +24,8 @@ Open http://localhost:8000/studio.html. No build step.
 python website/scripts/check-private-data.py
 python website/scripts/check-site.py
 node --test website/scripts/check-grid-optics.cjs
+node --test website/scripts/check-coating-engine.cjs
+node --test website/scripts/check-coating-processes.cjs
 python website/scripts/run_browser_checks.py
 ```
 
