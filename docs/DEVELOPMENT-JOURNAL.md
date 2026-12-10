@@ -1,5 +1,31 @@
 # Development journal
 
+## 2026-12-10: Hero animation refined
+
+### Request and decisions
+
+- The owner liked the hero scene but asked for four improvements: the beam through Coatings, a less cluttered Atlas, a less busy Research page, and the flow of the beam and the layout.
+- Coatings: the beam now visibly lands on the top face, crosses the films (each interface glows as it passes) and leaves through the bottom towards Atlas. A clearer reflected ray leaves the top face, and a soft glow marks where the light lands.
+- Atlas: the outlined lobes and the two rings are replaced by two soft glows along the beam (forwards and back, as a small sphere scatters) and a single wavefront that grows and fades.
+- Research: the page is larger and plainer. The light opens into a spectrum strip under the title, which lights from the left, and below it a measured curve with two resonances draws itself on clean axes. The spectrum no longer crosses the plot.
+- Flow: the beam now fades in out of the dark inside the scene, at a shallower angle, instead of starting at the header line. The four tools sit a little closer together.
+
+### Validation
+
+- Chromium at 1440 × 900, 1333 × 630, 390 px and with reduced motion: no overflow, no console errors on any page. Site structure and links, private-data scan: passed. Not checked: Safari and Firefox.
+
+## 2026-12-10: A plainer home hero
+
+### Request and decisions
+
+- The owner asked to remove the "What is Elyvris?" video tour and the Explore button (the scene already shows what the site does), to remove the motto "Light, unfolded.", and to improve the text.
+- The hero is now the eyebrow, the name and one paragraph: "Optics and photonics tools that run in your browser. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full." Each clause matches what its door says. The page description for search and link previews says the same. The paragraph is a little larger (18 px).
+- The tour dialog, `tour.js` and its styles are removed. The scene uses more of the hero's height on wide screens, so on laptops each tool keeps its short line of what it does.
+
+### Validation
+
+- Chromium at 1440 × 900, 1333 × 630 and 390 px: no overflow, no console errors. Site structure and links, private-data scan: passed.
+
 ## 2026-12-10: Home without the intro, and a hero that shows every tool
 
 ### Request and decisions
