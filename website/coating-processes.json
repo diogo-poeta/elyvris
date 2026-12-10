@@ -450,7 +450,7 @@
    "evidence": "abstract",
    "url": null,
    "checked": false,
-   "notes": "DOI from citing papers."
+   "notes": null
   },
   {
    "id": "hoex2006-al2o3-si",
@@ -486,7 +486,7 @@
   {
    "id": "pfeiffer2017-ald-ar",
    "substrates": [
-    "SiO2",
+    "fused silica",
     "glass"
    ],
    "layers": [
@@ -497,13 +497,13 @@
    ],
    "order_stated": false,
    "technique": "ALD",
-   "process": "Al₂O₃/TiO₂/SiO₂ and Al₂O₃/Ta₂O₅/SiO₂",
+   "process": "Al₂O₃/TiO₂/SiO₂ (400 to 750 nm) and Al₂O₃/Ta₂O₅/SiO₂ (400 to 700 nm)",
    "temperature_C": null,
    "tool": null,
    "thickness_nm": null,
    "purpose": "Anti-reflection coatings on strongly curved lenses",
    "results": [
-    "Fused silica hemisphere (4 mm): R < 0.6 %, mean 0.3 %, 400 to 750 nm.",
+    "Fused silica hemisphere (4 mm): R < 0.6 %, mean 0.3 %, at normal incidence.",
     "B270 asphere (50 mm): R < 1 %, mean < 0.3 %.",
     "Uniform on curved surfaces, no in situ monitoring."
    ],
@@ -517,7 +517,7 @@
    "evidence": "abstract",
    "url": "https://www.mdpi.com/2079-6412/7/8/118",
    "checked": false,
-   "notes": "Layer order and temperature not stated. DOI from the MDPI pattern."
+   "notes": "Layer order and temperature not stated."
   },
   {
    "id": "alam2023-hfo2-sio2",
@@ -645,7 +645,7 @@
     "Hotter MgF₂ means more pinholes in Al; thicker Al prevents them."
    ],
    "reference": {
-    "authors": "L. V. Rodríguez de Marcos, J. I. Larruquert, et al.",
+    "authors": "L. V. Rodríguez de Marcos, J. I. Larruquert, J. A. Méndez, N. Gutiérrez-Luna, L. Espinosa-Yáñez, C. Honrado-Benítez, J. Chavero-Royán, B. Perea-Abarca",
     "title": "Optimization of MgF2-deposition temperature for far UV Al mirrors",
     "journal": "Opt. Express 26, 9363",
     "year": 2018,
@@ -654,7 +654,7 @@
    "evidence": "abstract",
    "url": "https://pubmed.ncbi.nlm.nih.gov/29715889/",
    "checked": false,
-   "notes": "Method and full author list not stated."
+   "notes": "Method not stated."
   },
   {
    "id": "kem2013-laf3-mgf2-193",
@@ -965,7 +965,7 @@
    "purpose": "Protected silver telescope mirror (\"UCO Ag 2018\")",
    "results": [
     "Annealed 30 min in air, 60 to 300 °C, then 80 °C / 80 % RH for 10 days.",
-    "Annealed below 200 °C: negligible corrosion; below 160 °C: reflectivity equal to or above the as-made mirror.",
+    "Annealed below 200 °C: negligible corrosion; below 160 °C: reflectivity comparable to or above the as-made mirror.",
     "Above 200 °C: strong degradation from delamination and voids as Ag grains grow."
    ],
    "reference": {

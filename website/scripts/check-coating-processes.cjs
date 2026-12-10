@@ -72,6 +72,7 @@ test('interfaces are graded by how directly a source shows them', () => {
   assert.equal(lvl('Ta2O5', 'FusedSilica'), 'stack');       // ... on fused silica, but which film touches it is not stated
   assert.equal(lvl('LaF3', 'FusedSilica'), 'direct');       // Kem 2013: single layer on fused silica
   assert.equal(lvl('SiO2', 'FusedSilica'), 'same');         // a silica film on fused silica is the same material
+  assert.equal(lvl('Al2O3', 'FusedSilica'), 'stack');       // Pfeiffer 2017: ALD AR on a fused silica lens, order not stated
   assert.equal(lvl('Ta2O5', 'MgF2'), 'film');              // Ta2O5 has a record, not on MgF2
   assert.equal(lvl('Nb2O5', 'NBK7'), 'direct');            // Chen 2016: sputtered Nb2O5 on glass
   assert.equal(lvl('Al', 'Si'), 'film');                   // McPeak 2015 Al was template-stripped from Si, so it is not counted as Al on Si

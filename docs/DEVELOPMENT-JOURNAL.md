@@ -1,5 +1,21 @@
 # Development journal
 
+## 2026-12-10: Second pass for mistakes
+
+### Request and decisions
+
+- Look for more mistakes. The full-text records (Zheng 2026, Chen 2016, Fryauf 2021, Bulkin 2019, Tornøe 2023, Hennessy 2017) were read again against the papers, the abstract records against the abstracts in their DOI metadata, and the publication list against its DOI records.
+- Pfeiffer 2017: the anti-reflection coatings were made on a fused silica lens, but the record gave the substrate as SiO₂, so it was not counted for fused silica substrates (Al₂O₃ and TiO₂ on fused silica showed only "Other surfaces"). Now "fused silica", which gives "Same stack". The result tied R < 0.6 % to 400 to 750 nm, but the abstract gives that band for the TiO₂ design, not the measurement; now "at normal incidence", and each design's band is in the process.
+- Fryauf 2021: "reflectivity equal to or above" changed to "comparable to or above", as the paper says.
+- Notes made out of date by the DOI check removed (Groner 2004, Pfeiffer 2017); Rodríguez de Marcos 2018 now lists all eight authors.
+- Optical Materials Express 2026: the research page and `publications.bib` shortened the six authors to five and "et al.", leaving out only P. A. A. De Beule; all six now.
+- CONTRIBUTING.md listed the checks without the two coating test files that CI runs; added.
+
+### Validation
+
+- Coating engine, fabrication records (Al₂O₃ on fused silica now tested), site structure and links, private-data scan, browser checks (Grid, Atlas, Studio): passed.
+- Not checked: the theses and supplements have DataCite DOIs, whose metadata could not be fetched from this environment. The last pages of the three Optica articles are not in their DOI metadata, so they were not checked.
+
 ## 2026-12-10: Reference check of the coating data
 
 ### Request and decisions
