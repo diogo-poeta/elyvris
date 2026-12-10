@@ -62,7 +62,7 @@
     if (wide) {
       const x0 = Math.max(W * 0.48, c.right - r.left + 56);
       const x1 = Math.max(x0 + 280, inR.right - r.left);
-      box = { x: x0, y: H * 0.06, w: x1 - x0, h: H - H * 0.06 - 118 };
+      box = { x: x0, y: H * 0.06, w: x1 - x0, h: H - H * 0.06 - 84 };
     } else {
       // Phones: the scene sits in the space the stylesheet leaves under the text.
       const top = c.bottom - r.top + 30;
@@ -151,7 +151,7 @@
     if (awake > 0.01) { ctx.globalAlpha = awake * appear; ctx.fillStyle = BEAM; ctx.fillText(text, x, y); }
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     // What the tool does, on wide screens.
-    if (wide && s >= 80) {
+    if (wide && s >= 64) {
       ctx.font = `400 ${clamp(s * 0.11, 12, 13.5)}px ${SANS}`;
       ctx.globalAlpha = (0.6 + 0.3 * awake) * appear; ctx.fillStyle = '#B9BDC6';
       ctx.fillText(PLACES[i].does, x, y + size * 1.75);
