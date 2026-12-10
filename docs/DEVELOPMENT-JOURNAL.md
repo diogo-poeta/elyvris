@@ -1,5 +1,21 @@
 # Development journal
 
+## 2026-12-10: Studio, Atlas and Coatings fit a laptop screen
+
+### Request and decisions
+
+- The owner asked that on a laptop the display and the controls on its left fit the window, with the same look, and that scrolling down move to the part below in one smooth step.
+- Each page now has a first screen (`.screen-1`) and a second part (`.screen-2`). On windows at least 1001 px wide and 560 px tall, the first screen is exactly the window's height under the header (at most 1080 px): the title, then the controls and the display side by side. The controls scroll inside their own column when they are taller; the display takes the height that is left. Smaller windows and phones keep the normal page flow.
+- Studio: shape inspector and viewport on the first screen (the inspector scrolls under its title bar; the viewport's toolbar stays visible); code editor and help below. On laptop heights the title row is shorter and the quick start is one line.
+- Atlas: sphere inputs and a new "Map key" panel (the map's colour legend and label switches, moved out of the map panel) beside the resonance map, which fills its box (`atlas.js` sizes the map to it and redraws when the window's height changes). The scattering drawing and readout moved to the second part, beside the spectrum it follows; the optical constants beside the labels. On laptop heights the title, method line and kicker share one row. Phone order: inputs, map, key, drawing, spectrum, labels, optical constants, notes, validation.
+- Coatings: set up beside the reflectance chart, which fills its box (`coating-chart.js` takes a height); the layer count, Design and the status stay at the foot of the set-up while it scrolls. Layers, tolerance, export and fabrication below. The report page draws as before.
+- Scrolling (`screens.js`, `screens.css`): one wheel or touchpad movement down from the first screen glides (650 ms, ease in and out) to the second part, which lands just under the header; one movement up from the top of the second part glides back. Inside the second part the page scrolls normally. A wheel over something that scrolls by itself (a column, a list, the code box), or over the Studio's 3D view while it zooms, scrolls that instead. As the second part arrives it rises in and the first screen settles back slightly (scroll-driven animations, where the browser has them). A small label at the foot of the first screen names the part below and links to it. Keyboard, touch and scroll bars are not changed. With reduced motion there is no glide and nothing animates. Built-in CSS scroll snapping was tried first: in Chromium one wheel step snapped back to the top, so it was not kept.
+
+### Validation
+
+- Chromium at 1333 × 630, 1440 × 900 and 1920 × 1080: the first screen ends at the window's bottom edge on all three pages; one wheel step down puts the second part 76 px from the top (under the header), one step up returns to the top; a fast burst of small steps lands in the same place. A wheel over the inspector, the Atlas side column or the set-up scrolls them and not the page. Map hover and click, Design and chart hover, adding a shape: work. Phones (390 px) and 1000 px: no overflow, order as above. Reduced motion: no glide, no running animations. Site structure and links, private-data scan, Studio browser checks, Atlas Mie, validation and sound, coating engine and fabrication records, grid optics: passed.
+- Not checked: Safari and Firefox (Firefox has no scroll-driven animations by default, so there the second part simply appears), and real touchpads (tested with synthetic wheel events).
+
 ## 2026-12-10: Studio page redesign
 
 ### Request and decisions

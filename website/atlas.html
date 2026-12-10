@@ -10,9 +10,11 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="atlas.css?v=9">
+  <link rel="stylesheet" href="atlas.css?v=10">
+  <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js"></script>
-  <script type="module" src="atlas.js?v=10"></script>
+  <script defer src="screens.js?v=1"></script>
+  <script type="module" src="atlas.js?v=11"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
 </head>
 <body>
@@ -32,6 +34,7 @@
 
   <main id="main" class="atlas">
    <div class="wrap">
+    <div class="atlas-screen screen-1">
     <header class="atlas-head">
       <p class="eyebrow">Resonance Atlas · spheres · in development</p>
       <h1>Atlas</h1>
@@ -47,7 +50,7 @@
       </div>
     </header>
 
-    <div class="atlas-grid">
+    <div class="atlas-grid screen-fill">
      <div class="atlas-side">
       <!-- Input, with sphere B to compare -->
       <section class="panel p-input" aria-labelledby="t-input">
@@ -94,6 +97,55 @@
         </div>
       </section>
 
+      <!-- Map key: the colours and the label marks, with their switches -->
+      <section class="panel p-key" aria-labelledby="t-key">
+        <header class="panel-bar"><h2 id="t-key">Map key</h2></header>
+        <div class="panel-body">
+          <div class="legend key-list">
+            <p class="legend-title" id="t-mapleg">Colour: strongest multipole</p>
+            <ul id="map-legend" class="chips"></ul>
+            <p class="legend-title">Labels (rules v1.5)</p>
+            <ul class="chips">
+              <li><label class="chip"><input type="checkbox" id="show-res" checked><span class="sym sym-dot"></span>Resonance peak</label></li>
+              <li><label class="chip"><input type="checkbox" id="show-np" checked><span class="sym sym-cross"></span>Metallic feature, not a plasmon</label></li>
+              <li><label class="chip"><input type="checkbox" id="show-ana" checked><span class="sym sym-ana"></span>Electric anapole</label></li>
+              <li><label class="chip"><input type="checkbox" id="show-ker" checked><span class="sym sym-ker"></span>First Kerker point</label></li>
+              <li class="chip chip-static"><span class="sym sym-sel"></span>Chosen radius</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+     </div>
+
+     <div class="atlas-main">
+      <!-- Map, with its legend -->
+      <section class="panel p-map" aria-labelledby="t-map">
+        <header class="panel-bar"><h2 id="t-map">Resonance map</h2>
+          <div class="panel-tools">
+            <button type="button" id="zoom-reset" disabled>Reset zoom</button>
+            <button type="button" id="map-png">PNG</button>
+          </div>
+        </header>
+        <div class="panel-body">
+          <div class="plot">
+            <canvas id="map" role="img" aria-label="Resonance map: sphere radius against wavelength or photon energy, coloured by the strongest multipole"></canvas>
+            <canvas id="map-ov" class="overlay" aria-hidden="true"></canvas>
+          </div>
+          <p id="map-readout" class="readout" aria-live="polite">Point to read a value · click to choose a radius · drag a box to zoom (mouse) · double-click to reset.</p>
+          <details class="cap-more">
+            <summary>Caption and sources</summary>
+            <p id="map-caption" class="caption"></p>
+          </details>
+        </div>
+      </section>
+
+     </div>
+    </div>
+    <a class="screen-cue" href="#atlas-more">Spectrum and labels</a>
+    </div>
+
+    <div class="atlas-grid atlas-more screen-2" id="atlas-more">
+     <div class="atlas-side">
       <!-- The sphere drawn to scale with the light, and the readout -->
       <section class="panel p-readout" aria-labelledby="t-readout">
         <header class="panel-bar"><h2 id="t-readout">Scattering</h2><span class="panel-tag" id="readout-tag">r = 100 nm</span></header>
@@ -122,39 +174,6 @@
      </div>
 
      <div class="atlas-main">
-      <!-- Map, with its legend -->
-      <section class="panel p-map" aria-labelledby="t-map">
-        <header class="panel-bar"><h2 id="t-map">Resonance map</h2>
-          <div class="panel-tools">
-            <button type="button" id="zoom-reset" disabled>Reset zoom</button>
-            <button type="button" id="map-png">PNG</button>
-          </div>
-        </header>
-        <div class="panel-body">
-          <div class="plot">
-            <canvas id="map" role="img" aria-label="Resonance map: sphere radius against wavelength or photon energy, coloured by the strongest multipole"></canvas>
-            <canvas id="map-ov" class="overlay" aria-hidden="true"></canvas>
-          </div>
-          <p id="map-readout" class="readout" aria-live="polite">Point to read a value · click to choose a radius · drag a box to zoom (mouse) · double-click to reset.</p>
-          <div class="legend legend-row" aria-labelledby="t-mapleg">
-            <p class="legend-title" id="t-mapleg">Colour: strongest multipole</p>
-            <ul id="map-legend" class="chips"></ul>
-            <p class="legend-title">Labels (rules v1.5)</p>
-            <ul class="chips">
-              <li><label class="chip"><input type="checkbox" id="show-res" checked><span class="sym sym-dot"></span>Resonance peak</label></li>
-              <li><label class="chip"><input type="checkbox" id="show-np" checked><span class="sym sym-cross"></span>Metallic feature, not a plasmon</label></li>
-              <li><label class="chip"><input type="checkbox" id="show-ana" checked><span class="sym sym-ana"></span>Electric anapole</label></li>
-              <li><label class="chip"><input type="checkbox" id="show-ker" checked><span class="sym sym-ker"></span>First Kerker point</label></li>
-              <li class="chip chip-static"><span class="sym sym-sel"></span>Chosen radius</li>
-            </ul>
-          </div>
-          <details class="cap-more">
-            <summary>Caption and sources</summary>
-            <p id="map-caption" class="caption"></p>
-          </details>
-        </div>
-      </section>
-
       <!-- Spectrum, with its curves -->
       <section class="panel p-spec reveal" aria-labelledby="t-spec">
         <header class="panel-bar"><h2 id="t-spec">Spectrum of the chosen sphere</h2>

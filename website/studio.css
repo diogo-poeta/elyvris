@@ -217,6 +217,42 @@
 .help-commands { max-width: 820px; padding: 0 18px 18px; color: var(--muted); }
 .studio-help code { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); font: 12.5px var(--mono); color: var(--text-2); }
 
+/* ---- The second part: code and help ---- */
+.studio-more { margin-top: var(--gap); }
+
+/* ---- Laptops and desktops: the inspector and the view fit the window (screens.css sizes the first screen) ---- */
+@media screen and (min-width: 1001px) and (min-height: 560px) {
+  .studio-grid { grid-template-rows: minmax(0, 1fr); }
+  .studio-grid > .panel { min-height: 0; }
+  /* The inspector scrolls inside itself, under its own title bar. */
+  .build { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+  .build > .panel-top { position: sticky; top: 0; z-index: 2; background: inherit; }
+  .studio-grid .viewer .stage { min-height: 0; }   /* beats the fixed height in studio-viewport.css */
+  .studio-more { margin-top: 0; }
+}
+/* Laptop heights: a shorter title row, and the quick start on one line. */
+@media screen and (min-width: 1001px) and (min-height: 560px) and (max-height: 880px) {
+  .studio-head { padding: 14px 0 12px; }
+  .head-tools button, .head-tools select { min-height: 36px; }
+  .project-status { margin: -4px 0 10px; }
+  .start-card { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .start-head { display: contents; }
+  .start-head h2 { flex: none; }
+  .start-hide { order: 3; flex: none; }
+  .start-choices { flex: 1 1 auto; gap: 8px; }
+  .start-choices button { gap: 10px; padding: 7px 12px; border-radius: var(--radius-sm); }
+  .launch-art { width: 28px; height: 25px; }
+  .launch-text strong { font-size: 13px; }
+  .launch-text small { display: none; }
+  .tour { padding: 10px 16px 10px; margin-bottom: 12px; }
+  .tour .start-head { display: flex; margin-bottom: 8px; }
+  .tour-steps { gap: 12px; }
+  .tour-steps li { padding-top: 6px; font-size: 12.5px; line-height: 1.4; }
+  .viewport-head, .studio-page .panel-top { min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
+  .inspector-block, .build .shape-form { padding: 10px 16px; }
+  .add-row button { min-height: 44px; }
+}
+
 /* ---- Smaller screens ---- */
 @media (max-width: 900px) {
   .studio-grid { grid-template-columns: minmax(0, 1fr); }
