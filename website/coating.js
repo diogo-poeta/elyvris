@@ -41,8 +41,8 @@
     for (const id of substrateIds) $('substrate').add(new Option(lib[id].label, id, false, id === state.substrate));
     const box = $('materials'); box.innerHTML = '';
     for (const id of layerIds) {
-      const m = lib[id], lab = document.createElement('label'); lab.className = 'check';
-      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = id; cb.checked = state.materials.includes(id);
+      const m = lib[id], lab = document.createElement('label'); lab.className = 'chip';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'chip-in'; cb.value = id; cb.checked = state.materials.includes(id);
       const name = document.createElement('span'); name.className = 'm-name'; name.textContent = m.label;
       const n = document.createElement('span'); n.className = 'm-n'; n.dataset.id = id;
       lab.append(cb, name, n); box.append(lab);
@@ -55,7 +55,8 @@
   function refreshMaterials() {
     for (const span of document.querySelectorAll('.m-n')) {
       const m = lib[span.dataset.id], ok = covers(m.id), cb = span.parentElement.querySelector('input');
-      span.textContent = ok ? m.nk(centre()).n.toFixed(3) : `data ${Math.round(m.range[0])} to ${Math.round(m.range[1])} nm`;
+      span.textContent = ok ? m.nk(centre()).n.toFixed(2) : '';
+      span.parentElement.title = ok ? `${m.label}: n ${m.nk(centre()).n.toFixed(3)} at ${Math.round(centre())} nm` : `${m.label}: data cover ${Math.round(m.range[0])} to ${Math.round(m.range[1])} nm only`;
       cb.disabled = !ok; span.parentElement.classList.toggle('off', !ok);
       if (!ok && cb.checked) { cb.checked = false; state.materials = state.materials.filter(x => x !== m.id); }
     }
@@ -75,7 +76,9 @@
     const tb = $('rows'); tb.innerHTML = '';
     const c = centre();
     state.layers.forEach((l, i) => {
-      const tr = document.createElement('tr');
+      const tr = document.createElement('tr'); tr.dataset.i = i;
+      tr.addEventListener('pointerenter', () => setHot(i)); tr.addEventListener('pointerleave', () => setHot(null));
+      tr.addEventListener('focusin', () => setHot(i)); tr.addEventListener('focusout', () => setHot(null));
       const sel = document.createElement('select'); sel.setAttribute('aria-label', `Layer ${i + 1} material`);
       for (const id of stackIds) sel.add(new Option(lib[id].label + (lib[id].role === 'metal' ? ' (metal)' : ''), id, false, id === l.material));
       sel.addEventListener('change', () => { l.material = sel.value; edited(); });
@@ -83,57 +86,117 @@
       th.setAttribute('aria-label', `Layer ${i + 1} thickness in nm`);
       th.addEventListener('change', () => { const v = Number(th.value); if (Number.isFinite(v) && v >= 0) { l.thickness = Math.round(v * 100) / 100; edited(); } else th.value = l.thickness; });
       const q = lib[l.material].nk(c), n = q.n, metal = lib[l.material].role === 'metal';
-      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = 'Remove'; rm.setAttribute('aria-label', `Remove layer ${i + 1}`);
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×'; rm.title = 'Remove layer'; rm.setAttribute('aria-label', `Remove layer ${i + 1}`);
       rm.addEventListener('click', () => { state.layers.splice(i, 1); edited(); });
-      const cells = [String(i + 1), sel, th, metal ? `${n.toFixed(2)}, k ${q.k.toFixed(2)}` : n.toFixed(3), metal ? 'metal' : (n * l.thickness / (c / 4)).toFixed(2), rm];
-      for (const x of cells) { const td = document.createElement('td'); if (typeof x === 'string') td.textContent = x; else td.append(x); tr.append(td); }
+      const num = document.createElement('span'); num.className = 'sw'; num.textContent = String(i + 1);
+      num.style.setProperty('--a', metal ? 1 : swatch(n)); if (metal) num.classList.add('sw-metal');
+      const cells = [num, sel, th, metal ? `${n.toFixed(2)}, k ${q.k.toFixed(2)}` : n.toFixed(3), metal ? 'metal' : (n * l.thickness / (c / 4)).toFixed(2), rm];
+      cells.forEach((x, j) => { const td = document.createElement('td'); if (j === 4) td.className = 'qw'; if (typeof x === 'string') td.textContent = x; else td.append(x); tr.append(td); });
       tb.append(tr);
     });
-    if (!state.layers.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'empty'; td.textContent = 'No layers.'; tr.append(td); tb.append(tr); }
+    if (!state.layers.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'empty'; td.textContent = 'No layers. Press Design, or add one.'; tr.append(td); tb.append(tr); }
     $('refine').disabled = !state.layers.length || busy;
   }
 
-  // ---------- chart ----------
-  let plot = null;
-  function draw() {
-    const v = view(), step = Math.max(0.5, (v.to - v.from) / 400);
-    const goal = goalOf(), stack = stackOf(), bare = { layers: [], substrate: stack.substrate };
-    const pts = E.spectrum(stack, { from: v.from, to: v.to, step, angle: goal.angle, pol: goal.pol });
-    const bp = E.spectrum(bare, { from: v.from, to: v.to, step, angle: goal.angle, pol: goal.pol });
-    plot = window.CoatingChart.draw($('chart'), {
-      view: v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design: pts, bare: bp, showDesign: state.layers.length > 0,
-      tol: tol ? tol.band : null,
-      colours: { ink: css('--text-2') || '#B4B8BF', grid: css('--line') || 'rgba(236,231,220,.09)', beam: css('--beam') || '#EFB653', bandFill: 'rgba(239, 182, 83, .06)', tolFill: 'rgba(163, 140, 217, .28)' },
-    });
-    $('lg-tol').hidden = !tol;
-    figures(goal, stack, bare);
+  // ---------- chart and stack drawing ----------
+  // A new design animates: the curve moves from the old spectrum to the new one, and the stack drawing grows or reshapes.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const swatch = n => Math.min(0.8, Math.max(0.12, 0.14 + 0.62 * (n - 1.3) / 1.2)).toFixed(3); // the same shade as the drawing
+  let plot = null, data = null, shown = null, holdY = 0, cursor = null, tween = 0, pal = null, hot = null, marks = [], drawn = null;
+  const palette = () => ({
+    ink: css('--text-2') || '#B4B8BF', grid: css('--line') || 'rgba(236,231,220,.09)', beam: css('--beam') || '#EFB653', ring: css('--surface') || '#11161D',
+    bandFill: 'rgba(239, 182, 83, .09)', bandEdge: 'rgba(239, 182, 83, .4)', tolFill: 'rgba(163, 140, 217, .28)',
+    areaTop: 'rgba(239, 182, 83, .2)', glow: 'rgba(239, 182, 83, .6)', cursor: 'rgba(236, 231, 220, .3)',
+  });
+  function spectra() {
+    const v = view(), goal = goalOf();
+    const opt = { from: v.from, to: v.to, step: Math.max(0.5, (v.to - v.from) / 400), angle: goal.angle, pol: goal.pol };
+    return { v, design: E.spectrum(stackOf(), opt), bare: E.spectrum({ layers: [], substrate: lib[state.substrate] }, opt) };
   }
-  function figures(goal, stack, bare) {
+  const chartOpts = design => ({
+    view: data.v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design, bare: data.bare, showDesign: state.layers.length > 0,
+    tol: tol ? tol.band : null, fx: true, cursor, ymax: holdY, colours: pal,
+  });
+  function paint() { if (data) plot = window.CoatingChart.draw($('chart'), chartOpts(shown || data.design)); }
+  // animate: true for a new or edited design; a change of band, angle or substrate redraws at once.
+  function draw(animate = false) {
+    cancelAnimationFrame(tween);
+    const prev = shown, prevV = data && data.v, before = drawn;
+    data = spectra(); pal = palette();
+    $('lg-tol').hidden = !tol;
+    figures();
+    const to = data.design, after = state.layers.map(l => ({ ...l }));
+    const fits = prev && prevV && prev.length === to.length && prevV.from === data.v.from && prevV.to === data.v.to;
+    const morph = before && before.length === after.length && after.length > 0; // same count: reshape; otherwise grow anew
+    if (!animate || still.matches || !fits) { shown = to; holdY = 0; paint(); stack(animate && !still.matches && !morph); return; }
+    holdY = window.CoatingChart.scale(chartOpts(to));
+    if (!morph) stack(true);
+    const t0 = performance.now(), dur = 700;
+    const frame = now => {
+      const f = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - f, 3);
+      shown = to.map((p, i) => ({ nm: p.nm, R: prev[i].R + (p.R - prev[i].R) * e }));
+      paint();
+      if (morph) stack(false, after.map((l, i) => ({ material: l.material, thickness: before[i].thickness + (l.thickness - before[i].thickness) * e })));
+      if (f < 1) tween = requestAnimationFrame(frame); else { shown = to; holdY = 0; paint(); }
+    };
+    tween = requestAnimationFrame(frame);
+  }
+  // The cross-section: layers to scale, the beam in, R out (brighter for more reflection), and the evidence on each interface.
+  function stack(grow = false, layers = state.layers) {
+    const svg = $('stack'); if (!svg) return;
+    const goal = goalOf(), c = centre();
+    const band = E.spectrum(stackOf(layers), { from: goal.from, to: goal.to, step: 1, angle: goal.angle, pol: goal.pol }); // the same sampling as the figures
+    const mean = k => band.reduce((s, p) => s + p[k], 0) / band.length;
+    window.CoatingStack.render(svg, {
+      layers: layers.map(l => ({ label: lib[l.material].label, thickness: l.thickness, n: lib[l.material].nk(c).n, metal: lib[l.material].role === 'metal' })),
+      substrate: { label: lib[state.substrate].label, n: lib[state.substrate].nk(c).n },
+      angle: state.angle, R: mean('R'), T: mean('T'), marks, hot, grow,
+    });
+    drawn = layers.map(l => ({ ...l }));
+  }
+  function setHot(i) {
+    hot = i;
+    for (const g of document.querySelectorAll('#stack .cs-layer')) g.classList.toggle('is-hot', +g.dataset.i === i);
+    for (const tr of document.querySelectorAll('#rows tr')) tr.classList.toggle('is-hot', tr.dataset.i != null && +tr.dataset.i === i);
+  }
+  function figures() {
+    const goal = goalOf(), stack = stackOf(), bare = { layers: [], substrate: stack.substrate };
     const d = E.spectrum(stack, { ...goal, step: 1 }), b = E.spectrum(bare, { ...goal, step: 1 });
     const mean = a => a.reduce((s, p) => s + p.R, 0) / a.length;
-    const hr = state.goal === 'hr';
+    const hr = state.goal === 'hr', md = mean(d), mb = mean(b);
+    const gain = !hr && state.layers.length && md > 0 && md < mb ? `${mb / md >= 10 ? Math.round(mb / md) : (mb / md).toFixed(1)}× below bare` : '';
     const rows = [
-      ['Mean R in band', fmt(mean(d), hr ? 2 : 3)],
+      ['Mean R in band', fmt(md, hr ? 2 : 3), gain],
       [hr ? 'Lowest R in band' : 'Highest R in band', fmt(hr ? Math.min(...d.map(p => p.R)) : Math.max(...d.map(p => p.R)), hr ? 2 : 3)],
-      ['Bare substrate, mean R', fmt(mean(b), 2)],
-      ['Total thickness', state.layers.reduce((s, l) => s + l.thickness, 0).toFixed(1) + ' nm'],
+      ['Bare substrate', fmt(mb, 2), 'mean R in band'],
+      ['Total thickness', state.layers.reduce((s, l) => s + l.thickness, 0).toFixed(1) + ' nm', `${state.layers.length} layer${state.layers.length === 1 ? '' : 's'}`],
     ];
     const absorbs = Math.max(...d.map(p => p.A));
-    if (absorbs > 1e-4) rows.push(['Highest absorption in band', fmt(absorbs, 3)]);
+    if (absorbs > 1e-4) rows.push(['Absorption', fmt(absorbs, 3), 'highest in band']);
     const dl = $('figures'); dl.innerHTML = '';
-    for (const [k, val] of rows) { const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val; div.append(dt, dd); dl.append(div); }
+    for (const [k, val, sub] of rows) {
+      const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val;
+      div.append(dt, dd);
+      if (sub) { const sm = document.createElement('dd'); sm.className = 'fig-sub'; sm.textContent = sub; div.append(sm); }
+      dl.append(div);
+    }
   }
   function hover(e) {
     if (!plot) return;
     const r = $('chart').getBoundingClientRect(), x = e.clientX - r.left;
-    if (x < plot.m.l || x > plot.m.l + plot.W) { $('readout').textContent = ''; return; }
+    if (x < plot.m.l || x > plot.m.l + plot.W) { leave(); return; }
     const nm = plot.v.from + (x - plot.m.l) / plot.W * (plot.v.to - plot.v.from);
     const goal = goalOf(), d = E.at(stackOf(), nm, goal.angle, goal.pol).R, b = E.at({ layers: [], substrate: lib[state.substrate] }, nm, goal.angle, goal.pol).R;
     $('readout').textContent = `${nm.toFixed(0)} nm · design ${fmt(d, 3)} · bare ${fmt(b, 2)}`;
+    cursor = nm; paint();
   }
+  function leave() { $('readout').textContent = ''; if (cursor != null) { cursor = null; paint(); } }
 
   // ---------- actions ----------
-  function setBusy(on) { busy = on; for (const id of ['design', 'refine', 'tolerance', 'add']) $(id).disabled = on; if (!on) $('refine').disabled = !state.layers.length; }
+  function setBusy(on) {
+    busy = on; for (const id of ['design', 'refine', 'tolerance', 'add']) $(id).disabled = on; if (!on) $('refine').disabled = !state.layers.length;
+    document.querySelector('.coat').classList.toggle('is-busy', on);
+  }
   async function design(e) {
     e && e.preventDefault();
     if (busy || !readInputs()) return;
@@ -146,14 +209,14 @@
       const r = await ask({ type: 'design', goal: goalOf(), substrate: state.substrate, materials: state.materials, layers: state.count, starts: state.count > 8 ? 6 : 10, seed: 1 });
       state.layers = r.layers; tol = null;
       status(`Done, ${((performance.now() - t0) / 1000).toFixed(1)} s.${r.layers.length < state.count ? ` ${state.count - r.layers.length} layer${state.count - r.layers.length > 1 ? 's' : ''} under 5 nm removed.` : ''}`, 'ok');
-      changed();
+      changed(true);
     } catch (err) { status('The design could not finish: ' + err.message, 'error'); }
     setBusy(false);
   }
   async function refine() {
     if (busy || !state.layers.length || !readInputs()) return;
     setBusy(true); status('Refining…');
-    try { const r = await ask({ type: 'refine', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate } }); state.layers = r.layers; tol = null; status('Refined.', 'ok'); changed(); }
+    try { const r = await ask({ type: 'refine', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate } }); state.layers = r.layers; tol = null; status('Refined.', 'ok'); changed(true); }
     catch (err) { status('Refining failed: ' + err.message, 'error'); }
     setBusy(false);
   }
@@ -168,7 +231,7 @@
       const hr = state.goal === 'hr';
       const d = hr ? 2 : 3;
       $('tol-result').textContent = `σ ${(spread * 100).toFixed(1)} %, ${samples} runs · mean R ${fmt(tol.p10, d)} to ${fmt(tol.p90, d)} (10–90 %) · median ${fmt(tol.p50, d)}`;
-      draw(); save();
+      $('lg-tol').hidden = false; paint(); save();
     } catch (err) { $('tol-result').textContent = 'The check could not finish: ' + err.message; }
     setBusy(false);
   }
@@ -177,8 +240,8 @@
     state.layers.push({ material: id, thickness: Math.round(centre() / (4 * lib[id].nk(centre()).n) * 10) / 10 });
     edited();
   }
-  function edited() { if ($('status').dataset.kind !== 'error') status(''); changed(); }
-  function changed() { tol = null; $('tol-result').textContent = ''; renderRows(); draw(); fabrication(); save(); }
+  function edited() { if ($('status').dataset.kind !== 'error') status(''); changed(true); }
+  function changed(animate = false) { tol = null; $('tol-result').textContent = ''; renderRows(); fabrication(); draw(animate); save(); }
 
   // ---------- fabrication evidence ----------
   const P = window.CoatingProcesses;
@@ -201,16 +264,18 @@
   function fabrication() {
     const box = $('fab-list'), sum = $('fab-summary');
     if (!box) return;
-    box.innerHTML = '';
+    box.innerHTML = ''; marks = [];
     if (!fab) { sum.textContent = 'Records did not load.'; return; }
     if (!state.layers.length) { sum.textContent = 'No layers.'; return; }
     const r = fab.check(state.layers.map(l => l.material), state.substrate);
+    marks = r.interfaces.map(x => ({ level: x.level, title: `${label(x.top)} on ${label(x.bottom)}: ${fab.levels[x.level]}` }));
     const real = r.interfaces.filter(x => x.level !== 'same').length;
     sum.textContent = `${r.counts.direct} of ${real} interface${real === 1 ? '' : 's'} reported · ` + (r.common.length ? `${r.common.join(' or ')} records cover every film` : 'no technique has records for every film yet');
     for (const x of r.interfaces) {
       const li = el('li', 'fab-item'); li.dataset.level = x.level;
       const head = el('div', 'fab-head');
       head.append(el('span', 'fab-pos', String(x.position)), el('span', 'fab-pair', `${label(x.top)} on ${label(x.bottom)}${x.onSubstrate ? ' (substrate)' : ''}`), el('span', 'fab-level', fab.levels[x.level]));
+      li.addEventListener('pointerenter', () => setHot(x.position - 1)); li.addEventListener('pointerleave', () => setHot(null));
       li.append(head);
       if (x.records.length) {
         const d = el('details', 'fab-more');
@@ -238,7 +303,7 @@
         count: Math.min(16, d.layers_from_air.length), layers: d.layers_from_air.map(([material, thickness]) => ({ material, thickness })) });
       const films = [...new Set(state.layers.map(l => l.material).filter(id => layerIds.includes(id)))];
       if (films.length) state.materials = films;
-      buildInputs(); changed();
+      buildInputs(); changed(true);
       status(`${P.short(r)}. ${d.substitutions}`, 'ok');
     });
   }
@@ -277,6 +342,7 @@
     const hash = '#d=' + encodeURIComponent(JSON.stringify(s));
     try { history.replaceState(null, '', hash); } catch (_) {}
     const rep = $('report'); if (rep) rep.href = 'coating-report.html' + hash;
+    const line = $('stack-line'); if (line) line.textContent = state.layers.length ? describe() : '';
   }
   function load() {
     const h = location.hash.match(/^#d=(.+)$/); if (!h) return false;
@@ -315,14 +381,16 @@
     try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=6')).json()); } catch (_) { fab = null; } // the designer works without it
     // Without a design in the link, start from a classic four-layer broadband anti-reflection coating on N-BK7.
     if (!load() || !state.layers.length) state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
-    buildInputs(); refs(); renderRows(); draw(); fabrication(); save(); published();
+    buildInputs(); refs(); renderRows(); fabrication(); save(); published();
+    // Open on the bare substrate, then let the coating bring the reflection down.
+    data = spectra(); shown = data.bare.map(p => ({ ...p })); draw(true);
     $('setup').addEventListener('submit', design);
     for (const id of ['goal', 'from', 'to', 'angle', 'pol', 'substrate', 'count']) $(id).addEventListener('change', () => {
       if (!readInputs()) return;
       refreshMaterials();
       const bad = state.layers.find(l => !covers(l.material));
       if (bad) status(`${lib[bad.material].label} has data only from ${Math.round(lib[bad.material].range[0])} to ${Math.round(lib[bad.material].range[1])} nm; the chart shows what the data cover.`, 'error'); else status('');
-      tol = null; $('tol-result').textContent = ''; renderRows(); draw(); fabrication(); save();
+      tol = null; $('tol-result').textContent = ''; renderRows(); fabrication(); draw(); save();
     });
     $('refine').addEventListener('click', refine);
     $('tolerance').addEventListener('click', tolerance);
@@ -333,8 +401,12 @@
       try { await navigator.clipboard.writeText(describe()); status('Copied.', 'ok'); } catch (_) { status(describe(), 'ok'); }
     });
     $('chart').addEventListener('pointermove', hover);
-    $('chart').addEventListener('pointerleave', () => { $('readout').textContent = ''; });
-    let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 120); });
+    $('chart').addEventListener('pointerleave', leave);
+    const sv = $('stack');
+    sv.addEventListener('pointerover', e => { const g = e.target.closest('.cs-layer'); setHot(g ? +g.dataset.i : null); });
+    sv.addEventListener('pointerleave', () => setHot(null));
+    sv.addEventListener('click', e => { const g = e.target.closest('.cs-layer'); const row = g && document.querySelector(`#rows tr[data-i="${g.dataset.i}"] input`); if (row) row.focus(); });
+    let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();
