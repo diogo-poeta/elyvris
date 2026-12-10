@@ -22,7 +22,7 @@
   .c-result .chart-wrap { flex: 1 1 0; min-height: 0; }
   .coat-more { margin-top: 0; }
   /* The set-up scrolls inside itself; the layer count and Design stay at its foot. */
-  .c-setup { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+  .c-setup { overflow-y: auto; scrollbar-width: thin; }
   .c-setup .go-bar { position: sticky; bottom: calc(-1 * var(--pad));   /* the sticky area stops at the panel padding */ z-index: 1; margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); padding: 12px var(--pad) var(--pad); background: var(--surface); box-shadow: 0 -16px 16px -12px var(--surface), 0 -1px 0 var(--line); }
 }
 @media screen and (min-width: 1001px) and (min-height: 560px) and (max-height: 880px) {

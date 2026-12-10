@@ -9,8 +9,8 @@
   <meta name="description" content="Resonance maps of homogeneous spheres from the Elyvris Resonance Atlas: nine optical-constant datasets in air, water and silica, with exact Mie spectra calculated in the browser.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
-  <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="atlas.css?v=10">
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="atlas.css?v=11">
   <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js"></script>
   <script defer src="screens.js?v=1"></script>
@@ -51,7 +51,7 @@
     </header>
 
     <div class="atlas-grid screen-fill">
-     <div class="atlas-side">
+     <div class="atlas-side scroll-more">
       <!-- Input, with sphere B to compare -->
       <section class="panel p-input" aria-labelledby="t-input">
         <header class="panel-bar"><h2 id="t-input">Sphere</h2><span class="panel-tag">Sphere A</span></header>
@@ -204,7 +204,7 @@
       <section class="panel p-labels reveal" aria-labelledby="t-labels">
         <header class="panel-bar"><h2 id="t-labels">Labels at this radius</h2><span class="panel-tag" id="labels-tag">0</span></header>
         <div class="panel-body">
-          <ul id="spec-labels" class="label-list"></ul>
+          <ul id="spec-labels" class="label-list scroll-more"></ul>
         </div>
       </section>
      </div>
