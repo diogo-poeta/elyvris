@@ -16,7 +16,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=3');
+      worker = new Worker('coating-worker.js?v=4');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, id }); });
@@ -192,7 +192,10 @@
     const cond = P.conditions(r);
     li.append(el('p', 'fab-cond', cond.length ? cond.join(' · ') : 'Conditions not stated'));
     if (r.results.length) { const ul = el('ul', 'fab-res'); for (const x of r.results) ul.append(el('li', null, x)); li.append(ul); }
-    li.append(el('p', 'fab-ev', [P.EVIDENCE[r.evidence] + (r.checked ? ', checked.' : ', not yet checked.'), r.notes].filter(Boolean).join(' ')));
+    const ev = el('p', 'fab-ev', [P.EVIDENCE[r.evidence] + (r.checked ? ', checked.' : ', not yet checked.'), r.notes].filter(Boolean).join(' '));
+    const jv = ref.journal_version; // a preprint that was later published
+    if (jv) ev.append(' Journal version: ', Object.assign(el('a', null, `${jv.journal} (${jv.year})`), { href: 'https://doi.org/' + jv.doi, rel: 'noopener noreferrer' }), '.');
+    li.append(ev);
     return li;
   }
   function fabrication() {
@@ -253,7 +256,7 @@
       results: { mean_R_band: d.reduce((s, p) => s + p.R, 0) / d.length, max_R_band: Math.max(...d.map(p => p.R)), min_R_band: Math.min(...d.map(p => p.R)), bare_mean_R_band: b.reduce((s, p) => s + p.R, 0) / b.length },
       tolerance: tol ? { thickness_error_1sigma: tol.spread, samples: tol.samples, mean_R_p10: tol.p10, mean_R_p50: tol.p50, mean_R_p90: tol.p90 } : null,
       materials: Object.fromEntries(used.map(id => [id, { label: lib[id].label, note: lib[id].note, reference: lib[id].reference, doi: lib[id].doi, source: lib[id].source }])),
-      fabrication: fab && state.layers.length ? fab.check(state.layers.map(l => l.material), state.substrate).interfaces.map(x => ({ position: x.position, film: x.top, on: x.bottom, evidence: x.level, records: x.records.map(r => ({ id: r.id, doi: r.reference.doi, url: r.url })) })) : null,
+      fabrication: fab && state.layers.length ? fab.check(state.layers.map(l => l.material), state.substrate).interfaces.map(x => ({ position: x.position, film: x.top, on: x.bottom, evidence: x.level, records: x.records.map(r => ({ id: r.id, doi: r.reference.doi, url: r.url, journal_doi: r.reference.journal_version ? r.reference.journal_version.doi : undefined })) })) : null,
       method: 'Characteristic-matrix thin-film optics, N = n - ik, oblique incidence, coherent stack, front face only; an absorbing substrate keeps its k and T is the light entering it.',
     };
   }
@@ -303,13 +306,13 @@
   // ---------- start ----------
   async function start() {
     try {
-      const data = await (await fetch('coating-materials.json?v=2')).json();
+      const data = await (await fetch('coating-materials.json?v=3')).json();
       lib = E.library(data);
       layerIds = data.materials.filter(m => m.role === 'layer').map(m => m.id);           // transparent films: the design search uses these
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (err) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=4')).json()); } catch (_) { fab = null; } // the designer works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=5')).json()); } catch (_) { fab = null; } // the designer works without it
     // Without a design in the link, start from a classic four-layer broadband anti-reflection coating on N-BK7.
     if (!load() || !state.layers.length) state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
     buildInputs(); refs(); renderRows(); draw(); fabrication(); save(); published();
