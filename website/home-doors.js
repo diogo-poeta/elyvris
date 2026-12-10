@@ -1,5 +1,5 @@
 // Home page doors: a light that follows the pointer, the drawing leaning toward it,
-// and the drawings' motion paused while a door is off screen.
+// and the drawings' motion paused while a door is off screen (CSS and SMIL).
 (() => {
   const doors = document.querySelectorAll('.door');
   if (!doors.length) return;
@@ -24,9 +24,18 @@
     });
     door.addEventListener('pointerleave', () => { x = 0.5; y = 0.5; if (!frame) frame = requestAnimationFrame(paint); });
   }
+  // Drawings whose shapes change (SMIL): with reduced motion, hold the frame named by data-still.
+  const drawings = [...document.querySelectorAll('.door-art')].filter(svg => svg.pauseAnimations);
+  const hold = () => drawings.forEach(svg => { svg.pauseAnimations(); svg.setCurrentTime(+(svg.dataset.still || 0)); });
+  if (still.matches) hold();
+  still.addEventListener?.('change', () => (still.matches ? hold() : drawings.forEach(svg => svg.unpauseAnimations())));
   if ('IntersectionObserver' in window) {
     const watch = new IntersectionObserver(entries => {
-      for (const e of entries) e.target.classList.toggle('door-idle', !e.isIntersecting);
+      for (const e of entries) {
+        e.target.classList.toggle('door-idle', !e.isIntersecting);
+        const svg = e.target.querySelector('.door-art');
+        if (svg && svg.pauseAnimations && !still.matches) (e.isIntersecting ? svg.unpauseAnimations() : svg.pauseAnimations());
+      }
     }, { rootMargin: '120px 0px' });
     doors.forEach(d => watch.observe(d));
   }

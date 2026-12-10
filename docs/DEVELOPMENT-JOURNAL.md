@@ -1,5 +1,22 @@
 # Development journal
 
+## 2026-12-10: Door drawings that show what each tool does
+
+### Request and decisions
+
+- The owner found that the door drawings did not illustrate what the tools do. Each was redrawn around the tool's job, keeping the motion and hover effects.
+- Studio: the pillar metasurface in 3D flows into a code panel that types the gdsfactory layout, then the Meep geometry, switching tabs (layout.py, sim.py).
+- Coatings: the designer's default anti-reflection coating is deposited layer by layer on N-BK7. The reflectance shown at each stage is computed by the coating engine for the partly grown stack (it rises to about 25 % half way, then falls to near zero), and the reflected beam fades with it. Each interface gets the mark the designer would give it from the fabrication records: a check for Ta₂O₅ on N-BK7 (reported in one stack), a ring where the film is only reported on other surfaces.
+- Atlas: a resonance map of wavelength against radius for a sphere with n = 3.5 in air, computed with `atlas-mie.js` and embedded as a 94 × 44 px PNG, with the magnetic and electric dipole ridges. A cursor sweeps the radius from 60 to 140 nm; the spectrum beside it (total, MD, ED) is the exact Mie spectrum at 17 radii, interpolated between them; a sphere grows with the radius.
+- Research: light at ω enters a TiO₂ membrane and its third harmonic 3ω leaves, the subject of the thesis and the 2026 OME paper, beside a paper whose figure draws itself.
+- Grid: what it is, a private space by invitation: the key is typed at the gate, the lock opens, and the curved wall of the user's entries appears (one of them the coating lab).
+- Shapes that change (curves, layer heights, the cursor) use SMIL; `home-doors.js` pauses them off screen and, with reduced motion, holds a finished frame (the full coating, r = 90 nm). The home page grows from 28 to 87 kB, mostly computed spectra.
+
+### Validation
+
+- Chromium at 1440 and 390 px, frames at 1.5, 3.5, 6.5 and 8.8 s, hover on each door, reduced motion: no page errors, no horizontal overflow, nothing animated with reduced motion. Site structure and links, private-data scan: passed.
+- Not checked: Safari and Firefox. The typing effect uses CSS clip-path on SVG text; where that is not supported the code shows in full.
+
 ## 2026-12-10: Animated home page doors
 
 ### Request and decisions
