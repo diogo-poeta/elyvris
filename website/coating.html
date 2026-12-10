@@ -10,13 +10,15 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="coating.css?v=8">
+  <link rel="stylesheet" href="coating.css?v=9">
+  <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js"></script>
+  <script defer src="screens.js?v=1"></script>
   <script defer src="coating-engine.js?v=3"></script>
-  <script defer src="coating-chart.js?v=2"></script>
+  <script defer src="coating-chart.js?v=3"></script>
   <script defer src="coating-stack.js?v=1"></script>
   <script defer src="coating-processes.js?v=4"></script>
-  <script defer src="coating.js?v=10"></script>
+  <script defer src="coating.js?v=11"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -36,11 +38,12 @@
 
   <main id="main" class="coat">
     <div class="wrap">
+      <div class="coat-screen screen-1">
       <header class="coat-head">
         <h1>Coatings</h1>
       </header>
 
-      <div class="coat-grid">
+      <div class="coat-grid screen-fill">
         <section class="panel c-setup" aria-labelledby="t-setup">
           <header class="panel-bar"><h2 id="t-setup">Set up</h2></header>
           <form class="controls" id="setup" novalidate>
@@ -69,11 +72,13 @@
               <legend>Materials <span class="hint">n at centre</span></legend>
               <div id="materials"></div>
             </fieldset>
-            <div class="go">
-              <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
-              <button type="submit" class="btn" id="design">Design</button>
+            <div class="go-bar">
+              <div class="go">
+                <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
+                <button type="submit" class="btn" id="design">Design</button>
+              </div>
+              <p class="status" id="status" role="status" aria-live="polite"></p>
             </div>
-            <p class="status" id="status" role="status" aria-live="polite"></p>
           </form>
         </section>
 
@@ -93,6 +98,12 @@
           <dl class="figures" id="figures"></dl>
         </section>
 
+        </div>
+      </div>
+      <a class="screen-cue" href="#coat-more">Layers and fabrication</a>
+      </div>
+
+      <div class="coat-more screen-2" id="coat-more">
         <section class="panel c-layers" aria-labelledby="t-layers">
           <header class="panel-bar">
             <h2 id="t-layers">Layers</h2>
@@ -142,14 +153,13 @@
           <p class="stack-line" id="stack-line"></p>
         </section>
         </div>
-        </div>
-      </div>
 
       <section class="panel c-fab" aria-labelledby="t-fab">
         <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
         <p class="fab-summary" id="fab-summary"></p>
         <ol class="fab-list" id="fab-list"></ol>
       </section>
+      </div>
 
       <details class="about">
         <summary><h2 id="t-about">Method and sources</h2></summary>

@@ -16,8 +16,10 @@
   <link rel="manifest" href="studio.webmanifest">
   <link rel="apple-touch-icon" href="assets/app/icon-192.png">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="studio.css?v=22">
+  <link rel="stylesheet" href="studio.css?v=23">
+  <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js?v=1"></script>
+  <script defer src="screens.js?v=1"></script>
   <script defer src="materials.js?v=6"></script>
   <script defer src="studio-assistant.js?v=2"></script>
   <script defer src="studio-py.js?v=5"></script>
@@ -60,6 +62,7 @@
   </header>
 
   <main id="main" class="wrap studio-main">
+    <div class="studio-screen screen-1">
     <div class="studio-head">
       <div>
         <h1 id="studio-title">Studio</h1>
@@ -147,7 +150,7 @@
       <button type="button" class="start-link" id="tour-skip">Skip this step</button>
     </section>
 
-    <div class="studio-grid" id="studio">
+    <div class="studio-grid screen-fill" id="studio">
       <section class="panel build" aria-labelledby="build-title">
         <div class="panel-top">
           <h2 id="build-title"><svg class="panel-symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h7m4 0h7M3 17h11m4 0h3"/><circle cx="12" cy="7" r="2.4"/><circle cx="16" cy="17" r="2.4"/></svg>Shape inspector</h2>
@@ -239,6 +242,11 @@
         </div>
       </section>
 
+    </div>
+    <a class="screen-cue" href="#studio-more">Code editor</a>
+    </div>
+
+    <div class="studio-more screen-2" id="studio-more">
       <section class="panel code" aria-labelledby="code-title">
         <div class="panel-top">
           <h2 id="code-title"><svg class="panel-symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Code editor</h2>
@@ -266,7 +274,6 @@
           <div class="code-coverage" id="code-coverage" hidden></div>
         </div>
       </section>
-    </div>
 
     <details class="studio-help">
       <summary>How it works</summary>
@@ -283,6 +290,7 @@
       </ul>
       <p class="help-commands">Read in code. Meep: <code>Sphere</code>, <code>Cylinder</code>, <code>Block</code>, <code>Cone</code>, <code>Ellipsoid</code>, <code>Prism</code>, <code>Medium(index=…)</code>, variables, <code>for</code>, <code>if</code>, lists, simple <code>def</code> functions, basic <code>math</code>/<code>numpy</code>. gdsfactory: <code>circle</code>, <code>rectangle</code>, <code>ellipse</code>, <code>ring</code>, <code>straight</code>, <code>add_ref</code>, <code>move</code>, <code>add_polygon</code>.</p>
     </details>
+    </div>
 
   </main>
 

@@ -149,9 +149,13 @@ function viewRange() {
 
 // ---------------------------------------------------------------- canvas helpers
 
-function setupCanvas(canvas, aspect, minH = 240, maxH = 600, overlay = null) {
+// On a laptop or desktop the first screen fits the window (screens.css): there the map takes the height of its box.
+const FIT = matchMedia("screen and (min-width: 1001px) and (min-height: 560px)");
+
+function setupCanvas(canvas, aspect, minH = 240, maxH = 600, overlay = null, fill = false) {
   const w = canvas.clientWidth || canvas.parentElement.clientWidth;
-  const h = Math.round(Math.max(minH, Math.min(maxH, w * aspect)));
+  const box = fill && FIT.matches ? canvas.parentElement.clientHeight : 0;
+  const h = box >= 160 ? Math.round(box) : Math.round(Math.max(minH, Math.min(maxH, w * aspect)));
   const dpr = window.devicePixelRatio || 1;
   for (const c of overlay ? [canvas, overlay] : [canvas]) {
     if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
@@ -258,7 +262,7 @@ function mapGeometry(w, h) {
 
 function drawMap() {
   const d = state.A; if (!d) return;
-  const { ctx, w, h } = setupCanvas($("map"), 0.56, 260, 620, $("map-ov"));
+  const { ctx, w, h } = setupCanvas($("map"), 0.56, 260, 620, $("map-ov"), true);
   const g = mapGeometry(w, h), { box, v, X, Y } = g;
   state.mapGeom = g;
   const W = d.wl.length, R = d.grid.length, wl0 = d.wl[0], rs = d.radius_nm.start;
@@ -1110,6 +1114,14 @@ async function main() {
     lastWidth = w;
     clearTimeout(t); t = setTimeout(() => { if (state.A) drawPlots(); }, 80);
   }).observe($("main"));
+  // In the fitted first screen the map's box also changes with the window's height.
+  let lastPlotH = 0;
+  new ResizeObserver((entries) => {
+    const h = Math.round(entries[0].contentRect.height);
+    if (!FIT.matches || h === lastPlotH) return;
+    lastPlotH = h;
+    clearTimeout(t); t = setTimeout(() => { if (state.A) drawPlots(); }, 80);
+  }).observe($("map").parentElement);
   $("radius").value = state.radius; $("radius-num").value = state.radius;
   await selectA();
 }

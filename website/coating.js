@@ -113,8 +113,11 @@
     const opt = { from: v.from, to: v.to, step: Math.max(0.5, (v.to - v.from) / 400), angle: goal.angle, pol: goal.pol };
     return { v, design: E.spectrum(stackOf(), opt), bare: E.spectrum({ layers: [], substrate: lib[state.substrate] }, opt) };
   }
+  // On a laptop or desktop the first screen fits the window (screens.css): there the chart fills its box.
+  const fit = matchMedia('screen and (min-width: 1001px) and (min-height: 560px)');
+  const chartHeight = () => { const h = fit.matches ? $('chart').parentElement.clientHeight : 0; return h >= 160 ? h : 0; };
   const chartOpts = design => ({
-    view: data.v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design, bare: data.bare, showDesign: state.layers.length > 0,
+    height: chartHeight(), view: data.v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design, bare: data.bare, showDesign: state.layers.length > 0,
     tol: tol ? tol.band : null, fx: true, cursor, ymax: holdY, colours: pal,
   });
   function paint() { if (data) plot = window.CoatingChart.draw($('chart'), chartOpts(shown || data.design)); }

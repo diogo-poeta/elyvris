@@ -27,7 +27,8 @@
   function draw(cv, o) {
     const dpr = Math.max(o.minDpr || 1, window.devicePixelRatio || 1);
     // A fixed logical width (o.width) scales the whole figure, text included, with the canvas; otherwise it follows the page.
-    const w = o.width || cv.clientWidth || 720, h = Math.round(w * (w < 520 ? 0.72 : (o.ratio || 0.52)));
+    // o.height: a box of fixed height to fill (the fitted first screen of the designer).
+    const w = o.width || cv.clientWidth || 720, h = Math.round(o.height || w * (w < 520 ? 0.72 : (o.ratio || 0.52)));
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     cv.style.height = o.width ? '' : h + 'px';
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
