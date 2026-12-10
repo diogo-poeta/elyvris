@@ -104,6 +104,8 @@
 .fab-res { margin: 6px 0 0; padding-left: 18px; }
 .fab-res li { margin: 2px 0; }
 .fab-ev { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.fab-ev a { color: var(--text-2); text-decoration-color: var(--line-2); }
+.fab-ev a:hover { color: var(--beam); }
 .about-h3 { margin-top: 26px !important; }
 .about p a { color: var(--text-2); }
 .about p a:hover { color: var(--beam); }
