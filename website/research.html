@@ -2,16 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research · Elyvris</title>
   <meta name="description" content="The published research of Diogo Poeta: four journal articles, an MSc thesis and a PhD thesis on light through metal films, ultraviolet anapoles, tunable vacuum-ultraviolet light, gas sensing and slow light in TiO₂ films, to read in the page.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
-  <link rel="stylesheet" href="theme.css?v=3">
-  <link rel="stylesheet" href="papers.css?v=4">
-  <script defer src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="papers.css?v=5">
+  <script defer src="theme.js?v=1"></script>
   <script defer src="research-reader.js?v=3"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/research.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/research.html">

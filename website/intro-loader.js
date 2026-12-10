@@ -21,6 +21,6 @@
     root.classList.add('ey-done');
     document.dispatchEvent(new CustomEvent('ey-intro-done'));
   }
-  // The stage starts to lift at 0.58 s; show the page under it from then on.
-  setTimeout(reveal, 600);
+  // The stage starts to lift at 0.3 s; show the page under it from then on.
+  setTimeout(reveal, 300);
 })();

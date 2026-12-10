@@ -50,7 +50,7 @@
     // Layers, numbered from the air side as in the table
     const groups = [];
     L.forEach((l, i) => {
-      const gl = make('g', { class: 'cs-layer' + (spec.hot === i ? ' is-hot' : ''), 'data-i': i, style: `--d:${(N - 1 - i) * 70}ms` }, svg);
+      const gl = make('g', { class: 'cs-layer' + (spec.hot === i ? ' is-hot' : ''), 'data-i': i, style: `--d:${Math.round((N - 1 - i) * Math.min(40, 240 / Math.max(1, N - 1)))}ms` }, svg);
       const a = l.metal ? 1 : clamp(0.14 + 0.62 * (l.n - 1.3) / 1.2, 0.12, 0.8);
       make('rect', { x: X0, y: tops[i], width: X1 - X0, height: hs[i], class: 'cs-film' + (l.metal ? ' cs-is-metal' : ''), style: l.metal ? 'fill:url(#cs-metal)' : `fill-opacity:${a.toFixed(3)}` }, gl);
       make('title', {}, gl).textContent = `Layer ${i + 1}: ${l.label}, ${nmText(l.thickness)} nm, n ${l.n.toFixed(3)}`;
