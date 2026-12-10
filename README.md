@@ -1,26 +1,40 @@
-# Elyvris
+<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-banner.jpg" alt="Elyvris: optics and photonics tools that run in your browser. A beam of light passes through the four parts of the site: Studio, a metasurface of pillars; Coatings, a stack of thin films; Atlas, a resonating nanosphere; Research, a page where the light opens into a spectrum and a measured curve."></a>
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24310867.svg)](https://doi.org/10.5281/zenodo.24310867)
+<p align="center">
+  <a href="https://diogo-poeta.github.io/elyvris/"><b>Open Elyvris</b></a> ·
+  <a href="https://diogo-poeta.github.io/elyvris/studio.html">Studio</a> ·
+  <a href="https://diogo-poeta.github.io/elyvris/coating.html">Coatings</a> ·
+  <a href="https://diogo-poeta.github.io/elyvris/atlas.html">Atlas</a> ·
+  <a href="https://diogo-poeta.github.io/elyvris/research.html">Research</a>
+</p>
 
-**Light, unfolded.** Free browser tools for computational photonics.
+<p align="center">
+  <a href="https://doi.org/10.5281/zenodo.24310867"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24310867.svg" alt="DOI 10.5281/zenodo.24310867"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-A38CD9" alt="Code licence: MIT"></a>
+  <a href="https://diogo-poeta.github.io/elyvris/"><img src="https://img.shields.io/badge/runs_in-the_browser-EFB653" alt="Runs in the browser"></a>
+</p>
 
-**Website:** [diogo-poeta.github.io/elyvris](https://diogo-poeta.github.io/elyvris/)
+Elyvris is a set of optics and photonics tools that run in your browser, with nothing to install. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full.
 
-[![Elyvris: the Resonance Atlas (in development: exact physics, multipoles, written rules, resonance labels), the Studio (a TiO₂ anapole metasurface in the 3D view) and the Coating designer (a four-layer anti-reflection coating on N-BK7 and its reflectance).](docs/elyvris-overview.png)](https://diogo-poeta.github.io/elyvris/)
+<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-tools.jpg" alt="The four tools. Studio: a TiO₂ anapole metasurface on a membrane in the 3D view. Coatings: a four-layer anti-reflection coating on N-BK7 and its reflectance. Atlas: the resonance map of a silicon sphere in air. Research: the list of articles and theses with the PhD thesis open."></a>
 
 ## Studio
 
 [Studio](https://diogo-poeta.github.io/elyvris/studio.html) turns 3D shapes into a [gdsfactory](https://github.com/gdsfactory/gdsfactory) layout script, a GDS file and a [Meep](https://github.com/NanoComp/meep) geometry list, and draws pasted code. It runs in the browser; nothing is uploaded. It draws; it does not simulate.
 
-## Coating designer
+## Coatings
 
-[Coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser; nothing is uploaded.
+The [coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser; nothing is uploaded.
 
 26 materials: dielectric films (evaporated, sputtered and ALD oxides, fluorides for the UV, silicon nitride and AlN), Al, Ag, Au and Cr for mirrors, and N-BK7, fused silica, CaF2, sapphire and silicon substrates. Every interface of a design is checked against sourced fabrication records (`website/coating-processes.json`): which film has been grown on which surface, by what technique and at what temperature, with the paper it comes from. Published designs with every thickness given can be loaded as a starting point.
 
+## Atlas
+
+The [Atlas explorer](https://diogo-poeta.github.io/elyvris/atlas.html) maps the optical resonances of homogeneous spheres: nine optical-constant datasets (Si, Ge, GaP, TiO₂, Ag, Au, Al) in air, water and silica. Each map shows the strongest multipole by colour, with resonances, anapoles and Kerker points marked by written labelling rules, and exact Mie spectra are calculated in the browser. It is the first, published part of the Resonance Atlas, which is in development.
+
 ## Research
 
-Articles and theses, readable on the [research page](https://diogo-poeta.github.io/elyvris/research.html).
+Articles and theses, each readable in full on the [research page](https://diogo-poeta.github.io/elyvris/research.html).
 
 | Year | Work | Links |
 | --- | --- | --- |
@@ -30,6 +44,18 @@ Articles and theses, readable on the [research page](https://diogo-poeta.github.
 | 2026 | *Real-time molecular specific BTEX detection at TLV-TWA concentration levels.* Environmental Technology & Innovation 42, 104895 (co-author) | [Paper](https://doi.org/10.1016/j.eti.2026.104895) |
 | 2026 | *Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films.* Optical Materials Express 16, 3342 | [Paper](https://doi.org/10.1364/OME.611814) · [Supplement](https://doi.org/10.6084/m9.figshare.33781774.v2) |
 | 2026 | *Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing.* PhD thesis, Bielefeld University | [Thesis](https://doi.org/10.4119/unibi/3020621) |
+
+## Run it locally
+
+No build step and no dependencies: the site is plain HTML, CSS and JavaScript.
+
+```sh
+git clone https://github.com/diogo-poeta/elyvris.git
+cd elyvris/website
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. The checks that run on every pull request are listed in [`website/README.md`](website/README.md#checks).
 
 ## Contributing
 

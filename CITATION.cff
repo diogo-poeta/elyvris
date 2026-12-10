@@ -5,7 +5,11 @@ title: "Elyvris: an open workshop for computational photonics"
 abstract: >-
   Free browser tools for computational photonics. Studio places 3D shapes
   with materials and writes the matching gdsfactory layout script, GDS file
-  and Meep geometry list. Studio draws; it does not simulate.
+  and Meep geometry list; it draws, it does not simulate. The coating
+  designer designs anti-reflection coatings and mirrors from measured
+  optical constants and checks them against sourced fabrication records.
+  The Atlas explorer maps the optical resonances of homogeneous spheres
+  with exact Mie theory.
 authors:
   - family-names: Poeta
     given-names: Diogo
