@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="atlas.css?v=8">
+  <link rel="stylesheet" href="atlas.css?v=9">
   <script defer src="theme.js"></script>
-  <script type="module" src="atlas.js?v=9"></script>
+  <script type="module" src="atlas.js?v=10"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
 </head>
 <body>
@@ -34,10 +34,8 @@
    <div class="wrap">
     <header class="atlas-head">
       <p class="eyebrow">Resonance Atlas · spheres · in development</p>
-      <h1>Atlas explorer</h1>
-      <p class="lede">Pick a material, a surrounding medium and a radius. The map shows which multipole dominates
-        for every size and colour; the spectrum shows the chosen sphere in full.</p>
-      <p class="method">All values are exact Mie theory for a homogeneous sphere under plane-wave light: simulation, not measurement.</p>
+      <h1>Atlas</h1>
+      <p class="method">Exact Mie theory for a homogeneous sphere under plane-wave light: simulation, not measurement.</p>
       <div class="statusbar">
         <!-- The visible line is for the eye; screen readers get the whole sentence once, from #status. -->
         <p class="status-line" id="status-line"><span class="status-dot" aria-hidden="true"></span><span id="status-typed" aria-hidden="true">Loading Atlas data…</span><span id="status" class="visually-hidden" role="status">Loading Atlas data…</span></p>
@@ -50,9 +48,10 @@
     </header>
 
     <div class="atlas-grid">
-      <!-- Input -->
+     <div class="atlas-side">
+      <!-- Input, with sphere B to compare -->
       <section class="panel p-input" aria-labelledby="t-input">
-        <header class="panel-bar"><h2 id="t-input">Sphere input</h2><span class="panel-tag">Sphere A</span></header>
+        <header class="panel-bar"><h2 id="t-input">Sphere</h2><span class="panel-tag">Sphere A</span></header>
         <div class="panel-body controls">
           <label><span>Material <span class="hint">· optical-constant dataset</span></span>
             <select id="particle"></select>
@@ -75,17 +74,40 @@
             <label><input type="radio" name="unit" value="nm" checked> Wavelength (nm)</label>
             <label><input type="radio" name="unit" value="eV"> Photon energy (eV)</label>
           </fieldset>
+          <div class="cmp" aria-labelledby="t-compare">
+            <div class="cmp-head">
+              <label class="check" id="t-compare"><input type="checkbox" id="cmp-on"> Compare with sphere B</label>
+              <span class="panel-tag tag-b"><span class="b-dot" aria-hidden="true"></span>B</span>
+            </div>
+            <div class="cmp-body">
+              <label>Material B <select id="particle-b"></select></label>
+              <label>Medium B
+                <select id="medium-b">
+                  <option value="air">Air (n = 1)</option>
+                  <option value="water">Water</option>
+                  <option value="silica">Silica glass</option>
+                </select>
+              </label>
+              <p class="hint">Same radius. B is drawn in red on the spectrum: solid Q<sub>sca</sub>, dashed Q<sub>ext</sub>. The CSV then has B's columns too.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- Readout -->
+      <!-- The sphere drawn to scale with the light, and the readout -->
       <section class="panel p-readout" aria-labelledby="t-readout">
-        <header class="panel-bar"><h2 id="t-readout">Sphere readout</h2><span class="panel-tag" id="readout-tag">r = 100 nm</span></header>
-        <div class="panel-body stats">
-          <div class="stat"><span class="stat-label">Strongest scattering at</span><span class="stat-value" id="st-peak">–</span></div>
-          <div class="stat"><span class="stat-label">Peak Q<sub>sca</sub></span><span class="stat-value" id="st-q">–</span></div>
-          <div class="stat"><span class="stat-label">Dominant multipole there</span><span class="stat-value accent" id="st-dom">–</span></div>
-          <div class="stat"><span class="stat-label">Atlas labels at this radius</span><span class="stat-value" id="st-labels">–</span></div>
+        <header class="panel-bar"><h2 id="t-readout">Scattering</h2><span class="panel-tag" id="readout-tag">r = 100 nm</span></header>
+        <div class="panel-body">
+          <figure class="sphere-fig">
+            <svg id="sphere-art" class="sphere-art" role="img" aria-labelledby="sphere-cap"></svg>
+            <figcaption id="sphere-cap" class="sphere-cap"></figcaption>
+          </figure>
+          <div class="stats">
+            <div class="stat"><span class="stat-label">Strongest scattering at</span><span class="stat-value" id="st-peak">–</span></div>
+            <div class="stat"><span class="stat-label">Peak Q<sub>sca</sub></span><span class="stat-value" id="st-q">–</span></div>
+            <div class="stat"><span class="stat-label">Dominant multipole there</span><span class="stat-value accent" id="st-dom">–</span></div>
+            <div class="stat"><span class="stat-label">Atlas labels at this radius</span><span class="stat-value" id="st-labels">–</span></div>
+          </div>
         </div>
       </section>
 
@@ -97,9 +119,11 @@
           <p class="mini-legend" id="nk-legend"><span class="k-n">— n particle</span> <span class="k-k">— k particle</span> <span class="k-m">··· n medium</span></p>
         </div>
       </section>
+     </div>
 
-      <!-- Map -->
-      <section class="panel p-map reveal" aria-labelledby="t-map">
+     <div class="atlas-main">
+      <!-- Map, with its legend -->
+      <section class="panel p-map" aria-labelledby="t-map">
         <header class="panel-bar"><h2 id="t-map">Resonance map</h2>
           <div class="panel-tools">
             <button type="button" id="zoom-reset" disabled>Reset zoom</button>
@@ -112,28 +136,26 @@
             <canvas id="map-ov" class="overlay" aria-hidden="true"></canvas>
           </div>
           <p id="map-readout" class="readout" aria-live="polite">Point to read a value · click to choose a radius · drag a box to zoom (mouse) · double-click to reset.</p>
-          <p id="map-caption" class="caption"></p>
+          <div class="legend legend-row" aria-labelledby="t-mapleg">
+            <p class="legend-title" id="t-mapleg">Colour: strongest multipole</p>
+            <ul id="map-legend" class="chips"></ul>
+            <p class="legend-title">Labels (rules v1.5)</p>
+            <ul class="chips">
+              <li><label class="chip"><input type="checkbox" id="show-res" checked><span class="sym sym-dot"></span>Resonance peak</label></li>
+              <li><label class="chip"><input type="checkbox" id="show-np" checked><span class="sym sym-cross"></span>Metallic feature, not a plasmon</label></li>
+              <li><label class="chip"><input type="checkbox" id="show-ana" checked><span class="sym sym-ana"></span>Electric anapole</label></li>
+              <li><label class="chip"><input type="checkbox" id="show-ker" checked><span class="sym sym-ker"></span>First Kerker point</label></li>
+              <li class="chip chip-static"><span class="sym sym-sel"></span>Chosen radius</li>
+            </ul>
+          </div>
+          <details class="cap-more">
+            <summary>Caption and sources</summary>
+            <p id="map-caption" class="caption"></p>
+          </details>
         </div>
       </section>
 
-      <!-- Map legend -->
-      <section class="panel p-maplegend reveal" aria-labelledby="t-mapleg">
-        <header class="panel-bar"><h2 id="t-mapleg">Map legend</h2></header>
-        <div class="panel-body legend">
-          <p class="legend-title">Colour: strongest multipole</p>
-          <ul id="map-legend"></ul>
-          <p class="legend-title">Labels (rules v1.5)</p>
-          <ul>
-            <li><label><input type="checkbox" id="show-res" checked><span class="sym sym-dot"></span>Resonance peak</label></li>
-            <li><label><input type="checkbox" id="show-np" checked><span class="sym sym-cross"></span>Metallic feature, not a plasmon</label></li>
-            <li><label><input type="checkbox" id="show-ana" checked><span class="sym sym-ana"></span>Electric anapole</label></li>
-            <li><label><input type="checkbox" id="show-ker" checked><span class="sym sym-ker"></span>First Kerker point</label></li>
-            <li><span class="sym sym-sel"></span>Chosen radius</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- Spectrum -->
+      <!-- Spectrum, with its curves -->
       <section class="panel p-spec reveal" aria-labelledby="t-spec">
         <header class="panel-bar"><h2 id="t-spec">Spectrum of the chosen sphere</h2>
           <div class="panel-tools">
@@ -148,16 +170,14 @@
             <canvas id="spec-ov" class="overlay" aria-hidden="true"></canvas>
           </div>
           <p id="spec-readout" class="readout" aria-live="polite"></p>
-          <p id="spec-caption" class="caption"></p>
-        </div>
-      </section>
-
-      <!-- Curves -->
-      <section class="panel p-curves reveal" aria-labelledby="t-curves">
-        <header class="panel-bar"><h2 id="t-curves">Curves</h2></header>
-        <div class="panel-body legend">
-          <p class="legend-title">Efficiency Q (tick to show)</p>
-          <ul id="curve-list"></ul>
+          <div class="legend legend-row" aria-labelledby="t-curves">
+            <p class="legend-title" id="t-curves">Curves: efficiency Q</p>
+            <ul id="curve-list" class="chips"></ul>
+          </div>
+          <details class="cap-more">
+            <summary>Caption and sources</summary>
+            <p id="spec-caption" class="caption"></p>
+          </details>
         </div>
       </section>
 
@@ -168,23 +188,7 @@
           <ul id="spec-labels" class="label-list"></ul>
         </div>
       </section>
-
-      <!-- Compare -->
-      <section class="panel p-compare reveal" aria-labelledby="t-compare">
-        <header class="panel-bar"><h2 id="t-compare">Compare</h2><span class="panel-tag tag-b"><span class="b-dot" aria-hidden="true"></span>Sphere B</span></header>
-        <div class="panel-body controls">
-          <label class="check"><input type="checkbox" id="cmp-on"> Overlay a second sphere B, same radius</label>
-          <label>Material B <select id="particle-b"></select></label>
-          <label>Medium B
-            <select id="medium-b">
-              <option value="air">Air (n = 1)</option>
-              <option value="water">Water</option>
-              <option value="silica">Silica glass</option>
-            </select>
-          </label>
-          <p class="hint">B is drawn in red on the spectrum: solid Q<sub>sca</sub>, dashed Q<sub>ext</sub>. The CSV then has B's columns too.</p>
-        </div>
-      </section>
+     </div>
 
       <!-- Notes -->
       <section class="panel p-notes reveal" aria-labelledby="t-notes">
