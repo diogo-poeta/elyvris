@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-10: Home without the intro, and a hero that shows every tool
+
+### Request and decisions
+
+- The owner asked to remove the opening intro (the prism, once per session) to make the site faster, and to redesign the hero animation: the three layers and the beam repeated the logo, and it should rather show everything Elyvris is.
+- The intro is gone (`intro-loader.css` and `intro-loader.js` removed); the home page shows at once.
+- The new hero scene (`home-scene.js`, canvas) is one beam of light that runs through the four tools, in the order of the doors and zigzagging down as the beam in the mark does: 01 Studio, a metasurface of nine pillars that sends out wavefronts and steers the beam on; 02 Coatings, a thin-film stack on a substrate whose top face shimmers with interference colour and which reflects a little of the light; 03 Atlas, a nanosphere that resonates and scatters the light in two lobes (forwards and back, as a small sphere does) with wavefronts leaving it; 04 Research, a page on which the light unfolds into a spectrum and a measured curve with two resonances draws itself. Each tool is named, with a short line on what it does on wide screens.
+- A pulse of light runs down the path every 7 s and wakes each tool in turn; the first leaves at once and draws the beam in about 2.4 s. The pointer shifts the scene slightly. About 30 frames a second, paused off screen or in a hidden tab; with reduced motion, one still frame with every tool partly lit.
+
+### Validation
+
+- Chromium at 1440 × 900, 1333 × 630 and 390 px: no overflow, no console errors; drawing a frame takes about 0.6 ms (95th percentile 0.9 ms), no long tasks. Reduced motion: a single frame.
+- Site structure and links, private-data scan: passed. Not checked: Safari and Firefox.
+
 ## 2026-12-10: Faster pages
 
 ### Request and decisions
