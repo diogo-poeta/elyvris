@@ -1,5 +1,17 @@
 # Development journal
 
+## 2026-12-10: A plainer home hero
+
+### Request and decisions
+
+- The owner asked to remove the "What is Elyvris?" video tour and the Explore button (the scene already shows what the site does), to remove the motto "Light, unfolded.", and to improve the text.
+- The hero is now the eyebrow, the name and one paragraph: "Optics and photonics tools that run in your browser. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full." Each clause matches what its door says. The page description for search and link previews says the same. The paragraph is a little larger (18 px).
+- The tour dialog, `tour.js` and its styles are removed. The scene uses more of the hero's height on wide screens, so on laptops each tool keeps its short line of what it does.
+
+### Validation
+
+- Chromium at 1440 × 900, 1333 × 630 and 390 px: no overflow, no console errors. Site structure and links, private-data scan: passed.
+
 ## 2026-12-10: Home without the intro, and a hero that shows every tool
 
 ### Request and decisions
