@@ -10,6 +10,7 @@
 - Coatings: both data files are requested from the page head and download together (they were fetched one after the other, after the scripts); the chart's opening move takes 0.45 s instead of 0.7 s and the layer drawing grows in at most about 0.6 s.
 - Chrome and Edge prepare a tool's page while the pointer rests on a link to it (speculation rules, `prerender` with moderate eagerness), so it opens at once. Only Studio, Atlas, Coatings, Research and Notes are prepared: the home page would mark its intro as seen, and the Grid signs in. The pages' security policy allows only these inline rules (`'inline-speculation-rules'`), not inline scripts. Other browsers ignore them.
 - `theme.js` now has the same address on every page, so the browser keeps one copy. Cache keys raised for every changed file.
+- Research: the page itself downloads no PDF (seven requests, about 74 kB; the preview is a 15 kB image). A PDF downloads only when it is opened, and five of the six (2.9 to 9.2 MB) were not arranged for the web, so the viewer needed the whole file before showing page 1. They are now linearized ("fast web view", as the MSc thesis already was): the first page comes first and the rest can follow in pieces. Content is unchanged: same pages, text, metadata and first-page image, size within 15 kB.
 
 ### Validation
 
