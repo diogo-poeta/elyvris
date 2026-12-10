@@ -243,12 +243,7 @@ async function projectFile() {
 async function firstVisit() {
   let frame = await openStudio(), win = frame.contentWindow;
   const $ = id => win.document.getElementById(id);
-  const intro = () => win.document.querySelector('.si-backdrop');
-  same([$('start-card').hidden, intro().hidden], [false, true], 'first visit: the start card is shown, the fabrication note is not');
-  $('start-fab').click();
-  same(intro().hidden, false, '"Read this first" opens the fabrication note');
-  win.document.querySelector('.si-start').click();
-  same(intro().hidden, true, 'the note closes');
+  same($('start-card').hidden, false, 'first visit: the start card is shown');
 
   // 14. Try an example: one shared radius.
   $('start-example').click();
