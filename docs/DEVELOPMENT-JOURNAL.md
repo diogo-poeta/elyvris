@@ -1,5 +1,21 @@
 # Development journal
 
+## 2026-12-10: Animated home page doors
+
+### Request and decisions
+
+- The doors on the home page were static; the owner wanted them always animated, with more happening on hover, a better design, and no "Five ways in" heading.
+- The heading and its "Explore" label are gone; the section keeps "Explore" as its accessible name and its `#explore` anchor.
+- Always running, in CSS on the inline drawings: light flows along every beam; the Studio pillars rise in a ripple and rings spread where the light lands; the high-index coating layers shimmer and a glint runs along the computed reflectance; waves scatter from the Atlas sphere and a glint runs along its Mie spectrum; the article pages float and the figure draws itself while a line runs down the text; the Grid floor runs toward the viewer under a pulsing sun.
+- On hover: a light follows the pointer and the drawing leans toward it (`home-doors.js`); the card lifts; beams brighten and speed up; the coating layers lift apart to show the stack; the article pages fan out; the Grid sun rises and the floor speeds up.
+- Titles line up across a row (descriptions keep two lines of room on wide screens).
+- `scripts/make_home_art.mjs --write` now writes the five drawings straight into `index.html`; the curves are still computed (Mie theory, the coating engine).
+- Motion pauses while a door is off screen, and stops for visitors who ask for reduced motion (a still drawing is shown).
+
+### Validation
+
+- Chromium at 1440 and 390 px: no page errors, no horizontal overflow; no door animation runs with reduced motion; doors off screen are paused. Site structure and links: passed.
+
 ## 2026-12-10: Second pass for mistakes
 
 ### Request and decisions

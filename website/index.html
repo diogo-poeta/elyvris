@@ -18,12 +18,13 @@
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="home.css?v=7">
+  <link rel="stylesheet" href="home.css?v=8">
   <link rel="stylesheet" href="intro-loader.css?v=4">
   <script src="intro-loader.js?v=5"></script>
   <script defer src="theme.js?v=1"></script>
   <script defer src="home-scene.js?v=1"></script>
   <script defer src="tour.js?v=3"></script>
+  <script defer src="home-doors.js?v=1"></script>
 </head>
 <body class="home">
   <div class="ey-loader" aria-hidden="true">
@@ -76,50 +77,67 @@
       </div>
     </section>
 
-    <section class="doors wrap" id="explore" aria-labelledby="doors-title">
-      <div class="doors-head reveal">
-        <p class="eyebrow">Explore</p>
-        <h2 id="doors-title">Five ways in</h2>
-      </div>
+    <section class="doors wrap" id="explore" aria-label="Explore">
       <ul class="door-list">
         <li id="tools" class="reveal">
           <a class="door door-studio" href="studio.html">
             <span class="door-top"><span class="door-num">01</span><span class="door-go" aria-hidden="true">→</span></span>
-            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true">
+            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true" data-art="studio">
               <path class="da-faint" d="M128 22.9 L218.9 75.5 L128 128 L37.1 75.5 Z"/>
               <path class="da-slab-side" d="M191.7 60.8 L128 97.5 L128 112.2 L191.7 75.5 Z"/>
               <path class="da-slab-side da-dark" d="M64.3 60.8 L128 97.5 L128 112.2 L64.3 75.5 Z"/>
               <path class="da-slab" d="M128 24 L191.7 60.8 L128 97.5 L64.3 60.8 Z"/>
-              <path class="da-pillar da-dark" d="M120.7 40.8 L128 45 L128 33.5 L120.7 29.2 Z"/>
-              <path class="da-pillar da-mid" d="M135.3 40.8 L128 45 L128 33.5 L135.3 29.2 Z"/>
-              <path class="da-pillar" d="M128 25.1 L135.3 29.2 L128 33.5 L120.7 29.2 Z"/>
-              <path class="da-pillar da-dark" d="M103.4 50.8 L110.7 55 L110.7 43.4 L103.4 39.2 Z"/>
-              <path class="da-pillar da-mid" d="M118 50.8 L110.7 55 L110.7 43.4 L118 39.2 Z"/>
-              <path class="da-pillar" d="M110.7 35 L118 39.2 L110.7 43.4 L103.4 39.2 Z"/>
-              <path class="da-pillar da-dark" d="M138 50.8 L145.3 55 L145.3 43.4 L138 39.2 Z"/>
-              <path class="da-pillar da-mid" d="M152.6 50.8 L145.3 55 L145.3 43.4 L152.6 39.2 Z"/>
-              <path class="da-pillar" d="M145.3 35 L152.6 39.2 L145.3 43.4 L138 39.2 Z"/>
-              <path class="da-pillar da-dark" d="M86.2 60.8 L93.4 65 L93.4 53.4 L86.2 49.2 Z"/>
-              <path class="da-pillar da-mid" d="M100.7 60.8 L93.4 65 L93.4 53.4 L100.7 49.2 Z"/>
-              <path class="da-pillar" d="M93.4 45 L100.7 49.2 L93.4 53.4 L86.2 49.2 Z"/>
-              <path class="da-pillar da-dark" d="M120.7 60.8 L128 64.9 L128 53.4 L120.7 49.2 Z"/>
-              <path class="da-pillar da-mid" d="M135.3 60.8 L128 64.9 L128 53.4 L135.3 49.2 Z"/>
-              <path class="da-pillar" d="M128 45 L135.3 49.2 L128 53.4 L120.7 49.2 Z"/>
-              <path class="da-pillar da-dark" d="M155.3 60.8 L162.6 65 L162.6 53.4 L155.3 49.2 Z"/>
-              <path class="da-pillar da-mid" d="M169.8 60.8 L162.6 65 L162.6 53.4 L169.8 49.2 Z"/>
-              <path class="da-pillar" d="M162.6 45 L169.8 49.2 L162.6 53.4 L155.3 49.2 Z"/>
-              <path class="da-pillar da-dark" d="M103.4 70.7 L110.7 74.9 L110.7 63.4 L103.4 59.2 Z"/>
-              <path class="da-pillar da-mid" d="M118 70.7 L110.7 74.9 L110.7 63.4 L118 59.2 Z"/>
-              <path class="da-pillar" d="M110.7 55 L118 59.2 L110.7 63.4 L103.4 59.2 Z"/>
-              <path class="da-pillar da-dark" d="M138 70.7 L145.3 74.9 L145.3 63.4 L138 59.2 Z"/>
-              <path class="da-pillar da-mid" d="M152.6 70.7 L145.3 74.9 L145.3 63.4 L152.6 59.2 Z"/>
-              <path class="da-pillar" d="M145.3 55 L152.6 59.2 L145.3 63.4 L138 59.2 Z"/>
-              <path class="da-pillar da-dark" d="M120.7 80.7 L128 84.9 L128 73.4 L120.7 69.2 Z"/>
-              <path class="da-pillar da-mid" d="M135.3 80.7 L128 84.9 L128 73.4 L135.3 69.2 Z"/>
-              <path class="da-pillar" d="M128 65 L135.3 69.2 L128 73.4 L120.7 69.2 Z"/>
+              <g class="da-p" style="--k:0">
+                <path class="da-pillar da-dark" d="M120.7 40.8 L128 45 L128 33.5 L120.7 29.2 Z"/>
+                <path class="da-pillar da-mid" d="M135.3 40.8 L128 45 L128 33.5 L135.3 29.2 Z"/>
+                <path class="da-pillar" d="M128 25.1 L135.3 29.2 L128 33.5 L120.7 29.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:1">
+                <path class="da-pillar da-dark" d="M103.4 50.8 L110.7 55 L110.7 43.4 L103.4 39.2 Z"/>
+                <path class="da-pillar da-mid" d="M118 50.8 L110.7 55 L110.7 43.4 L118 39.2 Z"/>
+                <path class="da-pillar" d="M110.7 35 L118 39.2 L110.7 43.4 L103.4 39.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:1">
+                <path class="da-pillar da-dark" d="M138 50.8 L145.3 55 L145.3 43.4 L138 39.2 Z"/>
+                <path class="da-pillar da-mid" d="M152.6 50.8 L145.3 55 L145.3 43.4 L152.6 39.2 Z"/>
+                <path class="da-pillar" d="M145.3 35 L152.6 39.2 L145.3 43.4 L138 39.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:2">
+                <path class="da-pillar da-dark" d="M86.2 60.8 L93.4 65 L93.4 53.4 L86.2 49.2 Z"/>
+                <path class="da-pillar da-mid" d="M100.7 60.8 L93.4 65 L93.4 53.4 L100.7 49.2 Z"/>
+                <path class="da-pillar" d="M93.4 45 L100.7 49.2 L93.4 53.4 L86.2 49.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:2">
+                <path class="da-pillar da-dark" d="M120.7 60.8 L128 64.9 L128 53.4 L120.7 49.2 Z"/>
+                <path class="da-pillar da-mid" d="M135.3 60.8 L128 64.9 L128 53.4 L135.3 49.2 Z"/>
+                <path class="da-pillar" d="M128 45 L135.3 49.2 L128 53.4 L120.7 49.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:2">
+                <path class="da-pillar da-dark" d="M155.3 60.8 L162.6 65 L162.6 53.4 L155.3 49.2 Z"/>
+                <path class="da-pillar da-mid" d="M169.8 60.8 L162.6 65 L162.6 53.4 L169.8 49.2 Z"/>
+                <path class="da-pillar" d="M162.6 45 L169.8 49.2 L162.6 53.4 L155.3 49.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:3">
+                <path class="da-pillar da-dark" d="M103.4 70.7 L110.7 74.9 L110.7 63.4 L103.4 59.2 Z"/>
+                <path class="da-pillar da-mid" d="M118 70.7 L110.7 74.9 L110.7 63.4 L118 59.2 Z"/>
+                <path class="da-pillar" d="M110.7 55 L118 59.2 L110.7 63.4 L103.4 59.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:3">
+                <path class="da-pillar da-dark" d="M138 70.7 L145.3 74.9 L145.3 63.4 L138 59.2 Z"/>
+                <path class="da-pillar da-mid" d="M152.6 70.7 L145.3 74.9 L145.3 63.4 L152.6 59.2 Z"/>
+                <path class="da-pillar" d="M145.3 55 L152.6 59.2 L145.3 63.4 L138 59.2 Z"/>
+              </g>
+              <g class="da-p" style="--k:4">
+                <path class="da-pillar da-dark" d="M120.7 80.7 L128 84.9 L128 73.4 L120.7 69.2 Z"/>
+                <path class="da-pillar da-mid" d="M135.3 80.7 L128 84.9 L128 73.4 L135.3 69.2 Z"/>
+                <path class="da-pillar" d="M128 65 L135.3 69.2 L128 73.4 L120.7 69.2 Z"/>
+              </g>
               <path class="da-axis" d="M26 108 V92 M26 108 L38 114 M26 108 L15 114"/>
               <text class="da-text" x="29" y="94">z</text><text class="da-text" x="39" y="119">x</text><text class="da-text" x="8" y="119">y</text>
               <path class="da-beam" d="M4 16 L128 49.2 L236 14"/>
+              <ellipse class="da-ring" cx="128" cy="49.2" rx="7" ry="4"/>
+              <ellipse class="da-ring da-late" cx="128" cy="49.2" rx="7" ry="4"/>
+              <circle class="da-spark" cx="128" cy="49.2" r="1.8"/>
             </svg>
             <span class="door-title">Studio</span>
             <span class="door-text">Build 3D nanostructures in the browser and export gdsfactory and Meep code.</span>
@@ -128,20 +146,21 @@
         <li class="reveal">
           <a class="door door-coatings" href="coating.html">
             <span class="door-top"><span class="door-num">02</span><span class="door-go" aria-hidden="true">→</span></span>
-            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true">
-              <path class="da-lo" d="M14 46 H100 V61.1 H14 Z"/>
-              <path class="da-hi" d="M14 61.1 H100 V81.6 H14 Z"/>
-              <path class="da-lo" d="M14 81.6 H100 V86.9 H14 Z"/>
-              <path class="da-hi" d="M14 86.9 H100 V89.9 H14 Z"/>
+            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true" data-art="coatings">
+              <path class="da-L da-lo" style="--i:4" d="M14 46 H100 V61.1 H14 Z"/>
+              <path class="da-L da-hi" style="--i:3" d="M14 61.1 H100 V81.6 H14 Z"/>
+              <path class="da-L da-lo" style="--i:2" d="M14 81.6 H100 V86.9 H14 Z"/>
+              <path class="da-L da-hi" style="--i:1" d="M14 86.9 H100 V89.9 H14 Z"/>
               <path class="da-glass" d="M14 89.9 H100 V122 H14 Z"/>
-              <text class="da-text" x="14" y="41">MgF₂ / Ta₂O₅</text>
+              <text class="da-text" x="14" y="33">MgF₂ / Ta₂O₅</text>
               <text class="da-text" x="18" y="117">N-BK7</text>
               <path class="da-beam" d="M70 4 L90 46 L96 122"/>
-              <path class="da-faint da-dash" d="M90 46 L108 10"/>
+              <path class="da-faint da-dash da-reflect" d="M90 46 L108 10"/>
               <path class="da-band" d="M130 28 H208 V110 H130 Z"/>
               <path class="da-faint" d="M124 24 V110 H232"/>
               <path class="da-form da-dash" d="M124 44.4 L125.2 44.5 L126.4 44.6 L127.6 44.7 L128.8 44.8 L130 44.9 L131.2 45 L132.4 45.1 L133.6 45.1 L134.8 45.2 L136 45.3 L137.2 45.4 L138.4 45.4 L139.6 45.5 L140.8 45.6 L142 45.7 L143.2 45.7 L144.4 45.8 L145.6 45.8 L146.8 45.9 L148 46 L149.2 46 L150.4 46.1 L151.6 46.1 L152.8 46.2 L154 46.2 L155.2 46.3 L156.4 46.3 L157.6 46.4 L158.8 46.4 L160 46.5 L161.2 46.5 L162.4 46.6 L163.6 46.6 L164.8 46.7 L166 46.7 L167.2 46.7 L168.4 46.8 L169.6 46.8 L170.8 46.9 L172 46.9 L173.2 46.9 L174.4 47 L175.6 47 L176.8 47 L178 47.1 L179.2 47.1 L180.4 47.1 L181.6 47.2 L182.8 47.2 L184 47.2 L185.2 47.3 L186.4 47.3 L187.6 47.3 L188.8 47.4 L190 47.4 L191.2 47.4 L192.4 47.4 L193.6 47.5 L194.8 47.5 L196 47.5 L197.2 47.5 L198.4 47.6 L199.6 47.6 L200.8 47.6 L202 47.6 L203.2 47.7 L204.4 47.7 L205.6 47.7 L206.8 47.7 L208 47.8 L209.2 47.8 L210.4 47.8 L211.6 47.8 L212.8 47.8 L214 47.9 L215.2 47.9 L216.4 47.9 L217.6 47.9 L218.8 47.9 L220 48 L221.2 48 L222.4 48 L223.6 48 L224.8 48 L226 48 L227.2 48.1 L228.4 48.1 L229.6 48.1 L230.8 48.1 L232 48.1"/>
               <path class="da-curve" d="M124 67 L125.2 76.6 L126.4 84.4 L127.6 90.7 L128.8 95.6 L130 99.5 L131.2 102.4 L132.4 104.6 L133.6 106.2 L134.8 107.4 L136 108.2 L137.2 108.7 L138.4 109.1 L139.6 109.3 L140.8 109.5 L142 109.5 L143.2 109.6 L144.4 109.6 L145.6 109.6 L146.8 109.5 L148 109.5 L149.2 109.5 L150.4 109.5 L151.6 109.5 L152.8 109.5 L154 109.5 L155.2 109.5 L156.4 109.6 L157.6 109.6 L158.8 109.6 L160 109.6 L161.2 109.6 L162.4 109.6 L163.6 109.7 L164.8 109.7 L166 109.7 L167.2 109.7 L168.4 109.7 L169.6 109.8 L170.8 109.8 L172 109.8 L173.2 109.8 L174.4 109.8 L175.6 109.8 L176.8 109.8 L178 109.9 L179.2 109.8 L180.4 109.8 L181.6 109.8 L182.8 109.8 L184 109.7 L185.2 109.7 L186.4 109.6 L187.6 109.5 L188.8 109.4 L190 109.2 L191.2 109 L192.4 108.8 L193.6 108.6 L194.8 108.3 L196 108 L197.2 107.7 L198.4 107.3 L199.6 106.9 L200.8 106.4 L202 105.9 L203.2 105.4 L204.4 104.8 L205.6 104.1 L206.8 103.4 L208 102.7 L209.2 101.9 L210.4 101 L211.6 100.1 L212.8 99.1 L214 98.1 L215.2 97.1 L216.4 95.9 L217.6 94.8 L218.8 93.5 L220 92.3 L221.2 90.9 L222.4 89.5 L223.6 88.1 L224.8 86.6 L226 85.1 L227.2 83.5 L228.4 81.9 L229.6 80.2 L230.8 78.5 L232 76.7"/>
+              <path class="da-glint" pathLength="1" d="M124 67 L125.2 76.6 L126.4 84.4 L127.6 90.7 L128.8 95.6 L130 99.5 L131.2 102.4 L132.4 104.6 L133.6 106.2 L134.8 107.4 L136 108.2 L137.2 108.7 L138.4 109.1 L139.6 109.3 L140.8 109.5 L142 109.5 L143.2 109.6 L144.4 109.6 L145.6 109.6 L146.8 109.5 L148 109.5 L149.2 109.5 L150.4 109.5 L151.6 109.5 L152.8 109.5 L154 109.5 L155.2 109.5 L156.4 109.6 L157.6 109.6 L158.8 109.6 L160 109.6 L161.2 109.6 L162.4 109.6 L163.6 109.7 L164.8 109.7 L166 109.7 L167.2 109.7 L168.4 109.7 L169.6 109.8 L170.8 109.8 L172 109.8 L173.2 109.8 L174.4 109.8 L175.6 109.8 L176.8 109.8 L178 109.9 L179.2 109.8 L180.4 109.8 L181.6 109.8 L182.8 109.8 L184 109.7 L185.2 109.7 L186.4 109.6 L187.6 109.5 L188.8 109.4 L190 109.2 L191.2 109 L192.4 108.8 L193.6 108.6 L194.8 108.3 L196 108 L197.2 107.7 L198.4 107.3 L199.6 106.9 L200.8 106.4 L202 105.9 L203.2 105.4 L204.4 104.8 L205.6 104.1 L206.8 103.4 L208 102.7 L209.2 101.9 L210.4 101 L211.6 100.1 L212.8 99.1 L214 98.1 L215.2 97.1 L216.4 95.9 L217.6 94.8 L218.8 93.5 L220 92.3 L221.2 90.9 L222.4 89.5 L223.6 88.1 L224.8 86.6 L226 85.1 L227.2 83.5 L228.4 81.9 L229.6 80.2 L230.8 78.5 L232 76.7"/>
               <text class="da-text" x="128" y="22">R</text><text class="da-text" x="232" y="121" text-anchor="end">λ</text>
               <text class="da-text" x="232" y="39.4" text-anchor="end">bare glass</text>
             </svg>
@@ -152,9 +171,12 @@
         <li class="reveal">
           <a class="door door-atlas" href="atlas.html">
             <span class="door-top"><span class="door-num">03</span><span class="door-tag">In development</span><span class="door-go" aria-hidden="true">→</span></span>
-            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true">
+            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true" data-art="atlas">
               <path class="da-beam" d="M4 50 H32 M4 68 H25 M4 86 H32"/>
-              <path class="da-faint" d="M81 42 A36 36 0 0 1 81 94 M89 34 A48 48 0 0 1 89 102"/>
+              <path class="da-wave" style="--n:0" d="M69.9 44.3 A31 31 0 0 1 69.9 91.7"/>
+              <path class="da-wave" style="--n:1" d="M69.9 44.3 A31 31 0 0 1 69.9 91.7"/>
+              <path class="da-wave" style="--n:2" d="M69.9 44.3 A31 31 0 0 1 69.9 91.7"/>
+              <circle class="da-sphere-glow" cx="50" cy="68" r="25"/>
               <circle class="da-sphere" cx="50" cy="68" r="25"/>
               <ellipse class="da-faint" cx="50" cy="68" rx="25" ry="8"/>
               <text class="da-text" x="50" y="107" text-anchor="middle">r 90 nm</text>
@@ -162,6 +184,7 @@
               <path class="da-form" d="M112 99.3 L113 99.9 L114 100.5 L114.9 100.8 L115.9 100.9 L116.9 100.8 L117.9 100.3 L118.8 99.5 L119.8 98 L120.8 95.6 L121.8 91.9 L122.7 85.6 L123.7 73.3 L124.7 47.4 L125.7 33.6 L126.6 58.4 L127.6 68.9 L128.6 70.6 L129.6 69.4 L130.5 67.5 L131.5 65.5 L132.5 63.7 L133.5 62.3 L134.4 61.3 L135.4 60.7 L136.4 60.4 L137.4 60.4 L138.4 60.6 L139.3 61 L140.3 61.5 L141.3 62.1 L142.3 62.8 L143.2 63.5 L144.2 64.2 L145.2 64.9 L146.2 65.6 L147.1 66.2 L148.1 66.8 L149.1 67.4 L150.1 67.9 L151 68.4 L152 68.8 L153 69.1 L154 69.3 L154.9 69.4 L155.9 69.4 L156.9 69.3 L157.9 69 L158.8 68.6 L159.8 68 L160.8 67.2 L161.8 66.2 L162.8 64.9 L163.7 63.2 L164.7 61.2 L165.7 58.7 L166.7 55.7 L167.6 52.2 L168.6 48.1 L169.6 43.4 L170.6 38.2 L171.5 32.9 L172.5 28 L173.5 24 L174.5 22 L175.4 22.5 L176.4 25.6 L177.4 31 L178.4 37.9 L179.3 45.3 L180.3 52.5 L181.3 59.1 L182.3 65 L183.2 70.1 L184.2 74.3 L185.2 78 L186.2 81 L187.2 83.6 L188.1 85.8 L189.1 87.7 L190.1 89.3 L191.1 90.7 L192 91.9 L193 93 L194 93.9 L195 94.7 L195.9 95.5 L196.9 96.2 L197.9 96.8 L198.9 97.3 L199.8 97.8 L200.8 98.3 L201.8 98.7 L202.8 99.1 L203.7 99.4 L204.7 99.8 L205.7 100.1 L206.7 100.4 L207.6 100.6 L208.6 100.9 L209.6 101.1 L210.6 101.3 L211.6 101.6 L212.5 101.8 L213.5 102 L214.5 102.1 L215.5 102.3 L216.4 102.5 L217.4 102.6 L218.4 102.8 L219.4 102.9 L220.3 103.1 L221.3 103.2 L222.3 103.3 L223.3 103.4 L224.2 103.6 L225.2 103.7 L226.2 103.8 L227.2 103.9 L228.1 104 L229.1 104.1 L230.1 104.2 L231.1 104.3 L232 104.4 L233 104.4 L234 104.5"/>
               <path class="da-curve-v" d="M112 104.5 L113 104.4 L114 104.3 L114.9 104.2 L115.9 104.2 L116.9 104.1 L117.9 104 L118.8 103.9 L119.8 103.8 L120.8 103.8 L121.8 103.7 L122.7 103.6 L123.7 103.5 L124.7 103.4 L125.7 103.4 L126.6 103.3 L127.6 103.2 L128.6 103.1 L129.6 103 L130.5 102.9 L131.5 102.8 L132.5 102.7 L133.5 102.5 L134.4 102.4 L135.4 102.3 L136.4 102.1 L137.4 102 L138.4 101.8 L139.3 101.7 L140.3 101.5 L141.3 101.3 L142.3 101.1 L143.2 100.8 L144.2 100.6 L145.2 100.3 L146.2 100 L147.1 99.7 L148.1 99.3 L149.1 99 L150.1 98.5 L151 98.1 L152 97.6 L153 97 L154 96.4 L154.9 95.7 L155.9 94.9 L156.9 94 L157.9 93 L158.8 91.8 L159.8 90.5 L160.8 89 L161.8 87.3 L162.8 85.4 L163.7 83.1 L164.7 80.5 L165.7 77.4 L166.7 73.9 L167.6 69.8 L168.6 65.2 L169.6 60 L170.6 54.4 L171.5 48.6 L172.5 43.2 L173.5 38.8 L174.5 36.3 L175.4 36.4 L176.4 39.1 L177.4 44.2 L178.4 50.6 L179.3 57.7 L180.3 64.6 L181.3 70.9 L182.3 76.4 L183.2 81.2 L184.2 85.1 L185.2 88.5 L186.2 91.3 L187.2 93.6 L188.1 95.5 L189.1 97.1 L190.1 98.5 L191.1 99.6 L192 100.6 L193 101.5 L194 102.2 L195 102.8 L195.9 103.4 L196.9 103.8 L197.9 104.2 L198.9 104.6 L199.8 104.9 L200.8 105.2 L201.8 105.4 L202.8 105.7 L203.7 105.9 L204.7 106 L205.7 106.2 L206.7 106.3 L207.6 106.5 L208.6 106.6 L209.6 106.7 L210.6 106.8 L211.6 106.9 L212.5 107 L213.5 107 L214.5 107.1 L215.5 107.2 L216.4 107.2 L217.4 107.3 L218.4 107.3 L219.4 107.3 L220.3 107.4 L221.3 107.4 L222.3 107.5 L223.3 107.5 L224.2 107.5 L225.2 107.6 L226.2 107.6 L227.2 107.6 L228.1 107.6 L229.1 107.6 L230.1 107.7 L231.1 107.7 L232 107.7 L233 107.7 L234 107.7"/>
               <path class="da-curve" d="M112 106.7 L113 107.1 L114 107.5 L114.9 107.8 L115.9 108 L116.9 108 L117.9 107.8 L118.8 107.4 L119.8 106.6 L120.8 105.5 L121.8 103.9 L122.7 101.8 L123.7 99.3 L124.7 96.2 L125.7 92.8 L126.6 89.1 L127.6 85.3 L128.6 81.6 L129.6 78.1 L130.5 75 L131.5 72.4 L132.5 70.3 L133.5 68.8 L134.4 67.7 L135.4 67.1 L136.4 66.8 L137.4 66.9 L138.4 67.2 L139.3 67.7 L140.3 68.3 L141.3 69.1 L142.3 69.9 L143.2 70.8 L144.2 71.8 L145.2 72.7 L146.2 73.7 L147.1 74.7 L148.1 75.6 L149.1 76.6 L150.1 77.5 L151 78.4 L152 79.3 L153 80.2 L154 81 L154.9 81.8 L155.9 82.6 L156.9 83.4 L157.9 84.1 L158.8 84.9 L159.8 85.6 L160.8 86.3 L161.8 86.9 L162.8 87.5 L163.7 88.2 L164.7 88.8 L165.7 89.3 L166.7 89.9 L167.6 90.4 L168.6 90.9 L169.6 91.4 L170.6 91.9 L171.5 92.4 L172.5 92.8 L173.5 93.3 L174.5 93.7 L175.4 94.1 L176.4 94.5 L177.4 94.9 L178.4 95.2 L179.3 95.6 L180.3 95.9 L181.3 96.3 L182.3 96.6 L183.2 96.9 L184.2 97.2 L185.2 97.5 L186.2 97.8 L187.2 98.1 L188.1 98.3 L189.1 98.6 L190.1 98.8 L191.1 99.1 L192 99.3 L193 99.5 L194 99.7 L195 99.9 L195.9 100.1 L196.9 100.3 L197.9 100.5 L198.9 100.7 L199.8 100.9 L200.8 101.1 L201.8 101.2 L202.8 101.4 L203.7 101.6 L204.7 101.7 L205.7 101.9 L206.7 102 L207.6 102.2 L208.6 102.3 L209.6 102.4 L210.6 102.6 L211.6 102.7 L212.5 102.8 L213.5 102.9 L214.5 103 L215.5 103.2 L216.4 103.3 L217.4 103.4 L218.4 103.5 L219.4 103.6 L220.3 103.7 L221.3 103.8 L222.3 103.9 L223.3 103.9 L224.2 104 L225.2 104.1 L226.2 104.2 L227.2 104.3 L228.1 104.4 L229.1 104.4 L230.1 104.5 L231.1 104.6 L232 104.7 L233 104.7 L234 104.8"/>
+              <path class="da-glint da-late" pathLength="1" d="M112 99.3 L113 99.9 L114 100.5 L114.9 100.8 L115.9 100.9 L116.9 100.8 L117.9 100.3 L118.8 99.5 L119.8 98 L120.8 95.6 L121.8 91.9 L122.7 85.6 L123.7 73.3 L124.7 47.4 L125.7 33.6 L126.6 58.4 L127.6 68.9 L128.6 70.6 L129.6 69.4 L130.5 67.5 L131.5 65.5 L132.5 63.7 L133.5 62.3 L134.4 61.3 L135.4 60.7 L136.4 60.4 L137.4 60.4 L138.4 60.6 L139.3 61 L140.3 61.5 L141.3 62.1 L142.3 62.8 L143.2 63.5 L144.2 64.2 L145.2 64.9 L146.2 65.6 L147.1 66.2 L148.1 66.8 L149.1 67.4 L150.1 67.9 L151 68.4 L152 68.8 L153 69.1 L154 69.3 L154.9 69.4 L155.9 69.4 L156.9 69.3 L157.9 69 L158.8 68.6 L159.8 68 L160.8 67.2 L161.8 66.2 L162.8 64.9 L163.7 63.2 L164.7 61.2 L165.7 58.7 L166.7 55.7 L167.6 52.2 L168.6 48.1 L169.6 43.4 L170.6 38.2 L171.5 32.9 L172.5 28 L173.5 24 L174.5 22 L175.4 22.5 L176.4 25.6 L177.4 31 L178.4 37.9 L179.3 45.3 L180.3 52.5 L181.3 59.1 L182.3 65 L183.2 70.1 L184.2 74.3 L185.2 78 L186.2 81 L187.2 83.6 L188.1 85.8 L189.1 87.7 L190.1 89.3 L191.1 90.7 L192 91.9 L193 93 L194 93.9 L195 94.7 L195.9 95.5 L196.9 96.2 L197.9 96.8 L198.9 97.3 L199.8 97.8 L200.8 98.3 L201.8 98.7 L202.8 99.1 L203.7 99.4 L204.7 99.8 L205.7 100.1 L206.7 100.4 L207.6 100.6 L208.6 100.9 L209.6 101.1 L210.6 101.3 L211.6 101.6 L212.5 101.8 L213.5 102 L214.5 102.1 L215.5 102.3 L216.4 102.5 L217.4 102.6 L218.4 102.8 L219.4 102.9 L220.3 103.1 L221.3 103.2 L222.3 103.3 L223.3 103.4 L224.2 103.6 L225.2 103.7 L226.2 103.8 L227.2 103.9 L228.1 104 L229.1 104.1 L230.1 104.2 L231.1 104.3 L232 104.4 L233 104.4 L234 104.5"/>
               <text class="da-text da-v" x="180.5" y="40.3">MD</text>
               <text class="da-text da-a" x="130.4" y="70.8" text-anchor="end">ED</text>
               <text class="da-text" x="116" y="16">Q</text><text class="da-text" x="234" y="119" text-anchor="end">λ</text>
@@ -173,14 +196,17 @@
         <li id="research" class="reveal">
           <a class="door door-research" href="research.html">
             <span class="door-top"><span class="door-num">04</span><span class="door-go" aria-hidden="true">→</span></span>
-            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true">
-              <path class="da-paper da-back" d="M104 14 H170 V124 H104 Z"/>
+            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true" data-art="research">
+              <g class="da-float da-late"><path class="da-paper da-back" d="M104 14 H170 V124 H104 Z"/></g>
+              <g class="da-float"><g class="da-front">
               <path class="da-paper" d="M88 6 H154 V116 H88 Z"/>
               <path class="da-form" d="M96 16 H140 M96 22 H128"/>
               <path class="da-faint" d="M96 30 H119 M96 34 H119 M96 38 H117 M96 42 H119 M123 30 H146 M123 34 H146 M123 38 H144 M123 42 H146"/>
               <path class="da-fig" d="M96 50 H146 V80 H96 Z"/>
-              <path class="da-curve" d="M98 76.5 L99.2 76.4 L100.3 76.3 L101.5 76.2 L102.6 76 L103.8 75.9 L104.9 75.7 L106 75.5 L107.2 75.3 L108.3 75.1 L109.5 74.8 L110.7 74.5 L111.8 74.1 L113 73.6 L114.1 72.9 L115.3 72.1 L116.4 70.9 L117.5 69.3 L118.7 67.1 L119.8 63.9 L121 59.7 L122.2 55.4 L123.3 53.4 L124.5 55.2 L125.6 59.4 L126.8 63.4 L127.9 66.5 L129.1 68.6 L130.2 70 L131.3 71 L132.5 71.7 L133.7 72.2 L134.8 72.6 L135.9 72.8 L137.1 73 L138.3 73.1 L139.4 73.2 L140.6 73.3 L141.7 73.3 L142.8 73.3 L144 73.3"/>
+              <path class="da-curve da-draw" pathLength="1" d="M98 76.5 L99.2 76.4 L100.3 76.3 L101.5 76.2 L102.6 76 L103.8 75.9 L104.9 75.7 L106 75.5 L107.2 75.3 L108.3 75.1 L109.5 74.8 L110.7 74.5 L111.8 74.1 L113 73.6 L114.1 72.9 L115.3 72.1 L116.4 70.9 L117.5 69.3 L118.7 67.1 L119.8 63.9 L121 59.7 L122.2 55.4 L123.3 53.4 L124.5 55.2 L125.6 59.4 L126.8 63.4 L127.9 66.5 L129.1 68.6 L130.2 70 L131.3 71 L132.5 71.7 L133.7 72.2 L134.8 72.6 L135.9 72.8 L137.1 73 L138.3 73.1 L139.4 73.2 L140.6 73.3 L141.7 73.3 L142.8 73.3 L144 73.3"/>
               <path class="da-faint" d="M96 88 H146 M96 92 H146 M96 96 H140 M96 100 H146 M96 104 H132"/>
+              <path class="da-read" d="M96 88 H146"/>
+              </g></g>
               <path class="da-beam" d="M4 96 L88 72 M154 44 L236 24"/>
             </svg>
             <span class="door-title">Research</span>
@@ -190,12 +216,18 @@
         <li class="reveal">
           <a class="door door-grid" href="play.html">
             <span class="door-top"><span class="door-num">05</span><span class="door-go" aria-hidden="true">→</span></span>
-            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true">
+            <svg class="door-art" viewBox="0 0 240 132" aria-hidden="true" data-art="grid">
               <path class="da-screen" d="M56 8 H184 Q192 8 192 16 V92 Q192 100 184 100 H56 Q48 100 48 92 V16 Q48 8 56 8 Z"/>
               <path class="da-form" d="M106 100 L100 116 H140 L134 100 M88 120 H152"/>
-              <path class="da-gridline" d="M56 49.7 H184 M56 55.2 H184 M56 63.5 H184 M56 74.5 H184 M56 92 H184 M120 46 L56 68.3 M120 46 L56 72.8 M120 46 L56 79.5 M120 46 L56 90.6 M120 46 L76 92 M120 46 L98 92 M120 46 L120 92 M120 46 L142 92 M120 46 L164 92 M120 46 L184 90.6 M120 46 L184 79.5 M120 46 L184 72.8 M120 46 L184 68.3"/>
+              <path class="da-gridline" d="M56 92 H184 M120 46 L56 68.3 M120 46 L56 72.8 M120 46 L56 79.5 M120 46 L56 90.6 M120 46 L76 92 M120 46 L98 92 M120 46 L120 92 M120 46 L142 92 M120 46 L164 92 M120 46 L184 90.6 M120 46 L184 79.5 M120 46 L184 72.8 M120 46 L184 68.3"/>
+              <path class="da-run" style="--n:0" d="M56 46 H184"/>
+              <path class="da-run" style="--n:1" d="M56 46 H184"/>
+              <path class="da-run" style="--n:2" d="M56 46 H184"/>
+              <path class="da-run" style="--n:3" d="M56 46 H184"/>
+              <path class="da-run" style="--n:4" d="M56 46 H184"/>
+              <path class="da-run" style="--n:5" d="M56 46 H184"/>
               <path class="da-curve" d="M56 46 H184"/>
-              <circle class="da-sun" cx="120" cy="34" r="9"/>
+              <g class="da-sunrise"><circle class="da-halo" cx="120" cy="34" r="9"/><circle class="da-sun" cx="120" cy="34" r="9"/></g>
               <path class="da-beam" d="M4 24 L120 46 L236 24"/>
             </svg>
             <span class="door-title">Grid</span>
