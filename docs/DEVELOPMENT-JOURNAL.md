@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-10: Hero animation refined
+
+### Request and decisions
+
+- The owner liked the hero scene but asked for four improvements: the beam through Coatings, a less cluttered Atlas, a less busy Research page, and the flow of the beam and the layout.
+- Coatings: the beam now visibly lands on the top face, crosses the films (each interface glows as it passes) and leaves through the bottom towards Atlas. A clearer reflected ray leaves the top face, and a soft glow marks where the light lands.
+- Atlas: the outlined lobes and the two rings are replaced by two soft glows along the beam (forwards and back, as a small sphere scatters) and a single wavefront that grows and fades.
+- Research: the page is larger and plainer. The light opens into a spectrum strip under the title, which lights from the left, and below it a measured curve with two resonances draws itself on clean axes. The spectrum no longer crosses the plot.
+- Flow: the beam now fades in out of the dark inside the scene, at a shallower angle, instead of starting at the header line. The four tools sit a little closer together.
+
+### Validation
+
+- Chromium at 1440 × 900, 1333 × 630, 390 px and with reduced motion: no overflow, no console errors on any page. Site structure and links, private-data scan: passed. Not checked: Safari and Firefox.
+
 ## 2026-12-10: A plainer home hero
 
 ### Request and decisions

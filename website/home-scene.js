@@ -28,10 +28,10 @@
   const SPECTRUM = ['#E2734B', '#EFB653', '#E8D27A', '#7CCFB0', '#79A9D8', '#A38CD9'];
   // Where each tool sits in the scene's box (0..1), and how far it moves with the pointer.
   const PLACES = [
-    { name: 'Studio', does: 'Build nanostructures in 3D', u: 0.27, v: 0.13, depth: 1.4 },
-    { name: 'Coatings', does: 'Design thin-film coatings', u: 0.74, v: 0.36, depth: 0.8 },
-    { name: 'Atlas', does: 'Map optical resonances', u: 0.28, v: 0.6, depth: 1.2 },
-    { name: 'Research', does: 'Read the published work', u: 0.7, v: 0.8, depth: 0.6 }
+    { name: 'Studio', does: 'Build nanostructures in 3D', u: 0.3, v: 0.14, depth: 1.4 },
+    { name: 'Coatings', does: 'Design thin-film coatings', u: 0.72, v: 0.35, depth: 0.8 },
+    { name: 'Atlas', does: 'Map optical resonances', u: 0.31, v: 0.6, depth: 1.2 },
+    { name: 'Research', does: 'Read the published work', u: 0.7, v: 0.81, depth: 0.6 }
   ];
   const PERIOD = 7;      // seconds between pulses
   const TRAVEL = 2.4;    // seconds for a pulse to run the whole path
@@ -68,7 +68,7 @@
       const top = c.bottom - r.top + 30;
       box = { x: 16, y: top, w: W - 32, h: Math.max(220, H - top - 34) };
     }
-    s = clamp(Math.min(box.w * 0.2, box.h * 0.165), 44, 132);
+    s = clamp(Math.min(box.w * 0.2, box.h * 0.17), 44, 136);
     const p = path(0, 0);
     speed = p.len / TRAVEL;
   }
@@ -83,10 +83,12 @@
   const PILLAR_H = 0.3, LAYERS = [0.07, 0.11, 0.06, 0.1], SUBSTRATE = 0.2;
   const stackDepth = () => (LAYERS.reduce((a, b) => a + b, 0) + SUBSTRATE) * s;
   function page(P) {
-    const w = 1.6 * s, h = 1.08 * s;
+    const w = 1.8 * s, h = 1.18 * s;
     const left = P.x - w / 2, top = P.y - h / 2;
-    const pl = left + 0.1 * w, pr = left + w - 0.08 * w, yb = top + h - 0.17 * h, yt = top + 0.33 * h;
-    return { left, top, w, h, pl, pr, yb, yt, fan: [pl + (pr - pl) * 0.16, top - 0.5 * s] };
+    const pl = left + 0.09 * w, pr = left + w - 0.07 * w;
+    const sy = top + 0.25 * h, sh = Math.max(4, 0.055 * h);           // the spectrum strip, under the title
+    const yt = top + 0.43 * h, yb = top + h - 0.12 * h;               // the plot
+    return { left, top, w, h, pl, pr, sy, sh, yt, yb, fan: [left - 0.38 * s, sy + sh / 2] };
   }
 
   // The path of light, from above the canvas to the spectrum's origin.
@@ -98,7 +100,9 @@
     const out2 = [B.x - 0.05 * s, B.y + stackDepth()];
     const mid3 = [C.x, C.y];
     const fan4 = page(D).fan;
-    const start = [hit1[0] - 0.95 * s, Math.min(box.y, hit1[1]) - (wide ? 90 : 40)];
+    // The beam fades in out of the dark a little above Studio, not from the edge of the page.
+    // It starts inside the canvas so the header line never cuts it.
+    const start = [hit1[0] - 1.5 * s, Math.max(6, hit1[1] - 1.2 * s)];
     const pts = [start, hit1, top2, out2, mid3, fan4];
     const at = [0];
     for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + dist(pts[i - 1], pts[i]));
@@ -225,51 +229,60 @@
     SPECTRUM.forEach((c, i) => g.addColorStop(clamp(i / (SPECTRUM.length - 1) * 0.7 + shift * 0.3, 0, 1), rgba(c, 0.16 + 0.12 * awake)));
     ctx.fillStyle = g; ctx.fill();
     ctx.strokeStyle = rgba(CREAM, 0.45); ctx.lineWidth = 1; ctx.stroke();
-    // The reflected light: weak, brighter as the pulse arrives.
-    const len = 1.05 * s, rx = inDir[0], ry = -inDir[1];
-    const end = [P.x + rx * len, P.y + ry * len];
+  }
+  // The light at the stack, drawn over it: the incoming beam lands on the top face, crosses the films
+  // (seen through them) and leaves from the bottom; a little of it reflects off the top.
+  function coatingsLight(P, pIn, pOut, awake, tau, appear, lit) {
+    if (lit <= 0) return;
+    const a = 0.82 * s, k = a * 0.5;
+    const d = [(P.x - pIn[0]), (P.y - pIn[1])], L = Math.hypot(d[0], d[1]) || 1, u = [d[0] / L, d[1] / L];
+    const onFace = Math.min(L, 1 / (Math.abs(u[0]) / a + Math.abs(u[1]) / k));   // from the face's edge to the landing point
+    ctx.globalCompositeOperation = 'lighter';
+    const seg = (x0, y0, x1, y1, w, al) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w; ctx.globalAlpha = al * appear; ctx.strokeStyle = BEAM; ctx.stroke(); };
+    const sx = P.x - u[0] * onFace, sy = P.y - u[1] * onFace;
+    seg(sx, sy, P.x, P.y, 5, 0.09); seg(sx, sy, P.x, P.y, 1.5, 0.85);
+    if (lit >= 2) { seg(P.x, P.y, pOut[0], pOut[1], 4, 0.06); seg(P.x, P.y, pOut[0], pOut[1], 1.3, 0.45); }
+    // Reflection.
+    const len = 1.25 * s, end = [P.x + u[0] * len, P.y - u[1] * len];
     const rg = ctx.createLinearGradient(P.x, P.y, end[0], end[1]);
     rg.addColorStop(0, rgba(BEAM, 1)); rg.addColorStop(1, rgba(BEAM, 0));
-    ctx.globalCompositeOperation = 'lighter';
     ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(end[0], end[1]);
-    ctx.strokeStyle = rg; ctx.lineWidth = 1.3; ctx.globalAlpha = (0.22 + 0.6 * awake) * appear; ctx.stroke();
+    ctx.strokeStyle = rg; ctx.lineWidth = 1.4; ctx.globalAlpha = (0.35 + 0.55 * awake) * appear; ctx.stroke();
+    glow(P.x, P.y, s * 0.42, BEAM, (0.28 + 0.5 * awake) * appear, 0.5);
     // Light at each interface as the pulse crosses the stack.
-    let d = 0;
+    let z = 0;
     LAYERS.forEach((th, i) => {
-      const w = wake(tau - i * 0.06);
-      glow(P.x - 0.05 * s * (d / stackDepth()), P.y + d, s * 0.32, BEAM, 0.38 * w * appear, 0.5);
-      d += th * s;
+      z += th * s;
+      const f = z / stackDepth();
+      glow(P.x + (pOut[0] - P.x) * f, P.y + (pOut[1] - P.y) * f, s * 0.26, BEAM, 0.4 * wake(tau - (i + 1) * 0.06) * appear, 0.5);
     });
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  // 03 Atlas: a nanosphere. At resonance it scatters the light in two lobes, and wavefronts leave it.
+  // 03 Atlas: a nanosphere. At resonance it scatters the light forwards and back, and a wavefront leaves it.
   function atlas(P, awake, tau, appear, inDir) {
     const R = 0.3 * s;
     const axis = Math.atan2(inDir[1], inDir[0]);
     ctx.globalCompositeOperation = 'lighter';
-    glow(P.x, P.y, R * 3.2, VIOLET, 0.12 * appear);
-    // Scattering pattern of a small sphere: strongest along the beam, forwards and back.
-    const reach = s * (0.18 + 0.62 * awake);
-    ctx.beginPath();
-    for (let i = 0; i <= 72; i++) {
-      const phi = (i / 72) * Math.PI * 2;
-      const c = Math.cos(phi - axis);
-      const r = R + reach * (0.2 + 0.8 * c * c);
-      const x = P.x + Math.cos(phi) * r, y = P.y + Math.sin(phi) * r;
-      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    glow(P.x, P.y, R * 3, VIOLET, 0.1 * appear);
+    // Two soft lobes along the beam: how a small sphere scatters light.
+    const reach = s * (0.42 + 0.4 * awake);
+    for (const turn of [0, Math.PI]) {
+      const ang = axis + turn, off = R + reach * 0.38;
+      ctx.save();
+      ctx.translate(P.x + Math.cos(ang) * off, P.y + Math.sin(ang) * off);
+      ctx.rotate(ang); ctx.scale(1, 0.58);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, reach * 0.7);
+      g.addColorStop(0, rgba(BEAM, (0.16 + 0.3 * awake) * appear)); g.addColorStop(0.55, rgba(VIOLET, (0.08 + 0.12 * awake) * appear)); g.addColorStop(1, rgba(VIOLET, 0));
+      ctx.globalAlpha = 1; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, reach * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
-    ctx.closePath();
-    const lg = ctx.createRadialGradient(P.x, P.y, R, P.x, P.y, R + reach);
-    lg.addColorStop(0, rgba(BEAM, 0.22)); lg.addColorStop(1, rgba(VIOLET, 0));
-    ctx.fillStyle = lg; ctx.globalAlpha = appear; ctx.fill();
-    ctx.strokeStyle = rgba(VIOLET, 0.35 + 0.3 * awake); ctx.lineWidth = 1; ctx.stroke();
-    if (awake > 0) {
-      for (let j = 0; j < 2; j++) {
-        const f = ((tau * 0.6 + j / 2) % 1);
-        ctx.beginPath(); ctx.arc(P.x, P.y, R + f * s * 1.25, 0, Math.PI * 2);
-        ctx.strokeStyle = rgba(BEAM, 1); ctx.lineWidth = 1; ctx.globalAlpha = 0.4 * (1 - f) * Math.min(1, awake * 1.5) * appear; ctx.stroke();
-      }
+    // One wavefront leaving the sphere as it resonates.
+    if (awake > 0 && tau >= 0) {
+      const f = clamp(tau / 1.7, 0, 1);
+      ctx.beginPath(); ctx.arc(P.x, P.y, R * 1.1 + f * s * 1.05, 0, Math.PI * 2);
+      ctx.strokeStyle = BEAM; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.5 * (1 - f) * appear; ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
     // The sphere.
@@ -277,67 +290,67 @@
     sg.addColorStop(0, '#F2EEE5'); sg.addColorStop(0.28, '#C9B8F0'); sg.addColorStop(0.7, '#5E4C8C'); sg.addColorStop(1, '#241D38');
     ctx.globalAlpha = appear;
     ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
+    ctx.strokeStyle = rgba(VIOLET, 0.5); ctx.lineWidth = 1; ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
-    glow(P.x, P.y, R * 1.7, BEAM, 0.45 * awake * appear);
+    glow(P.x, P.y, R * 1.8, BEAM, 0.45 * awake * appear);
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  // 04 Research: a page. The light unfolds into a spectrum on its axis and the measured curve draws itself.
-  function research(P, awake, appear, drawn, runner) {
+  // 04 Research: a page. The light opens into a spectrum under the title, and the measured curve draws itself.
+  function research(P, awake, appear, spread, drawn, runner) {
     const G = page(P);
     ctx.globalAlpha = appear;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(G.left, G.top, G.w, G.h, 6) : ctx.rect(G.left, G.top, G.w, G.h);
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(G.left, G.top, G.w, G.h, 7) : ctx.rect(G.left, G.top, G.w, G.h);
     const pg = ctx.createLinearGradient(0, G.top, 0, G.top + G.h);
-    pg.addColorStop(0, 'rgba(236,231,220,.085)'); pg.addColorStop(1, 'rgba(236,231,220,.035)');
+    pg.addColorStop(0, 'rgba(236,231,220,.09)'); pg.addColorStop(1, 'rgba(236,231,220,.035)');
     ctx.fillStyle = pg; ctx.fill();
     ctx.strokeStyle = 'rgba(236,231,220,.28)'; ctx.lineWidth = 1; ctx.stroke();
-    // Title and text lines.
-    ctx.fillStyle = 'rgba(236,231,220,.42)';
-    ctx.fillRect(G.pl, G.top + 0.1 * G.h, G.w * 0.5, 3);
-    ctx.fillStyle = 'rgba(236,231,220,.18)';
-    ctx.fillRect(G.pl, G.top + 0.18 * G.h, G.w * 0.66, 2); ctx.fillRect(G.pl, G.top + 0.24 * G.h, G.w * 0.4, 2);
-    // Axes.
-    ctx.beginPath(); ctx.moveTo(G.pl, G.yt - 4); ctx.lineTo(G.pl, G.yb); ctx.lineTo(G.pr, G.yb);
-    ctx.strokeStyle = 'rgba(236,231,220,.4)'; ctx.stroke();
-    // The spectrum along the axis.
+    // Title line.
+    ctx.fillStyle = 'rgba(236,231,220,.45)'; ctx.fillRect(G.pl, G.top + 0.1 * G.h, G.w * 0.46, 3);
+    ctx.fillStyle = 'rgba(236,231,220,.18)'; ctx.fillRect(G.pl, G.top + 0.16 * G.h, G.w * 0.3, 2);
+    // The spectrum strip: dim, then lit from the left as the light opens into it.
+    const sw = G.pr - G.pl;
     const sg = ctx.createLinearGradient(G.pl, 0, G.pr, 0);
     SPECTRUM.forEach((c, i) => sg.addColorStop(i / (SPECTRUM.length - 1), c));
-    ctx.fillStyle = sg; ctx.globalAlpha = (0.35 + 0.5 * awake) * appear * Math.max(0.15, drawn);
-    ctx.fillRect(G.pl + 1, G.yb + 3, G.pr - G.pl - 1, 3);
+    ctx.fillStyle = sg;
+    ctx.globalAlpha = 0.14 * appear; ctx.fillRect(G.pl, G.sy, sw, G.sh);
+    if (spread > 0) { ctx.globalAlpha = (0.6 + 0.35 * awake) * appear; ctx.fillRect(G.pl, G.sy, sw * spread, G.sh); }
+    // Axes.
+    ctx.globalAlpha = appear;
+    ctx.beginPath(); ctx.moveTo(G.pl, G.yt - 2); ctx.lineTo(G.pl, G.yb); ctx.lineTo(G.pr, G.yb);
+    ctx.strokeStyle = 'rgba(236,231,220,.4)'; ctx.lineWidth = 1; ctx.stroke();
     // The measured curve: two resonances.
     const lor = (f, f0, w) => 1 / (1 + ((f - f0) / w) ** 2);
-    const curve = f => G.yb - (0.1 + 0.82 * lor(f, 0.63, 0.06) + 0.32 * lor(f, 0.27, 0.1)) * (G.yb - G.yt);
+    const curve = f => G.yb - (0.08 + 0.84 * lor(f, 0.63, 0.06) + 0.32 * lor(f, 0.27, 0.1)) * (G.yb - G.yt);
     if (drawn > 0) {
       ctx.beginPath();
-      const n = 90, m = Math.round(n * drawn);
-      for (let i = 0; i <= m; i++) { const f = i / n, x = G.pl + (G.pr - G.pl) * f; i ? ctx.lineTo(x, curve(f)) : ctx.moveTo(x, curve(f)); }
+      const n = 90, m = Math.max(1, Math.round(n * drawn));
+      for (let i = 0; i <= m; i++) { const f = i / n, x = G.pl + sw * f; i ? ctx.lineTo(x, curve(f)) : ctx.moveTo(x, curve(f)); }
       ctx.strokeStyle = BEAM; ctx.lineWidth = 2; ctx.globalAlpha = appear; ctx.stroke();
-      // A soft fill under the curve.
-      ctx.lineTo(G.pl + (G.pr - G.pl) * (m / n), G.yb); ctx.lineTo(G.pl, G.yb); ctx.closePath();
+      ctx.lineTo(G.pl + sw * (m / n), G.yb); ctx.lineTo(G.pl, G.yb); ctx.closePath();
       const af = ctx.createLinearGradient(0, G.yt, 0, G.yb);
-      af.addColorStop(0, rgba(BEAM, 0.22)); af.addColorStop(1, rgba(BEAM, 0));
+      af.addColorStop(0, rgba(BEAM, 0.24)); af.addColorStop(1, rgba(BEAM, 0));
       ctx.fillStyle = af; ctx.fill();
       if (runner >= 0 && runner <= 1) {
         ctx.globalCompositeOperation = 'lighter';
-        glow(G.pl + (G.pr - G.pl) * runner, curve(runner), s * 0.13, BEAM, 0.8 * appear);
+        glow(G.pl + sw * runner, curve(runner), s * 0.13, BEAM, 0.8 * appear);
         ctx.globalCompositeOperation = 'source-over';
       }
     }
     return G;
   }
 
-  // The fan: from its origin over the page, one ray for each colour, landing on the axis.
+  // The light opening into colours: a short, narrow fan from just left of the page into the strip.
   function fan(G, alpha, q) {
-    const n = SPECTRUM.length;
+    const n = SPECTRUM.length, reach = (G.pr - G.pl) * 0.2;
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < n; i++) {
-      const end = [G.pl + (G.pr - G.pl) * ((i + 0.5) / n), G.yb + 3];
-      const g = ctx.createLinearGradient(G.fan[0], G.fan[1], end[0], end[1]);
-      g.addColorStop(0, rgba(SPECTRUM[i], 0.9)); g.addColorStop(1, rgba(SPECTRUM[i], 0.25));
+      const end = [G.pl + reach * (0.35 + 0.65 * i / (n - 1)), G.sy + G.sh * (i + 0.5) / n];
       ctx.beginPath(); ctx.moveTo(G.fan[0], G.fan[1]); ctx.lineTo(end[0], end[1]);
-      ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.globalAlpha = alpha * 0.8; ctx.stroke();
-      if (q >= 0 && q <= 1) glow(G.fan[0] + (end[0] - G.fan[0]) * q, G.fan[1] + (end[1] - G.fan[1]) * q, s * 0.09, SPECTRUM[i], 0.7 * (1 - q * 0.6));
+      ctx.strokeStyle = SPECTRUM[i]; ctx.lineWidth = 1.1; ctx.globalAlpha = alpha; ctx.stroke();
+      if (q >= 0 && q <= 1) glow(G.fan[0] + (end[0] - G.fan[0]) * q, G.fan[1] + (end[1] - G.fan[1]) * q, s * 0.08, SPECTRUM[i], 0.7 * (1 - q * 0.5));
     }
+    glow(G.fan[0], G.fan[1], s * 0.16, '#FFFFFF', 0.12 * alpha);
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -360,7 +373,8 @@
     const lit = reduced || n >= 1 ? len : Math.max(0, Math.min(p, len));
     // The page's curve draws once, after the first pulse reaches it; later pulses run along it.
     const firstAtPage = FIRST + at[5] / speed;
-    const drawn = reduced ? 1 : ease((t - firstAtPage) / 1.1);
+    const spread = reduced ? 1 : ease((t - firstAtPage) / 0.7);
+    const drawn = reduced ? 1 : ease((t - firstAtPage - 0.3) / 1.1);
     const runner = reduced || n < 1 ? -1 : (tau[3] - 0.25) / 1.3;
     const dirIn2 = [(pts[2][0] - pts[1][0]) / dist(pts[1], pts[2]), (pts[2][1] - pts[1][1]) / dist(pts[1], pts[2])];
     const dirIn3 = [(pts[4][0] - pts[3][0]) / dist(pts[3], pts[4]), (pts[4][1] - pts[3][1]) / dist(pts[3], pts[4])];
@@ -372,12 +386,12 @@
 
     // Behind the beam: Studio's plate and back pillars, the page.
     studio(Ps[0], awake[0], tau[0], false, appear);
-    const G = research(Ps[3], awake[3], appear, drawn, runner);
+    const G = research(Ps[3], awake[3], appear, spread, drawn, runner);
 
-    // The beam: fades in from the top, a wide soft pass, then the core.
+    // The beam: fades in out of the dark, a wide soft pass, then the core.
     ctx.globalCompositeOperation = 'lighter';
-    const bg = ctx.createLinearGradient(0, pts[0][1], 0, pts[1][1]);
-    bg.addColorStop(0, rgba(BEAM, 0)); bg.addColorStop(1, BEAM);
+    const bg = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+    bg.addColorStop(0, rgba(BEAM, 0)); bg.addColorStop(0.6, rgba(BEAM, 0.25)); bg.addColorStop(1, BEAM);
     strokePath(pts, at, lit, 14, 0.035, bg);
     strokePath(pts, at, lit, 5, 0.09, bg);
     strokePath(pts, at, lit, 1.5, 0.85, bg);
@@ -386,6 +400,7 @@
     // Over the beam: the front pillars, the films, the sphere.
     studio(Ps[0], awake[0], tau[0], true, appear);
     coatings(Ps[1], awake[1], tau[1], appear, dirIn2);
+    coatingsLight(Ps[1], pts[1], pts[3], awake[1], tau[1], appear, lit >= at[3] ? 2 : lit >= at[2] ? 1 : 0);
     atlas(Ps[2], awake[2], tau[2], appear, dirIn3);
 
     // Light where the beam lands on Studio, and the spectrum once it reaches the page.
@@ -393,13 +408,13 @@
     glow(pts[1][0], pts[1][1], s * 0.4, BEAM, (0.3 + 0.5 * awake[0]) * (lit >= at[1] ? 1 : 0), 0.5);
     ctx.globalCompositeOperation = 'source-over';
     const reached = lit >= len;
-    const q = reduced || p < len ? -1 : (p - len) / (0.6 * s * 2.4);
-    if (reached) fan(G, (0.22 + 0.55 * awake[3]) * appear, q);
+    const q = reduced || p < len ? -1 : (p - len) / (0.5 * s);
+    if (reached) fan(G, (0.45 + 0.5 * awake[3]) * appear, q);
 
     // The travelling pulse.
     if (!reduced && p >= 0 && p < len) {
       const pos = along(pts, at, p);
-      const fade = clamp((pos[1] - pts[0][1]) / Math.max(1, pts[1][1] - pts[0][1]), 0, 1) ** 2;
+      const fade = clamp(p / Math.max(1, at[1]), 0, 1) ** 2;
       ctx.globalCompositeOperation = 'lighter';
       glow(pos[0], pos[1], s * 0.2, BEAM, 0.75 * fade);
       glow(pos[0], pos[1], s * 0.06, '#FFFFFF', 0.5 * fade);
