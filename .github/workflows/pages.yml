@@ -21,11 +21,11 @@ jobs:
   # The site is deployed only if every check passes.
   checks:
     uses: ./.github/workflows/checks.yml
-  deploy:
+  # The files are packed in their own job. deploy-pages looked for the artifact a fraction of a
+  # second after it was uploaded and sometimes found none; a separate job gives it time to appear,
+  # and a failed deploy can then be re-run alone without uploading a second artifact.
+  build:
     needs: checks
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -42,6 +42,13 @@ jobs:
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: ${{ runner.temp }}/public-site
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
