@@ -72,7 +72,7 @@
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer;
   transition: background var(--fast), border-color var(--fast);
 }
-.start-choices button { animation: s-in .6s var(--ease) both; transition: background var(--fast), border-color var(--fast), transform var(--fast) var(--ease); }
+.start-choices button { animation: s-in var(--enter) var(--ease) both; transition: background var(--fast), border-color var(--fast), transform var(--fast) var(--ease); }
 .start-choices button:nth-child(2) { animation-delay: .05s; }
 .start-choices button:nth-child(3) { animation-delay: .1s; }
 .start-choices button:hover { background: var(--surface-2); border-color: rgba(163, 140, 217, .45); transform: translateY(-2px); }
@@ -119,11 +119,11 @@
   min-width: 0; color: var(--text);
   background: linear-gradient(180deg, rgba(236, 231, 220, .028), transparent 140px), var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius);
-  animation: s-in .7s var(--ease) both;
+  animation: s-in var(--enter) var(--ease) both;
 }
 .panel.viewer { animation-delay: .06s; }
 .panel.code { grid-column: 1 / -1; animation-delay: .14s; }
-@keyframes s-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes s-in { from { opacity: 0; transform: translateY(8px); } }
 .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-height: 52px; padding: 9px 16px; border-bottom: 1px solid var(--line); }
 .panel-top h2 { display: inline-flex; align-items: center; gap: 9px; margin: 0; font: 600 14px/1.2 var(--sans); letter-spacing: 0; color: var(--text); }
 .panel-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
@@ -204,7 +204,7 @@
 .approx-mark { margin-left: 6px; font-weight: 700; color: var(--beam); }
 
 /* ---- Help ---- */
-.studio-help { margin-top: var(--gap); animation: s-in .7s var(--ease) .2s both; background: linear-gradient(180deg, rgba(236, 231, 220, .028), transparent 140px), var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.studio-help { margin-top: var(--gap); animation: s-in var(--enter) var(--ease) .06s both; background: linear-gradient(180deg, rgba(236, 231, 220, .028), transparent 140px), var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .studio-help summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; cursor: pointer; list-style: none; font: 600 14px/1.3 var(--sans); color: var(--text); }
 .studio-help summary::-webkit-details-marker { display: none; }
 .studio-help summary::before { content: ''; width: 6px; height: 6px; border: solid var(--text-2); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--fast) var(--ease); }

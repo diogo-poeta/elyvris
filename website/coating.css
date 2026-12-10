@@ -37,13 +37,13 @@
   min-width: 0; display: flex; flex-direction: column; padding: var(--pad);
   background: linear-gradient(180deg, rgba(236, 231, 220, .028), transparent 140px), var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius);
-  animation: c-in .7s var(--ease) both;
+  animation: c-in var(--enter) var(--ease) both;
 }
-.c-result { animation-delay: .05s; }
-.c-layers { animation-delay: .12s; }
-.coat-pair .panel { animation-delay: .18s; }
-.c-fab { animation-delay: .24s; margin-top: 18px; }
-@keyframes c-in { from { opacity: 0; transform: translateY(12px); } }
+.c-result { animation-delay: .03s; }
+.c-layers { animation-delay: .06s; }
+.coat-pair .panel { animation-delay: .09s; }
+.c-fab { animation-delay: .12s; margin-top: 18px; }
+@keyframes c-in { from { opacity: 0; transform: translateY(8px); } }
 
 .panel-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .panel-bar h2 { margin: 0; font-size: 22px; line-height: 1.25; }
@@ -159,9 +159,9 @@
 .cm-stack { fill: var(--violet); stroke: var(--void); }
 .cm-film { fill: var(--void); stroke: var(--text-2); }
 .cm-none { fill: var(--void); stroke: var(--muted); stroke-dasharray: 2 1.7; }
-.cs-grow .cs-film { transform-box: fill-box; transform-origin: 50% 100%; animation: cs-grow .6s var(--ease) both; animation-delay: var(--d); }
-.cs-grow .cs-lab, .cs-grow .cs-leader { animation: cs-fade .5s var(--ease) both; animation-delay: calc(var(--d) + .2s); }
-.cs-grow .cs-mark, .cs-grow .cs-read { animation: cs-fade .5s var(--ease) both; animation-delay: .5s; }
+.cs-grow .cs-film { transform-box: fill-box; transform-origin: 50% 100%; animation: cs-grow var(--enter) var(--ease) both; animation-delay: var(--d); }
+.cs-grow .cs-lab, .cs-grow .cs-leader { animation: cs-fade .3s var(--ease) both; animation-delay: calc(var(--d) + .1s); }
+.cs-grow .cs-mark, .cs-grow .cs-read { animation: cs-fade .3s var(--ease) both; animation-delay: .3s; }
 @keyframes cs-grow { from { transform: scaleY(0); opacity: 0; } }
 @keyframes cs-fade { from { opacity: 0; } }
 

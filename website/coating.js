@@ -134,7 +134,7 @@
     if (!animate || still.matches || !fits) { shown = to; holdY = 0; paint(); stack(animate && !still.matches && !morph); return; }
     holdY = window.CoatingChart.scale(chartOpts(to));
     if (!morph) stack(true);
-    const t0 = performance.now(), dur = 700;
+    const t0 = performance.now(), dur = 450;
     const frame = now => {
       const f = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - f, 3);
       shown = to.map((p, i) => ({ nm: p.nm, R: prev[i].R + (p.R - prev[i].R) * e }));
@@ -374,6 +374,8 @@
 
   // ---------- start ----------
   async function start() {
+    // Both data files download together (the page head already asked for them).
+    const procs = fetch('coating-processes.json?v=6').then(r => r.json()).catch(() => null);
     try {
       const data = await (await fetch('coating-materials.json?v=3')).json();
       lib = E.library(data);
@@ -381,7 +383,7 @@
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (err) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=6')).json()); } catch (_) { fab = null; } // the designer works without it
+    try { const p = await procs; fab = p ? window.CoatingProcesses.create(p) : null; } catch (_) { fab = null; } // the designer works without it
     // Without a design in the link, start from a classic four-layer broadband anti-reflection coating on N-BK7.
     if (!load() || !state.layers.length) state.layers = [{ material: 'MgF2', thickness: 94.6 }, { material: 'Ta2O5', thickness: 127.8 }, { material: 'MgF2', thickness: 33.1 }, { material: 'Ta2O5', thickness: 14.3 }];
     buildInputs(); refs(); renderRows(); fabrication(); save(); published();

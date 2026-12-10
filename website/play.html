@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://soyrjjixmdwwtffqpccn.supabase.co http://127.0.0.1:8774 http://localhost:8774; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://soyrjjixmdwwtffqpccn.supabase.co http://127.0.0.1:8774 http://localhost:8774; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
@@ -11,11 +13,11 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/play.html">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
-  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="theme.css?v=4">
   <link rel="stylesheet" href="grid.css?v=6">
   <link rel="stylesheet" href="grid-lab.css?v=2">
   <link rel="stylesheet" href="grid-coating-lab.css?v=3">
-  <script defer src="theme.js"></script>
+  <script defer src="theme.js?v=1"></script>
   <script defer src="grid-config.js?v=1"></script>
   <script defer src="grid-api.js?v=6"></script>
   <script defer src="grid-wall.js?v=2"></script>

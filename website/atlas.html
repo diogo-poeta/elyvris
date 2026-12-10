@@ -2,17 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atlas explorer · Elyvris</title>
   <meta name="description" content="Resonance maps of homogeneous spheres from the Elyvris Resonance Atlas: nine optical-constant datasets in air, water and silica, with exact Mie spectra calculated in the browser.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
-  <link rel="stylesheet" href="theme.css?v=3">
-  <link rel="stylesheet" href="atlas.css?v=11">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="atlas.css?v=12">
   <link rel="stylesheet" href="screens.css?v=1">
-  <script defer src="theme.js"></script>
+  <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=1"></script>
   <script type="module" src="atlas.js?v=11"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
