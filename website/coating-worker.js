@@ -11,7 +11,7 @@ const plainOf = stack => stack.layers.map(l => ({ material: l.material.id, thick
 self.onmessage = async e => {
   const { id, type } = e.data;
   try {
-    if (!lib) lib = E.library(await (await fetch('coating-materials.json?v=1')).json());
+    if (!lib) lib = E.library(await (await fetch('coating-materials.json?v=3')).json());
     if (type === 'design') {
       const { goal, substrate, materials, layers, starts, seed } = e.data;
       const r = E.design({ layers: [], substrate: lib[substrate] }, goal, { materials: materials.map(m => lib[m]), layers, starts, seed });

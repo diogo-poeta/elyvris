@@ -44,6 +44,11 @@ test('every record is complete and says only what its evidence can hold', () => 
     assert.ok(ref.doi === null || /^10\.\d{4,9}\/\S+$/.test(ref.doi), `${what}: doi ${ref.doi}`);
     assert.ok(ref.doi || r.url, `${what}: needs a DOI or a URL to find the source`);
     assert.ok(r.url === null || /^https:\/\/[^\s]+$/.test(r.url), `${what}: url`);
+    const jv = ref.journal_version;
+    if (jv !== undefined) {
+      assert.ok(ref.doi === null && /^arXiv:\d{4}\.\d{4,5}$/.test(ref.journal), `${what}: journal_version is only for preprints`);
+      assert.ok(jv.journal && Number.isInteger(jv.year) && jv.year >= ref.year && /^10\.\d{4,9}\/\S+$/.test(jv.doi), `${what}: journal_version`);
+    }
   }
 });
 

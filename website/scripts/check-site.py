@@ -29,6 +29,14 @@ for page in pages.values():
         if u.fragment and target.suffix=='.html':
             assert unquote(u.fragment) in pages[target.name].ids, f'{page.path.name}: missing anchor {href}'
         checked+=1
+# One cache key per file: a worker or page that fetches an older ?v= can keep stale data.
+import re
+keys={}
+for f in [*root.glob('*.html'),*root.glob('*.js')]:
+    for m in re.finditer(r"([\w./-]+\.(?:js|css|json|svg|png|webp|wasm))\?v=([\w.-]+)",f.read_text(encoding='utf-8')):
+        keys.setdefault(m.group(1).split('/')[-1],{}).setdefault(m.group(2),[]).append(f.name)
+for name,v in keys.items():
+    assert len(v)==1, f'{name} is loaded with different cache keys: {v}'
 home=(root/'index.html').read_text(encoding='utf-8')
 research=(root/'research.html').read_text(encoding='utf-8')
 assert 'lab.html' not in home, 'The legacy calculator must not return to the homepage'
