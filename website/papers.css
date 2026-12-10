@@ -1,6 +1,8 @@
 /* Research: a quiet reading room. Loads after theme.css and uses only its tokens.
    The list is a timeline: one vertical beam of light runs down the page and each work
-   is a thin violet layer it passes through. Hover or focus lights a layer amber. */
+   is a thin violet layer it passes through. Hover or focus lights a layer amber.
+   On wide screens with scripts the list sits in a panel on the left and the chosen work,
+   with its first page, on the right; on a laptop both fit the window. */
 
 .papers { --yr: 118px; --spine: 138px; padding: 112px 0 0; }
 
@@ -80,6 +82,112 @@ a.paper:focus-visible { outline-offset: 2px; }
 .paper-soon .p-year { font-size: 13px; line-height: 1.5; padding-top: 4px; }
 .paper-soon .p-title { font-size: clamp(19px, 1.9vw, 22px); font-style: italic; }
 .paper-soon::before { width: 21px; height: 0; background: none; border-top: 2px dashed var(--line-2); box-shadow: none; top: 38px; }
+
+/* ---- The chosen work (wide screens with scripts; research-reader.js adds .has-view) ---- */
+.index-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.papers-view[hidden] { display: none; }
+
+@media (min-width: 1001px) {
+  /* The works on the left, the chosen one on the right, the two side by side under a short title row. */
+  .papers.has-view { --yr: 52px; --spine: 66px; padding-top: 0; }
+  .has-view .papers-screen { display: flex; flex-direction: column; padding: 26px 0 24px; }
+  .has-view .papers-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; max-width: none; margin-bottom: 20px; }
+  .has-view .papers-intro { min-width: 0; }
+  .has-view .papers-head h1 { font-size: clamp(34px, 3.4vw, 46px); }
+  .has-view .papers-lede { max-width: 48em; margin-top: 10px; font-size: 15px; line-height: 1.55; }
+  .has-view .papers-tools { flex: none; margin: 0; }
+  .has-view .papers-room { display: grid; grid-template-columns: minmax(330px, 390px) minmax(0, 1fr); gap: 20px; }
+  .has-view .papers-index, .has-view .papers-view {
+    min-width: 0; min-height: 0;
+    background: linear-gradient(180deg, rgba(236, 231, 220, .028), transparent 140px), var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    animation: room-in .7s var(--ease) both;
+  }
+  .has-view .papers-view { animation-delay: .08s; }
+  @keyframes room-in { from { opacity: 0; transform: translateY(12px); } }
+
+  /* The list: the same beam and layers, smaller. */
+  .has-view .papers-index { display: flex; flex-direction: column; overflow: hidden; }
+  .has-view .index-bar { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+  .index-bar h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+  .index-tag { font: 500 12px/1 var(--mono); color: var(--muted); }
+  .has-view .papers-list { flex: 1 1 auto; min-height: 0; max-width: none; padding: 16px 0 10px; overflow-y: auto; scrollbar-width: thin; --scroll-fade: var(--surface); }
+  .has-view .papers-list::before { top: 12px; bottom: 84px; }
+  .has-view .papers-list::after { bottom: 10px; height: 74px; }
+  .has-view .papers-list > li:first-child::before { top: 5px; }
+  .has-view .papers-list > li { border-radius: 0; }
+  .has-view .papers-list > li + li { margin-top: 0; }
+  .has-view .paper { column-gap: calc(var(--spine) - var(--yr) + 24px); padding: 12px 18px 12px 0; border-radius: 0; }
+  .has-view .paper::before { top: 21px; }
+  .has-view .p-year { font-size: 12.5px; }
+  .has-view .p-body { gap: 3px; }
+  .has-view .p-venue { font-size: 13px; }
+  .has-view .p-title { font-size: 17px; line-height: 1.32; }
+  .has-view .p-foot { margin-top: 3px; }
+  .has-view .p-role { font-size: 11px; }
+  .has-view .p-read, .has-view .p-fund { display: none; }
+  .has-view .papers-list > li:has(> .p-fund) > .paper { padding-bottom: 12px; }
+  .has-view .is-soon { margin-top: 14px !important; }
+  .has-view .paper-soon::before { top: 22px; }
+  .has-view .paper-soon .p-year { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .has-view .paper-soon .p-body { grid-column: 2; }
+  .has-view .paper-soon .p-title { font-size: 16px; }
+  /* The chosen work: its row stays lit. */
+  .has-view .papers-list > li:has(> a.paper[aria-current="true"]) { background: linear-gradient(90deg, rgba(239, 182, 83, .07), transparent 70%), var(--surface-2); box-shadow: inset 2px 0 0 var(--beam); }
+  .has-view .papers-list > li:has(> a.paper:hover):not(:has(> a.paper[aria-current="true"])) { background: var(--surface-2); }
+  .has-view a.paper:hover::before, .has-view a.paper:focus-visible::before, .has-view a.paper[aria-current="true"]::before { left: calc(var(--spine) - 10px); width: 25px; box-shadow: 0 0 0 3px var(--surface-2), 0 0 18px 2px rgba(239, 182, 83, .55); }
+  .has-view a.paper[aria-current="true"] .p-title { color: var(--text); }
+
+  /* The chosen work: its first page beside its details. */
+  .has-view .papers-view { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; padding: 22px; }
+  .view-page { position: relative; margin: 0; min-height: 0; }
+  .view-page img {
+    display: block; width: auto; height: min(64vh, 640px); max-width: 46vw; aspect-ratio: 640 / 874; object-fit: contain; object-position: top;
+    border-radius: 6px; background: #fff;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08), 0 0 40px rgba(239, 182, 83, .06);
+  }
+  .view-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  .view-info .eyebrow { margin: 0; }
+  .view-info h2 { margin: 0; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.22; letter-spacing: -.005em; text-wrap: balance; }
+  .view-cite { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+  .view-role { margin: 0; font: 500 11.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .view-fund { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .view-fund:empty { display: none; }
+  .view-fund a { color: var(--text-2); }
+  .view-fund a:hover { color: var(--beam); }
+  .view-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .view-actions .btn { min-height: 38px; padding: 8px 18px; }
+  .view-actions .btn-quiet { font-weight: 500; }
+  .view-notice { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .view-notice a { color: var(--text-2); overflow-wrap: anywhere; }
+  /* A new choice: the page slides in, the details follow. */
+  .papers-view.is-new .view-page img { animation: page-in .55s var(--ease) both; }
+  .papers-view.is-new .view-info > * { animation: info-in .5s var(--ease) both; }
+  .papers-view.is-new .view-info > :nth-child(2) { animation-delay: .04s; }
+  .papers-view.is-new .view-info > :nth-child(3) { animation-delay: .08s; }
+  .papers-view.is-new .view-info > :nth-child(n+4) { animation-delay: .12s; }
+  @keyframes page-in { from { opacity: 0; transform: translateX(14px) rotate(.6deg); } }
+  @keyframes info-in { from { opacity: 0; transform: translateY(6px); } }
+}
+/* Laptops and desktops: the title, the list and the chosen work fit the window. */
+@media (min-width: 1001px) and (min-height: 560px) {
+  .has-view .papers-screen { min-height: min(calc(100svh - var(--header-h) - 1px), 1000px); }
+  .has-view .papers-room { flex: 1 1 0; min-height: 340px; grid-template-rows: minmax(0, 1fr); }
+  .has-view .view-page img { height: min(100%, 56vh, 520px); }   /* leaves the details room to breathe */
+}
+@media (min-width: 1001px) and (min-height: 560px) and (max-height: 820px) {
+  .has-view .papers-screen { padding-top: 18px; padding-bottom: 18px; }
+  .has-view .papers-head { margin-bottom: 14px; }
+  .has-view .papers-head .eyebrow { margin-bottom: 6px; }
+  .has-view .papers-head h1 { font-size: 34px; }
+  .has-view .papers-lede { margin-top: 6px; font-size: 14px; }
+  .has-view .papers-view { padding: 18px; gap: 22px; }
+  .view-info { gap: 9px; }
+  .view-info h2 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-view .papers-index, .has-view .papers-view, .papers-view.is-new .view-page img, .papers-view.is-new .view-info > * { animation: none; }
+}
 
 /* The reader: a full-screen dark room with the browser's own PDF viewer at its centre. */
 html:has(.reader[open]) { overflow: hidden; }

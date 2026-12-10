@@ -1,5 +1,24 @@
 # Development journal
 
+## 2026-12-10: Research page redesign
+
+### Request and decisions
+
+- The owner asked for the Research page to match the redesigned Studio, Atlas and Coatings pages.
+- On windows at least 1001 px wide the page is now one room in the same panel style: the works on the left (the beam timeline, more compact, scrolling inside its panel under a "Works" bar) and the chosen work on the right, with its first page, venue, title, citation, role, funding, Read, the journal page or thesis record, Copy citation and the licence notice. The newest work, the PhD thesis, is chosen when the page opens. On windows at least 560 px tall the room fills the window under the title.
+- A click chooses a work and the right side changes with a short slide; a second click on the chosen work, or Read, opens the PDF in the existing full-screen reader. The arrow keys move the choice through the list. Closing the reader returns to Read. A link to a work (research.html#ol-2024) chooses and opens it and keeps the page at the top, with only the list scrolled to the work.
+- The first pages (`assets/papers/`, WebP, 640 px wide, about 345 KB for all six) were drawn from the PDFs already on the site. The MSc PDF opens on its cover spread, so only the front cover was kept.
+- Windows from 760 to 1000 px, phones, browsers without a PDF viewer and pages without JavaScript keep the previous layout and behaviour: the timeline, where a click opens the reader or the PDF. With reduced motion nothing slides.
+- `papers.css` cache key raised to 4, `research-reader.js` to 3.
+
+### Validation
+
+- Chromium at 1333 × 630, 1440 × 900 and 1920 × 1080: the room fits the window and nothing overflows. At 390 px the phone timeline is unchanged.
+- Choosing, the second click, Read, closing the reader (Esc and the button), the arrow keys, Copy citation and the deep links behave as described. Headless Chromium has no PDF viewer, so the reader was checked with one simulated; without it the works stay plain links to the PDFs, as designed.
+- 1000 px: no room, a click opens the reader. Reduced motion: no running animations. Without JavaScript the previous layout shows.
+- Site structure and links (172) and the private-data scan passed.
+- Not checked: Safari and Firefox.
+
 ## 2026-12-10: Scroll bars that show
 
 ### Request and decisions
