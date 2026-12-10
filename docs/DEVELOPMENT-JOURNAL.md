@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-10: Atlas page redesign
+
+### Request and decisions
+
+- The owner asked for a better design of the Atlas page. Every control, plot, download, caption and check is kept.
+- Layout: the sphere's inputs, a new drawing with the readout, and the optical constants sit in a side column; the resonance map, the spectrum and the labels in the main column, so the map is visible on arrival. Notes and validation run across the page. On a phone: inputs, drawing, map, spectrum, labels, optical constants.
+- New drawing (`atlas-sphere.js`): the sphere and the wavelength of the light to one scale (0.2 px per nm), the wave in its approximate colour (named ultraviolet or infrared outside 380 to 780 nm), and around the sphere its exact far-field pattern in the plane of E and k, |S2(θ)|² from the Mie coefficients of `atlas-mie.js` (Bohren & Huffman eq. 4.74). Checked against the small-sphere limit, cos²θ (0.4996 at 45°, 0 at 90° for r = 10 nm, n = 1.5). It shows the strongest scattering, or the wavelength under the pointer on the spectrum; its colour is the strongest multipole there. The wave travels and rings leave the sphere, brighter when it scatters more; with reduced motion nothing moves.
+- The map legend and the curve list became rows of chips under their plots (the separate legend and curves panels were mostly empty space). Sphere B moved into the input panel and opens when ticked. The long map and spectrum captions, with their sources, are under "Caption and sources". The header is shorter: the introduction paragraph is gone, the statement that everything is simulation, not measurement, stays.
+
+### Validation
+
+- Chromium at 1440 and 390 px: no page errors, no horizontal overflow; hover on the spectrum updates the drawing; radius 300 nm and sphere B; reduced motion leaves no running animations. Site structure and links, private-data scan, Atlas Mie and validation tests: passed.
+- Not checked: Safari and Firefox.
+
 ## 2026-12-10: Coating designer page redesign
 
 ### Request and decisions

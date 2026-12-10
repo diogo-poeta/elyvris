@@ -12,6 +12,7 @@
 import { sphere } from "./atlas-mie.js";
 import { sfx, decode, typeOut, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
 import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
+import { render as renderSphere, wavelengthColour } from "./atlas-sphere.js";
 
 const HC = 1239.841984;   // h c in eV nm: photon energy E (eV) = HC / wavelength (nm)
 const DATASET_NAMES = {
@@ -417,6 +418,7 @@ function onLeave() {
   if (state.drag) return;
   state.hover = null;
   drawOverlays();
+  sphereArt();
 }
 
 function onMapUp() {
@@ -616,10 +618,11 @@ function fillLabelList(labels) {
 function onSpecMove(ev) {
   const g = state.specGeom; if (!g || !state.specA) return;
   const { px, py } = canvasPoint($("spectrum"), ev);
-  if (!insideBox(g.box, px, py)) { state.hover = null; drawOverlays(); return; }
+  if (!insideBox(g.box, px, py)) { state.hover = null; drawOverlays(); sphereArt(); return; }
   const wl = fromAxis(g.xr[0] + ((px - g.box.l) / g.box.w) * (g.xr[1] - g.xr[0]));
   state.hover = { wl: Math.round(wl), src: "spec" };
   drawOverlays();
+  sphereArt();
   specReadout(wl);
 }
 
@@ -648,6 +651,26 @@ function updateStats() {
   decode($("st-dom"), d.channels[ic]);
   decode($("st-labels"), String(labelsAtRadius(d, state.radius).length));
   decode($("readout-tag"), `r = ${state.radius} nm`);
+  state.peak = im;
+  sphereArt();
+}
+
+// The drawing of the sphere: at the wavelength under the pointer on the spectrum, otherwise at the
+// strongest scattering. Colour of the sphere and its pattern: the strongest multipole there.
+function sphereArt() {
+  const d = state.A, s = state.specA, svg = $("sphere-art");
+  if (!d || !s || !svg) return;
+  const hv = state.hover && state.hover.src === "spec" ? state.hover.wl : null;
+  const i = hv == null ? state.peak : Math.min(d.wl.length - 1, Math.max(0, Math.round(hv - d.wl[0])));
+  if (svg.dataset.key === `${d.block}|${state.radius}|${i}`) return;
+  svg.dataset.key = `${d.block}|${state.radius}|${i}`;
+  let ic = 0;
+  s.ch.forEach((arr, c) => { if (arr[i] > s.ch[ic][i]) ic = c; });
+  const top = Math.max(...s.Q_sca) || 1;
+  renderSphere(svg, { wl: d.wl[i], r: state.radius, nk: [d.n[i], d.k[i]], nMed: d.n_medium[i], colour: PAL[ic], strength: s.Q_sca[i] / top, still: reducedMotion() });
+  const band = wavelengthColour(d.wl[i]).band;
+  $("sphere-cap").textContent = `${hv == null ? "Strongest scattering" : "Under the pointer"}: ${fmtX(d.wl[i])} (${band}), ${d.channels[ic]} strongest, ` +
+    `Q_sca ${s.Q_sca[i].toFixed(2)}. Sphere and wavelength to scale; the lobe is the exact scattered intensity in the plane of E and k.`;
 }
 
 function buildLegends() {
