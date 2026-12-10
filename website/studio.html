@@ -15,8 +15,8 @@
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="manifest" href="studio.webmanifest">
   <link rel="apple-touch-icon" href="assets/app/icon-192.png">
-  <link rel="stylesheet" href="theme.css?v=2">
-  <link rel="stylesheet" href="studio.css?v=23">
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="studio.css?v=24">
   <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=1"></script>
@@ -151,7 +151,7 @@
     </section>
 
     <div class="studio-grid screen-fill" id="studio">
-      <section class="panel build" aria-labelledby="build-title">
+      <section class="panel build scroll-more" aria-labelledby="build-title">
         <div class="panel-top">
           <h2 id="build-title"><svg class="panel-symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h7m4 0h7M3 17h11m4 0h3"/><circle cx="12" cy="7" r="2.4"/><circle cx="16" cy="17" r="2.4"/></svg>Shape inspector</h2>
           <div class="panel-tools">
@@ -172,7 +172,7 @@
         </div>
         <div class="inspector-block">
           <h3 class="inspector-label">Scene objects <span id="object-count"></span></h3>
-          <ul class="shape-list" id="shape-list" aria-label="Shapes in the design"></ul>
+          <ul class="shape-list scroll-more" id="shape-list" aria-label="Shapes in the design"></ul>
         </div>
         <form class="shape-form" id="shape-form" novalidate></form>
       </section>
