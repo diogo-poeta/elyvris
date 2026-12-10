@@ -1,5 +1,17 @@
 # Development journal
 
+## 2026-12-10: Cleanroom feasibility removed from Studio
+
+### Request and decisions
+
+- The owner asked to remove "Cleanroom feasibility" from the site and the code.
+- The button in the Studio header and the dialog it opened are gone: `studio-intro.js` and `studio-intro.css` are deleted and no longer loaded by `studio.html`. The Studio header now holds only Notes.
+- The Studio browser check no longer opens the dialog, and the Notes check no longer looks for its button. The Studio offline cache is renamed (`elyvris-studio-v6`) so an installed copy drops the old files.
+
+### Validation
+
+- Site structure and links, private-data scan: passed. Studio browser checks: passed (code 11, py 578, gds 11, ui 104). Studio at 1440 and 390 px: no overflow, no console errors. Not run: `check-studio-notes.py`, which needs Python Playwright (not installed here).
+
 ## 2026-12-10: GitHub page and a steadier deploy
 
 ### Request and decisions
