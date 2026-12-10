@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=3">
-  <link rel="stylesheet" href="papers.css?v=3">
+  <link rel="stylesheet" href="papers.css?v=4">
   <script defer src="theme.js"></script>
-  <script defer src="research-reader.js?v=2"></script>
+  <script defer src="research-reader.js?v=3"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/research.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/research.html">
   <meta property="og:title" content="Research · Elyvris">
@@ -34,19 +34,27 @@
   </header>
 
   <main id="main" class="papers wrap">
+   <div class="papers-screen">
     <header class="papers-head reveal">
+     <div class="papers-intro">
       <p class="eyebrow">Research · 2021 to 2026</p>
       <h1>Articles and theses</h1>
       <p class="papers-lede">Light through metal films, ultraviolet anapoles, tunable vacuum-ultraviolet light, gas sensing and slow light in TiO₂. Four journal articles and two theses, each free to read in full.</p>
+     </div>
       <p class="papers-tools"><a class="btn btn-quiet" href="publications.bib" download>Download citations (BibTeX)</a> <a class="btn btn-quiet" href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a></p>
     </header>
 
     <!-- Each entry is a plain link to the PDF, so it works on phones and without JavaScript.
-         On wider screens research-reader.js opens the PDF in the reader dialog instead.
-         The data-* attributes fill the reader's title, citation, links and copyright notice. -->
+         On wide screens research-reader.js shows the chosen work beside the list; on medium screens
+         it opens the PDF in the reader dialog. The data-* attributes fill the chosen work's panel and
+         the reader: first page, citation, links and copyright notice. -->
+    <div class="papers-room">
+    <section class="papers-index" aria-labelledby="t-works">
+      <header class="index-bar"><h2 id="t-works">Works</h2><span class="index-tag">6 · oldest first</span></header>
     <ol class="papers-list" aria-label="Works, oldest first">
       <li id="msc-2021" class="reveal">
         <a class="paper" href="extraordinary-transparency-msc.pdf"
+           data-page="assets/papers/msc-2021.webp"
            data-doi="https://doi.org/10.5281/zenodo.6346240"
            data-cite="D. Poeta · MSc thesis, University of Minho (2021)"
            data-notice="© 2021 Diogo Poeta. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Record at Zenodo:">
@@ -61,6 +69,7 @@
       </li>
       <li id="ol-2024" class="reveal">
         <a class="paper" href="documents/articles/poeta-2024-optics-letters.pdf"
+           data-page="assets/papers/ol-2024.webp"
            data-doi="https://doi.org/10.1364/OL.536925"
            data-cite="D. Poeta, R. Vilarinho, M. López-García and P. A. A. De Beule · Optics Letters 49(24), 7198–7201 (2024)"
            data-notice="© 2024 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
@@ -74,6 +83,7 @@
       </li>
       <li id="oe-2025" class="reveal">
         <a class="paper" href="documents/articles/vilarinho-2025-optics-express.pdf"
+           data-page="assets/papers/oe-2025.webp"
            data-doi="https://doi.org/10.1364/OE.564577"
            data-cite="R. Vilarinho, H. Mahmoodnia, C. Maibohm, D. Poeta, et al. · Optics Express 33(12), 26342–26355 (2025)"
            data-notice="© 2025 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
@@ -87,6 +97,7 @@
       </li>
       <li id="eti-2026" class="reveal">
         <a class="paper" href="documents/articles/vilarinho-2026-eti.pdf"
+           data-page="assets/papers/eti-2026.webp"
            data-doi="https://doi.org/10.1016/j.eti.2026.104895"
            data-cite="R. Vilarinho, H. Mahmoodnia, C. Maibohm, D. Poeta, et al. · Environmental Technology &amp; Innovation 42, 104895 (2026)"
            data-notice="© 2026 The Authors. Published by Elsevier B.V. as an open access article under the CC BY-NC-ND 4.0 licence (creativecommons.org/licenses/by-nc-nd/4.0). Article page:">
@@ -100,6 +111,7 @@
       </li>
       <li id="ome-2026" class="reveal">
         <a class="paper" href="documents/articles/poeta-2026-optical-materials-express.pdf"
+           data-page="assets/papers/ome-2026.webp"
            data-doi="https://doi.org/10.1364/OME.611814"
            data-cite="D. Poeta, C. Maibohm, C. Calaza, A. Miranda, M. López-García and P. A. A. De Beule · Optical Materials Express 16(10), 3342–3356 (2026)"
            data-notice="© 2026 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
@@ -113,6 +125,7 @@
       </li>
       <li id="phd-2026" class="reveal">
         <a class="paper" href="documents/articles/poeta-2026-phd-thesis.pdf"
+           data-page="assets/papers/phd-2026.webp"
            data-doi="https://doi.org/10.4119/unibi/3020621"
            data-cite="D. Poeta · PhD thesis, Bielefeld University (2026)"
            data-notice="© 2026 Diogo Poeta. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Record at Bielefeld University:">
@@ -135,6 +148,27 @@
         </div>
       </li>
     </ol>
+    </section>
+
+    <!-- The selected work, on wide screens (research-reader.js shows and fills it). -->
+    <section class="papers-view" id="papers-view" aria-labelledby="view-title" hidden>
+      <figure class="view-page"><img id="view-img" src="data:," alt="" width="640" height="874" decoding="async"></figure>
+      <div class="view-info" id="view-info">
+        <p class="eyebrow" id="view-kicker"></p>
+        <h2 id="view-title"></h2>
+        <p class="view-cite" id="view-cite"></p>
+        <p class="view-role" id="view-role"></p>
+        <p class="view-fund" id="view-fund"></p>
+        <div class="view-actions">
+          <a class="btn" id="view-read" href="#">Read</a>
+          <a class="btn btn-quiet" id="view-doi" href="#" rel="noopener noreferrer">Journal page</a>
+          <button type="button" class="btn btn-quiet" id="view-copy">Copy citation</button>
+        </div>
+        <p class="view-notice"><span id="view-notice"></span> <a id="view-notice-link" href="#" rel="noopener noreferrer"></a></p>
+      </div>
+    </section>
+    </div>
+   </div>
 
     <dialog class="reader" id="reader" aria-labelledby="reader-title">
       <div class="reader-bar">
