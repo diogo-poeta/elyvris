@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-10: Studio page redesign
+
+### Request and decisions
+
+- The owner asked for a better design of the Studio page, with the 3D view on the right to match Coatings and Atlas. Every control, export, check and the companion are kept.
+- Layout: the Shape inspector is now first in the page and sits in the left column, the viewport in the right column, the code editor across the page below. On screens narrower than 900 px the viewport comes first, then the inspector, then the code.
+- The panels and "How it works" share the Coatings and Atlas panel look (a faint light at the top) and fade up in turn when the page opens. The quick start cards lift on hover and their drawings move: the pillars rise, the code brackets open, the new shape's marker turns. The seven add-shape buttons fill their rows (four, then three wider) instead of leaving an empty slot, and their icons lift on hover.
+- With reduced motion nothing animates.
+
+### Validation
+
+- Chromium at 1440 and 390 px: no page errors, no horizontal overflow; reduced motion leaves no running animations. Studio browser checks (code, Python reader, GDS, UI), site structure and links, private-data scan: passed.
+- Not checked: Safari and Firefox.
+
 ## 2026-12-10: Atlas page redesign
 
 ### Request and decisions
