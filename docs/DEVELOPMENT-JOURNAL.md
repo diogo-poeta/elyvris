@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-10: Scroll bars that show
+
+### Request and decisions
+
+- The owner found the grey scroll bars too faint to notice, for example in the Studio's inspector, and asked for a colour that stands out, everywhere.
+- `theme.css` now gives every scroll bar on the site a violet thumb (the mark's violet at 65 %) on a faint light track, for Firefox and Chrome (`scrollbar-color`) and for Safari (`::-webkit-scrollbar`, brighter on hover). Violet, not white: white would compete with the text, and amber is kept for actions and data. The per-page grey overrides were removed; inner boxes stay thin.
+- Boxes that scroll inside the page (Studio inspector and scene list, Atlas side column and labels list) fade at their foot while more is below (`.scroll-more`). The fade follows the box's own scrolling and disappears at the end; it takes no space and is never shown when nothing is hidden. Coatings already has its pinned Design bar there. Browsers without scroll-driven animations (Firefox) show only the coloured bar.
+- `theme.css` cache key raised to 3 on every page.
+
+### Validation
+
+- Chromium with visible scroll bars: violet thumbs on the inspector and the scene list; fade shown at the top of the scroll and gone at the end. Site structure and links, private-data scan, Studio browser checks: passed.
+- Not checked: Safari and Firefox.
+
 ## 2026-12-10: Studio, Atlas and Coatings fit a laptop screen
 
 ### Request and decisions

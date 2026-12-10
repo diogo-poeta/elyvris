@@ -45,6 +45,28 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+
+/* Scroll bars: a violet thumb on a faint track, so anything that scrolls shows it. scrollbar-color is used by
+   Firefox and Chrome; Safari reads the ::-webkit-scrollbar rules. */
+:root { --scroll-thumb: rgba(163, 140, 217, .65); --scroll-thumb-hover: #BCA9EC; --scroll-track: rgba(236, 231, 220, .06); }
+* { scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb) padding-box; border: 2px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+::-webkit-scrollbar-corner { background: transparent; }
+/* A box that scrolls inside the page fades at its foot while more is below (add .scroll-more). The fade is
+   held at the bottom of the box and follows the box's own scrolling: it goes as the end comes into view, and
+   is never shown when nothing is hidden. Browsers without scroll-driven animations show only the bar. */
+.scroll-more::after {
+  content: ""; position: sticky; bottom: 0; z-index: 1; display: block; flex: none; grid-column: 1 / -1;
+  height: 28px; margin-top: -28px; pointer-events: none; opacity: 0;
+  background: linear-gradient(to bottom, transparent, var(--scroll-fade, var(--surface)));
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-more::after { animation: scroll-more linear both; animation-timeline: scroll(nearest block); }
+  @keyframes scroll-more { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+}
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
 body {
   margin: 0;

@@ -225,7 +225,7 @@
   .studio-grid { grid-template-rows: minmax(0, 1fr); }
   .studio-grid > .panel { min-height: 0; }
   /* The inspector scrolls inside itself, under its own title bar. */
-  .build { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+  .build { overflow-y: auto; scrollbar-width: thin; }
   .build > .panel-top { position: sticky; top: 0; z-index: 2; background: inherit; }
   .studio-grid .viewer .stage { min-height: 0; }   /* beats the fixed height in studio-viewport.css */
   .studio-more { margin-top: 0; }
