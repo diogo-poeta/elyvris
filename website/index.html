@@ -8,7 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Elyvris</title>
-  <meta name="description" content="Explore optics and photonics through practical design tools and published research. Atlas, now in development, aims to map and predict optical resonances from materials and geometry.">
+  <meta name="description" content="Optics and photonics tools that run in your browser: build nanostructures, design thin-film coatings and map optical resonances, alongside published research free to read in full.">
   <meta name="theme-color" content="#0A0D12">
   <meta property="og:title" content="Elyvris">
   <meta property="og:description" content="Optics and photonics design tools and published research by Diogo Poeta, with Atlas resonance mapping and prediction in development.">
@@ -20,10 +20,9 @@
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="home.css?v=10">
+  <link rel="stylesheet" href="home.css?v=11">
   <script defer src="theme.js?v=1"></script>
-  <script defer src="home-scene.js?v=2"></script>
-  <script defer src="tour.js?v=3"></script>
+  <script defer src="home-scene.js?v=4"></script>
   <script defer src="home-doors.js?v=2"></script>
 </head>
 <body class="home">
@@ -48,15 +47,7 @@
         <div class="hero-copy">
           <p class="eyebrow">Computational photonics</p>
           <h1 id="hero-title">Elyvris</h1>
-          <p class="hero-motto">Light, unfolded.</p>
-          <p class="lede">Explore optics and photonics through practical design tools and published research. Atlas, now in development, aims to map and predict optical resonances from materials and geometry.</p>
-          <div class="hero-actions">
-            <button class="btn tour-tile" type="button" aria-haspopup="dialog" aria-controls="tour">
-              <svg class="tour-tile-art" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M8 6.2 L14 10 L8 13.8 Z"/></svg>
-              <span class="tour-tile-text">What is Elyvris?</span>
-            </button>
-            <a class="btn btn-quiet" href="#explore">Explore</a>
-          </div>
+          <p class="lede">Optics and photonics tools that run in your browser. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full.</p>
         </div>
       </div>
     </section>
@@ -292,26 +283,5 @@
     </div>
   </footer>
 
-  <dialog class="tour" id="tour" aria-labelledby="tour-title">
-    <div class="tour-head">
-      <p id="tour-title">Elyvris · a short tour</p>
-      <button class="tour-close" type="button" aria-label="Close the tour">×</button>
-    </div>
-    <div class="tour-stage">
-      <svg id="tour-svg" viewBox="0 0 800 420" aria-hidden="true" focusable="false"></svg>
-    </div>
-    <div class="tour-caption" aria-live="polite">
-      <p class="tour-count"><span id="tour-index">1</span> of <span id="tour-total">6</span></p>
-      <h2 id="tour-heading"></h2>
-      <p id="tour-text"></p>
-      <p class="tour-actions" id="tour-actions" hidden><a class="btn" href="studio.html">Open Studio</a><a class="btn btn-quiet" href="research.html">Read the research</a></p>
-    </div>
-    <div class="tour-controls">
-      <button type="button" id="tour-prev" aria-label="Previous scene">‹</button>
-      <button type="button" id="tour-play" aria-label="Pause">❚❚</button>
-      <button type="button" id="tour-next" aria-label="Next scene">›</button>
-      <div class="tour-progress" id="tour-progress" aria-hidden="true"></div>
-    </div>
-  </dialog>
 </body>
 </html>
