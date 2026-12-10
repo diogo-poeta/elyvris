@@ -39,6 +39,7 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --fast: .18s;
   --slow: .6s;
+  --enter: .36s;   /* how long things take to arrive: short, so a page is ready almost at once */
   --header-h: 64px;
 
   color-scheme: dark;
@@ -134,7 +135,7 @@ a:hover { color: var(--beam); text-decoration-color: var(--beam); }
 .letters b { color: var(--beam); font-weight: 600; }
 
 /* Reveal on scroll: add .reveal to an element; theme.js adds .is-in when it enters the view. */
-.reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity var(--enter) var(--ease), transform var(--enter) var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
 @media (scripting: none) { .reveal { opacity: 1; transform: none; } }
 

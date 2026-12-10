@@ -1,6 +1,7 @@
 /* Elyvris home. Loads after theme.css and uses only its tokens (see docs/DESIGN.md).
-   The hero is a dark stage with a live scene (home-scene.js): a beam of light crosses
-   three violet layers and unfolds into a spectrum. Below it, five doors and the name. */
+   The hero is a dark stage with a live scene (home-scene.js): one beam of light runs through
+   the four tools (a metasurface, a thin-film stack, a nanosphere, a page with a spectrum).
+   Below it, five doors and the name. */
 
 /* ---------- Hero ---------- */
 .hero {
@@ -26,13 +27,12 @@
 }
 .hero-in { width: min(var(--wrap), 100% - 32px); }
 .hero-copy { max-width: 33rem; }
-.hero-copy > * { animation: hero-in var(--slow) var(--ease) both; }
-.hero-copy > :nth-child(2) { animation-delay: .06s; }
-.hero-copy > :nth-child(3) { animation-delay: .12s; }
-.hero-copy > :nth-child(4) { animation-delay: .18s; }
-.hero-copy > :nth-child(5) { animation-delay: .24s; }
-.ey-intro:not(.ey-done) .hero-copy > * { animation-play-state: paused; }
-@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+.hero-copy > * { animation: hero-in var(--enter) var(--ease) both; }
+.hero-copy > :nth-child(2) { animation-delay: .03s; }
+.hero-copy > :nth-child(3) { animation-delay: .06s; }
+.hero-copy > :nth-child(4) { animation-delay: .09s; }
+.hero-copy > :nth-child(5) { animation-delay: .12s; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(8px); } }
 
 .hero .eyebrow { margin-bottom: 20px; }
 .hero h1 {
@@ -70,8 +70,8 @@
 /* Two tools across the top, then three. */
 .door-list > li { min-width: 0; grid-column: span 2; }
 .door-list > li:nth-child(-n+2) { grid-column: span 3; }
-.door-list > li:nth-child(2), .door-list > li:nth-child(4) { transition-delay: .08s; }
-.door-list > li:nth-child(5) { transition-delay: .16s; }
+.door-list > li:nth-child(2), .door-list > li:nth-child(4) { transition-delay: .04s; }
+.door-list > li:nth-child(5) { transition-delay: .08s; }
 .door {
   position: relative;
   display: grid;
@@ -285,7 +285,7 @@
   box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8);
 }
 .tour::backdrop { background: rgba(5, 7, 10, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.tour[open] { animation: tour-open .45s var(--ease); }
+.tour[open] { animation: tour-open .26s var(--ease); }
 @keyframes tour-open { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 .tour-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 0 24px; }
 .tour-head p { margin: 0; font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }

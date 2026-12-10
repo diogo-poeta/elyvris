@@ -1,5 +1,37 @@
 # Development journal
 
+## 2026-12-10: Home without the intro, and a hero that shows every tool
+
+### Request and decisions
+
+- The owner asked to remove the opening intro (the prism, once per session) to make the site faster, and to redesign the hero animation: the three layers and the beam repeated the logo, and it should rather show everything Elyvris is.
+- The intro is gone (`intro-loader.css` and `intro-loader.js` removed); the home page shows at once.
+- The new hero scene (`home-scene.js`, canvas) is one beam of light that runs through the four tools, in the order of the doors and zigzagging down as the beam in the mark does: 01 Studio, a metasurface of nine pillars that sends out wavefronts and steers the beam on; 02 Coatings, a thin-film stack on a substrate whose top face shimmers with interference colour and which reflects a little of the light; 03 Atlas, a nanosphere that resonates and scatters the light in two lobes (forwards and back, as a small sphere does) with wavefronts leaving it; 04 Research, a page on which the light unfolds into a spectrum and a measured curve with two resonances draws itself. Each tool is named, with a short line on what it does on wide screens.
+- A pulse of light runs down the path every 7 s and wakes each tool in turn; the first leaves at once and draws the beam in about 2.4 s. The pointer shifts the scene slightly. About 30 frames a second, paused off screen or in a hidden tab; with reduced motion, one still frame with every tool partly lit.
+
+### Validation
+
+- Chromium at 1440 × 900, 1333 × 630 and 390 px: no overflow, no console errors; drawing a frame takes about 0.6 ms (95th percentile 0.9 ms), no long tasks. Reduced motion: a single frame.
+- Site structure and links, private-data scan: passed. Not checked: Safari and Firefox.
+
+## 2026-12-10: Faster pages
+
+### Request and decisions
+
+- The owner found the site slow: every page took too long to open.
+- Measured first (Chromium, cold cache, plain and with a simulated 4G connection). The files are small and arrive quickly (first paint 0.1 to 0.6 s), but each page then spent 1.1 to 1.8 s animating its panels in, and up to 2.4 s on 4G. That wait, not the download, was the slowness.
+- Entrances are shorter everywhere: a shared `--enter` time of 0.36 s (from 0.6 to 0.7 s), half the stagger between panels, 8 px of rise instead of 12 to 14 px. The Research beam draws in 0.6 s instead of 1.75 s; choosing a work, the reader and the home tour open in about 0.25 to 0.3 s. The home intro (once per session) lasts about 0.55 s instead of 0.95 s. The look and the motion are the same, only quicker.
+- Coatings: both data files are requested from the page head and download together (they were fetched one after the other, after the scripts); the chart's opening move takes 0.45 s instead of 0.7 s and the layer drawing grows in at most about 0.6 s.
+- Chrome and Edge prepare a tool's page while the pointer rests on a link to it (speculation rules, `prerender` with moderate eagerness), so it opens at once. Only Studio, Atlas, Coatings, Research and Notes are prepared: the home page would mark its intro as seen, and the Grid signs in. The pages' security policy allows only these inline rules (`'inline-speculation-rules'`), not inline scripts. Other browsers ignore them.
+- `theme.js` now has the same address on every page, so the browser keeps one copy. Cache keys raised for every changed file.
+- Research: the page itself downloads no PDF (seven requests, about 74 kB; the preview is a 15 kB image). A PDF downloads only when it is opened, and five of the six (2.9 to 9.2 MB) were not arranged for the web, so the viewer needed the whole file before showing page 1. They are now linearized ("fast web view", as the MSc thesis already was): the first page comes first and the rest can follow in pieces. Content is unchanged: same pages, text, metadata and first-page image, size within 15 kB.
+
+### Validation
+
+- Time until a page has finished arriving (local, cold cache): home 1.53 to 0.82 s, Studio 1.55 to 0.72 s, Atlas 1.11 to 0.52 s, Coatings 1.28 to 0.77 s, Research 1.83 to 0.67 s, Notes 1.10 to 0.69 s. Coatings on 4G: chart shown at 0.95 s instead of 1.4 s.
+- The prerender rules are accepted and match the tool links; Chrome queued the pages on hover. The prerender itself could not be confirmed in the test browser (automated Chromium refuses it), so its effect on a real visit is unmeasured.
+- No console errors on any page. Site structure and links, private-data scan, Studio browser checks, Atlas Mie, validation and sound, coating engine and fabrication records, grid optics: passed.
+
 ## 2026-12-10: Research page redesign
 
 ### Request and decisions
