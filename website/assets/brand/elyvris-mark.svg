@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="340" viewBox="0 0 320 340" role="img" aria-label="Elyvris"><title>Elyvris</title>
 <!-- The mark assembles once each time a page loads: the three layers slide
      into place one after the other, then the amber path of light is drawn
-     through them. Total time about 1.9 s. The same motion as the logo scene
-     of the site tour (tour.js, scene 6). With "reduce motion" switched on in
-     the system settings, the finished mark is shown at once. -->
+     through them. Total time about 1.9 s. With "reduce motion" switched on
+     in the system settings, the finished mark is shown at once. -->
 <style>
   .layer { animation: layer-in .62s cubic-bezier(.33, 1, .68, 1) both; }
   #l0 { --from: -60px; animation-delay: .10s; }
