@@ -1,5 +1,21 @@
 # Development journal
 
+## 2026-12-10: Coating designer page redesign
+
+### Request and decisions
+
+- The owner asked for a better design of the Coatings page. Every function, input and export is kept; the changes are layout, drawing and motion.
+- A cross-section of the stack (`coating-stack.js`) sits beside the layer table: air, each layer to scale (at least 7 units so thin layers show), shaded by its index, the substrate, and the light. The incoming beam bends through every layer by Snell's law; the reflected beam's brightness follows the mean R in the band and is labelled with it; the beam into the substrate follows the mean T. At normal incidence the beams are drawn at 14° so the incoming and reflected beams can both be seen. Each interface carries the fabrication evidence dot (reported, same stack, other surfaces, no record). Hovering a layer in the drawing, a table row or a fabrication item highlights the same layer in the others; clicking a layer focuses its thickness.
+- The chart gains band edges, light under the design curve, a soft glow, and a crosshair with points on both curves. A new or edited design animates: the curve moves from the old spectrum to the new one at a fixed scale, and the drawing reshapes (same layer count) or grows from the substrate. The page opens on the bare substrate and brings the reflection down. Designing shows a sweep across the chart and a shimmering button. These effects are options of `coating-chart.js`; the report does not use them and looks as before.
+- Materials are toggle chips with n at the band centre; a material without data for the band is dimmed with its data range in the tooltip. The figures add context (how many times below bare, number of layers). Export shows the stack as text. The fabrication list uses two or three columns on wide screens.
+- Layout: set up on the left (kept in view on screens tall enough to show all of it), results on the right, tolerance and export side by side, fabrication across the page. On a phone the chart comes first. The table headers are now n and λ/4, with full names in tooltips.
+- With reduced motion nothing animates: no curve or drawing transitions, no flowing beams.
+
+### Validation
+
+- Chromium at 1440 and 390 px: no page errors, no horizontal overflow; frames during the opening animation, layer hover, chart crosshair, a 12-layer mirror at 45° while designing and after; reduced motion leaves no running animations. The report page draws as before. Site structure and links, private-data scan, coating engine and fabrication records tests: passed.
+- Not checked: Safari and Firefox. The chips use CSS `:has()` and the layout uses container queries.
+
 ## 2026-12-10: Door drawings that show what each tool does
 
 ### Request and decisions
