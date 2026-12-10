@@ -2,23 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coating designer · Elyvris</title>
   <meta name="description" content="Design anti-reflection and mirror coatings with measured optical constants, and check how they hold up to layer thickness errors. Exact thin-film optics, free, in the browser.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
-  <link rel="stylesheet" href="theme.css?v=3">
-  <link rel="stylesheet" href="coating.css?v=10">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="coating.css?v=11">
   <link rel="stylesheet" href="screens.css?v=1">
-  <script defer src="theme.js"></script>
+  <link rel="preload" href="coating-materials.json?v=3" as="fetch" crossorigin>
+  <link rel="preload" href="coating-processes.json?v=6" as="fetch" crossorigin>
+  <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=1"></script>
   <script defer src="coating-engine.js?v=3"></script>
   <script defer src="coating-chart.js?v=3"></script>
-  <script defer src="coating-stack.js?v=1"></script>
+  <script defer src="coating-stack.js?v=2"></script>
   <script defer src="coating-processes.js?v=4"></script>
-  <script defer src="coating.js?v=11"></script>
+  <script defer src="coating.js?v=12"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>

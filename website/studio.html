@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Studio — Build shapes in 3D, get gdsfactory and Meep code | Elyvris</title>
@@ -15,8 +17,8 @@
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="manifest" href="studio.webmanifest">
   <link rel="apple-touch-icon" href="assets/app/icon-192.png">
-  <link rel="stylesheet" href="theme.css?v=3">
-  <link rel="stylesheet" href="studio.css?v=24">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="studio.css?v=25">
   <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=1"></script>
@@ -28,7 +30,7 @@
   <script defer src="studio-view3d.js?v=9"></script>
   <script defer src="studio-figure.js?v=3"></script>
   <script defer src="studio.js?v=19"></script>
-  <link rel="stylesheet" href="studio-intro.css?v=3">
+  <link rel="stylesheet" href="studio-intro.css?v=4">
   <script defer src="studio-intro.js?v=5"></script>
   <link rel="stylesheet" href="studio-companion.css?v=12">
   <script defer src="studio-companion.js?v=5"></script>

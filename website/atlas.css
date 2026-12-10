@@ -51,12 +51,12 @@
 
 /* ------------------------------------------------------------------ panels */
 .panel { min-width: 0; display: flex; flex-direction: column; padding: var(--pad); background: linear-gradient(180deg, rgba(236, 231, 220, .028), transparent 140px), var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.atlas-side .panel, .p-map { animation: a-in .7s var(--ease) both; }
-.p-key { animation-delay: .1s; }
-.p-readout { animation-delay: .08s !important; }
-.p-nk { animation-delay: .16s !important; }
-.p-map { animation-delay: .05s; }
-@keyframes a-in { from { opacity: 0; transform: translateY(12px); } }
+.atlas-side .panel, .p-map { animation: a-in var(--enter) var(--ease) both; }
+.p-key { animation-delay: .05s; }
+.p-readout { animation-delay: .04s !important; }
+.p-nk { animation-delay: .08s !important; }
+.p-map { animation-delay: .03s; }
+@keyframes a-in { from { opacity: 0; transform: translateY(8px); } }
 .panel-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .panel-bar h2 { margin: 0; font-size: 21px; line-height: 1.25; }
 .p-map .panel-bar h2, .p-spec .panel-bar h2, .p-valid .panel-bar h2 { font-size: 24px; }

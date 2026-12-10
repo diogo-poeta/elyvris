@@ -64,7 +64,7 @@ html.si-lock { overflow: hidden; }
 
 /* Entrance: the drawing first, then the three points one by one, then the question. */
 @media (prefers-reduced-motion: no-preference) {
-  .si-play .si-art, .si-play .si-steps li, .si-play .si-goal, .si-play .si-actions { animation: si-in .6s var(--ease) both; }
+  .si-play .si-art, .si-play .si-steps li, .si-play .si-goal, .si-play .si-actions { animation: si-in .4s var(--ease) both; }
   .si-play .si-art { animation-delay: .1s; }
   .si-play .si-steps li:nth-child(1) { animation-delay: .9s; }
   .si-play .si-steps li:nth-child(2) { animation-delay: 2.1s; }
