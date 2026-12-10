@@ -1,5 +1,20 @@
 # Development journal
 
+## 2026-12-10: GitHub page and a steadier deploy
+
+### Request and decisions
+
+- The owner asked to look for mistakes and failures and fix them, and to improve the repository's page on GitHub (image and text).
+- Deploy failures: after PR 20 and PR 22 the Pages deploy failed with "No artifacts named github-pages". The upload had succeeded; deploy-pages asked for the artifact 0.36 s after it was finalized and the list was still empty. `pages.yml` now packs the files in a separate `build` job and deploys in a `deploy` job that waits for it, as GitHub's own Pages templates do. This leaves more time for the artifact to appear and lets a failed deploy be re-run alone without uploading a second artifact. Whether it removes the failure completely can only be seen over the next deploys.
+- The logo file's comment still named the removed site tour; corrected.
+- README: a new banner (the hero scene from the home page with the name and one line), links to each tool, a picture of the four tools as they look now, and a short section for each tool, including the Atlas explorer, which was missing. The motto "Light, unfolded." is gone. A "Run it locally" section. The old overview picture (with the motto and outdated screenshots) and an unused Studio picture are removed.
+- Link previews: the site's preview image (`assets/brand/elyvris-social.png`) said "Layered optics. In development."; it now shows the name, one line and the hero scene. The same picture is in `docs/elyvris-social-preview.png` for the repository's social preview, which can only be set in the repository settings.
+- `CITATION.cff`: the abstract now describes Coatings and the Atlas explorer as well as Studio. The preferred citation (Elyvris Studio 0.1.0 on Zenodo) is unchanged.
+
+### Validation
+
+- Site structure and links, private-data scan: passed. The README was rendered locally to check the layout; badges from shields.io and Zenodo could not be loaded here.
+
 ## 2026-12-10: Hero animation refined
 
 ### Request and decisions
