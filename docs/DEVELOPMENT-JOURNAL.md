@@ -6,6 +6,7 @@
 
 - The owner asked for a page offering paid services, so Elyvris can earn while the tools stay free.
 - New page `services.html` with `services.css`, in the shared design: four services (thin-film coating design, nanostructure and metasurface layouts, Mie resonance analysis, courses and workshops), each with what the client receives; four steps (problem, call and written quote, work, delivery); who the client works with; and a quote request.
+- The owner then asked to focus the page on the ultraviolet niche, where the published work sets it apart. The page now leads with "Ultraviolet optics, designed and checked", explains why the ultraviolet is hard (few clear materials, film constants depend on deposition, thickness errors cost more at short wavelengths), and offers four services: ultraviolet coatings from 250 to 400 nm (the coating designer's data range), ALD oxide films for UV and nonlinear optics, ultraviolet nanostructures and resonances, and VUV and photoionization feasibility studies. Training is one line. A new section lists the five publications behind the offer, linked to the research page.
 - Contact goes through LinkedIn, the public profile already linked in every footer. No email address is published. Projects are quoted individually; no prices are shown.
 - The page states what is not offered (fabrication and measurement) and that the tools, the code and the research stay free.
 - A "Work with me" link is the first item in the footer links of Home, Studio, Atlas, Coatings and Research. The header is unchanged.
