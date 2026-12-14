@@ -26,7 +26,8 @@ for page in pages.values():
         if u.scheme or u.netloc or href.startswith('data:'):continue
         target=(page.path.parent/unquote(u.path)).resolve() if u.path else page.path.resolve()
         assert target.exists(), f'{page.path.name}: missing {href}'
-        if u.fragment and target.suffix=='.html':
+        # A coating design travels in the link (#d=...), not as an anchor.
+        if u.fragment and target.suffix=='.html' and not (target.name in {'coating.html','coating-report.html'} and u.fragment.startswith('d=')):
             assert unquote(u.fragment) in pages[target.name].ids, f'{page.path.name}: missing anchor {href}'
         checked+=1
 # One cache key per file: a worker or page that fetches an older ?v= can keep stale data.

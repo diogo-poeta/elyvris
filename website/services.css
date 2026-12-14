@@ -30,6 +30,9 @@
 .svc-points li { padding-top: 18px; border-top: 1px solid var(--violet-deep); }
 .svc-points p { margin: 0; }
 .svc-also { margin: 24px 0 0; }
+.svc-case { margin: 0 0 20px; padding: 18px 20px; border: 1px solid var(--line); border-left: 2px solid var(--beam); border-radius: var(--radius-sm); background: var(--surface); max-width: 80ch; }
+.svc-case a { display: block; font: 500 19px/1.35 var(--display); }
+.svc-case span { display: block; margin-top: 6px; font-size: 15px; }
 
 .svc-proof { margin: 0 0 20px; padding: 0; list-style: none; max-width: 80ch; }
 .svc-proof li { padding: 14px 0; border-bottom: 1px solid var(--line); }
