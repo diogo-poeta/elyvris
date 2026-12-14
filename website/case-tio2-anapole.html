@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: an ultraviolet anapole in a TiO₂ nanoparticle · Elyvris</title>
+  <meta name="description" content="Can a TiO₂ sphere go dark at 365 nm? Exact Mie theory finds its electric dipole switches off at 365.5 nm for a 204 nm sphere, but the quadrupole keeps it scattering, so an elongated shape is needed. Checked four ways.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="case.css?v=2">
+  <script defer src="theme.js?v=1"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/case-tio2-anapole.html">
+  <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/case-tio2-anapole.html">
+  <meta property="og:title" content="Case study: an ultraviolet anapole in a TiO₂ nanoparticle · Elyvris">
+  <meta property="og:image" content="https://diogo-poeta.github.io/elyvris/assets/brand/elyvris-social.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="cs wrap">
+    <article>
+      <header class="cs-head">
+        <p class="eyebrow"><a href="services.html">Work with me</a> · Case study</p>
+        <h1>An ultraviolet anapole in a TiO₂ nanoparticle</h1>
+        <p class="cs-lede">A client wants a TiO₂ nanoparticle that goes “dark” at 365 nm, an anapole, to concentrate ultraviolet light inside it for nonlinear optics. Exact Mie theory says a sphere is the wrong shape: it switches off its electric dipole but keeps scattering, because its quadrupole takes over.</p>
+        <dl class="cs-figures">
+          <div><dt>Electric anapole of a 204 nm sphere</dt><dd>365.5 nm</dd></div>
+          <div><dt>Total scattering efficiency there</dt><dd>2.75 <span>(68% quadrupole)</span></dd></div>
+          <div><dt>Shift per nm of radius</dt><dd>1.57 nm</dd></div>
+        </dl>
+        <p class="cs-actions">
+          <a class="btn" href="atlas.html">Open the Atlas</a>
+          <a class="btn btn-quiet" href="research.html#ol-2024">The 2024 anapole paper</a>
+        </p>
+        <p class="cs-note">To see this in the Atlas, choose TiO₂ (Jolivet 2023) in air and set the radius to 102 nm. A worked example, not a client project. It shows the method a client would buy: choose the material from measured optical constants, find the resonance with exact theory, check the calculation independently, test how fabrication errors move it, and compare with published work. All numbers come from the Elyvris Atlas Mie engine and the Atlas data for ALD-grown TiO₂, run on 14 December 2026.</p>
+      </header>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>The brief: a dielectric nanoparticle with an electric anapole near 365 nm, in air, for a UV-A source. At an anapole the particle's electric dipole stops radiating, light is stored inside the particle, and nonlinear processes such as third-harmonic generation are enhanced. The client wants to know which size to make, how tightly to control it, and whether a simple shape will do.</p>
+        <p>Three things make the ultraviolet hard:</p>
+        <ol>
+          <li><strong>The material must be clear and dense.</strong> An anapole needs a high refractive index and almost no absorption. At 365 nm silicon has k = 2.69 and GaP k = 0.56 in the Atlas data, so the usual visible-range choices absorb. ALD-grown TiO₂ has n = 2.82 at 365 nm and, in the measured data used here, no absorption from 365 nm upwards (<a href="https://doi.org/10.1016/j.apsusc.2022.155214" rel="noopener noreferrer">Jolivet et al. 2023</a>).</li>
+          <li><strong>The absorption edge is close.</strong> In the same data, k rises from 0 at 365 nm to 0.006 at 355 nm and 0.024 at 350 nm. An anapole placed much below 360 nm would sit in absorbing material.</li>
+          <li><strong>Small particles, small tolerances.</strong> The particle is about 200 nm across, so a few nanometres of size error is a few percent, and the resonance moves with it.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="design">
+        <h2 id="design">The design</h2>
+        <p>The Atlas resonance map for a TiO₂ sphere in air marks a line of electric anapoles that crosses 365 nm at a radius of 102 nm (diameter 204 nm).</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">Sphere radius</th><th scope="col">Electric anapole (Atlas)</th></tr></thead>
+          <tbody>
+            <tr><td>95 nm</td><td>355.1 nm (TiO₂ already absorbs slightly here)</td></tr>
+            <tr><td>99 nm</td><td>360.8 nm</td></tr>
+            <tr class="cs-chosen"><td>102 nm</td><td>365.5 nm</td></tr>
+            <tr><td>105 nm</td><td>370.5 nm</td></tr>
+            <tr><td>110 nm</td><td>379.5 nm</td></tr>
+          </tbody>
+        </table></div>
+        <p>At 102 nm the electric dipole's scattering efficiency falls to 5.6 × 10⁻⁹ at 365.5 nm: the anapole is exact. But the sphere as a whole still scatters with an efficiency of 2.75, more than twice its geometric cross-section. The electric quadrupole contributes 1.84 of that, the magnetic dipole 0.58 and the magnetic quadrupole 0.32. The total scattering has no dip at 365 nm; it falls from 3.46 at 360 nm to a shallow minimum of 2.40 at 373 nm, 7.5 nm past the anapole, and is still more than twice the geometric cross-section there.</p>
+
+        <figure class="cs-figure">
+          <p class="cs-fig-title">At 365.5 nm the electric dipole switches off, but the sphere keeps scattering</p>
+          <svg class="cs-chart" viewBox="0 0 760 344" role="img" aria-labelledby="chart-cap">
+        <rect class="cs-shade" x="64" y="40" width="126.3" height="260"/>
+        <text class="cs-tick" x="70" y="56">TiO₂ absorbs</text>
+        <line class="cs-grid" x1="64" x2="560" y1="300.0" y2="300.0"/><text class="cs-tick" x="56" y="304.0" text-anchor="end">0</text><line class="cs-grid" x1="64" x2="560" y1="262.9" y2="262.9"/><text class="cs-tick" x="56" y="266.9" text-anchor="end">1</text><line class="cs-grid" x1="64" x2="560" y1="225.7" y2="225.7"/><text class="cs-tick" x="56" y="229.7" text-anchor="end">2</text><line class="cs-grid" x1="64" x2="560" y1="188.6" y2="188.6"/><text class="cs-tick" x="56" y="192.6" text-anchor="end">3</text><line class="cs-grid" x1="64" x2="560" y1="151.4" y2="151.4"/><text class="cs-tick" x="56" y="155.4" text-anchor="end">4</text><line class="cs-grid" x1="64" x2="560" y1="114.3" y2="114.3"/><text class="cs-tick" x="56" y="118.3" text-anchor="end">5</text><line class="cs-grid" x1="64" x2="560" y1="77.1" y2="77.1"/><text class="cs-tick" x="56" y="81.1" text-anchor="end">6</text><line class="cs-grid" x1="64" x2="560" y1="40.0" y2="40.0"/><text class="cs-tick" x="56" y="44.0" text-anchor="end">7</text>
+        <line class="cs-axis" x1="64" x2="560" y1="300" y2="300"/><text class="cs-tick" x="64.0" y="318" text-anchor="middle">345</text><text class="cs-tick" x="154.2" y="318" text-anchor="middle">355</text><text class="cs-tick" x="244.4" y="318" text-anchor="middle">365</text><text class="cs-tick" x="334.5" y="318" text-anchor="middle">375</text><text class="cs-tick" x="424.7" y="318" text-anchor="middle">385</text><text class="cs-tick" x="514.9" y="318" text-anchor="middle">395</text>
+        <text class="cs-tick cs-axis-title" x="312" y="338" text-anchor="middle">Wavelength (nm)</text>
+        <text class="cs-tick cs-axis-title" transform="translate(18 170) rotate(-90)" text-anchor="middle">Scattering efficiency</text>
+        <line class="cs-target" x1="248.9" x2="248.9" y1="34" y2="300"/>
+        <text class="cs-tick" x="254.9" y="42">Electric anapole, 365.5 nm</text>
+        <polyline class="cs-line-quiet" points="64.0,293.4 73.0,292.4 82.0,291.3 91.1,290.2 100.1,289.2 109.1,288.2 118.1,287.2 127.1,286.3 136.1,285.5 145.2,284.7 154.2,283.9 163.2,283.2 172.2,282.5 181.2,281.9 190.3,281.3 199.3,280.8 208.3,280.3 217.3,279.8 226.3,279.4 235.3,279.0 244.4,278.5 253.4,278.2 262.4,277.8 271.4,277.4 280.4,277.1 289.5,276.7 298.5,276.4 307.5,276.0 316.5,275.7 325.5,275.4 334.5,275.1 343.6,274.8 352.6,274.5 361.6,274.2 370.6,273.9 379.6,273.6 388.7,273.3 397.7,273.0 406.7,272.7 415.7,272.4 424.7,272.1 433.7,271.8 442.8,271.5 451.8,271.2 460.8,271.0 469.8,270.7 478.8,270.4 487.9,270.1 496.9,269.8 505.9,269.5 514.9,269.2 523.9,268.9 532.9,268.6 542.0,268.3 551.0,268.0 560.0,267.7"/><polyline class="cs-line-quiet" points="64.0,294.9 73.0,294.7 82.0,294.5 91.1,294.3 100.1,294.0 109.1,293.8 118.1,293.6 127.1,293.3 136.1,293.0 145.2,292.7 154.2,292.4 163.2,292.1 172.2,291.7 181.2,291.3 190.3,291.0 199.3,290.6 208.3,290.1 217.3,289.7 226.3,289.2 235.3,288.7 244.4,288.2 253.4,287.7 262.4,287.1 271.4,286.4 280.4,285.7 289.5,285.0 298.5,284.2 307.5,283.3 316.5,282.3 325.5,281.2 334.5,280.0 343.6,278.7 352.6,277.3 361.6,275.7 370.6,273.9 379.6,271.9 388.7,269.7 397.7,267.1 406.7,264.3 415.7,261.0 424.7,257.3 433.7,253.1 442.8,248.3 451.8,242.7 460.8,236.4 469.8,229.1 478.8,220.9 487.9,211.8 496.9,201.8 505.9,191.1 514.9,180.5 523.9,170.6 532.9,162.5 542.0,157.5 551.0,156.4 560.0,159.7"/><polyline class="cs-line-mid" points="64.0,287.8 73.0,283.7 82.0,278.2 91.1,271.2 100.1,262.5 109.1,252.1 118.1,240.0 127.1,227.0 136.1,214.1 145.2,202.9 154.2,194.7 163.2,190.2 172.2,189.5 181.2,191.8 190.3,196.3 199.3,202.0 208.3,208.0 217.3,213.9 226.3,219.4 235.3,224.7 244.4,229.5 253.4,233.9 262.4,238.0 271.4,241.8 280.4,245.2 289.5,248.3 298.5,251.2 307.5,253.9 316.5,256.3 325.5,258.6 334.5,260.6 343.6,262.6 352.6,264.3 361.6,266.0 370.6,267.5 379.6,269.0 388.7,270.3 397.7,271.6 406.7,272.8 415.7,273.9 424.7,274.9 433.7,275.9 442.8,276.8 451.8,277.7 460.8,278.6 469.8,279.3 478.8,280.1 487.9,280.8 496.9,281.5 505.9,282.1 514.9,282.7 523.9,283.3 532.9,283.8 542.0,284.4 551.0,284.9 560.0,285.4"/><polyline class="cs-line-total" points="64.0,256.0 73.0,248.9 82.0,242.8 91.1,237.6 100.1,231.0 109.1,222.0 118.1,210.7 127.1,198.0 136.1,185.3 145.2,174.0 154.2,165.7 163.2,161.0 172.2,160.0 181.2,162.0 190.3,166.2 199.3,171.5 208.3,177.1 217.3,182.4 226.3,187.4 235.3,191.9 244.4,195.9 253.4,199.5 262.4,202.5 271.4,205.0 280.4,207.1 289.5,208.7 298.5,209.8 307.5,210.5 316.5,210.8 325.5,210.7 334.5,210.1 343.6,209.1 352.6,207.6 361.6,205.8 370.6,203.4 379.6,200.6 388.7,197.3 397.7,193.6 406.7,189.2 415.7,184.3 424.7,178.8 433.7,172.6 442.8,165.6 451.8,157.9 460.8,149.2 469.8,139.6 478.8,129.0 487.9,117.4 496.9,104.9 505.9,91.8 514.9,78.6 523.9,66.3 532.9,55.8 542.0,48.4 551.0,45.0 560.0,46.1"/><polyline class="cs-line" points="64.0,289.2 73.0,289.7 82.0,290.4 91.1,291.0 100.1,291.6 109.1,292.3 118.1,293.0 127.1,293.7 136.1,294.4 145.2,295.1 154.2,295.8 163.2,296.4 172.2,297.1 181.2,297.6 190.3,298.2 199.3,298.7 208.3,299.1 217.3,299.4 226.3,299.7 235.3,299.9 244.4,300.0 253.4,300.0 262.4,299.9 271.4,299.7 280.4,299.3 289.5,298.9 298.5,298.3 307.5,297.6 316.5,296.7 325.5,295.7 334.5,294.5 343.6,293.2 352.6,291.7 361.6,290.0 370.6,288.3 379.6,286.3 388.7,284.2 397.7,282.0 406.7,279.6 415.7,277.1 424.7,274.5 433.7,271.9 442.8,269.1 451.8,266.3 460.8,263.4 469.8,260.6 478.8,257.7 487.9,254.8 496.9,251.9 505.9,249.1 514.9,246.3 523.9,243.5 532.9,240.9 542.0,238.3 551.0,235.8 560.0,233.4"/>
+        <text class="cs-tick cs-series" x="568.0" y="50.1">Total</text><text class="cs-tick cs-series" x="568.0" y="163.7">Magnetic quadrupole</text><text class="cs-tick cs-series cs-tick-accent" x="568.0" y="237.4">Electric dipole</text><text class="cs-tick cs-series" x="568.0" y="271.7">Magnetic dipole</text><text class="cs-tick cs-series" x="259.4" y="226.9">Electric quadrupole</text>
+      </svg>
+          <figcaption id="chart-cap">Scattering efficiency of a TiO₂ sphere of radius 102 nm in air from 345 to 400 nm: the total (all orders, brightest line), the electric dipole (amber), the electric quadrupole and, in grey, the magnetic dipole and quadrupole. The dashed line marks the electric anapole; the shaded band is where this TiO₂ absorbs. Elyvris Atlas Mie engine, ALD TiO₂ constants of Jolivet et al. 2023, 1 nm steps.</figcaption>
+        </figure>
+
+        <p>Larger spheres do not help. The Atlas has two more anapole lines crossing 365 nm, at radii of 219 and 295 nm; there the total scattering efficiency is 1.58 and 2.23, carried by octupoles and higher orders. Across all 132 electric anapoles the Atlas holds between 345 and 390 nm (radii 90 to 300 nm), the total scattering efficiency never falls below 1.39. Some radii show a shallow dip in total scattering within 3 nm of the anapole, but no sphere comes close to dark. A sphere can switch off its dipole at 365 nm, not its scattering.</p>
+        <p class="cs-lesson">The answer for the client: a sphere is the wrong shape for a visible anapole in the UV-A. The design should move to an elongated particle, where the shape can push the quadrupole and magnetic modes away from the anapole. The 2024 Optics Letters study did exactly this with TiO₂ nano-rectangles (check 4 below).</p>
+      </section>
+
+      <section aria-labelledby="checks">
+        <h2 id="checks">The checks</h2>
+        <p>The result passes four checks: the Mie calculation agrees with an independent one, the anapole's sensitivity to size and to the film's index is known, the material's absorption edge is accounted for, and the conclusion agrees with published work that reached the same wavelength with a different shape.</p>
+
+        <h3>1. Is the calculation right?</h3>
+        <p>A separate Mie calculation, written in Python for this study, builds the coefficients directly from spherical Bessel functions (power series for jₙ, closed-form recurrence for yₙ, Bohren and Huffman eq. 4.53). The engine instead uses the logarithmic-derivative method. At six test points (radii 5 to 150 nm, 350 to 400 nm) the two agree to a relative 3 × 10⁻¹⁴. For a 5 nm sphere both also match the small-particle (Rayleigh) formula to 0.5%, the expected size of the next-order correction. The engine itself has a check against stored Atlas results (<a href="scripts/check-atlas-mie.mjs">check-atlas-mie.mjs</a>, tolerance 10⁻¹²).</p>
+
+        <h3>2. How tightly must the size be held?</h3>
+        <p>Along the Atlas anapole line, the anapole moves 1.57 nm for every nanometre of radius. A ±3 nm error in radius (±3%) moves it by about ±4.7 nm; keeping it within ±2 nm of 365 nm needs the radius within about ±1.3 nm.</p>
+
+        <h3>3. How much do the film constants matter?</h3>
+        <p>The optical constants of a TiO₂ film depend on how it was grown; the source of the data used here is itself a study of how substrate, thickness and deposition temperature change them. Shifting the index of the 102 nm sphere moves the anapole:</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">Change in TiO₂ index n</th><th scope="col">Electric anapole</th></tr></thead>
+          <tbody>
+            <tr><td>−0.10</td><td>358.5 nm</td></tr>
+            <tr><td>−0.05</td><td>361.5 nm</td></tr>
+            <tr class="cs-chosen"><td>0 (as measured)</td><td>365.5 nm</td></tr>
+            <tr><td>+0.05</td><td>369.5 nm</td></tr>
+            <tr><td>+0.10</td><td>373.5 nm</td></tr>
+          </tbody>
+        </table></div>
+        <p>About 4 nm per 0.05 of index, comparable to a 2.5 nm error in radius. A lower index also pushes the anapole towards the absorption edge below 360 nm.</p>
+
+        <h3>4. Does it agree with published work?</h3>
+        <p>The 2024 Optics Letters paper on the <a href="research.html#ol-2024">research page</a> (<a href="https://doi.org/10.1364/OL.536925" rel="noopener noreferrer">Poeta et al. 2024</a>) designed UV-A anapoles in the same ALD TiO₂ data. It reports that structures with equal length and width do not excite anapoles below 400 nm, and uses a free-standing nano-rectangle (190 × 160 × 100 nm) whose total scattering dips at about 366.5 nm, stable for incidence angles up to 25°. The sphere result here agrees with that finding from a different direction: with exact theory, the most symmetric shape of all switches off its dipole but stays bright. Both studies are simulations; neither is a measurement.</p>
+      </section>
+
+      <section aria-labelledby="deliver">
+        <h2 id="deliver">What a client receives, and the limits</h2>
+        <p>A client receives the material choice with its optical-constant source, the resonance map and the anapole line for their wavelength, the size and index tolerances, the multipole breakdown as data, and a recommendation on shape. For the next step, a full-wave simulation of an elongated particle, <a href="studio.html">Studio</a> exports the geometry as a Meep script and a gdsfactory layout.</p>
+        <ol>
+          <li><strong>Spheres only.</strong> Exact Mie theory covers homogeneous spheres. The recommended elongated shapes need a full-wave simulation (FDTD or similar), which Elyvris does not run; Atlas maps for other shapes are planned.</li>
+          <li><strong>Free particle in air.</strong> A substrate shifts the anapole; the 2024 paper notes this for fused silica. The Atlas also holds TiO₂ in water and in silica, which bracket the effect.</li>
+          <li><strong>One set of film constants.</strong> The design uses one published ALD TiO₂ dataset. Check 3 shows how much another film would move the anapole; the deposition partner's measured n and k should replace these values.</li>
+          <li><strong>No measurement.</strong> Both this study and the published nano-rectangle design are simulations.</li>
+          <li><strong>Plane-wave illumination.</strong> A focused beam or a dense array changes the response; arrays need their own simulation.</li>
+        </ol>
+        <p class="cs-actions"><a class="btn" href="services.html#contact-me">Ask for a quote</a> <a class="btn btn-quiet" href="case-uvc-coating.html">Case study: a UV-C coating</a></p>
+      </section>
+
+      <section aria-labelledby="sources" class="cs-sources">
+        <h2 id="sources">Sources and method</h2>
+        <ul>
+          <li>A. Jolivet et al., <a href="https://doi.org/10.1016/j.apsusc.2022.155214" rel="noopener noreferrer">Structural, optical, and electrical properties of TiO2 thin films deposited by ALD: Impact of the substrate, the deposited thickness and the deposition temperature</a>, Appl. Surf. Sci. 608, 155214 (2023); numerical data provided by J. Cardin, as stored in the Elyvris Resonance Atlas (block TiO2_Jolivet2023__air)</li>
+          <li>D. Poeta, R. Vilarinho, M. López-García and P. A. A. De Beule, <a href="https://doi.org/10.1364/OL.536925" rel="noopener noreferrer">Optical anapoles excited by UV-A illumination</a>, Optics Letters 49, 7198 (2024)</li>
+          <li>C. F. Bohren and D. R. Huffman, Absorption and Scattering of Light by Small Particles (Wiley, 1983), section 4.8 and appendix A: the method of the Atlas engine and eq. 4.53 for the independent check</li>
+          <li>Silicon and GaP constants as stored in the Atlas: M. A. Green (2008) and D. E. Aspnes and A. A. Studna (1983)</li>
+        </ul>
+        <p>Method: exact Mie theory for a homogeneous sphere in air, as implemented in the Atlas engine (<a href="atlas-mie.js">atlas-mie.js</a>), with the optical constants on a 1 nm grid and linear interpolation for the fine anapole search (0.01 nm steps); anapole lines from the stored Atlas data (atlas-v1, label rule B1).</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Diogo Poeta</p>
+        <p class="foot-role">Photonics R&amp;D | Optical Systems and Simulation | PhD Physicist</p>
+      </div>
+      <nav class="foot-links" aria-label="Professional profiles">
+        <a href="services.html">Work with me</a>
+        <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/diogo-poeta" rel="noopener noreferrer">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar</a>
+        <a href="https://orcid.org/0009-0002-1451-5147" rel="noopener noreferrer">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Diogo-Poeta" rel="noopener noreferrer">ResearchGate</a>
+      </nav>
+    </div>
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <details class="credits letters">
+        <summary>E · L · Y · ν · R · I · S</summary>
+        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
+      </details>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>

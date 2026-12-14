@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-14: TiO₂ anapole case study page
+
+### Request and decisions
+
+- The owner asked to turn the second case study (an ultraviolet anapole in a TiO₂ nanoparticle, written as a document) into a page.
+- New page `case-tio2-anapole.html`, sharing `case.css` with the first case study: three key figures, the problem, the design (Atlas anapole line, the multipole chart, larger spheres), four checks (independent Mie calculation, size tolerance, film-index tolerance, the 2024 Optics Letters design), what a client receives with the limits, and the sources.
+- The chart is static inline SVG drawn from the Atlas Mie engine: total scattering, electric dipole (amber), electric quadrupole and, in grey, the magnetic dipole and quadrupole, with the anapole and the absorbing range marked. `case.css` gains the line styles for it and keeps the series names readable on phones (cache key 2, also on the UV-C case study page).
+- The Atlas has no deep links, so the page tells the reader which material, medium and radius to choose.
+- Work with me lists the new case study under the first one.
+
+### Validation
+
+- Site structure and links, private-data scan: passed. Chromium at 1440, 390 and 320 px: no horizontal overflow, no console errors, no chart text past the edge of the drawing.
+
 ## 2026-12-14: UV-C coating case study page
 
 ### Request and decisions
