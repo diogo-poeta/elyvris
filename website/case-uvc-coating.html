@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: a UV-C anti-reflection coating · Elyvris</title>
+  <meta name="description" content="A two-layer SiO₂/HfO₂ anti-reflection coating for fused silica at 255 to 285 nm, designed from measured optical constants and checked five ways: an independent calculation, thickness tolerance, published fabrication records, HfO₂ absorption and a published UV coating.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="case.css?v=1">
+  <script defer src="theme.js?v=1"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/case-uvc-coating.html">
+  <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/case-uvc-coating.html">
+  <meta property="og:title" content="Case study: a UV-C anti-reflection coating · Elyvris">
+  <meta property="og:image" content="https://diogo-poeta.github.io/elyvris/assets/brand/elyvris-social.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="cs wrap">
+    <article>
+      <header class="cs-head">
+        <p class="eyebrow"><a href="services.html">Work with me</a> · Case study</p>
+        <h1>A UV-C anti-reflection coating, designed and checked</h1>
+        <p class="cs-lede">A bare fused silica (quartz) window loses about 7.7% of UV-C light to reflection at its two surfaces. With a two-layer coating on both faces it loses about 0.4%, so about 8% more light from a UV-C LED or laser gets through.</p>
+        <dl class="cs-figures">
+          <div><dt>Window transmission, 255 to 285 nm</dt><dd>92.35% <span>→</span> 99.60%</dd></div>
+          <div><dt>Reflection per face, mean</dt><dd>3.98% <span>→</span> 0.15%</dd></div>
+          <div><dt>Thickness error it tolerates</dt><dd>about 4% <span>per layer</span></dd></div>
+        </dl>
+        <p class="cs-actions">
+          <a class="btn" href="coating.html#d=%7B%22g%22%3A%22ar%22%2C%22f%22%3A255%2C%22t%22%3A285%2C%22a%22%3A0%2C%22p%22%3A%22avg%22%2C%22s%22%3A%22FusedSilica%22%2C%22m%22%3A%5B%22SiO2%22%2C%22HfO2%22%5D%2C%22c%22%3A2%2C%22l%22%3A%5B%5B%22SiO2%22%2C57%5D%2C%5B%22HfO2%22%2C13.9%5D%5D%7D">Open this design in the coating designer</a>
+          <a class="btn btn-quiet" href="coating-report.html#d=%7B%22g%22%3A%22ar%22%2C%22f%22%3A255%2C%22t%22%3A285%2C%22a%22%3A0%2C%22p%22%3A%22avg%22%2C%22s%22%3A%22FusedSilica%22%2C%22m%22%3A%5B%22SiO2%22%2C%22HfO2%22%5D%2C%22c%22%3A2%2C%22l%22%3A%5B%5B%22SiO2%22%2C57%5D%2C%5B%22HfO2%22%2C13.9%5D%5D%7D">Open its report</a>
+        </p>
+        <p class="cs-note">A worked example, not a client project. It shows the method a client would buy: design from measured optical constants, an independent check of the calculation, a thickness tolerance analysis and a check of every interface against published fabrication records. All numbers come from the Elyvris coating engine, run on 14 December 2026.</p>
+      </header>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>The brief: an anti-reflection coating for a fused silica window or lens in a UV-C system, such as an LED disinfection module or a 266 nm laser path, at normal incidence. Each uncoated face reflects about 4% (3.97% at 270 nm from the Fresnel equation with n = 1.498 for fused silica, <a href="https://doi.org/10.1364/JOSA.55.001205" rel="noopener noreferrer">Malitson 1965</a>). The target is an average reflectance below 0.5% from 255 to 285 nm.</p>
+        <p>Three things make this harder than a visible coating:</p>
+        <ol>
+          <li><strong>Few materials are clear.</strong> In the designer's data, Al₂O₃ from pulsed laser deposition is only tabulated from 300 nm, so it cannot be used here. The choice narrows to SiO₂, fluorides, ALD alumina and a few wide-gap oxides such as HfO₂.</li>
+          <li><strong>Fluorides absorb a little.</strong> MgF₂ film has k ≈ 0.0013 at 270 nm (<a href="https://doi.org/10.1364/OME.7.000989" rel="noopener noreferrer">Rodríguez-de Marcos et al. 2017</a>), so a 100 nm layer absorbs about 0.6% (from 4πkd/λ), more than the whole reflectance target.</li>
+          <li><strong>Errors cost more.</strong> A layer's optical phase scales with thickness over wavelength, so a fixed thickness error shifts the spectrum about twice as far at 270 nm as at 540 nm.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="design">
+        <h2 id="design">The design</h2>
+        <p>The chosen design is two layers, from the air side: <strong>SiO₂ 57.0 nm, then HfO₂ 13.9 nm, on fused silica</strong>. It was the best of several candidates the engine's optimiser found, and the simplest; every layer is at least 10 nm thick so it can be deposited.</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">Candidate (air side first)</th><th scope="col">Mean R, 255 to 285 nm</th><th scope="col">Max R</th><th scope="col">Mean absorption</th><th scope="col">Verdict</th></tr></thead>
+          <tbody>
+            <tr class="cs-chosen"><td>SiO₂ 57.0 / HfO₂ 13.9</td><td>0.146%</td><td>0.408%</td><td>0.05%</td><td>Chosen: meets the target with two layers</td></tr>
+            <tr><td>SiO₂ 33.2 / HfO₂ 50.2 / SiO₂ 128.5</td><td>0.179%</td><td>0.549%</td><td>0.15%</td><td>More layers, no gain</td></tr>
+            <tr><td>SiO₂ / Al₂O₃ (ALD), four layers</td><td>0.280%</td><td>0.762%</td><td>0.09%</td><td>Works, but higher reflectance</td></tr>
+            <tr><td>SiO₂ / Al₂O₃ (ALD), two layers</td><td>0.776%</td><td>0.936%</td><td>0.04%</td><td>Misses the target</td></tr>
+            <tr><td>MgF₂ / HfO₂, four layers (minimum layer 5 nm)</td><td>0.006%</td><td>0.016%</td><td>0.91%</td><td>Lowest reflectance, but absorbs six times more light than the chosen design reflects</td></tr>
+            <tr><td>Uncoated fused silica</td><td>3.98%</td><td>4.06%</td><td>0</td><td>Reference</td></tr>
+          </tbody>
+        </table></div>
+        <p>The MgF₂ row shows why reflectance alone is the wrong figure of merit in the UV-C: it wins on reflectance and loses on transmission.</p>
+
+        <figure class="cs-figure">
+          <p class="cs-fig-title">Below 0.5% reflection from 255 to 285 nm, against about 4% uncoated</p>
+          <p class="cs-legend"><span class="cs-key cs-key-line"></span>SiO₂ 57.0 nm / HfO₂ 13.9 nm, as designed <span class="cs-key cs-key-band"></span>80% of 400 simulated runs, 2% thickness error</p>
+          <svg class="cs-chart" viewBox="0 0 760 344" role="img" aria-labelledby="chart-cap">
+        <line class="cs-grid" x1="64" x2="736" y1="300.0" y2="300.0"/><text class="cs-tick" x="56" y="304.0" text-anchor="end">0%</text><line class="cs-grid" x1="64" x2="736" y1="235.0" y2="235.0"/><text class="cs-tick" x="56" y="239.0" text-anchor="end">0.25%</text><line class="cs-grid" x1="64" x2="736" y1="170.0" y2="170.0"/><text class="cs-tick" x="56" y="174.0" text-anchor="end">0.5%</text><line class="cs-grid" x1="64" x2="736" y1="105.0" y2="105.0"/><text class="cs-tick" x="56" y="109.0" text-anchor="end">0.75%</text><line class="cs-grid" x1="64" x2="736" y1="40.0" y2="40.0"/><text class="cs-tick" x="56" y="44.0" text-anchor="end">1%</text>
+        <line class="cs-axis" x1="64" x2="736" y1="300" y2="300"/><text class="cs-tick" x="64.0" y="318" text-anchor="middle">255</text><text class="cs-tick" x="176.0" y="318" text-anchor="middle">260</text><text class="cs-tick" x="288.0" y="318" text-anchor="middle">265</text><text class="cs-tick" x="400.0" y="318" text-anchor="middle">270</text><text class="cs-tick" x="512.0" y="318" text-anchor="middle">275</text><text class="cs-tick" x="624.0" y="318" text-anchor="middle">280</text><text class="cs-tick" x="736.0" y="318" text-anchor="middle">285</text>
+        <text class="cs-tick cs-axis-title" x="400" y="338" text-anchor="middle">Wavelength (nm)</text>
+        <text class="cs-tick cs-axis-title" transform="translate(16 170) rotate(-90)" text-anchor="middle">Reflectance, one face</text>
+        <polygon class="cs-band" points="64.0,92.0 86.4,115.8 108.8,137.8 131.2,158.1 153.6,177.1 176.0,194.6 198.4,210.5 220.8,224.8 243.2,237.1 265.6,248.0 288.0,258.0 310.4,265.5 332.8,272.3 355.2,276.8 377.6,276.8 400.0,274.6 422.4,269.8 444.8,263.7 467.2,255.9 489.6,247.6 512.0,238.6 534.4,229.1 556.8,219.0 579.2,208.4 601.6,197.4 624.0,185.9 646.4,174.0 668.8,161.8 691.2,149.3 713.6,136.5 736.0,123.5 736.0,247.9 713.6,255.2 691.2,261.9 668.8,268.1 646.4,273.9 624.0,279.2 601.6,284.4 579.2,288.4 556.8,291.7 534.4,293.9 512.0,295.7 489.6,296.6 467.2,297.6 444.8,298.4 422.4,298.7 400.0,299.1 377.6,299.3 355.2,299.5 332.8,299.6 310.4,299.5 288.0,299.4 265.6,299.1 243.2,298.7 220.8,298.0 198.4,296.1 176.0,293.4 153.6,289.5 131.2,284.1 108.8,277.3 86.4,268.9 64.0,259.1"/>
+        <line class="cs-target" x1="64" x2="736" y1="170.0" y2="170.0"/>
+        <text class="cs-tick" x="400" y="163.0" text-anchor="middle">Target 0.5%</text>
+        <polyline class="cs-line" points="64.0,193.8 86.4,210.6 108.8,225.8 131.2,239.3 153.6,251.3 176.0,261.8 198.4,270.9 220.8,278.6 243.2,285.0 265.6,290.2 288.0,294.2 310.4,297.1 332.8,298.9 355.2,299.7 377.6,299.5 400.0,298.3 422.4,296.3 444.8,293.4 467.2,289.7 489.6,285.2 512.0,280.0 534.4,274.2 556.8,267.7 579.2,260.5 601.6,252.8 624.0,244.6 646.4,235.8 668.8,226.5 691.2,216.8 713.6,206.6 736.0,196.1"/>
+      </svg>
+          <figcaption id="chart-cap">Reflectance of one coated face from 255 to 285 nm, as designed (line) and the range covered by 80% of 400 simulated coating runs with a 2% thickness error per layer (band). Uncoated fused silica reflects 3.90 to 4.06%, above this scale. Elyvris coating engine, 1 nm steps, normal incidence, unpolarised light.</figcaption>
+        </figure>
+        <p>Reflection is lowest at 265 to 270 nm and rises to 0.4% at the band edges. With 2% thickness errors, the worst 10% of runs exceed 0.5% only at 258 nm and below and at 282 nm and above.</p>
+        <p>At an angle the mean reflectance rises from 0.146% at normal incidence to 0.171% at 15° and 0.483% at 30° (unpolarised light), so the design holds the target up to about 30°.</p>
+        <p>For a whole window coated on both faces, average transmission from 255 to 285 nm rises from 92.35% uncoated to 99.60% coated, with the lowest value 99.05% at the band edges. This counts reflection at both faces, repeated reflections inside the window and absorption in the films, assuming identical coatings on both faces and no absorption in the fused silica itself.</p>
+        <p class="cs-small">Optical constants: SiO₂ film from Lemarchand (method in <a href="https://doi.org/10.1364/OE.20.015734" rel="noopener noreferrer">Gao et al. 2012</a>); HfO₂ from <a href="https://doi.org/10.1016/j.optmat.2004.04.014" rel="noopener noreferrer">Al-Kuhaili 2004</a>; fused silica from <a href="https://doi.org/10.1364/JOSA.55.001205" rel="noopener noreferrer">Malitson 1965</a>.</p>
+      </section>
+
+      <section aria-labelledby="checks">
+        <h2 id="checks">The checks</h2>
+        <p>The design passes the checks a client would ask for: the arithmetic agrees with an independent calculation, the target survives realistic thickness errors, both interfaces have published deposition records, the window stays above 99% transmission unless HfO₂ absorbs strongly, and the same method reproduces a published UV coating when given that paper's film constants.</p>
+
+        <h3>1. Is the calculation right?</h3>
+        <p>A separate characteristic-matrix calculation, written in Python for this study and sharing no code with the engine, gives the same reflectance at every wavelength from 255 to 285 nm, to within 4 × 10⁻¹⁷. The uncoated reflectance also matches the Fresnel equation: 3.974% at 270 nm from both. This checks the arithmetic, not the optical constants; both calculations use the same tabulated n and k.</p>
+
+        <h3>2. Does it survive thickness errors?</h3>
+        <p>The engine draws 400 coating runs in which each layer's thickness is off by a random amount (Gaussian, 2% standard deviation, independent per layer).</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">400 simulated runs, 2% thickness error</th><th scope="col">Mean R, 255 to 285 nm</th></tr></thead>
+          <tbody>
+            <tr><td>Best 10% of runs better than</td><td>0.156%</td></tr>
+            <tr><td>Median run</td><td>0.171%</td></tr>
+            <tr><td>Worst 10% of runs worse than</td><td>0.237%</td></tr>
+          </tbody>
+        </table></div>
+        <p>The largest thickness error at which 90% of runs still meet the 0.5% target is about 4.2% per layer (1 standard deviation). A 2% error in the SiO₂ alone moves the mean reflectance to about 0.18%; the same error in the thin HfO₂ layer moves it to about 0.16%. The top SiO₂ layer is the one to control most tightly.</p>
+
+        <h3>3. Has anyone grown these films on these surfaces?</h3>
+        <p>The engine matches each interface against the <a href="coating-processes.json">Elyvris fabrication records</a>.</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">Interface</th><th scope="col">Evidence found</th><th scope="col">Record</th></tr></thead>
+          <tbody>
+            <tr><td>SiO₂ on HfO₂</td><td>Direct, read in full</td><td><a href="https://doi.org/10.3390/coatings13020278" rel="noopener noreferrer">Alam et al. 2023</a>: four-layer HfO₂/SiO₂ anti-reflection coatings grown by plasma-enhanced ALD</td></tr>
+            <tr><td>HfO₂ on fused silica</td><td>Direct, read in full</td><td>Same paper: “The four-layer coatings start with an HfO₂ layer on the substrate”, on fused silica discs 25 mm across and 1 mm thick, coated on both sides</td></tr>
+          </tbody>
+        </table></div>
+        <p>The evidence covers plasma-enhanced ALD; a coating house using evaporation or sputtering would need its own record.</p>
+
+        <h3>4. What if the HfO₂ absorbs?</h3>
+        <p>The HfO₂ data used for the design lists no absorption. Alam et al. place the absorption edge of their HfO₂ near 230 nm, so some absorption at 255 nm is plausible. Rerunning the design with a fixed HfO₂ extinction coefficient k from 255 to 285 nm:</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">HfO₂ k</th><th scope="col">Mean R per face</th><th scope="col">Mean absorption per face</th><th scope="col">Window transmission, both faces</th></tr></thead>
+          <tbody>
+            <tr><td>0 (as designed)</td><td>0.146%</td><td>0.05%</td><td>99.60%</td></tr>
+            <tr><td>0.001</td><td>0.146%</td><td>0.14%</td><td>99.44%</td></tr>
+            <tr><td>0.003</td><td>0.146%</td><td>0.30%</td><td>99.11%</td></tr>
+            <tr><td>0.01</td><td>0.145%</td><td>0.88%</td><td>97.96%</td></tr>
+            <tr><td>0.03</td><td>0.152%</td><td>2.50%</td><td>94.77%</td></tr>
+          </tbody>
+        </table></div>
+        <p>Absorption hardly changes the reflectance but costs transmission. Up to k = 0.003 the window still passes more than 99%; at k = 0.01 it loses about 1.6 points. The first question for a coating house is therefore the measured k of its HfO₂ at 255 nm. The design already keeps the HfO₂ layer thin, which limits the loss.</p>
+
+        <h3>5. Does the method reproduce a published coating?</h3>
+        <p>Alam et al. publish a four-layer HfO₂/SiO₂ anti-reflection coating for 355 nm with every thickness (their Table 4; from the air side SiO₂ 66.4, HfO₂ 48.6, SiO₂ 23.8 and HfO₂ 13.5 nm on fused silica). They designed it for under 0.35% reflectance at 355 nm and 6° incidence, on a sample coated on both sides, and report that the measured reflectance minima agreed with the design. It is in the coating designer's Published menu.</p>
+        <div class="cs-table"><table>
+          <thead><tr><th scope="col">Published stack, 355 nm, 6°</th><th scope="col">Per face</th><th scope="col">Both faces (about twice)</th></tr></thead>
+          <tbody>
+            <tr><td>With the paper's film indices (HfO₂ 1.93, SiO₂ 1.45)</td><td>0.10%</td><td>about 0.19%</td></tr>
+            <tr><td>With the Elyvris library constants (HfO₂ 1.96, SiO₂ 1.49 at 355 nm)</td><td>0.43%</td><td>about 0.85%</td></tr>
+            <tr><td>The paper's design target</td><td></td><td>below 0.35%</td></tr>
+          </tbody>
+        </table></div>
+        <p>With the paper's own indices, the engine puts the published coating inside its published target. With library constants for differently made films, the same stack misses the target by more than a factor of two, and its reflectance minimum moves from the UV to about 405 nm. The difference comes mainly from the SiO₂: the library's film has n = 1.49 at 355 nm, the paper's PEALD film 1.45.</p>
+        <p class="cs-lesson">The lesson for a client: the design method is sound, but a UV coating is only as good as the optical constants of the films that will really be deposited.</p>
+        <p>Two limits apply: the paper's measured curve (its Figure 15) was not available for this comparison, so the comparison is with the published design target and the authors' statement that measurement agreed; and the paper's indices were used without dispersion.</p>
+      </section>
+
+      <section aria-labelledby="deliver">
+        <h2 id="deliver">What a client receives, and the limits</h2>
+        <p>A client receives the layer stack with thicknesses, the spectrum as a CSV file, the tolerance analysis, the interface evidence with links to each paper, and a short report like this one. The coating designer exports the design record and the CSV directly.</p>
+        <ol>
+          <li><strong>The measured comparison is indirect.</strong> Check 5 reproduces a published coating and its stated target, not the measured curve point by point. A measured spectrum, from the paper's data or from a coated sample, is the next step.</li>
+          <li><strong>Film constants must come from the coating house.</strong> Check 5 shows a 0.04 difference in the SiO₂ index is enough to miss a UV target. The design should be refined with the constants of the films that will actually be deposited.</li>
+          <li><strong>HfO₂ absorption is not known.</strong> Check 4 shows what it would cost; the coating house's measured k at 255 nm settles it.</li>
+          <li><strong>Geometry.</strong> Reflectance is computed at normal incidence, with angles up to 30° shown. Window figures assume identical coatings on both faces and add the faces' reflections incoherently.</li>
+          <li><strong>No laser damage assessment.</strong> For a 266 nm laser path, damage threshold matters. Alam et al. measured it at 355 nm for their films, which is a starting point, not a substitute.</li>
+        </ol>
+        <p class="cs-actions"><a class="btn" href="services.html#contact-me">Ask for a quote</a> <a class="btn btn-quiet" href="services.html">All services</a></p>
+      </section>
+
+      <section aria-labelledby="sources" class="cs-sources">
+        <h2 id="sources">Sources and method</h2>
+        <ul>
+          <li>I. H. Malitson, <a href="https://doi.org/10.1364/JOSA.55.001205" rel="noopener noreferrer">Interspecimen comparison of the refractive index of fused silica</a>, J. Opt. Soc. Am. 55, 1205 (1965)</li>
+          <li>F. Lemarchand, SiO₂ film data (private communication, 2013); method in L. Gao, F. Lemarchand, M. Lequime, <a href="https://doi.org/10.1364/OE.20.015734" rel="noopener noreferrer">Opt. Express 20, 15734 (2012)</a></li>
+          <li>M. F. Al-Kuhaili, <a href="https://doi.org/10.1016/j.optmat.2004.04.014" rel="noopener noreferrer">Optical properties of hafnium oxide thin films and their application in energy-efficient windows</a>, Opt. Mater. 27, 383 (2004)</li>
+          <li>L. V. Rodríguez-de Marcos et al., <a href="https://doi.org/10.1364/OME.7.000989" rel="noopener noreferrer">Self-consistent optical constants of MgF2, LaF3, and CeF3 films</a>, Opt. Mater. Express 7, 989 (2017)</li>
+          <li>S. V. Zhukovsky et al., <a href="https://doi.org/10.1103/PhysRevLett.115.177402" rel="noopener noreferrer">Experimental demonstration of effective medium approximation breakdown in deeply subwavelength all-dielectric multilayers</a>, Phys. Rev. Lett. 115, 177402 (2015) (ALD Al₂O₃)</li>
+          <li>S. Alam et al., <a href="https://doi.org/10.3390/coatings13020278" rel="noopener noreferrer">Heterostructure films of SiO2 and HfO2 for high-power laser optics prepared by plasma-enhanced atomic layer deposition</a>, Coatings 13, 278 (2023), read in full: substrates in Section 2, the published coating in Table 4 and Section 3.5, the HfO₂ absorption edge in Section 3</li>
+        </ul>
+        <p>Method: characteristic-matrix thin-film optics with N = n − ik, coherent layers, front face only, as implemented in the coating engine (<a href="coating-engine.js">coating-engine.js</a>); design with 24 random starts and a 10 nm minimum layer, tolerance from 400 simulated runs, the largest tolerable error from 300 runs, interface matching with <a href="coating-processes.js">coating-processes.js</a>. Window transmission combines the two faces incoherently.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Diogo Poeta</p>
+        <p class="foot-role">Photonics R&amp;D | Optical Systems and Simulation | PhD Physicist</p>
+      </div>
+      <nav class="foot-links" aria-label="Professional profiles">
+        <a href="services.html">Work with me</a>
+        <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/diogo-poeta" rel="noopener noreferrer">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar</a>
+        <a href="https://orcid.org/0009-0002-1451-5147" rel="noopener noreferrer">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Diogo-Poeta" rel="noopener noreferrer">ResearchGate</a>
+      </nav>
+    </div>
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <details class="credits letters">
+        <summary>E · L · Y · ν · R · I · S</summary>
+        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
+      </details>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>

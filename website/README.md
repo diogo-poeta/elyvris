@@ -38,6 +38,7 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 | [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `materials-data.json` |
 | [Coatings](coating.html) | `coating-engine.js` (optics, design, tolerance), `coating-chart.js`, `coating.js`, `coating-worker.js`, `coating.css`, `coating-materials.json` (built by `scripts/make_coating_materials.py`), `coating-processes.json` and `coating-processes.js` (fabrication records and interface matching) |
 | [Coating report](coating-report.html) | `coating-report.js`, `coating-report.css`; opened from the designer with the design in the link |
+| [Case study: UV-C coating](case-uvc-coating.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Work with me](services.html) | `services.css`; linked from the footer of every page with a footer |
 | [Grid](play.html) | `grid.js`, `grid-api.js`, `grid-lab.js`, `grid-coating-lab.js` |
 

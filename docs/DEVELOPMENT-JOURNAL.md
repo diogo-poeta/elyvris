@@ -1,5 +1,20 @@
 # Development journal
 
+## 2026-12-14: UV-C coating case study page
+
+### Request and decisions
+
+- The owner asked to turn the UV-C anti-reflection case study (written as a document) into a page on the site.
+- New page `case-uvc-coating.html` with `case.css`: the plain-language result and three key figures, then the problem, the design (candidates compared, the spectrum chart, angles, window transmission), five checks (independent calculation, thickness tolerance, fabrication records, HfO₂ absorption, reproduction of the Alam et al. 2023 coating), what a client receives with the limits, and the sources.
+- The chart is static inline SVG drawn from the engine's results (design line, band of 80 % of 400 simulated runs, 0.5 % target), coloured with theme tokens; no script. On phones its labels are drawn larger and the axis titles are left to the caption.
+- "Open this design in the coating designer" and "Open its report" carry the design in the link (`#d=`), so a visitor can check every number; the designer shows the same mean (0.146 %), highest (0.408 %) and bare (3.98 %) reflectance.
+- The Work with me page links to the case study above its publication list (`services.css` key 3).
+- `check-site.py` now accepts `#d=` design links to `coating.html` and `coating-report.html`; they carry a design, not an anchor.
+
+### Validation
+
+- Site structure and links (216), private-data scan: passed. Chromium at 1440, 390 and 320 px: no horizontal overflow, no console errors; the design link loads the stack and the figures above.
+
 ## 2026-12-14: Alam et al. 2023 record read in full
 
 ### Request and decisions
