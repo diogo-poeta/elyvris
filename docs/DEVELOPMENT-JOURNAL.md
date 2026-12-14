@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-14: Alam et al. 2023 record read in full
+
+### Request and decisions
+
+- While writing a UV-C coating case study, the open-access full text of Alam et al., Coatings 13, 278 (2023) was read. The owner asked to update its fabrication record and open a pull request.
+- `coating-processes.json`, record `alam2023-hfo2-sio2`: evidence raised from "abstract" to "full text". The substrate is now fused silica (it was "not stated"), the layers are the paper's four-layer anti-reflection stack from the substrate up (HfO₂, SiO₂, HfO₂, SiO₂), and the record gains the temperature (100 °C), the reactor, the precursors, the paper's results at 355 nm and its HfO₂ absorption edge (near 230 nm). `checked` stays false: only the maintainer sets it.
+- The record now carries a design, so the designer's Published menu offers "UV anti-reflection at 355 nm, 4 layers". Its note says that the designer's SiO₂ and HfO₂ constants are denser films than the paper's PEALD films (n about 1.49 and 1.96 against 1.45 and 1.93 at 355 nm), so the loaded design's minimum lands near 405 nm: the paper's coating needs its own constants. The 345 to 365 nm band is chosen around the paper's 355 nm design wavelength.
+- With this record, both interfaces of an SiO₂ on HfO₂ coating on fused silica match as "direct" evidence.
+- Cache keys raised: `coating-processes.json` 7, `coating.js` 13, `coating-report.js` 7.
+
+### Validation
+
+- Fabrication records and coating engine checks, site structure and links, private-data scan: passed. Chromium: the Published menu lists the new design, loading it shows its note, no console errors.
+
 ## 2026-12-14: Work with me page
 
 ### Request and decisions

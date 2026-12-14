@@ -1,7 +1,7 @@
 {
  "about": {
   "title": "Elyvris fabrication records",
-  "version": "2026-12-10",
+  "version": "2026-12-14",
   "policy": "Each record holds only what the cited source states, as read in the place named in 'evidence'. Anything the source does not state is null. 'checked' becomes true only after the full paper has been read by the maintainer. Interfaces are matched by chemistry, not by exact process: a record shows that a combination has been made and reported, not that your process will work.",
   "evidence_levels": {
    "full text": "The paper itself, read in full (open access).",
@@ -521,22 +521,27 @@
   },
   {
    "id": "alam2023-hfo2-sio2",
-   "substrates": [],
+   "substrates": [
+    "fused silica"
+   ],
    "layers": [
+    "HfO2",
     "SiO2",
-    "HfO2"
+    "HfO2",
+    "SiO2"
    ],
    "order_stated": true,
    "technique": "PEALD",
-   "process": "Alternating sub-nm SiO₂ and HfO₂",
-   "temperature_C": null,
-   "tool": null,
+   "process": "Four-layer AR stack HfO₂ 13.5 / SiO₂ 23.8 / HfO₂ 48.6 / SiO₂ 66.4 nm, from the fused silica, both sides coated; also sub-nm SiO₂:HfO₂ heterostructures. Precursors BDEAS (SiO₂) and TDMAH (HfO₂) with O₂ plasma, 100 W",
+   "temperature_C": 100,
+   "tool": "SILAYO-ICP330 PEALD reactor (Sentech Instruments)",
    "thickness_nm": null,
-   "purpose": "Laser optics: tunable-index films for anti-reflection coatings",
+   "purpose": "Laser optics: low-loss, high-damage-threshold anti-reflection coatings at 355 nm",
    "results": [
-    "Index and band gap tunable by the ratio.",
-    "Lower loss, higher laser damage threshold (355 nm, R-on-1).",
-    "Used in multilayer and graded-index AR coatings."
+    "Four-layer AR stack designed for R < 0.35 % at 355 nm, 6° incidence, both sides coated; measured spectra agreed with the designed reflectance minima.",
+    "HfO₂ absorption edge near 230 nm; growth per cycle 1.70 Å (HfO₂) and 1.17 Å (SiO₂).",
+    "Heterostructures: index and band gap tunable by the cycle ratio, lower absorption and higher laser damage threshold (355 nm, R-on-1) than pure HfO₂.",
+    "Thickness non-uniformity about 2 to 3 % across the 300 mm chamber area."
    ],
    "reference": {
     "authors": "S. Alam, P. Paul, V. Beladiya, P. Schmitt, O. Stenzel, M. Trost, S. Wilbrandt, C. Mühlig, S. Schröder, G. Matthäus, S. Nolte, S. Riese, F. Otto, T. Fritz, A. Gottwald, A. Szeghalmi",
@@ -545,10 +550,10 @@
     "year": 2023,
     "doi": "10.3390/coatings13020278"
    },
-   "evidence": "abstract",
+   "evidence": "full text",
    "url": "https://www.mdpi.com/2079-6412/13/2/278",
    "checked": false,
-   "notes": "Substrate not stated.",
+   "notes": "Fused silica discs 25 mm across and 1 mm thick; single-layer films for ellipsometry were grown on Si(100) wafers. Indices at 355 nm in the paper's Table 4: HfO₂ 1.93, SiO₂ 1.45.",
    "pairs": [
     [
      "HfO2",
@@ -558,7 +563,35 @@
      "SiO2",
      "HfO2"
     ]
-   ]
+   ],
+   "design": {
+    "name": "UV anti-reflection at 355 nm, 4 layers",
+    "goal": "ar",
+    "band_nm": [
+     345,
+     365
+    ],
+    "substrate": "FusedSilica",
+    "layers_from_air": [
+     [
+      "SiO2",
+      66.4
+     ],
+     [
+      "HfO2",
+      48.6
+     ],
+     [
+      "SiO2",
+      23.8
+     ],
+     [
+      "HfO2",
+      13.5
+     ]
+    ],
+    "substitutions": "The designer's SiO₂ and HfO₂ constants (n about 1.49 and 1.96 at 355 nm) stand in for the paper's PEALD films (1.45 and 1.93), so the reflectance minimum lands near 405 nm instead of the UV: a reminder to use your coater's own constants. The 345 to 365 nm band is chosen around the paper's 355 nm design wavelength."
+   }
   },
   {
    "id": "fryauf2013-al2o3-ag",

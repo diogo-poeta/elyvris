@@ -375,7 +375,7 @@
   // ---------- start ----------
   async function start() {
     // Both data files download together (the page head already asked for them).
-    const procs = fetch('coating-processes.json?v=6').then(r => r.json()).catch(() => null);
+    const procs = fetch('coating-processes.json?v=7').then(r => r.json()).catch(() => null);
     try {
       const data = await (await fetch('coating-materials.json?v=3')).json();
       lib = E.library(data);
