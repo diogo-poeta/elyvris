@@ -1,5 +1,18 @@
 # Development journal
 
+## 2026-12-14: Shareable links in the Atlas
+
+### Request and decisions
+
+- The owner asked for shareable links to the Atlas, so a link can open a chosen sphere (the TiO₂ case study had to tell readers which settings to pick).
+- `atlas.js` keeps the choice in the address, like the coating designer: `#d={"p":…,"m":…,"r":…}` for sphere A's dataset, medium and radius, plus `"bp"` and `"bm"` when sphere B is compared. The address updates as the material, medium, radius or sphere B changes, so the address bar is always a link to what is on screen.
+- On load (and when a new link is pasted into an open page) every value is checked against the Atlas index and the 5 to 300 nm radius range; anything unknown or malformed is ignored and the defaults apply. Browsers that refuse to update the address (Safari limits how often) keep working.
+- The TiO₂ case study's button now opens TiO₂ (Jolivet 2023) in air at 102 nm directly. `check-site.py` accepts `#d=` links to `atlas.html`. `atlas.js` cache key 12.
+
+### Validation
+
+- In Chromium: the case-study link opens the right material, medium and radius; changing the radius and adding sphere B update the address; reopening that address restores both spheres; a pasted link switches the open page; unknown datasets, an out-of-range radius and malformed JSON fall back to the defaults; a plain visit is unchanged. No console errors. Atlas Mie check against stored Atlas points: 120 cases passed (worst relative Q error 2.5e-14). Site structure and links, private-data scan: passed.
+
 ## 2026-12-14: TiO₂ anapole case study page
 
 ### Request and decisions
