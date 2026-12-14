@@ -48,6 +48,11 @@
 .cs-target { stroke: var(--muted); stroke-dasharray: 5 4; }
 .cs-band { fill: var(--beam); fill-opacity: .16; }
 .cs-line { fill: none; stroke: var(--beam); stroke-width: 2.5; stroke-linejoin: round; }
+.cs-line-total { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; }
+.cs-line-mid { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linejoin: round; }
+.cs-line-quiet { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; opacity: .7; }
+.cs-shade { fill: var(--surface-3); }
+.cs-tick-accent { fill: var(--beam); }
 .cs-figure figcaption { margin-top: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 
 .cs-sources li { font-size: 14.5px; }
@@ -60,4 +65,5 @@
   /* The chart shrinks with the screen; larger text in its own units keeps the labels readable on a phone. */
   .cs-chart text { font-size: 19px; }
   .cs-chart .cs-axis-title { display: none; } /* the caption names both axes */
+  .cs-chart .cs-series { font-size: 16px; } /* line names at the right edge must still fit */
 }
