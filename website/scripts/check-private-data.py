@@ -23,6 +23,8 @@ PATTERNS = [
     ("private key", re.compile(r"-----BEGIN ([A-Z]+ )*PRIVATE KEY-----")),
     ("Supabase secret key", re.compile(r"sb_secret_[A-Za-z0-9_-]{10,}")),
     ("JSON web token (e.g. service_role key)", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+    ("Google OAuth client secret", re.compile(r"GOCSPX-[A-Za-z0-9_-]{20,}")),
+    ("Cloudflare Turnstile secret key", re.compile(r"\b0x4AAAAAAA[A-Za-z0-9_-]{26,}")),
     ("GitHub token", re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}")),
     ("cloud or AI API key", re.compile(r"AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|\bsk-(ant-|proj-)?[A-Za-z0-9_-]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}")),
     ("password inside a web address", re.compile(r"[a-z][a-z0-9+.-]*://[^/\s:@'\"]+:[^/\s@'\"]{3,}@", re.IGNORECASE)),

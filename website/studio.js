@@ -142,9 +142,16 @@
     if (p.code) putBackCode(p.code.text, p.selected); else refresh('structure');
   }
   function openProjectText(name, text) {
+    let data;
+    try { data = JSON.parse(text); }
+    catch (error) { projectStatus(`Could not open ${name}: it is not valid JSON text.`, true); return false; }
+    return openProjectData(name, data);
+  }
+  // A project from a file or from the account: the same checks either way.
+  function openProjectData(name, data) {
     let result;
-    try { result = readProject(JSON.parse(text)); }
-    catch (error) { projectStatus(`Could not open ${name}: ${error instanceof SyntaxError ? 'it is not valid JSON text.' : error.message}`, true); return false; }
+    try { result = readProject(data); }
+    catch (error) { projectStatus(`Could not open ${name}: ${error.message}`, true); return false; }
     openProject(result.project); endTour();
     const n = shapes.length;
     projectStatus(`Opened ${name}: ${n} shape${n === 1 ? '' : 's'}${result.project.code ? ' and your own code' : ''}.` +
@@ -159,6 +166,12 @@
     projectStatus(`Saved ${name}: ${shapes.length} shape${shapes.length === 1 ? '' : 's'}, the wavelength (${data.settings.wavelength_nm} nm), the Meep length unit (${data.settings.meep_unit_um} µm)${data.code ? ' and your own code' : ''}. Open project reads it back, in any browser.`);
   });
   $('project-open').addEventListener('click', () => $('project-file').click());
+  // Signed in with saving turned on: "Save to account" and "From account" (account-work.js).
+  if (window.AccountWork) window.AccountWork.attach({
+    tool: 'studio', mount: $('account-work'), status: projectStatus,
+    get: () => { const data = projectData(); return { name: `Studio project, ${shapes.length} shape${shapes.length === 1 ? '' : 's'}, ${data.saved.slice(0, 10)}`, data, formatVersion: PROJECT_VERSION }; },
+    open: (data, row) => { const ok = openProjectData(`“${row.name}”`, data); if (ok) save(); return ok; }
+  });
   $('project-file').addEventListener('change', async () => {
     const file = $('project-file').files[0]; $('project-file').value = '';
     if (!file) return;

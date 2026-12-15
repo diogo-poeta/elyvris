@@ -888,9 +888,14 @@ function readLink() {
   return true;
 }
 
-function writeLink() {
+function linkState() {
   const s = { p: $("particle").value, m: $("medium").value, r: state.radius };
   if ($("cmp-on").checked) { s.bp = $("particle-b").value; s.bm = $("medium-b").value; }
+  return s;
+}
+
+function writeLink() {
+  const s = linkState();
   try { history.replaceState(null, "", "#d=" + encodeURIComponent(JSON.stringify(s))); } catch (_) { /* the page works without it */ }
 }
 
@@ -1161,6 +1166,15 @@ async function main() {
     $("radius").value = state.radius; $("radius-num").value = state.radius;
     await selectA();
     if ($("cmp-on").checked) await selectB(); else { state.B = null; redrawAll(); }
+  });
+  // Signed in with saving turned on: "Save to account" and "From account" (account-work.js).
+  if (window.AccountWork) window.AccountWork.attach({
+    tool: "atlas", mount: $("account-work"), status: (text, bad) => setStatus(text, !!bad),
+    get: () => {
+      const s = linkState(), name = (v) => $(v).selectedOptions[0] ? $(v).selectedOptions[0].textContent.trim() : "";
+      return { name: `${name("particle")} in ${name("medium")}, r = ${s.r} nm${s.bp ? `, with ${name("particle-b")} in ${name("medium-b")}` : ""}`, data: s, formatVersion: 1 };
+    },
+    open: (data) => { location.hash = "#d=" + encodeURIComponent(JSON.stringify(data)); return true; },
   });
   $("radius").value = state.radius; $("radius-num").value = state.radius;
   await selectA();

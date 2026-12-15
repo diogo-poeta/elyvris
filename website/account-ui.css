@@ -1,0 +1,30 @@
+/* The account parts of every page: the header menu (account-menu.js) and the tools' save buttons (account-work.js). */
+/* Header: the account link or menu, added by account-menu.js */
+.acct-menu { position: relative; flex: none; }
+.acct-menu > a, .acct-menu > button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--text-2); font: 500 14px/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.acct-menu > a:hover, .acct-menu > button:hover, .acct-menu > button[aria-expanded="true"] { color: var(--text); background: var(--surface-2); }
+.acct-initial { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--violet-deep); color: var(--text); font: 600 12px/1 var(--sans); text-transform: uppercase; }
+.acct-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 220px; padding: 8px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+.acct-pop[hidden] { display: none; }
+.acct-pop p { margin: 4px 8px 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.acct-pop a { display: block; padding: 8px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; }
+.acct-pop a:hover, .acct-pop a:focus-visible { background: var(--surface-2); }
+@media (max-width: 720px) { .acct-menu .acct-word { display: none; } .acct-menu > a, .acct-menu > button { padding: 6px 8px; } }
+
+/* Tools: "Save to account" and "From account" (account-work.js) */
+.acct-work { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.acct-work[hidden] { display: none; }
+.acct-work button, .acct-work a { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--text-2); font: 500 13px/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.acct-work button:hover, .acct-work a:hover { color: var(--text); background: var(--surface-2); }
+.acct-work-note { color: var(--muted); font-size: 12px; }
+.acct-dialog { width: min(520px, calc(100vw - 32px)); max-height: min(80vh, 640px); padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); color: var(--text); }
+.acct-dialog::backdrop { background: rgba(5, 7, 10, .6); }
+.acct-dialog > div { padding: 20px 22px; }
+.acct-dialog h2 { margin: 0 0 12px; font: 500 19px/1.3 var(--display); }
+.acct-dialog .acct-list { max-height: 50vh; overflow: auto; }
+.acct-dialog .acct-list button.acct-pick { flex: 1 1 auto; padding: 0; border: 0; background: none; color: var(--text); font: 400 15px/1.4 var(--sans); text-align: left; cursor: pointer; }
+.acct-dialog .acct-list button.acct-pick:hover { color: var(--beam); }
+@media (max-width: 420px) {
+  .top-in:has(.acct-menu) { gap: 6px; }
+  .acct-menu > a, .acct-menu > button { padding: 5px; border-color: transparent; }
+}

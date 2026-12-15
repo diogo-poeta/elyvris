@@ -1,6 +1,6 @@
 # User accounts: design
 
-Status: draft for the owner's review (stage 1). Nothing in this document is built yet.
+Status: approved by the owner (separate EU project, Cloudflare Turnstile) and built (stage 2). The live project does not exist yet: until the owner completes section 9, the site shows no sign-in link in production, and locally it talks to a mock (`website/scripts/accounts_mock_server.py`). Section 12 lists where the build differs from the first draft.
 
 ## 1. What this adds
 
@@ -219,7 +219,7 @@ All flows live on one page, `account.html`. Tool pages link to it with `?next=<p
 | GDPR | Export as JSON, deletion in the page, privacy notice, EU region | Browser check of export; SQL test of deletion |
 | No secrets in the repo | Only publishable keys; `check-private-data.py` extended | Runs on every pull request |
 
-Other measures. `account.html` sets `<meta name="referrer" content="no-referrer">` so the one-time `code` never leaks in a Referer header. All page text from the server or from saved work is written with `textContent`, never `innerHTML`. Saved work read from the account is validated by the same functions that read a project file today (`readProject` in Studio, `load` in Coatings and Atlas), so a tampered row is treated like an untrusted file. The account page refuses to show its forms when it is inside a frame (see the clickjacking risk below). The service worker only caches the Studio's own files and ignores other origins, so it never stores auth or data responses; this is checked.
+Other measures. `account.html` sets `<meta name="referrer" content="strict-origin">`, so other sites receive only the origin, never the path or the one-time `code`; the page also removes the code from the address as soon as it is used. All page text from the server or from saved work is written with `textContent`, never `innerHTML`. Saved work read from the account is validated by the same functions that read a project file today (`readProject` in Studio, `load` in Coatings and Atlas), so a tampered row is treated like an untrusted file. The account page refuses to show its forms when it is inside a frame (see the clickjacking risk below). The service worker only caches the Studio's own files and ignores other origins, so it never stores auth or data responses; this is checked.
 
 ### 6.1 Content Security Policy
 
@@ -345,3 +345,21 @@ What I can and cannot verify here: I can run all repository checks and browser c
 10. **Data in transit to the US.** Supabase, Cloudflare, Google and GitHub are US companies; the EU region covers data at rest in the database, not every subprocessor.
 11. **Owner account security.** Whoever holds the owner's Supabase, Google Cloud, GitHub or Cloudflare logins controls the accounts. Two-factor on all four is strongly recommended.
 12. **Things only a live test can confirm**: the `amr` timestamps used by account deletion, the exact CSP needed by Turnstile, and the dashboard names, which Supabase renames from time to time.
+
+## 12. As built (stage 2)
+
+Files: `website/account.html`, `account.js`, `account.css` (the page); `account-config.js` (public settings), `account-core.js` (shared rules), `account-menu.js` and `account-ui.css` (header, on every page with the site header); `account-client.js` (loads the pinned client, keeps the session) and `account-work.js` ("Save to account", "From account") on Studio, Coatings, Atlas and Notes; `privacy.html`; `vendor/supabase.js` (supabase-js 2.119.2, MIT); `supabase/migrations/20261215000000_accounts.sql`; `supabase/tests/accounts.sql` and `auth-stub.sql`; `website/scripts/set_accounts_project.py`, `accounts_mock_server.py`, `check-accounts.cjs`, `check_accounts_sql.py`, `check-accounts-ui.mjs`.
+
+Differences from the draft above:
+
+1. Referrer policy `strict-origin` instead of `no-referrer`. Speculation, not tested: Turnstile may need the origin to check the hostname. The path and the code are never sent either way.
+2. The opt-in and two-factor rules in the SQL call two small security-definer functions (`account_mfa_ok`, `account_saving_on`) instead of reading `auth.mfa_factors` inside the policy, so the policies do not depend on the `authenticated` role being allowed to read that table. The opt-in also applies to updates, not only inserts.
+3. `delete_my_account` also refuses an aal1 session of a person with two-factor on.
+4. Notes keep images as Blobs; in the account (and in the import from the account page) they travel as `data:` URLs, the same form as Notes' own "Save a copy". A note over 1 MB (usually because of images) is refused with a message instead of being cut.
+5. On the account page the Notes database is read without creating it, because creating an empty `elyvris-notes` database would break Notes.
+6. On screens up to 420 px the header packs a little tighter so the account button fits.
+7. Signed-out visitors see only the header link; tools show no account buttons until someone is signed in in that browser, and the vendored client is not downloaded.
+8. Linking another provider (Add Google, Add GitHub) needs "Manual linking" turned on in Supabase, Authentication, Sign In / Providers. Add this to step A5 of the checklist.
+
+After section 9: run `python website/scripts/set_accounts_project.py --url https://<ref>.supabase.co --key sb_publishable_... --turnstile 0x4...`; it writes `account-config.js` and adds the project to the pages' `connect-src`, refusing anything that looks like a secret.
+
