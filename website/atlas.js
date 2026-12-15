@@ -865,6 +865,35 @@ function finishSweep() {
   drawPlots();
 }
 
+// ---------------------------------------------------------------- shareable link
+// The chosen spheres travel in the address as #d={"p":..,"m":..,"r":..} (and "bp", "bm" for sphere B),
+// like the coating designer's links. Every value is checked against the Atlas index before it is used.
+
+function blockExists(particle, medium) {
+  return !!state.index && state.index.blocks.some((b) => b.particle === particle && b.medium === medium);
+}
+
+function readLink() {
+  const h = location.hash.match(/^#d=(.+)$/);
+  if (!h || !state.index) return false;
+  let s;
+  try { s = JSON.parse(decodeURIComponent(h[1])); } catch (_) { return false; }
+  if (!s || typeof s !== "object") return false;
+  if (blockExists(s.p, s.m)) { $("particle").value = s.p; $("medium").value = s.m; }
+  const r = Math.round(+s.r);
+  if (Number.isFinite(r) && r >= 5 && r <= 300) state.radius = r;
+  const withB = blockExists(s.bp, s.bm);
+  $("cmp-on").checked = withB;
+  if (withB) { $("particle-b").value = s.bp; $("medium-b").value = s.bm; }
+  return true;
+}
+
+function writeLink() {
+  const s = { p: $("particle").value, m: $("medium").value, r: state.radius };
+  if ($("cmp-on").checked) { s.bp = $("particle-b").value; s.bm = $("medium-b").value; }
+  try { history.replaceState(null, "", "#d=" + encodeURIComponent(JSON.stringify(s))); } catch (_) { /* the page works without it */ }
+}
+
 async function selectA() {
   const name = `${$("particle").value}__${$("medium").value}`;
   setStatus(`loading ${name}…`);
@@ -880,9 +909,11 @@ async function selectA() {
   const d = state.A;
   setStatus(`${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · ${d.resonance.length} resonance labels · ${d.anapole.length} anapole points · ${d.kerker.length} Kerker points · ready`);
   sfx.ready();
+  writeLink();
 }
 
 async function selectB() {
+  writeLink();
   if (!$("cmp-on").checked) { state.B = null; redrawAll(); return; }
   const name = `${$("particle-b").value}__${$("medium-b").value}`;
   try {
@@ -901,6 +932,7 @@ function setRadius(r) {
   state.radius = r;
   $("radius").value = r; $("radius-num").value = r;
   redrawAll();
+  writeLink();
 }
 
 // ---------------------------------------------------------------- validation
@@ -1122,8 +1154,17 @@ async function main() {
     lastPlotH = h;
     clearTimeout(t); t = setTimeout(() => { if (state.A) drawPlots(); }, 80);
   }).observe($("map").parentElement);
+  const linked = readLink();
+  // A link pasted into an open page: apply it without reloading.
+  window.addEventListener("hashchange", async () => {
+    if (!readLink()) return;
+    $("radius").value = state.radius; $("radius-num").value = state.radius;
+    await selectA();
+    if ($("cmp-on").checked) await selectB(); else { state.B = null; redrawAll(); }
+  });
   $("radius").value = state.radius; $("radius-num").value = state.radius;
   await selectA();
+  if (linked && $("cmp-on").checked) await selectB();
 }
 
 main();
