@@ -280,6 +280,7 @@ try {
   check('no code or token left in the address', !/code=|access_token/.test(page.url()));
   const authz = (await mock('log')).find(l => l.path === '/auth/v1/authorize');
   check('authorize used S256', authz && authz.query.code_challenge_method.toLowerCase() === 's256');
+  check('GitHub uses only the default sign-in permissions', authz && !authz.query.scopes && !authz.query.scope);
 
   // ---- business accounts: create a company, invite by link, join in another browser, share a design
   // `page` is signed in as github-user@test.invalid (from the GitHub step above).

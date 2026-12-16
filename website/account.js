@@ -136,7 +136,7 @@
     status('');
     try {
       A.setRemember($('in-remember').checked);
-      const { error } = await (await A.auth()).signInWithOAuth({ provider, options: { redirectTo: accountUrl(), scopes: provider === 'github' ? 'user:email' : undefined } });
+      const { error } = await (await A.auth()).signInWithOAuth({ provider, options: { redirectTo: accountUrl() } });
       if (error) throw error;   // on success the browser is already on its way to the provider
     } catch (e) { fail(e); }
   }
