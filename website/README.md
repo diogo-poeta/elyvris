@@ -46,6 +46,7 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 | [Coating report](coating-report.html) | `coating-report.js`, `coating-report.css`; opened from the designer with the design in the link |
 | [Case study: UV-C coating](case-uvc-coating.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Case study: TiO₂ anapole](case-tio2-anapole.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
+| [Metal films](metal-films.html) | `case.css`, `metal-films.css`, `assets/research/`; static page of simulation images; linked from Research |
 | [Work with me](services.html) | `services.css`; linked from the footer of every page with a footer |
 | [Account](account.html), [Privacy](privacy.html) | `account.js`, `account.css`; on every page `account-config.js` (public settings), `account-core.js`, `account-menu.js`, `account-ui.css`; on the tools `account-client.js` and `account-work.js`; `vendor/supabase.js` (supabase-js 2.119.2, MIT, pinned and hash-checked); SQL in `../supabase/`. Design: `docs/ACCOUNTS-DESIGN.md` |
 | [Grid](play.html) | `grid.js`, `grid-api.js`, `grid-lab.js`, `grid-coating-lab.js` |

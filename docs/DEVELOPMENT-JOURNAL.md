@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-16: Metal films, a page of simulation images
+
+### Request and decisions
+
+- The owner asked to show the metal films work as images and results that show the simulation tools (MEEP, gdsfactory, KLayout, RCWA), without a PDF.
+- New page `metal-films.html` with `case.css` and a small `metal-films.css`: the transmission spectrum, then the lithography test mask, grid convergence, electromagnetic field maps and transmission maps, each with its tool and a caption. It was first drafted as a section of the old Research page; after that page was redesigned it became a page of its own.
+- The "in development" entry on Research now links to it by its title. It is not a PDF, so it is not an `a.paper` link and `research-reader.js` is unchanged. `papers.css` cache key 6.
+- The images (`assets/research/`) are drawn outside this repository from finished calculations, in the theme's colours. All values are calculated; the mask has not been fabricated. The page says both.
+
+### Validation
+
+- Site structure and links, private-data scan: passed. Preview at 1280, 375 and 320 px: no horizontal overflow, no console errors. The Research list still has its six works.
+- Not run here: the Node and Studio checks (no Node on this computer); they run on GitHub before a deployment.
+
 ## 2026-12-16: Python package on the Atlas page
 
 ### Request and decisions
