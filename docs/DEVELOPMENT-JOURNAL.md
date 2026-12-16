@@ -1,5 +1,19 @@
 # Development journal
 
+## 2026-12-16: Python package on the Atlas page
+
+### Request and decisions
+
+- The owner asked for a short entry for the Python package elyvris-multipoles (public since 16 December, in its own repository) so visitors can find it.
+- It is a panel on the Atlas page, after the spectrum and labels (`atlas.html#multipoles`). It was first drafted for the home page; the owner moved it here, because the Atlas map already marks anapoles, only for spheres, and the package answers the same question for any other shape. Two buttons: the beginner's guide and the results page with the checks. MENP and its authors are credited in the text.
+- The first version of the figure showed only that the electric dipole goes dark. The owner pointed out that this does not prove an anapole, so the figure now shows the two things that do: the electric dipole p and the toroidal dipole T would each scatter about 0.01 µm² at 550 nm but cancel, and the electric-dipole part of the field stays inside.
+- Both drawings are static inline SVG of a calculation with exact Mie fields and the package's toroidal split: a sphere in air, radius 102 nm, refractive index 4. p and T are equal at 548 nm with opposite phase (the split is an approximation, 7 % error here); the exact electric dipole is zero at 550 nm. The electric-dipole part of the field (Mie order 1) is up to 2.4 times the incoming field inside, and its scattered part is below 0.3 % of it outside. The anapole mark uses the cyan of the map's anapole points. `atlas.css` cache key 13.
+- The README has a short Python package section.
+
+### Validation
+
+- Site structure and links, private-data scan: passed. Chromium at 1440, 1100, 1000, 768, 390 and 320 px: the panel follows the spectrum, labels and optical constants at every size, no horizontal overflow, no console errors, no chart text past the edge of the drawing. Both GitHub links open without signing in.
+
 ## 2026-12-16: Accounts merged and deployed
 
 ### Request and decisions

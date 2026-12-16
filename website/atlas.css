@@ -292,3 +292,45 @@
   .is-fresh, .atlas-side .panel, .p-map { animation: none; }
   .as-wave { filter: none; }
 }
+
+/* ------------------------------------------------------------------ the Python package
+   Text on the left; on the right two drawings calculated with it: the field loops and the p-T cancellation. */
+.p-pkg { grid-column: 1 / -1; margin-top: 12px; }
+.p-pkg .panel-bar h2 { font-size: 24px; }
+.pkg { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: 48px; align-items: center; }
+.pkg-copy p { margin: 0 0 16px; font-size: 15px; max-width: 34em; color: var(--text-2); }
+.pkg-copy strong { color: var(--text); font-weight: 600; }
+.pkg-copy .pkg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+.pkg-fig { margin: 0; min-width: 0; }
+.pkg-panels { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 28px; }
+.pkg-panel { min-width: 0; }
+.pkg-sub { margin: 0 0 8px; color: var(--text); font-size: 15px; }
+.pkg-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 10px; padding: 0; color: var(--text-2); font-size: 13px; }
+.pkg-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.pkg-legend li::before { content: ""; width: 18px; border-top: 2px solid var(--violet); }
+.pkg-legend .k-t::before { border-top: 2px dashed var(--text); }
+.pkg-legend .k-d::before { border-top: 3px solid var(--beam); }
+.pkg-chart, .pkg-map { width: 100%; height: auto; }
+.pkg-map { margin-top: 26px; }
+.pkg-fig svg path { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+.pkg-map .pk-sphere { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 1.4; }
+.pkg-map .pk-loop { stroke: var(--beam); stroke-width: 1.2; }
+.pkg-chart .pk-grid { stroke: var(--line); stroke-width: 1; }
+.pkg-chart .pk-axis { stroke: var(--line-2); stroke-width: 1; }
+.pkg-chart .pk-mark { stroke: var(--d-cyan); stroke-width: 1; stroke-dasharray: 3 4; opacity: .7; }
+.pkg-chart .pk-p { stroke: var(--violet); }
+.pkg-chart .pk-t { stroke: var(--text); stroke-dasharray: 6 4; }
+.pkg-chart .pk-d { stroke: var(--beam); stroke-width: 2.8; }
+.pkg-chart text { font: 400 11.5px/1 var(--mono); fill: var(--text-2); }
+.pkg-chart .pk-a { fill: var(--d-cyan); }
+.pkg-fig figcaption { margin-top: 14px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+@media (max-width: 1000px) {
+  .pkg { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .p-pkg { order: 5; }   /* with the notes, which follow it */
+}
+@media (max-width: 640px) {
+  .p-pkg .panel-bar h2 { font-size: 22px; }
+  .pkg-panels { grid-template-columns: minmax(0, 1fr); }
+  .pkg-map { width: min(230px, 70%); margin: 12px auto 0; }
+  .pkg-chart text { font-size: 12.5px; }
+}
