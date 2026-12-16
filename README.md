@@ -32,6 +32,10 @@ The [coating designer](https://diogo-poeta.github.io/elyvris/coating.html) desig
 
 The [Atlas explorer](https://diogo-poeta.github.io/elyvris/atlas.html) maps the optical resonances of homogeneous spheres: nine optical-constant datasets (Si, Ge, GaP, TiO₂, Ag, Au, Al) in air, water and silica. Each map shows the strongest multipole by colour, with resonances, anapoles and Kerker points marked by written labelling rules, and exact Mie spectra are calculated in the browser. It is the first, published part of the Resonance Atlas, which is in development.
 
+## Python package
+
+[elyvris-multipoles](https://github.com/diogo-poeta/elyvris-multipoles) reads the electric field inside a particle, from Meep, Lumerical or exact Mie theory, splits the scattered light into multipoles and tells you whether there is an anapole. It runs on your own computer, on the CPU or an NVIDIA GPU. It is built on MENP, by Tatsuki Hinamoto and Minoru Fujii. New to Python? Start with the [beginner's guide](https://github.com/diogo-poeta/elyvris-multipoles/blob/main/GETTING-STARTED.md).
+
 ## Research
 
 Articles and theses, each readable in full on the [research page](https://diogo-poeta.github.io/elyvris/research.html).
