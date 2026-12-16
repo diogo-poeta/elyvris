@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8775; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
   <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,7 +14,12 @@
   <link rel="stylesheet" href="theme.css?v=4">
   <link rel="stylesheet" href="notes.css?v=4">
   <script defer src="theme.js?v=1"></script>
-  <script defer src="notes.js?v=5"></script>
+  <link rel="stylesheet" href="account-ui.css?v=1">
+  <script defer src="account-config.js?v=1"></script>
+  <script defer src="account-core.js?v=1"></script>
+  <script defer src="account-client.js?v=1"></script>
+  <script defer src="account-work.js?v=1"></script>
+  <script defer src="notes.js?v=6"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/studio.html">
 </head>
 <body class="notes-page">
@@ -33,6 +38,7 @@
           <button type="button" class="n-btn" id="notes-export">Save a copy</button>
           <label class="n-btn" for="notes-import">Open a copy</label>
           <input type="file" id="notes-import" accept=".json,application/json" hidden>
+          <span id="account-work-list"></span>
         </div>
       </header>
       <ol class="note-cards" id="note-cards"></ol>
@@ -45,6 +51,7 @@
       <div class="editor-bar">
         <button type="button" class="n-btn" id="note-back">← All notes</button>
         <span class="editor-status" id="note-status" aria-live="polite"></span>
+        <span id="account-work-note"></span>
         <button type="button" class="n-btn" id="note-save-text" title="Download written text, captions and calculations">Save TXT</button>
         <button type="button" class="n-btn n-danger" id="note-delete">Delete note</button>
       </div>

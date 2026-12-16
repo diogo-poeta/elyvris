@@ -20,11 +20,11 @@ Elyvris is a set of optics and photonics tools that run in your browser, with no
 
 ## Studio
 
-[Studio](https://diogo-poeta.github.io/elyvris/studio.html) turns 3D shapes into a [gdsfactory](https://github.com/gdsfactory/gdsfactory) layout script, a GDS file and a [Meep](https://github.com/NanoComp/meep) geometry list, and draws pasted code. It runs in the browser; nothing is uploaded. It draws; it does not simulate.
+[Studio](https://diogo-poeta.github.io/elyvris/studio.html) turns 3D shapes into a [gdsfactory](https://github.com/gdsfactory/gdsfactory) layout script, a GDS file and a [Meep](https://github.com/NanoComp/meep) geometry list, and draws pasted code. It runs in the browser. Nothing is uploaded unless you sign in and choose to save your work to your account. It draws; it does not simulate.
 
 ## Coatings
 
-The [coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser; nothing is uploaded.
+The [coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser. Nothing is uploaded unless you sign in and choose to save your work to your account.
 
 26 materials: dielectric films (evaporated, sputtered and ALD oxides, fluorides for the UV, silicon nitride and AlN), Al, Ag, Au and Cr for mirrors, and N-BK7, fused silica, CaF2, sapphire and silicon substrates. Every interface of a design is checked against sourced fabrication records (`website/coating-processes.json`): which film has been grown on which surface, by what technique and at what temperature, with the paper it comes from. Published designs with every thickness given can be loaded as a starting point.
 
@@ -48,6 +48,10 @@ Articles and theses, each readable in full on the [research page](https://diogo-
 | 2026 | *Real-time molecular specific BTEX detection at TLV-TWA concentration levels.* Environmental Technology & Innovation 42, 104895 (co-author) | [Paper](https://doi.org/10.1016/j.eti.2026.104895) |
 | 2026 | *Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films.* Optical Materials Express 16, 3342 | [Paper](https://doi.org/10.1364/OME.611814) · [Supplement](https://doi.org/10.6084/m9.figshare.33781774.v2) |
 | 2026 | *Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing.* PhD thesis, Bielefeld University | [Thesis](https://doi.org/10.4119/unibi/3020621) |
+
+## Accounts
+
+Optional. Every tool works without an account and keeps your work in the browser. With an [account](https://diogo-poeta.github.io/elyvris/account.html) (Google, GitHub, or email and password, with optional two-factor sign-in) you can choose to save Studio projects, coating designs, Atlas views and notes, and open them on any device. Nothing is sent until you turn saving on and press "Save to account". The data is kept in the EU; you can download it or delete the account at any time. See the [privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) and [`docs/ACCOUNTS-DESIGN.md`](docs/ACCOUNTS-DESIGN.md).
 
 ## Run it locally
 

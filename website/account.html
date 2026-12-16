@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8775; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Only the origin, never the path or the one-time sign-in code, may reach another site. -->
+  <meta name="referrer" content="strict-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Account · Elyvris</title>
+  <meta name="description" content="Sign in to Elyvris to save your Studio projects, coating designs, Atlas views and notes to your account. Optional: every tool works without an account.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="account-ui.css?v=1">
+  <link rel="stylesheet" href="account.css?v=1">
+  <script defer src="theme.js?v=1"></script>
+  <script defer src="account-config.js?v=1"></script>
+  <script defer src="account-core.js?v=1"></script>
+  <script defer src="account-client.js?v=1"></script>
+  <script defer src="account.js?v=1"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/account.html">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="acct wrap">
+    <h1 id="acct-title">Your Elyvris account</h1>
+    <p class="acct-lede">Optional. Every tool works without an account and keeps your work in this browser. With an account you can choose to save your work and open it on any device.</p>
+    <p class="acct-status" id="acct-status" role="status" aria-live="polite"></p>
+    <noscript><p class="acct-note">The account page needs JavaScript.</p></noscript>
+
+    <!-- Shown when the page is inside a frame on another site, or accounts are not set up yet. -->
+    <section class="acct-card" id="v-blocked" hidden>
+      <p id="blocked-text"></p>
+    </section>
+
+    <!-- Signed out: sign in or create an account -->
+    <section class="acct-card" id="v-signin" hidden aria-labelledby="signin-title">
+      <div class="acct-tabs" role="tablist" aria-label="Sign in or create an account">
+        <button type="button" role="tab" id="tab-in" aria-selected="true" aria-controls="v-signin">Sign in</button>
+        <button type="button" role="tab" id="tab-up" aria-selected="false" aria-controls="v-signin">Create account</button>
+      </div>
+      <h2 id="signin-title" class="visually-hidden">Sign in</h2>
+      <div class="acct-providers">
+        <button type="button" class="btn btn-quiet acct-provider" data-provider="google">Continue with Google</button>
+        <button type="button" class="btn btn-quiet acct-provider" data-provider="github">Continue with GitHub</button>
+      </div>
+      <p class="acct-or"><span>or with email</span></p>
+      <form id="f-email" novalidate>
+        <label class="acct-field">Email<input type="email" id="in-email" autocomplete="email" required maxlength="254"></label>
+        <label class="acct-field">Password<input type="password" id="in-password" autocomplete="current-password" required maxlength="72"></label>
+        <p class="acct-hint" id="pw-hint" hidden>At least 12 characters. A few unrelated words make a strong password that is easy to remember.</p>
+        <label class="acct-check" id="consent-row" hidden><input type="checkbox" id="in-consent"> I have read the <a href="privacy.html">privacy notice</a>.</label>
+        <label class="acct-check"><input type="checkbox" id="in-remember"> Keep me signed in on this device</label>
+        <div class="acct-captcha" id="captcha-in"></div>
+        <p class="acct-actions"><button type="submit" class="btn" id="b-email">Sign in</button>
+          <button type="button" class="acct-link" id="b-forgot">Forgot the password?</button></p>
+      </form>
+      <p class="acct-small">Sign-in methods with the same confirmed email join one account. Google and GitHub tell Elyvris only your email address and the name on that account.</p>
+    </section>
+
+    <section class="acct-card" id="v-forgot" hidden aria-labelledby="forgot-title">
+      <h2 id="forgot-title">Reset the password</h2>
+      <form id="f-forgot" novalidate>
+        <label class="acct-field">Email<input type="email" id="forgot-email" autocomplete="email" required maxlength="254"></label>
+        <div class="acct-captcha" id="captcha-forgot"></div>
+        <p class="acct-actions"><button type="submit" class="btn">Send a reset link</button>
+          <button type="button" class="acct-link" data-show="signin">Back to sign in</button></p>
+      </form>
+    </section>
+
+    <section class="acct-card" id="v-sent" hidden aria-labelledby="sent-title">
+      <h2 id="sent-title">Check your email</h2>
+      <p id="sent-text"></p>
+      <p class="acct-actions"><button type="button" class="acct-link" data-show="signin">Back to sign in</button></p>
+    </section>
+
+    <section class="acct-card" id="v-newpw" hidden aria-labelledby="newpw-title">
+      <h2 id="newpw-title">Choose a new password</h2>
+      <form id="f-newpw" novalidate>
+        <label class="acct-field">New password<input type="password" id="newpw" autocomplete="new-password" required maxlength="72"></label>
+        <p class="acct-hint">At least 12 characters. Other devices signed in to this account are signed out.</p>
+        <p class="acct-actions"><button type="submit" class="btn">Save the new password</button></p>
+      </form>
+    </section>
+
+    <section class="acct-card" id="v-mfa" hidden aria-labelledby="mfa-title">
+      <h2 id="mfa-title">Two-factor code</h2>
+      <form id="f-mfa" novalidate>
+        <label class="acct-field">The 6-digit code from your authenticator app<input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <p class="acct-actions"><button type="submit" class="btn">Continue</button>
+          <button type="button" class="acct-link" id="mfa-cancel">Sign out</button></p>
+      </form>
+    </section>
+
+    <section class="acct-card" id="v-signout" hidden aria-labelledby="signout-title">
+      <h2 id="signout-title">Sign out</h2>
+      <label class="acct-check"><input type="checkbox" id="so-local"> Also remove the work kept in this browser (Studio project and notes). Use this on a shared computer; work saved in your account stays there.</label>
+      <p class="acct-actions"><button type="button" class="btn" id="so-go">Sign out</button>
+        <button type="button" class="acct-link" data-show="home">Cancel</button></p>
+    </section>
+
+    <!-- Signed in -->
+    <div id="v-home" hidden>
+      <section class="acct-card" aria-labelledby="who-title">
+        <h2 id="who-title">Signed in</h2>
+        <p>As <b id="who-email"></b>.</p>
+        <p class="acct-actions"><a class="btn btn-quiet" id="back-link" href="./" hidden>Back</a>
+          <button type="button" class="btn btn-quiet" data-show="signout">Sign out</button>
+          <button type="button" class="btn btn-quiet" id="b-everywhere">Sign out everywhere</button></p>
+      </section>
+
+      <section class="acct-card" id="saving" aria-labelledby="saving-title">
+        <h2 id="saving-title">Save work to your account</h2>
+        <p>When this is on, the tools show “Save to account” and “From account”. Only what you save with those buttons is sent, to the Elyvris database in the EU (Supabase, Frankfurt). Nothing is sent on its own, and work in this browser stays here. Turning it off stops new saves; what is already saved stays until you delete it.</p>
+        <label class="acct-switch"><input type="checkbox" id="in-saving"> Save my work to my Elyvris account</label>
+        <p class="acct-small" id="saving-since"></p>
+      </section>
+
+      <section class="acct-card" id="import" hidden aria-labelledby="import-title">
+        <h2 id="import-title">Work in this browser</h2>
+        <p>Copy it to your account? It also stays in this browser.</p>
+        <ul class="acct-list" id="import-list"></ul>
+        <p class="acct-actions"><button type="button" class="btn" id="b-import">Copy the ticked items</button>
+          <button type="button" class="acct-link" id="b-import-skip">Not now</button></p>
+      </section>
+
+      <section class="acct-card" id="work" aria-labelledby="work-title">
+        <h2 id="work-title">Saved work</h2>
+        <p class="acct-small" id="work-empty">Nothing saved in your account yet.</p>
+        <ul class="acct-list" id="work-list"></ul>
+        <p class="acct-actions"><button type="button" class="acct-link" id="b-import-again" hidden>Copy work from this browser</button></p>
+      </section>
+
+      <section class="acct-card" id="security" aria-labelledby="security-title">
+        <h2 id="security-title">Sign-in and security</h2>
+        <h3>Ways to sign in</h3>
+        <ul class="acct-list" id="identity-list"></ul>
+        <p class="acct-actions" id="link-row">
+          <button type="button" class="acct-link" data-link="google">Add Google</button>
+          <button type="button" class="acct-link" data-link="github">Add GitHub</button></p>
+
+        <div id="pw-block" hidden>
+          <h3>Password</h3>
+          <form id="f-changepw" novalidate>
+            <label class="acct-field">New password<input type="password" id="changepw" autocomplete="new-password" maxlength="72"></label>
+            <p class="acct-actions"><button type="submit" class="btn btn-quiet">Change the password</button></p>
+          </form>
+        </div>
+
+        <h3>Two-factor sign-in</h3>
+        <p class="acct-small" id="mfa-state"></p>
+        <div id="mfa-enrol" hidden>
+          <p>Scan this code with an authenticator app (or type the key), then enter the 6-digit code it shows.</p>
+          <img id="mfa-qr" alt="QR code for your authenticator app" width="180" height="180">
+          <p class="acct-small">Key: <code id="mfa-secret"></code></p>
+          <form id="f-enrol" novalidate>
+            <label class="acct-field">Code<input type="text" id="enrol-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+            <p class="acct-actions"><button type="submit" class="btn">Turn on</button><button type="button" class="acct-link" id="b-enrol-cancel">Cancel</button></p>
+          </form>
+          <p class="acct-small">Keep the key in a password manager or add it to a second app. Elyvris cannot show it again, and if you lose it you will need to write to Elyvris to get back in.</p>
+        </div>
+        <p class="acct-actions"><button type="button" class="btn btn-quiet" id="b-mfa-on" hidden>Turn on two-factor</button>
+          <button type="button" class="btn btn-quiet" id="b-mfa-off" hidden>Turn off two-factor</button></p>
+      </section>
+
+      <section class="acct-card" id="data" aria-labelledby="data-title">
+        <h2 id="data-title">Your data</h2>
+        <p>Download everything the account holds as one JSON file, or delete the account and all its saved work. Deleting cannot be undone. Work kept in this browser is not touched.</p>
+        <p class="acct-actions"><button type="button" class="btn btn-quiet" id="b-export">Download my data</button>
+          <button type="button" class="btn btn-quiet acct-danger" id="b-delete">Delete my account</button></p>
+        <form id="f-delete" hidden novalidate>
+          <label class="acct-field">Type <b>delete</b> to confirm<input type="text" id="delete-confirm" autocomplete="off"></label>
+          <p class="acct-actions"><button type="submit" class="btn acct-danger-solid">Delete the account and its saved work</button></p>
+        </form>
+      </section>
+    </div>
+
+    <p class="acct-small acct-foot"><a href="privacy.html">Privacy notice</a> · Grid accounts are separate and are not changed here.</p>
+  </main>
+</body>
+</html>

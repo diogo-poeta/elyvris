@@ -46,4 +46,29 @@ assert research.count('class="paper"')==6, 'Six papers to read in the page'
 assert research.count('Optica Publishing Group')==3 and 'CC BY-NC-ND' in research and 'CC BY 4.0' in research, 'Keep the copyright notices required to post the PDFs'
 assert not (root/'cv.html').exists() and 'cv.html' not in home, 'The CV page stays removed'
 assert (root/'publications.bib').read_text(encoding='utf-8').count('@article{')==4
+# Accounts (docs/ACCOUNTS-DESIGN.md): strict policies, the header link, the privacy page.
+def csp(name):
+    m=re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"',(root/name).read_text(encoding='utf-8'))
+    assert m, f'{name}: no Content-Security-Policy'
+    return {d.split()[0]:d.split()[1:] for d in (x.strip() for x in m.group(1).split(';')) if d}
+cfg=re.search(r"const PROJECT = \{ url: '([^']*)'",(root/'account-config.js').read_text(encoding='utf-8')).group(1)
+for name in pages:
+    pol=csp(name)
+    assert "'unsafe-inline'" not in pol.get('script-src',[]) and "'unsafe-eval'" not in pol.get('script-src',[]), f'{name}: scripts must stay strict'
+    html=(root/name).read_text(encoding='utf-8')
+    if 'account-client.js' in html:
+        assert 'http://127.0.0.1:8775' in pol['connect-src'], f'{name}: connect-src lacks the local accounts mock'
+        if cfg: assert cfg in pol['connect-src'], f'{name}: connect-src lacks the accounts project {cfg}'
+    if 'class="top' in html and name not in ('play.html','account.html','privacy.html'):
+        assert 'account-menu.js' in html and 'account-config.js' in html, f'{name}: the header needs the account menu'
+acc=csp('account.html')
+assert acc['script-src']==["'self'",'https://challenges.cloudflare.com'] and acc['frame-src']==['https://challenges.cloudflare.com'], 'account.html: only the site and Turnstile may run scripts'
+assert acc['form-action']==["'none'"] and acc['base-uri']==["'none'"] and acc['object-src']==["'none'"], 'account.html: form-action, base-uri and object-src none'
+acct=(root/'account.html').read_text(encoding='utf-8')
+assert '<meta name="referrer" content="strict-origin">' in acct, 'account.html: the sign-in code must not leak in a Referer'
+assert 'privacy.html' in acct and (root/'privacy.html').exists(), 'link the privacy notice'
+for name in pages:
+    if name!='account.html': assert 'challenges.cloudflare.com' not in (root/name).read_text(encoding='utf-8'), f'{name}: Turnstile only on the account page'
+readme=(root.parent/'README.md').read_text(encoding='utf-8')
+assert "It runs in the browser; nothing is uploaded." not in readme, 'README: say that saving to an account is the exception'
 print(json.dumps({'status':'passed','pages':list(pages),'local_links_checked':checked,'research':'retained','publication_exports':4}))

@@ -1,0 +1,126 @@
+'use strict';
+// Elyvris accounts: small rules shared by the account page, the header menu and the tools.
+// No network, no storage writes: plain functions, also loaded by the Node checks (scripts/check-accounts.cjs).
+(function (root) {
+  // Pages a sign-in may return to. Anything else returns to the account page itself.
+  const PAGES = ['index.html', 'studio.html', 'coating.html', 'atlas.html', 'research.html', 'services.html',
+    'coating-report.html', 'case-uvc-coating.html', 'case-tio2-anapole.html', 'privacy.html', 'account.html'];
+  const TOOLS = { studio: 'Studio', coating: 'Coatings', atlas: 'Atlas', notes: 'Notes' };
+  const TOOL_PAGE = { studio: 'studio.html', coating: 'coating.html', atlas: 'atlas.html', notes: 'studio.html' };
+  const PASSWORD_MIN = 12, PASSWORD_MAX = 72;   // 72: the longest password the Supabase server accepts
+
+  // The page to return to after signing in: a known page name, optionally with a design link (#d=...).
+  // Never a full address, so a link cannot send someone to another site after they sign in.
+  function safeNext(value) {
+    if (typeof value !== 'string' || value.length > 4000) return 'account.html';
+    const m = value.match(/^([a-z0-9-]+\.html)(#[A-Za-z0-9%._~!*'()=-]*)?$/);
+    if (!m || !PAGES.includes(m[1])) return 'account.html';
+    return m[1] + (m[2] && /^#(d=|notes$)/.test(m[2]) ? m[2] : '');
+  }
+
+  // Why a new password cannot be used, or '' if it can. The server checks again, and also refuses
+  // passwords found in data breaches when that check is turned on in the project.
+  function passwordProblem(pw, email) {
+    if (typeof pw !== 'string' || pw.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
+    if (new TextEncoder().encode(pw).length > PASSWORD_MAX) return `Use at most ${PASSWORD_MAX} characters.`;
+    if (/^(.)\1+$/.test(pw)) return 'Use more than one repeated character.';
+    if (email && pw.toLowerCase().includes(String(email).split('@')[0].toLowerCase()) && String(email).split('@')[0].length >= 4) return 'Do not use your email name in the password.';
+    return '';
+  }
+  const emailOk = e => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+  // The confirmation and reset links in the emails: ?token_hash=...&type=...
+  function emailLink(search) {
+    const p = new URLSearchParams(search || '');
+    const hash = p.get('token_hash'), type = p.get('type');
+    if (!hash || !/^[A-Za-z0-9_-]{6,200}$/.test(hash)) return null;
+    if (!['signup', 'email', 'recovery', 'email_change'].includes(type)) return null;
+    return { token_hash: hash, type };
+  }
+
+  // Who is signed in, read from the session kept in this browser (no network). Only for showing
+  // the header menu: the server decides what the person may do.
+  function storedUser(text) {
+    try {
+      const s = JSON.parse(text || 'null');
+      const u = s && (s.user || (s.currentSession && s.currentSession.user));
+      if (!u || typeof u.email !== 'string' || !s.refresh_token && !(s.currentSession && s.currentSession.refresh_token)) return null;
+      return { email: u.email };
+    } catch (_) { return null; }
+  }
+
+  // A saved item's name: one line, at most 120 characters.
+  function cleanName(name, fallback) {
+    const n = String(name || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    return n || fallback || 'Untitled';
+  }
+
+  // Local work this browser holds, as items ready to copy into the account.
+  // studioText: localStorage 'elyvris-studio-project-v1'; notes: the records of IndexedDB 'elyvris-notes'.
+  function localItems(studioText, notes) {
+    const out = [];
+    try {
+      const p = JSON.parse(studioText || 'null');
+      if (p && p.format === 'elyvris-studio-project' && Array.isArray(p.shapes) && p.shapes.length) {
+        out.push({ tool: 'studio', name: cleanName('Studio project, ' + String(p.saved || '').slice(0, 10), 'Studio project'),
+          data: p, client_id: 'studio-local', format_version: Math.max(1, Math.floor(+p.version) || 1),
+          summary: p.shapes.length + (p.shapes.length === 1 ? ' shape' : ' shapes') });
+      }
+    } catch (_) { /* nothing usable */ }
+    for (const n of Array.isArray(notes) ? notes : []) {
+      if (!n || typeof n.id !== 'string' || !Array.isArray(n.blocks)) continue;
+      const empty = !String(n.title || '').trim() && n.blocks.every(b => b.type === 'text' && !String(b.text || '').trim());
+      if (empty) continue;
+      out.push({ tool: 'notes', name: cleanName(n.title, 'Untitled note'), data: n, client_id: ('note-' + n.id).slice(0, 80),
+        format_version: 1, summary: n.blocks.length + (n.blocks.length === 1 ? ' block' : ' blocks') });
+    }
+    return out;
+  }
+
+  // Bytes of an item as the database stores it (roughly: the JSON text). Items over 1 MB are refused there.
+  const sizeOf = data => new TextEncoder().encode(JSON.stringify(data)).length;
+  const ITEM_MAX = 1048576 - 4096;
+
+  // The file of "Download my data".
+  function exportBundle(user, settings, rows, when) {
+    return {
+      kind: 'elyvris-account-export', exported: (when || new Date()).toISOString(),
+      account: user ? { id: user.id, email: user.email, created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
+        sign_in_methods: (user.identities || []).map(i => ({ provider: i.provider, created_at: i.created_at, email: i.identity_data && i.identity_data.email })),
+        two_factor: (user.factors || []).filter(f => f.status === 'verified').map(f => ({ type: f.factor_type, created_at: f.created_at })) } : null,
+      settings: settings || null,
+      saved_work: (rows || []).map(r => ({ id: r.id, tool: r.tool, name: r.name, format_version: r.format_version,
+        created_at: r.created_at, updated_at: r.updated_at, data: r.data }))
+    };
+  }
+
+  // Plain words for the errors the Auth server sends.
+  function explain(error) {
+    const code = error && (error.code || error.error_code) || '', msg = String(error && error.message || '');
+    const known = {
+      invalid_credentials: 'The email or the password is wrong, or the email is not confirmed yet.',
+      email_not_confirmed: 'The email or the password is wrong, or the email is not confirmed yet.',
+      weak_password: 'This password is too weak or has appeared in a data breach. Choose another.',
+      over_request_rate_limit: 'Too many attempts. Wait a few minutes and try again.',
+      over_email_send_rate_limit: 'Too many emails were sent. Wait a few minutes and try again.',
+      captcha_failed: 'The check that you are a person did not pass. Try again.',
+      same_password: 'Choose a password different from the current one.',
+      mfa_verification_failed: 'That code is not right. Codes change every 30 seconds.',
+      reauthentication_needed: 'Sign in again first.',
+      identity_already_exists: 'That sign-in method already belongs to another account.',
+      single_identity_not_deletable: 'Keep at least one way to sign in.',
+      otp_expired: 'This link has expired or was already used. Ask for a new one.'
+    };
+    if (known[code]) return known[code];
+    if (/fetch|network|offline/i.test(msg)) return 'No connection to the account service. Check your connection and try again.';
+    if (/rate limit/i.test(msg)) return known.over_request_rate_limit;
+    if (/captcha/i.test(msg)) return known.captcha_failed;
+    if (/sign in again/i.test(msg)) return 'For safety, sign in again (less than 10 minutes ago) to do this.';
+    if (/account full/i.test(msg)) return 'Your account is full (500 items). Delete some saved work first.';
+    return 'Something went wrong. Try again in a moment.';
+  }
+
+  const api = Object.freeze({ PAGES, TOOLS, TOOL_PAGE, PASSWORD_MIN, PASSWORD_MAX, ITEM_MAX, safeNext, passwordProblem, emailOk,
+    emailLink, storedUser, cleanName, localItems, sizeOf, exportBundle, explain });
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.AccountCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
