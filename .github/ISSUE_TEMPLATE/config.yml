@@ -5,4 +5,7 @@ contact_links:
     about: Please report security weaknesses privately, not in a public issue.
   - name: Elyvris website
     url: https://diogo-poeta.github.io/elyvris/
-    about: Studio and research articles.
+    about: Studio, Coatings, Atlas and the research articles, in the browser.
+  - name: Work with me (companies)
+    url: https://diogo-poeta.github.io/elyvris/services.html
+    about: Ultraviolet coatings, thin films and nanostructures, designed and checked for your project.
