@@ -7,7 +7,7 @@
   const VENDOR = 'vendor/supabase.js?v=2.119.2';
   const VENDOR_SRI = 'sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';
   const REMEMBER = 'elyvris-account-remember';
-  const LIST = 'id,tool,name,format_version,client_id,revision,created_at,updated_at';
+  const LIST = 'id,tool,name,format_version,client_id,revision,created_at,updated_at,org_id,saved_by';
 
   // ---------- where the session is kept ----------
   // By default in sessionStorage: it ends when the tab closes. "Keep me signed in on this device" uses
@@ -106,7 +106,8 @@
       if (!rows.length) throw Object.assign(new Error('changed elsewhere'), { code: 'conflict' });
       return rows[0];
     }
-    return run((await db('saved_work')).insert({ tool, ...fields, client_id: item.clientId || null }).select(LIST).single());
+    // item.orgId saves into a company (the database checks that the person may write there).
+    return run((await db('saved_work')).insert({ tool, ...fields, client_id: item.clientId || null, org_id: item.orgId || null }).select(LIST).single());
   }
   // Copy local items in; the same local item copied twice updates the first copy.
   async function importItems(items) {
@@ -116,12 +117,63 @@
   }
   async function rename(id, name) { return run((await db('saved_work')).update({ name: K.cleanName(name) }).eq('id', id).select(LIST).single()); }
   async function remove(id) { return run((await db('saved_work')).delete().eq('id', id)); }
-  async function removeAll() { const s = await session(); return run((await db('saved_work')).delete().eq('user_id', s.user.id)); }
+  async function removeAll() { const s = await session(); return run((await db('saved_work')).delete().eq('user_id', s.user.id).is('org_id', null)); }
+
+  // ---------- companies (business accounts) ----------
+  const rpc = async (fn, args) => run((await client()).rpc(fn, args || {}));
+  const ORG = 'id,name,country,vat_number,require_mfa,created_at,updated_at';
+  // The companies this person belongs to, each with their role in it.
+  async function orgs() {
+    const s = await session(); if (!s) return [];
+    const [list, mine] = await Promise.all([
+      run((await db('organizations')).select(ORG).order('name')),
+      run((await db('organization_members')).select('org_id,role').eq('user_id', s.user.id))]);
+    const role = Object.fromEntries(mine.map(m => [m.org_id, m.role]));
+    return list.map(o => ({ ...o, role: role[o.id] || null }));
+  }
+  const tidyCountry = c => (c || '').trim().toUpperCase() || null;
+  const tidyVat = v => (v || '').replace(/\s+/g, '').toUpperCase() || null;
+  async function createOrg(name, country, vat) {
+    return rpc('create_organization', { p_name: String(name || '').trim(), p_country: tidyCountry(country), p_vat: tidyVat(vat) });
+  }
+  async function updateOrg(id, f) {
+    const fields = {};
+    if ('name' in f) fields.name = String(f.name || '').trim();
+    if ('country' in f) fields.country = tidyCountry(f.country);
+    if ('vat_number' in f) fields.vat_number = tidyVat(f.vat_number);
+    if ('require_mfa' in f) fields.require_mfa = !!f.require_mfa;
+    const rows = await run((await db('organizations')).update(fields).eq('id', id).select(ORG));
+    if (!rows.length) throw Object.assign(new Error('not allowed'), { code: 'not_allowed' });
+    return rows[0];
+  }
+  async function deleteOrg(id) { return run((await db('organizations')).delete().eq('id', id)); }
+  async function members(orgId) {
+    return run((await db('organization_members')).select('user_id,role,email,joined_at').eq('org_id', orgId).order('joined_at'));
+  }
+  async function setRole(orgId, userId, role) {
+    const rows = await run((await db('organization_members')).update({ role }).eq('org_id', orgId).eq('user_id', userId).select('user_id,role'));
+    if (!rows.length) throw Object.assign(new Error('not allowed'), { code: 'not_allowed' });
+    return rows[0];
+  }
+  async function removeMember(orgId, userId) { return run((await db('organization_members')).delete().eq('org_id', orgId).eq('user_id', userId)); }
+  async function leaveOrg(orgId) { const s = await session(); return removeMember(orgId, s.user.id); }
+  async function invites(orgId) {
+    return run((await db('organization_invites')).select('id,email,role,created_at,expires_at,accepted_at').eq('org_id', orgId).order('created_at', { ascending: false }));
+  }
+  // Returns the link to send. The secret travels in the fragment (#invite=...), which browsers never send to a server.
+  async function createInvite(orgId, email, role) {
+    const secret = await rpc('create_invite', { p_org: orgId, p_email: String(email || '').trim(), p_role: role });
+    return location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html#invite=' + secret;
+  }
+  async function withdrawInvite(id) { return run((await db('organization_invites')).delete().eq('id', id)); }
+  async function acceptInvite(secret) { return rpc('accept_invite', { p_secret: secret }); }
 
   // ---------- your data ----------
   async function exportAll() {
-    const [u, s, rows] = await Promise.all([user(), settings(), run((await db('saved_work')).select('*').order('created_at'))]);
-    return K.exportBundle(u, s, rows);
+    const [u, s, rows, companies] = await Promise.all([user(), settings(), run((await db('saved_work')).select('*').order('created_at')), orgs()]);
+    // Your data: your personal work and the company work you saved, and the companies you belong to.
+    const mine = rows.filter(r => !r.org_id || (u && r.user_id === u.id));
+    return K.exportBundle(u, s, mine, companies);
   }
   async function deleteAccount() {
     await run((await client()).rpc('delete_my_account'));
@@ -129,5 +181,6 @@
   }
 
   window.AccountClient = Object.freeze({ enabled: !!(C && C.enabled), client, auth, storedUser, setRemember, remembered,
-    session, user, level, signOut, settings, setSettings, list, get, save, importItems, rename, remove, removeAll, exportAll, deleteAccount });
+    session, user, level, signOut, settings, setSettings, list, get, save, importItems, rename, remove, removeAll, exportAll, deleteAccount,
+    orgs, createOrg, updateOrg, deleteOrg, members, setRole, removeMember, leaveOrg, invites, createInvite, withdrawInvite, acceptInvite });
 })();

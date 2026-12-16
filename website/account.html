@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8775; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8775 https://oiufprvpeutcknlrcjpe.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <!-- Only the origin, never the path or the one-time sign-in code, may reach another site. -->
   <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -123,6 +123,13 @@
           <button type="button" class="btn btn-quiet" id="b-everywhere">Sign out everywhere</button></p>
       </section>
 
+      <section class="acct-card" id="join" hidden aria-labelledby="join-title">
+        <h2 id="join-title">Invitation to a company</h2>
+        <p>Someone invited this email address to share saved work in their company on Elyvris. Joining lets its members see your email and role, and lets you open and save the company's work.</p>
+        <p class="acct-actions"><button type="button" class="btn" id="b-join">Join the company</button>
+          <button type="button" class="acct-link" id="b-join-no">Not now</button></p>
+      </section>
+
       <section class="acct-card" id="saving" aria-labelledby="saving-title">
         <h2 id="saving-title">Save work to your account</h2>
         <p>When this is on, the tools show “Save to account” and “From account”. Only what you save with those buttons is sent, to the Elyvris database in the EU (Supabase, Frankfurt). Nothing is sent on its own, and work in this browser stays here. Turning it off stops new saves; what is already saved stays until you delete it.</p>
@@ -143,6 +150,23 @@
         <p class="acct-small" id="work-empty">Nothing saved in your account yet.</p>
         <ul class="acct-list" id="work-list"></ul>
         <p class="acct-actions"><button type="button" class="acct-link" id="b-import-again" hidden>Copy work from this browser</button></p>
+      </section>
+
+      <section class="acct-card" id="companies" aria-labelledby="companies-title">
+        <h2 id="companies-title">Companies</h2>
+        <p>A company shares saved work with colleagues. Each person keeps their own sign-in and private work; in the tools, “Save to account” then asks where to save. Owners and admins invite colleagues with a link that works only for the email address it was made for.</p>
+        <div id="org-list"></div>
+        <details class="acct-details" id="org-new">
+          <summary>Create a company</summary>
+          <form id="f-org-new" novalidate>
+            <label class="acct-field">Company name<input type="text" id="org-name" maxlength="120" required autocomplete="organization"></label>
+            <div class="acct-row">
+              <label class="acct-field">Country (two letters, optional)<input type="text" id="org-country" maxlength="2" autocomplete="country" placeholder="PT"></label>
+              <label class="acct-field">VAT number (optional)<input type="text" id="org-vat" maxlength="20" placeholder="PT123456789"></label>
+            </div>
+            <p class="acct-actions"><button type="submit" class="btn btn-quiet">Create the company</button></p>
+          </form>
+        </details>
       </section>
 
       <section class="acct-card" id="security" aria-labelledby="security-title">

@@ -62,6 +62,15 @@
       make('p', { className: 'acct-small', textContent: 'It is sent to your Elyvris account (EU) and can be opened on any device where you sign in.' }, inner);
       const field = make('label', { className: 'acct-field', textContent: 'Name' }, inner);
       const name = make('input', { type: 'text', maxLength: 120, value: link ? link.name : K.cleanName(item.name) }, field);
+      // Business accounts: a new item can go to "My work" or to a company where this person may write.
+      let where = null, writable = [];
+      try { writable = (await A.orgs()).filter(c => K.canWrite(c.role)); } catch (_) { writable = []; }
+      if (writable.length) {
+        const w = make('label', { className: 'acct-field', textContent: link ? 'Save as new to' : 'Save to' }, inner);
+        where = make('select', {}, w);
+        where.add(new Option('My work (only you)', ''));
+        for (const c of writable) where.add(new Option(`${c.name} (shared with its members)`, c.id));
+      }
       const row = make('p', { className: 'acct-actions' }, inner);
       if (link) make('button', { type: 'button', className: 'btn', textContent: 'Save changes', onclick: () => go(true) }, row);
       make('button', { type: 'button', className: link ? 'btn btn-quiet' : 'btn', textContent: link ? 'Save as new' : 'Save', onclick: () => go(false) }, row);
@@ -69,7 +78,7 @@
       d.showModal(); name.select();
       async function go(update) {
         for (const b of row.querySelectorAll('button')) b.disabled = true;
-        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion };
+        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion, orgId: where && where.value ? where.value : null };
         try {
           let saved;
           try {
@@ -81,7 +90,8 @@
           }
           setLinked(item.localId, saved);
           d.close();
-          say(`Saved “${saved.name}” to your account.`);
+          const company = saved.org_id && writable.find(c => c.id === saved.org_id);
+          say(company ? `Saved “${saved.name}” to ${company.name}.` : `Saved “${saved.name}” to your account.`);
         } catch (e) {
           d.close();
           say(e && e.code === 'too_big' ? 'Too large to save in the account (over 1 MB).' : K.explain(e), true);
@@ -98,13 +108,14 @@
       make('button', { type: 'button', className: 'acct-link', textContent: 'Close', onclick: () => d.close() }, row);
       d.showModal();
       try {
-        const rows = await A.list(o.tool);
+        const [rows, companies] = await Promise.all([A.list(o.tool), A.orgs().catch(() => [])]);
+        const orgName = Object.fromEntries(companies.map(c => [c.id, c.name]));
         list.replaceChildren();
         if (!rows.length) make('li', { className: 'acct-meta', textContent: 'Nothing saved for this tool yet.' }, list);
         for (const r of rows) {
           const li = make('li', {}, list);
           make('button', { type: 'button', className: 'acct-pick', textContent: r.name, onclick: async () => { d.close(); await openId(r.id); } }, li);
-          make('span', { className: 'acct-meta', textContent: new Date(r.updated_at).toLocaleString() }, li);
+          make('span', { className: 'acct-meta', textContent: (r.org_id ? (orgName[r.org_id] || 'Company') : 'My work') + ' · ' + new Date(r.updated_at).toLocaleString() }, li);
         }
       } catch (e) { list.replaceChildren(); make('li', { className: 'acct-meta', textContent: K.explain(e) }, list); }
     }

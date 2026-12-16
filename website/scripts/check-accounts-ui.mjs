@@ -183,6 +183,57 @@ try {
   const authz = (await mock('log')).find(l => l.path === '/auth/v1/authorize');
   check('authorize used S256', authz && authz.query.code_challenge_method.toLowerCase() === 's256');
 
+  // ---- business accounts: create a company, invite by link, join in another browser, share a design
+  // `page` is signed in as github-user@test.invalid (from the GitHub step above).
+  await page.goto(BASE + '/account.html'); await page.waitForSelector('#v-home:not([hidden])');
+  if (!(await page.isChecked('#in-saving'))) { await page.check('#in-saving'); await page.waitForTimeout(300); }
+  await page.click('#org-new summary');
+  await page.fill('#org-name', 'Thin Films GmbH'); await page.fill('#org-country', 'de'); await page.fill('#org-vat', 'DE 123 456 789');
+  await page.click('#f-org-new button[type=submit]');
+  await page.waitForSelector('.acct-org h3');
+  check('company created, creator is owner', (await page.textContent('.acct-org')).includes('Your role: Owner') && (await page.textContent('.acct-org')).includes('VAT DE123456789'));
+  await page.fill('.acct-org input[type=email]', 'colleague@test.invalid');
+  await page.click('.acct-org button:has-text("Make an invitation link")');
+  const link = await (await page.waitForSelector('.acct-invite-link input')).inputValue();
+  check('invitation link carries its secret in the fragment', /\/account\.html#invite=[0-9a-f]{64}$/.test(link), link.replace(/[0-9a-f]{64}/, '<secret>'));
+  check('open invitation listed', /colleague@test\.invalid · Member/.test(await page.textContent('.acct-org')));
+
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p3 = await ctx2.newPage();
+  p3.on('pageerror', e => errors.push('second browser: ' + e.message));
+  const reqs3 = [];
+  p3.on('request', r => reqs3.push(r.url()));
+  await p3.goto(link); await p3.waitForSelector('#v-signin:not([hidden])');
+  check('invitation: the secret leaves the address at once', !p3.url().includes('invite='));
+  check('invitation: no request carried the secret', !reqs3.some(u => u.includes(link.split('#invite=')[1])));
+  check('invitation: signed-out visitor is told to sign in with the invited address', /invitation to a company/.test(await p3.textContent('#acct-status')));
+  await p3.click('#tab-up'); await p3.fill('#in-email', 'colleague@test.invalid'); await p3.fill('#in-password', 'violet beam through thin films');
+  await p3.check('#in-consent'); await p3.click('#b-email'); await p3.waitForSelector('#v-sent:not([hidden])');
+  const letter2 = await mock('mail?email=colleague@test.invalid');
+  await p3.goto(`${BASE}/account.html?token_hash=${letter2.token_hash}&type=signup`);
+  await p3.waitForSelector('#v-home:not([hidden])');
+  check('after confirming, the invitation waits to be accepted', await p3.locator('#join').isVisible());
+  await p3.click('#b-join');
+  await p3.waitForSelector('.acct-org h3');
+  check('joined as member', (await p3.textContent('.acct-org')).includes('Your role: Member') && /github-user@test\.invalid/.test(await p3.textContent('.acct-org')));
+  check('members do not see invitation tools', (await p3.locator('.acct-org button:has-text("Make an invitation link")').count()) === 0);
+  await p3.check('#in-saving'); await p3.waitForTimeout(300);
+  await p3.goto(BASE + '/coating.html'); await p3.waitForSelector('#account-work .acct-work:not([hidden]) button');
+  await p3.click('#account-work button:has-text("Save to account")');
+  await p3.waitForSelector('.acct-dialog select');
+  check('save dialog offers My work and the company', (await p3.locator('.acct-dialog select option').allTextContents()).join('|') === 'My work (only you)|Thin Films GmbH (shared with its members)');
+  await p3.selectOption('.acct-dialog select', { label: 'Thin Films GmbH (shared with its members)' });
+  await p3.fill('.acct-dialog input', 'Team AR');
+  await p3.click('.acct-dialog button:has-text("Save")');
+  await p3.waitForFunction(() => /Saved “Team AR” to Thin Films GmbH/.test(document.body.innerText));
+  check('saved into the company', (await mock('rows')).some(r => r.name === 'Team AR' && r.org_id));
+  await page.goto(BASE + '/coating.html'); await page.waitForSelector('#account-work .acct-work:not([hidden]) button');
+  await page.click('#account-work button:has-text("From account")');
+  await page.waitForSelector('.acct-dialog .acct-pick');
+  check('the owner sees the colleague\'s design under the company', /Team AR/.test(await page.textContent('.acct-dialog')) && /Thin Films GmbH ·/.test(await page.textContent('.acct-dialog')));
+  await page.keyboard.press('Escape');
+  await ctx2.close();
+
   // ---- frame guard: framed by another origin, the page does nothing
   const other = await ctx.newPage();
   await other.setContent(`<iframe src="${BASE}/account.html" width="800" height="600"></iframe>`);

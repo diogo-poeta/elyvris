@@ -366,7 +366,7 @@ After section 9: run `python website/scripts/set_accounts_project.py --url https
 
 ## 13. Business accounts (design for review)
 
-Status: proposal, not built. The owner chose: a shared team workspace, inviting colleagues, roles, and a company profile; anyone signed in may create one (self-serve).
+Status: approved and built (2026-12-16). The owner chose: a shared team workspace, inviting colleagues, roles, and a company profile; anyone signed in may create one (self-serve). Section 14 records how it was built and what is still needed to go live.
 
 ### 13.1 What it is
 
@@ -453,3 +453,28 @@ Speculation on the alternative: sending the invitation email from Elyvris would 
 ### 13.7 Owner setup still needed first
 
 None of this can go live before section 9 is done: the Supabase project, the Google and GitHub sign-in apps, Turnstile, and an email provider. Those need the owner's own logins, and this session has no access to Supabase, Google Cloud, GitHub developer settings or Cloudflare. Business accounts add nothing to that checklist: the SQL above runs in the same project.
+
+## 14. Live project and go-live (2026-12-16)
+
+### Done through the Supabase and Cloudflare connectors
+
+- Supabase project `elyvris-accounts`, ref `oiufprvpeutcknlrcjpe`, organisation "Elyvris" (free plan), region Frankfurt (`eu-central-1`). The Grid project is unchanged.
+- Migrations applied, in order: `20261215000000_accounts`, `20261216000000_business_accounts`, `20261216000100_revoke_trigger_execute`, `20261216000200_exact_grants`.
+- Both SQL test suites (`supabase/tests/accounts.sql`, `business.sql`) ran on the live database inside a rolled-back transaction and passed; nothing was left behind.
+- The live run found a real problem the local run had missed: Supabase grants `anon` and `authenticated` all privileges on every new table, and the first migrations revoked them from `anon` only. `authenticated` could therefore read invitation hashes (only for companies where it is an admin, because Row Level Security still applied) and held `TRUNCATE`, which the API cannot send. `20261216000200_exact_grants` grants exactly what the design needs; the local test database now copies Supabase's default grants, and a test pins every role's privileges, so this cannot come back unnoticed. No real account existed at the time.
+- Supabase security advisor: one finding fixed (trigger functions callable through the API, `20261216000100`). Eight warnings remain by design: signed-in users may call `create_organization`, `create_invite`, `accept_invite` and `delete_my_account` (the page's own actions), and `org_role`, `org_mfa_ok`, `account_mfa_ok` and `account_saving_on`, which the policies need and which only tell the caller about themselves.
+- Cloudflare Turnstile widget "Elyvris accounts", hostname `diogo-poeta.github.io`, Managed mode. Its site key is in `website/account-config.js`; its secret key was never read through the connector and stays in Cloudflare.
+- `website/account-config.js` holds the project URL, the publishable key and the Turnstile site key (all public), set with `set_accounts_project.py`.
+
+### Still needed before the published site shows "Sign in" (owner, in dashboards)
+
+Merging the pull request publishes the sign-in link, so these come first. None of them can be done through the connectors available: the Supabase connector has no tool for Authentication settings, and Google and GitHub sign-in apps have no API.
+
+1. Supabase, Authentication, URL Configuration: Site URL `https://diogo-poeta.github.io/elyvris/account.html`; Redirect URLs exactly that address.
+2. Supabase, Authentication, Attack Protection: turn on CAPTCHA, provider Cloudflare Turnstile, and paste the secret key of the "Elyvris accounts" widget (Cloudflare dashboard, Turnstile, the widget, Settings). Without this the page shows the widget but the server does not check it.
+3. Supabase, Authentication, Sign In / Providers: Email on with "Confirm email"; minimum password length 12; "Manual linking" on; anonymous, phone and magic-link sign-in off. The leaked-password check needs the Pro plan; the project is on the free plan, so it stays off (risk 4 in section 11).
+4. Supabase, Authentication, Emails: an SMTP provider and a sending domain the owner controls (Supabase's built-in email reaches only the project's team members), and the templates in section 9 F.
+5. Google Cloud: OAuth client with redirect URI `https://oiufprvpeutcknlrcjpe.supabase.co/auth/v1/callback`; paste its ID and secret into Supabase, Providers, Google. GitHub: OAuth app with the same callback; paste into Supabase, Providers, GitHub.
+6. Supabase, JWT expiry 900 s (section 9 A7).
+7. Then, on the live site: create an account with email, confirm it, sign in with Google and with GitHub, turn on two-factor, create a company, invite a second address, accept, save a design to the company, export, delete. Until these pass, report the live sign-in as untested.
+
