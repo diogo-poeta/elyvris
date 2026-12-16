@@ -1,5 +1,18 @@
 # Development journal
 
+## 2026-12-16: Accounts merged and deployed
+
+### Request and decisions
+
+- The owner asked to open a pull request for the accounts work (PR 30, from `materials-processes`, following the template) and, once CI passed, to merge it. It was merged with a merge commit (9a28d65), as earlier pull requests were.
+
+### Validation
+
+- CI on the pull request: every step passed, including the two new account steps. `check_accounts_sql.py` ran on GitHub's Ubuntu runner (PostgreSQL is installed there) and passed all 22 tests instead of skipping; `check-accounts.cjs` passed 10 tests.
+- Deploy of the merge commit: checks, build and deploy passed.
+- Live site, checked in Chromium: `account.html`, `privacy.html` and `vendor/supabase.js` load, and the published client is byte-for-byte the pinned file. With no accounts project set yet (`account-config.js` is empty), the home page, Studio, Coatings and Atlas show no sign-in link and no account buttons, make no request to an accounts service and show no page errors; the account page says accounts are not open yet.
+- Next, for the owner: the dashboard setup in section 9 of `docs/ACCOUNTS-DESIGN.md`, then `set_accounts_project.py`; the privacy contact address and the email sending domain are still to be chosen.
+
 ## 2026-12-15: Optional accounts (Google, GitHub, email and password)
 
 ### Request and decisions
