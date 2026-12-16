@@ -363,3 +363,93 @@ Differences from the draft above:
 
 After section 9: run `python website/scripts/set_accounts_project.py --url https://<ref>.supabase.co --key sb_publishable_... --turnstile 0x4...`; it writes `account-config.js` and adds the project to the pages' `connect-src`, refusing anything that looks like a secret.
 
+
+## 13. Business accounts (design for review)
+
+Status: proposal, not built. The owner chose: a shared team workspace, inviting colleagues, roles, and a company profile; anyone signed in may create one (self-serve).
+
+### 13.1 What it is
+
+A business account is a company inside Elyvris. Each person keeps their own sign-in and their personal saved work; a person can also belong to one or more companies. In the tools, "Save to account" asks where to save, "My work" or the company's name, and "From account" lists both. Nothing about personal accounts changes, and nothing changes for visitors without an account.
+
+### 13.2 Roles
+
+| Role | Read company work | Save and change company work | Delete company work | Invite and remove members, change roles | Edit company profile | Delete the company |
+| --- | --- | --- | --- | --- | --- | --- |
+| Owner | yes | yes | yes | yes | yes | yes |
+| Admin | yes | yes | yes | yes, except owners | yes | no |
+| Member | yes | yes | only what they saved | no | no | no |
+| Viewer | yes | no | no | no | no | no |
+
+A company always has at least one owner. The last owner cannot leave, be removed or delete their own personal account until they hand over ownership or delete the company. This is enforced in the database, not only in the page.
+
+### 13.3 Data model (additions to the SQL in section 4)
+
+```sql
+create table public.organizations (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(name) between 2 and 120),
+  country    text check (country ~ '^[A-Z]{2}$'),                      -- ISO 3166 code, optional
+  vat_number text check (vat_number ~ '^[A-Z]{2}[A-Z0-9]{2,13}$'),     -- format only; not checked with VIES
+  created_by uuid not null default auth.uid() references auth.users (id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table public.organization_members (
+  org_id     uuid not null references public.organizations (id) on delete cascade,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  role       text not null check (role in ('owner', 'admin', 'member', 'viewer')),
+  email      text not null,                                            -- copied at join, so colleagues can see who is in
+  joined_at  timestamptz not null default now(),
+  primary key (org_id, user_id)
+);
+create table public.organization_invites (
+  id          uuid primary key default gen_random_uuid(),
+  org_id      uuid not null references public.organizations (id) on delete cascade,
+  email       text not null check (char_length(email) <= 254),
+  role        text not null check (role in ('admin', 'member', 'viewer')),
+  token_hash  text not null unique,                                    -- sha256 of the secret in the link; the secret is never stored
+  invited_by  uuid not null references auth.users (id) on delete cascade,
+  expires_at  timestamptz not null default now() + interval '7 days',
+  accepted_at timestamptz
+);
+alter table public.saved_work add column org_id uuid references public.organizations (id) on delete cascade;
+alter table public.saved_work add column saved_by uuid references auth.users (id) on delete set null;
+```
+
+`saved_work.org_id` empty means personal work, as today. For company work, `user_id` stays the person who saved it (and `saved_by` keeps that when their account is deleted, so the company keeps its work).
+
+Row Level Security, through small security-definer helpers `org_role(org_id)` (the caller's role in that company or null) and the existing two-factor check:
+
+- `organizations`: members read their companies; admins and owners update; anyone signed in may create one (a trigger makes the creator its owner in the same transaction); only owners delete. At most 10 companies created per person.
+- `organization_members`: members see the member list of their companies (emails and roles, nothing else); admins and owners add, change and remove members (not owners, unless they are owners); a member may remove themselves; the last-owner rule above is a trigger.
+- `organization_invites`: admins and owners create, list and withdraw; nobody reads `token_hash` back. Accepting goes through `accept_invite(token)`, a security-definer function that hashes the token, checks it is unexpired and unused, and checks that the signed-in person's confirmed email equals the invited email (case-insensitive). An invite link sent to the wrong person is useless.
+- `saved_work`: the existing own-row policies stay for personal work. For company work: read with any role; insert and update with member, admin or owner; delete with admin or owner, or by the member who saved it. Opt-in: saving company work needs the saver's own opt-in, as for personal work. Two-factor stays per person; a company can also require it for all members (`organizations.require_mfa`), checked in the same restrictive policy.
+- Limits: 2000 items per company, 50 members, 100 open invites.
+
+SQL tests in the style of `supabase/tests/accounts.sql`: a non-member reads nothing of a company; a viewer cannot write; a member cannot delete another member's item or change roles; an admin cannot remove an owner; the last owner cannot leave; an invite works once, expires, and fails for a different email; removing a member removes their access at once.
+
+### 13.4 Inviting colleagues
+
+The admin types the colleague's email and role. The page shows a one-time link, `account.html#invite=<secret>`, to copy and send by any channel (email, chat). The secret is in the fragment, so it is never sent to GitHub Pages or appears in server logs.
+
+Speculation on the alternative: sending the invitation email from Elyvris would need a Supabase Edge Function holding SMTP credentials, plus abuse protection, so that anyone creating a free company cannot use Elyvris to send mail to arbitrary addresses. I recommend the copy-a-link approach first and adding sent emails later if the owner wants them.
+
+### 13.5 Pages
+
+- Account page: a "Companies" section: create a company; for each company, the profile (name, country, VAT number), members with roles, invites, "Leave", and for owners "Delete the company".
+- Tools: the save dialog gets a "Save to" choice (My work or each company where the person may write); "From account" groups items by My work and each company.
+- Export: "Download my data" also includes the companies the person belongs to and the company work they saved. An owner can download all of a company's work.
+- Privacy notice: company members see each other's email and role; the company profile is visible to its members; a company's work stays when a member leaves.
+
+### 13.6 Risks and open points
+
+1. Self-serve companies make "invite by link" the main abuse path: a leaked link lets the wrong person in only if their confirmed email matches, which mitigates it.
+2. The VAT number is checked for format only. Checking it against the EU VIES service would need a server-side call; not planned.
+3. Members' emails become visible to colleagues; this is expected but goes in the privacy notice.
+4. Roles are enforced by the database, but the first version has no audit log of who changed what.
+5. Billing is out of scope (the owner chose free, self-serve).
+
+### 13.7 Owner setup still needed first
+
+None of this can go live before section 9 is done: the Supabase project, the Google and GitHub sign-in apps, Turnstile, and an email provider. Those need the owner's own logins, and this session has no access to Supabase, Google Cloud, GitHub developer settings or Cloudflare. Business accounts add nothing to that checklist: the SQL above runs in the same project.
