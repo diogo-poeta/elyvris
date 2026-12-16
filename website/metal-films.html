@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
+  <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light through continuous metal films · Elyvris</title>
+  <meta name="description" content="Simulations of a 30 nm silver film between two gratings of MoSe₂ lines: transmission, lithography test mask, grid convergence, electromagnetic field maps and transmission maps, made with MEEP, gdsfactory, KLayout and RCWA.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=4">
+  <link rel="stylesheet" href="case.css?v=2">
+  <link rel="stylesheet" href="metal-films.css?v=1">
+  <script defer src="theme.js?v=1"></script>
+  <link rel="stylesheet" href="account-ui.css?v=1">
+  <script defer src="account-config.js?v=1"></script>
+  <script defer src="account-core.js?v=1"></script>
+  <script defer src="account-menu.js?v=1"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/metal-films.html">
+  <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/metal-films.html">
+  <meta property="og:title" content="Light through continuous metal films · Elyvris">
+  <meta property="og:image" content="https://diogo-poeta.github.io/elyvris/assets/brand/elyvris-social.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Images and results only. The images are drawn by steps 31 and 32 of the owner's thesis_meep project.
+       Every number is calculated; nothing here is measured. -->
+  <main id="main" class="cs mf wrap">
+    <article>
+      <header class="cs-head">
+        <p class="eyebrow"><a href="research.html">Research</a> · In development</p>
+        <h1>Light through continuous metal films</h1>
+        <p class="cs-lede">A silver film 30&nbsp;nm thick reflects most near-infrared light. With a grating of MoSe₂ lines on each side, the calculated transmission rises to 0.975 for one polarization. This work continues my <a href="research.html#msc-2021">MSc thesis</a> with open-source tools.</p>
+        <ul class="mf-tools" aria-label="Tools used">
+          <li>MEEP</li><li>gdsfactory</li><li>KLayout</li><li>RCWA in Python</li><li>PyTorch on the GPU</li>
+        </ul>
+      </header>
+
+      <figure class="cs-figure">
+        <p class="eyebrow">RCWA</p>
+        <h2>Transmission spectrum</h2>
+        <picture>
+          <source media="(max-width: 640px)" srcset="assets/research/transparent-metal-narrow.svg">
+          <img src="assets/research/transparent-metal-wide.svg" width="760" height="350"
+               alt="Transmission from 500 to 1200 nm. The 2021 curve peaks at 0.76 near 1095 nm. The 2026 curve for the field across the lines peaks at 0.975 at 1072 nm, where the curve for the field along the lines is 0.02. The curve along the lines has its own peak of 0.98 near 914 nm.">
+        </picture>
+        <figcaption>At 1072&nbsp;nm, light polarized across the lines passes (0.975) and light polarized along them is almost blocked (0.02). Near 914&nbsp;nm the roles change: 0.34 across, 0.98 along. Period 580&nbsp;nm, lines 174&nbsp;nm wide and 150&nbsp;nm thick, in air, normal incidence. The 2026 curves are RCWA with measured optical tables; the dashed curve is read from my thesis and is lower, most likely because of the fitted formula used for MoSe₂.</figcaption>
+      </figure>
+
+      <div class="mf-grid">
+          <figure class="cs-figure">
+            <p class="eyebrow">gdsfactory + KLayout</p>
+            <h2>Lithography test mask</h2>
+            <a href="assets/research/showcase-layout.webp"><img src="assets/research/showcase-layout.webp" width="1120" height="640" loading="lazy"
+               alt="Left: square mask 310 µm wide with 16 labelled gratings and four alignment crosses. Right: the corner of one grating, with separate vertical lines."></a>
+            <figcaption>A test mask written in Python with gdsfactory and drawn by KLayout: 16 gratings, with periods from 500 to 620&nbsp;nm and lines filling 20 to 50&nbsp;% of the period. The amber square marks the corner shown on the right, where the lines are 174&nbsp;nm wide. A design file, not yet fabricated.</figcaption>
+          </figure>
+          <figure class="cs-figure">
+            <p class="eyebrow">MEEP + RCWA</p>
+            <h2>Grid convergence</h2>
+            <a href="assets/research/showcase-convergence.webp"><img src="assets/research/showcase-convergence.webp" width="1120" height="920" loading="lazy"
+               alt="Transmission from 860 to 1250 nm for MEEP grid steps of 10, 5, 2.5 and 1.25 nm. The curves rise toward the RCWA points as the grid becomes finer."></a>
+            <figcaption>One grating (period 500&nbsp;nm, field across the lines) calculated with four MEEP grid steps. The mean difference from RCWA, which has no grid, falls from 0.33 to 0.007. Both methods use the same material formulas.</figcaption>
+          </figure>
+          <figure class="cs-figure">
+            <p class="eyebrow">MEEP</p>
+            <h2>Electromagnetic field maps</h2>
+            <a href="assets/research/showcase-fields.webp"><img src="assets/research/showcase-fields.webp" width="1120" height="1120" loading="lazy"
+               alt="Two field maps over three periods. Across the lines the field is strongest at the silver surface next to the line edges. Along the lines it forms bright spots inside the lines."></a>
+            <figcaption>Electric field strength, divided by that of the incoming light, in a cross-section of three periods (500&nbsp;nm each). White outlines: silver film and MoSe₂ lines. Top: the field is strongest at the silver surface, as expected for surface plasmons. Bottom: the field is strongest inside the lines. Light travels upward; grid step 2.5&nbsp;nm; each map has its own color scale.</figcaption>
+          </figure>
+          <figure class="cs-figure">
+            <p class="eyebrow">RCWA + PyTorch</p>
+            <h2>Transmission maps</h2>
+            <a href="assets/research/showcase-maps.webp"><img src="assets/research/showcase-maps.webp" width="1120" height="1120" loading="lazy"
+               alt="Two maps of transmission against wavelength, 800 to 1160 nm, and period, 400 to 700 nm. Across the lines the bright bands move to longer wavelength as the period grows. Along the lines one band stays near 920 nm."></a>
+            <figcaption>Transmission for every period and wavelength, for both polarizations. Across the lines, the period sets the wavelength that passes. Along the lines, the band hardly moves. The lines fill 30&nbsp;% of the period. These maps are part of a run of 432,750 cases that took under 7 minutes on a laptop, sharing the work between its processor and its RTX&nbsp;5070 graphics card.</figcaption>
+          </figure>
+      </div>
+      <p class="cs-small">All images are calculations, not measurements. RCWA: rigorous coupled-wave analysis. Select an image to open it at full size.</p>
+    </article>
+  </main>
+
+  <footer class="foot" id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Diogo Poeta</p>
+        <p class="foot-role">Photonics R&amp;D | Optical Systems and Simulation | PhD Physicist</p>
+      </div>
+      <nav class="foot-links" aria-label="Professional profiles">
+        <a href="services.html">Work with me</a>
+        <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/diogo-poeta" rel="noopener noreferrer">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar</a>
+        <a href="https://orcid.org/0009-0002-1451-5147" rel="noopener noreferrer">ORCID</a>
+        <a href="https://www.researchgate.net/profile/Diogo-Poeta" rel="noopener noreferrer">ResearchGate</a>
+      </nav>
+    </div>
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <details class="credits letters">
+        <summary>E · L · Y · ν · R · I · S</summary>
+        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
+      </details>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>

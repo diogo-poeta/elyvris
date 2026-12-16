@@ -76,11 +76,13 @@ a.paper:focus-visible { outline-offset: 2px; }
 .p-fund a { color: var(--text-2); }
 .p-fund a:hover { color: var(--beam); }
 
-/* Still in development: quieter, no link, a dashed layer the light has not reached yet. */
+/* Still in development: quieter, a dashed layer the light has not reached yet. The title links to its page of results. */
 .is-soon { margin-top: 40px !important; }
 .paper-soon .p-year, .paper-soon .p-title, .paper-soon .p-role { color: var(--muted); }
 .paper-soon .p-year { font-size: 13px; line-height: 1.5; padding-top: 4px; }
 .paper-soon .p-title { font-size: clamp(19px, 1.9vw, 22px); font-style: italic; }
+.paper-soon a.p-title { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--violet); text-underline-offset: 3px; }
+.paper-soon a.p-title:hover { color: var(--beam); }
 .paper-soon::before { width: 21px; height: 0; background: none; border-top: 2px dashed var(--line-2); box-shadow: none; top: 38px; }
 
 /* ---- The chosen work (wide screens with scripts; research-reader.js adds .has-view) ---- */
