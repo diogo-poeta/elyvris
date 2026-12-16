@@ -1,6 +1,6 @@
 'use strict';
 // "Save to account" and "From account" for a tool. Shown only to someone signed in who has turned on
-// saving to the account; for everyone else the tool is exactly as before. Nothing is sent unless
+// saving to the account. No work is sent unless
 // the person presses Save. Opening an item uses the tool's own checks, as for a file.
 (() => {
   const C = window.ACCOUNT_CONFIG, K = window.AccountCore, A = window.AccountClient;
@@ -13,13 +13,15 @@
     const say = (text, bad) => o.status ? o.status(text, bad) : (note.textContent = text);
     const box = make('span', { className: 'acct-work', hidden: true }, o.mount);
     const note = make('span', { className: 'acct-work-note', role: 'status' });
-    const linkKey = local => LINK + o.tool + (local ? '-' + local : '');
+    let accountId;
+    const linkKey = local => LINK + accountId + '-' + o.tool + (local ? '-' + local : '');
     const linked = local => { try { return JSON.parse(sessionStorage.getItem(linkKey(local)) || 'null'); } catch (_) { return null; } };
-    const setLinked = (local, row) => { try { row ? sessionStorage.setItem(linkKey(local), JSON.stringify({ id: row.id, revision: row.revision, name: row.name })) : sessionStorage.removeItem(linkKey(local)); } catch (_) {} };
+    const setLinked = (local, row) => { try { row ? sessionStorage.setItem(linkKey(local), JSON.stringify({ id: row.id, revision: row.revision, name: row.name, orgId: row.org_id || null })) : sessionStorage.removeItem(linkKey(local)); } catch (_) {} };
 
     async function ready() {
       const s = await A.session();
       if (!s) return 'out';
+      accountId = s.user.id;
       const lvl = await A.level();
       if (lvl.nextLevel === 'aal2' && lvl.currentLevel !== 'aal2') return 'mfa';
       const set = await A.settings();
@@ -31,9 +33,9 @@
       try { state = await ready(); } catch (_) { state = 'error'; }
       box.replaceChildren();
       if (state === 'out' || state === 'error') { box.hidden = true; return state; }
-      if (state === 'mfa') { make('a', { href: 'account.html', textContent: 'Finish signing in' }, box); box.hidden = false; return state; }
+      if (state === 'mfa') { make('a', { target: '_top', href: 'account.html', textContent: 'Finish signing in' }, box); box.hidden = false; return state; }
       if (state === 'off') {
-        make('a', { href: 'account.html#saving', textContent: 'Save to account…', title: 'Turn on saving to your Elyvris account first' }, box);
+        make('a', { target: '_top', href: 'account.html#saving', textContent: 'Save to account…', title: 'Turn on saving to your Elyvris account first' }, box);
         box.hidden = false; return state;
       }
       if (o.canSave !== false) make('button', { type: 'button', textContent: 'Save to account', onclick: saveDialog }, box);
@@ -59,30 +61,51 @@
       if (K.sizeOf(item.data) > K.ITEM_MAX) { say('Too large to save in the account (over 1 MB). Save it as a file instead.', true); return; }
       const link = linked(item.localId);
       const { d, inner } = dialog('Save to your account');
-      make('p', { className: 'acct-small', textContent: 'It is sent to your Elyvris account (EU) and can be opened on any device where you sign in.' }, inner);
-      const field = make('label', { className: 'acct-field', textContent: 'Name' }, inner);
-      const name = make('input', { type: 'text', maxLength: 120, value: link ? link.name : K.cleanName(item.name) }, field);
+      make('p', { className: 'acct-small', textContent: 'The content is encrypted in this browser. Use a short label without private details. The account service can read the label.' }, inner);
+      const field = make('label', { className: 'acct-field', textContent: 'File label' }, inner);
+      const name = make('input', { type: 'text', maxLength: 120, value: link ? link.name : K.TOOLS[o.tool] + ' · ' + new Date().toLocaleString() }, field);
+      // Business accounts: a new item can go to "My work" or to a company where this person may write.
+      let where = null, writable = [];
+      try { writable = (await A.orgs()).filter(c => K.canWrite(c.role)); } catch (_) { writable = []; }
+      if (writable.length) {
+        const w = make('label', { className: 'acct-field', textContent: link ? 'Save as new to' : 'Save to' }, inner);
+        where = make('select', {}, w);
+        where.add(new Option('My work', ''));
+        for (const c of writable) where.add(new Option(`${c.name} (shared with its members)`, c.id));
+      }
+      const existing = link && (!link.orgId || writable.some(c => c.id === link.orgId));
+      if (existing) {
+        const destination = link.orgId ? writable.find(c => c.id === link.orgId).name : 'My work';
+        make('p', { className: 'acct-small', textContent: 'Save changes updates the copy in “' + destination + '”.' }, inner);
+      }
       const row = make('p', { className: 'acct-actions' }, inner);
-      if (link) make('button', { type: 'button', className: 'btn', textContent: 'Save changes', onclick: () => go(true) }, row);
+      if (existing) make('button', { type: 'button', className: 'btn', textContent: 'Save changes', onclick: () => go(true) }, row);
       make('button', { type: 'button', className: link ? 'btn btn-quiet' : 'btn', textContent: link ? 'Save as new' : 'Save', onclick: () => go(false) }, row);
       make('button', { type: 'button', className: 'acct-link', textContent: 'Cancel', onclick: () => d.close() }, row);
       d.showModal(); name.select();
       async function go(update) {
         for (const b of row.querySelectorAll('button')) b.disabled = true;
-        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion };
+        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion, orgId: update ? link.orgId : (where?.value || null) };
         try {
           let saved;
           try {
+            if ((await A.session())?.user.id !== accountId) throw new Error('sign in again');
             saved = await A.save(o.tool, update ? { ...payload, id: link.id, revision: link.revision } : payload);
           } catch (e) {
             if (!(e && e.code === 'conflict')) throw e;
             if (confirm('This item was changed on another device since you opened it. Replace that version with yours? (Cancel keeps both: yours is saved as a new item.)')) saved = await A.save(o.tool, { ...payload, id: link.id, force: true });
-            else saved = await A.save(o.tool, payload);
+            else saved = await A.save(o.tool, { ...payload, orgId: where?.value || null });
           }
           setLinked(item.localId, saved);
           d.close();
-          say(`Saved “${saved.name}” to your account.`);
+          const company = saved.org_id && writable.find(c => c.id === saved.org_id);
+          say(company ? `Saved “${saved.name}” to ${company.name}.` : `Saved “${saved.name}” to your account.`);
         } catch (e) {
+          if (e.code === 'vault_cancel' || e.code === 'vault_locked') {
+            for (const b of row.querySelectorAll('button')) b.disabled = false;
+            if (e.code === 'vault_locked') make('p', { role: 'alert', textContent: K.explain(e) }, inner);
+            return;
+          }
           d.close();
           say(e && e.code === 'too_big' ? 'Too large to save in the account (over 1 MB).' : K.explain(e), true);
         }
@@ -94,17 +117,18 @@
       const list = make('ul', { className: 'acct-list' }, inner);
       make('li', { className: 'acct-meta', textContent: 'Loading…' }, list);
       const row = make('p', { className: 'acct-actions' }, inner);
-      make('a', { className: 'acct-link', href: 'account.html#work', textContent: 'All saved work' }, row);
+      make('a', { className: 'acct-link', target: '_top', href: 'account.html#work', textContent: 'All saved work' }, row);
       make('button', { type: 'button', className: 'acct-link', textContent: 'Close', onclick: () => d.close() }, row);
       d.showModal();
       try {
-        const rows = await A.list(o.tool);
+        const [rows, companies] = await Promise.all([A.list(o.tool), A.orgs().catch(() => [])]);
+        const orgName = Object.fromEntries(companies.map(c => [c.id, c.name]));
         list.replaceChildren();
         if (!rows.length) make('li', { className: 'acct-meta', textContent: 'Nothing saved for this tool yet.' }, list);
         for (const r of rows) {
           const li = make('li', {}, list);
           make('button', { type: 'button', className: 'acct-pick', textContent: r.name, onclick: async () => { d.close(); await openId(r.id); } }, li);
-          make('span', { className: 'acct-meta', textContent: new Date(r.updated_at).toLocaleString() }, li);
+          make('span', { className: 'acct-meta', textContent: (r.org_id ? (orgName[r.org_id] || 'Company') : 'My work') + ' · ' + new Date(r.updated_at).toLocaleString() }, li);
         }
       } catch (e) { list.replaceChildren(); make('li', { className: 'acct-meta', textContent: K.explain(e) }, list); }
     }
@@ -112,6 +136,7 @@
     async function openId(id) {
       try {
         const row = await A.get(id);
+        if (row.tool !== o.tool) throw new Error('Wrong tool');
         const ok = await o.open(row.data, row);
         if (ok === false) return;
         let local = null;
@@ -122,7 +147,9 @@
     }
 
     // A link from the account page: tool.html?account-open=<id>
-    const params = new URLSearchParams(location.search), wanted = params.get('account-open');
+    const params = new URLSearchParams(location.search);
+    const skip = o.acceptLink === false || (location.hash === '#notes' && o.tool !== 'notes');
+    const wanted = skip ? null : params.get('account-open');
     draw().then(state => {
       if (!wanted) return;
       params.delete('account-open');

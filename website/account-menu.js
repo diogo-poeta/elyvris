@@ -15,7 +15,7 @@
   // The page to come back to after signing in, with the design link of Coatings or Atlas.
   function here() {
     const page = location.pathname.split('/').pop() || 'index.html';
-    return K.safeNext(page + (location.hash.startsWith('#d=') ? location.hash : ''));
+    return K.signInHref(page, location.hash);
   }
   const ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
 
@@ -24,9 +24,9 @@
   const user = storedUser();
   if (!user) {
     const a = document.createElement('a');
-    a.href = 'account.html'; a.setAttribute('aria-label', 'Sign in to Elyvris (optional)');
+    a.href = here(); a.setAttribute('aria-label', 'Sign in to export or save your work');
     a.innerHTML = ICON + '<span class="acct-word">Sign in</span>';
-    const point = () => { a.href = 'account.html?next=' + encodeURIComponent(here()); };
+    const point = () => { a.href = here(); };
     a.addEventListener('pointerenter', point); a.addEventListener('focus', point); a.addEventListener('click', point);
     box.append(a);
   } else {

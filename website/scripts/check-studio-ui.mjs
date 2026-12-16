@@ -265,8 +265,13 @@ async function firstVisit() {
   $('code-area').click();
   same([tour.dataset.step, ticks()], ['4', [true, true, true, false]], 'walkthrough: a click in the code ticks step 3');
   $('project-save').click();
+  same(tour.dataset.step, '4', 'guest: the locked download does not complete the walkthrough');
+  const prompt = win.document.querySelector('.acct-export-prompt');
+  same(prompt?.open, true, 'guest: the save action offers sign-in');
+  prompt.close();
+  $('tour-skip').click();
   win.HTMLAnchorElement.prototype.click = anchorClick;
-  same([tour.dataset.step, ticks(), /^Done\./.test($('tour-now').textContent), $('tour-skip').hidden], ['5', [true, true, true, true], true, true], 'walkthrough: Save project ticks step 4 and says it is done');
+  same([tour.dataset.step, ticks(), /^Done\./.test($('tour-now').textContent), $('tour-skip').hidden], ['5', [true, true, true, true], true, true], 'walkthrough: a guest can skip the export step');
   $('tour-close').click();
   same(tour.hidden, true, 'walkthrough: Close hides it');
   $('start-again').click(); $('start-example').click();

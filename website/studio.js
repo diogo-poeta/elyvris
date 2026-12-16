@@ -159,7 +159,8 @@
       ' Undo returns to the design you had before.', result.left.length > 0);
     return true;
   }
-  $('project-save').addEventListener('click', () => {
+  window.AccountExports.bind($('project-save'), () => {
+    tourMark(4, true);
     const data = projectData(), name = `elyvris-studio-${data.saved.slice(0, 10)}.elyvris.json`;
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1) + '\n'], { type: 'application/json' })), a = document.createElement('a');
     a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -824,12 +825,12 @@
     } else if (tab === 'meep') writeCode();
     save(); $('undo').disabled = !history.length;
   });
-  $('code-copy').addEventListener('click', async () => {
+  window.AccountExports.bind($('code-copy'), async () => {
     try { await navigator.clipboard.writeText(codeArea.value); codeStatus.textContent = 'Copied.'; }
     catch (error) { codeArea.select(); codeStatus.textContent = 'Press Ctrl+C (or ⌘C) to copy the selected code.'; }
     codeStatus.classList.remove('warning');
   });
-  if ($('gds-download')) $('gds-download').addEventListener('click', () => {
+  if ($('gds-download')) window.AccountExports.bind($('gds-download'), () => {
     const Gds = window.ElyvrisGds; if (!Gds || !C.toLayout) return;
     const layout = C.toLayout(shapes), file = Gds.write(layout, { name: 'elyvris_studio' });
     if (!file.polygons) { codeStatus.textContent = 'Nothing to save: a layout needs at least one shape with a finite outline.'; codeStatus.classList.add('warning'); return; }
@@ -839,7 +840,7 @@
     codeStatus.textContent = `Saved elyvris_studio.gds: ${file.polygons} outline${file.polygons === 1 ? '' : 's'} on ${layout.layers.length} layer${layout.layers.length === 1 ? '' : 's'} (${layout.layers.map(l => `${l.layer}/0 ${l.label}`).join(', ')}), corners on a 1 nm grid.${left ? ` ${left} shape${left === 1 ? '' : 's'} left out (endless, or smaller than the grid).` : ''} A layout keeps no heights.`;
     codeStatus.classList.toggle('warning', left > 0);
   });
-  $('code-download').addEventListener('click', () => {
+  window.AccountExports.bind($('code-download'), () => {
     const url = URL.createObjectURL(new Blob([codeArea.value], { type: 'text/x-python' })), a = document.createElement('a');
     a.href = url; a.download = tab === 'gds' ? 'elyvris_studio_layout.py' : 'elyvris_studio_meep.py'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -897,7 +898,7 @@
     $('mode-orbit').addEventListener('click', () => setMode('orbit'));
     $('mode-move').addEventListener('click', () => setMode('move'));
     const Figure = window.ElyvrisFigure;
-    if (Figure && $('figure-save')) $('figure-save').addEventListener('click', () => {
+    if (Figure && $('figure-save')) window.AccountExports.bind($('figure-save'), () => {
       const background = $('figure-background') ? $('figure-background').value : 'paper';
       const shot = view.snapshot(Number($('figure-size').value) || 2000, { background });
       if (!shot) return;
@@ -1008,7 +1009,7 @@
     $('tour-close').addEventListener('click', endTour);
     $('tour-skip').addEventListener('click', () => tourMark(Number($('tour').dataset.step)));
     codeArea.addEventListener('click', () => tourMark(3, true));
-    $('project-save').addEventListener('click', () => tourMark(4, true));
+
   }
 
   const startCard = $('start-card');

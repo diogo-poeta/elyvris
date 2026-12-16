@@ -6,11 +6,11 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy · Elyvris</title>
-  <meta name="description" content="What Elyvris keeps about you: nothing without an account; with an account, your email and the work you choose to save, in the EU.">
+  <meta name="description" content="How Elyvris handles local drafts, login details, encrypted work and company information.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="account.css?v=1">
+  <link rel="stylesheet" href="account.css?v=2">
   <script defer src="theme.js?v=1"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/privacy.html">
 </head>
@@ -31,35 +31,43 @@
 
   <main id="main" class="acct wrap">
     <h1>Privacy</h1>
-    <p class="acct-lede">Short version: without an account, Elyvris keeps nothing about you. With an account, it keeps your email address and the work you choose to save, in the EU, until you delete it.</p>
+    <p class="acct-lede">You can use the tools without an account. Sign in for file exports. Saving to a personal or company account is a separate choice.</p>
 
     <section class="acct-card" aria-labelledby="p-none">
       <h2 id="p-none">Without an account</h2>
-      <p>The tools run in your browser. Studio projects and notes are kept in your browser's own storage; Coatings and Atlas keep the design in the page address. None of it is sent to Elyvris. There are no analytics and no tracking cookies. The site is served by GitHub Pages, which, like any web host, receives your IP address when your browser asks for a page.</p>
+      <p>The tools run in your browser. Studio and Notes keep local drafts on this device. Coatings and Atlas put designs in the part of the address after the # sign. Sharing that address shares the design. Anyone using the same browser profile may see local drafts, history or downloads. GitHub Pages receives request details such as your IP address. Elyvris adds no analytics or tracking cookies.</p>
     </section>
 
     <section class="acct-card" aria-labelledby="p-acct">
       <h2 id="p-acct">With an account</h2>
-      <p><b>What is kept.</b> Your email address; if you sign in with Google or GitHub, the account id, name and picture address that they send; when the account was created and last used; whether two-factor sign-in is on; whether you turned on saving to the account and when; and the work you save. The account service also logs requests, with IP addresses, for a limited time, to keep the service secure.</p>
-      <p><b>What is not kept.</b> Your password in readable form (only a one-way hash, kept by the account service). Anything you did not save to the account.</p>
-      <p><b>Saving is your choice.</b> Signing in sends no work. Work is sent only after you turn on “Save my work to my Elyvris account” and press “Save to account” in a tool, or choose to copy work from your browser.</p>
-      <p><b>Why.</b> To provide the account you asked for (contract), and to keep the work you chose to save (your consent, which you can withdraw in your account at any time).</p>
-      <p><b>How long.</b> Until you delete it or the account. Deleting the account removes the account and all its saved work at once.</p>
+      <p><b>Sign-in.</b> Supabase handles your email address, account ID, login methods, security settings and sign-in times. A provider may also share profile information, including a name and avatar. Security logs may contain IP addresses. Session tokens stay in the current tab by default. Choose “Keep me signed in” only on a trusted device.</p>
+      <p><b>Exports.</b> The tools verify your account online before exporting to this device. Exporting a file sends no design content to the account service. Your local file may contain readable information.</p>
+      <p><b>Saved work.</b> Turn saving on and choose which items to save or import. The browser encrypts their content with a separate work passphrase before uploading. The service receives encrypted content, file labels, tool names, sizes, timestamps and ownership details. Use labels without sensitive information. The work passphrase stays on your device. Losing it means losing access to that encrypted copy.</p>
+      <p><b>Administrator access.</b> Diogo Poeta administers the project and can access account and company details, file labels and encrypted copies. The database alone does not provide the work passphrase. This protection depends on a strong passphrase, a trusted browser and the integrity of the code the site delivers.</p>
+      <p><b>Purpose.</b> We process account information to provide the sign-in and sharing features you request. You can turn off new saves at any time and delete saved items separately.</p>
+      <p><b>Retention.</b> Personal work stays until you delete it or your account. Account deletion also removes a company if you are its only member. Transfer ownership first if you are the last owner of a company with other members. Backups and security logs may persist according to the provider’s retention periods.</p>
     </section>
 
     <section class="acct-card" aria-labelledby="p-who">
       <h2 id="p-who">Who handles it</h2>
-      <p><b>Supabase</b> runs the account service and the database, on Amazon Web Services in Frankfurt (EU). <b>Cloudflare Turnstile</b> checks that a person, not a program, is signing in; it runs only on the account page and sees your IP address and browser. <b>Google</b> or <b>GitHub</b> take part only if you choose to sign in with them. An email service sends the confirmation and reset emails. Some of these companies are based in the United States and may handle data there under the European Commission's standard contractual clauses.</p>
+      <p><b>Supabase</b> hosts authentication and the database in Frankfurt, Germany. <b>GitHub</b> and <b>Google</b> process sign-in requests when you choose them. Where email sign-in is available, Cloudflare Turnstile checks the form and an email provider delivers confirmation and recovery messages. These providers may process information outside the EU.</p>
+      <p>Signing in does not publish your Elyvris membership, add a GitHub star or list you as a contributor. If you choose to star a repository, your GitHub profile can appear in its public list of stargazers.</p>
       <p>The Grid has its own accounts, by invitation, kept separately. This notice covers Elyvris accounts.</p>
+    </section>
+
+    <section class="acct-card" aria-labelledby="p-companies">
+      <h2 id="p-companies">Companies</h2>
+      <p>Company members see the profile, including any optional country and VAT number, and each other’s email addresses and roles. Owners and admins can see invitation addresses. Invitation links work once for the confirmed recipient and expire after seven days. The database stores a hash of the invitation secret.</p>
+      <p>Company members can access shared file labels and encrypted copies. Give the work passphrase to authorised colleagues separately. Leaving a company ends access to its workspace. Shared files stay there. Removing a member cannot erase copies or passphrases they already have. Use a new passphrase for future work after a membership change.</p>
     </section>
 
     <section class="acct-card" aria-labelledby="p-rights">
       <h2 id="p-rights">Your rights</h2>
       <p>In your <a href="account.html">account</a> you can download all your data as a file, correct it, turn saving off, and delete the account. You may also ask for access, correction, deletion, restriction or a copy of your data, object to its use, and complain to a data protection authority.</p>
-      <p id="p-contact">Contact for privacy requests: an address will be published here before accounts open.</p>
+      <p id="p-contact">For privacy requests, <a href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">message Diogo Poeta privately on LinkedIn</a>. Never post personal data in a public GitHub issue.</p>
     </section>
 
-    <p class="acct-small">Last changed 15 December 2026.</p>
+    <p class="acct-small">Last changed 16 December 2026.</p>
   </main>
 </body>
 </html>

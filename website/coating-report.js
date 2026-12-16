@@ -247,7 +247,7 @@
     };
     $('spec').value = +(settings.spec * 100).toPrecision(6); $('spread').value = +(settings.spread * 100).toPrecision(4); $('samples').value = settings.samples;
     $('tools').addEventListener('submit', e => { e.preventDefault(); if (readTools()) run(); });
-    $('print').addEventListener('click', () => window.print());
+    window.AccountExports.bind($('print'), () => window.print());
     if (window.matchMedia) matchMedia('print').addEventListener('change', () => result && render());
     let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => result && render(), 150); });
     run();

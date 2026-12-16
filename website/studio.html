@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8775; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8775 https://oiufprvpeutcknlrcjpe.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
   <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -29,20 +29,23 @@
   <script defer src="studio-gds.js?v=2"></script>
   <script defer src="studio-view3d.js?v=9"></script>
   <script defer src="studio-figure.js?v=3"></script>
-  <link rel="stylesheet" href="account-ui.css?v=1">
-  <script defer src="account-config.js?v=1"></script>
-  <script defer src="account-core.js?v=1"></script>
-  <script defer src="account-client.js?v=1"></script>
-  <script defer src="account-work.js?v=1"></script>
-  <script defer src="account-menu.js?v=1"></script>
-  <script defer src="studio.js?v=20"></script>
+  <link rel="stylesheet" href="account.css?v=2">
+  <link rel="stylesheet" href="account-ui.css?v=2">
+  <script defer src="account-config.js?v=2"></script>
+  <script defer src="account-core.js?v=2"></script>
+  <script defer src="account-client.js?v=2"></script>
+  <script defer src="account-exports.js?v=1"></script>
+  <script defer src="account-crypto.js?v=1"></script>
+  <script defer src="account-work.js?v=2"></script>
+  <script defer src="account-menu.js?v=2"></script>
+  <script defer src="studio.js?v=21"></script>
   <link rel="stylesheet" href="studio-companion.css?v=12">
   <script defer src="studio-companion.js?v=5"></script>
   <link rel="stylesheet" href="studio-viewport.css?v=3">
   <link rel="stylesheet" href="studio-inspector.css?v=3">
   <script defer src="studio-app.js?v=1"></script>
   <link rel="stylesheet" href="studio-notes.css?v=2">
-  <script defer src="studio-notes.js?v=1"></script>
+  <script defer src="studio-notes.js?v=2"></script>
 </head>
 <body class="studio-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -148,7 +151,7 @@
         <li><strong>Select a pillar.</strong> Click one in the 3D view or in the shape list (the first one is already selected).</li>
         <li><strong>Change its radius</strong> in the shape's form (the Radius field), for example to 120 nm.</li>
         <li><strong>Look at the code.</strong> The Studio changed only the number in <code>r = …</code><span id="tour-r"></span>, so all three pillars changed. Click in the code box when you have seen it.</li>
-        <li><strong>Save the project</strong> with “Save project” at the top. “Open project” reads the file back, in this or another browser.</li>
+        <li><strong>Sign in and save the project</strong> with “Save project” at the top. “Open project” reads the file back, in this or another browser.</li>
       </ol>
       <p class="tour-now" id="tour-now" role="status" aria-live="polite"></p>
       <button type="button" class="start-link" id="tour-skip">Skip this step</button>
@@ -288,7 +291,7 @@
         <li><strong>Meep.</strong> The <code>geometry</code> list, with constant indices at the wavelength you choose. The cell, PML, sources and flux planes in your code are drawn as outlines and arrows.</li>
         <li><strong>Measure.</strong> Click two points. It is a distance in the drawing, not a simulated quantity. Esc clears it.</li>
         <li><strong>Figure.</strong> “Export figure” saves a PNG for print at 300 dpi (1000 px = one journal column), with optional names and sizes. The scale bar appears only in the Top, Front and Side views.</li>
-        <li><strong>Projects and offline use.</strong> “Save project” downloads a <code>.elyvris.json</code> file; “Open project” reads it back. After one visit the Studio works offline and can be installed as an app. Without an account your designs stay on this computer. If you sign in and turn on saving to your account, only the projects you save there with “Save to account” are sent, to the Elyvris database in the EU.</li>
+        <li><strong>Projects and offline use.</strong> Studio keeps your local draft and can work offline after the first visit. Sign in online to download a project, figure or code. “Open project” reads a local file. “Save to account” encrypts an optional copy for another device or your company.</li>
         <li><strong>No simulation here.</strong> This page only draws. Run the code on your own computer.</li>
         <li><strong>Start options.</strong> <button type="button" class="start-link" id="start-again">Show the start options again</button>.</li>
       </ul>

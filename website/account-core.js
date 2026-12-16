@@ -3,7 +3,7 @@
 // No network, no storage writes: plain functions, also loaded by the Node checks (scripts/check-accounts.cjs).
 (function (root) {
   // Pages a sign-in may return to. Anything else returns to the account page itself.
-  const PAGES = ['index.html', 'studio.html', 'coating.html', 'atlas.html', 'research.html', 'services.html',
+  const PAGES = ['index.html', 'metal-films.html', 'studio.html', 'coating.html', 'atlas.html', 'research.html', 'services.html',
     'coating-report.html', 'case-uvc-coating.html', 'case-tio2-anapole.html', 'privacy.html', 'account.html'];
   const TOOLS = { studio: 'Studio', coating: 'Coatings', atlas: 'Atlas', notes: 'Notes' };
   const TOOL_PAGE = { studio: 'studio.html', coating: 'coating.html', atlas: 'atlas.html', notes: 'studio.html' };
@@ -12,10 +12,17 @@
   // The page to return to after signing in: a known page name, optionally with a design link (#d=...).
   // Never a full address, so a link cannot send someone to another site after they sign in.
   function safeNext(value) {
-    if (typeof value !== 'string' || value.length > 4000) return 'account.html';
-    const m = value.match(/^([a-z0-9-]+\.html)(#[A-Za-z0-9%._~!*'()=-]*)?$/);
+    if (typeof value !== 'string' || value.length > 16384) return 'account.html';
+    const m = value.match(/^([a-z0-9-]+\.html)(#[A-Za-z0-9%._~!*'()&+=-]*)?$/);
     if (!m || !PAGES.includes(m[1])) return 'account.html';
     return m[1] + (m[2] && /^#(d=|notes$)/.test(m[2]) ? m[2] : '');
+  }
+
+  // A fragment never goes to the web host. In particular, keep coating designs out of query strings.
+  function signInHref(page, hash) {
+    const next = safeNext(page === 'notes.html' ? 'studio.html#notes' : page + (hash || ''));
+    const [file, fragment] = next.split('#');
+    return 'account.html?next=' + file + (fragment ? '#return=' + encodeURIComponent(fragment) : '');
   }
 
   // Why a new password cannot be used, or '' if it can. The server checks again, and also refuses
@@ -82,14 +89,16 @@
   const ITEM_MAX = 1048576 - 4096;
 
   // The file of "Download my data".
-  function exportBundle(user, settings, rows, when) {
+  function exportBundle(user, settings, rows, companies, when) {
+    if (companies instanceof Date) { when = companies; companies = []; }
     return {
       kind: 'elyvris-account-export', exported: (when || new Date()).toISOString(),
       account: user ? { id: user.id, email: user.email, created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
         sign_in_methods: (user.identities || []).map(i => ({ provider: i.provider, created_at: i.created_at, email: i.identity_data && i.identity_data.email })),
         two_factor: (user.factors || []).filter(f => f.status === 'verified').map(f => ({ type: f.factor_type, created_at: f.created_at })) } : null,
       settings: settings || null,
-      saved_work: (rows || []).map(r => ({ id: r.id, tool: r.tool, name: r.name, format_version: r.format_version,
+      companies: (companies || []).map(c => ({ id: c.id, name: c.name, country: c.country, vat_number: c.vat_number, your_role: c.role })),
+      saved_work: (rows || []).map(r => ({ id: r.id, tool: r.tool, name: r.name, format_version: r.format_version, company: r.org_id || null,
         created_at: r.created_at, updated_at: r.updated_at, data: r.data }))
     };
   }
@@ -98,6 +107,9 @@
   function explain(error) {
     const code = error && (error.code || error.error_code) || '', msg = String(error && error.message || '');
     const known = {
+      vault_locked: 'Check the work passphrase. The file may also have been changed or damaged.',
+      vault_cancel: 'Cancelled. Your work has not changed.',
+      too_big: 'This encrypted item exceeds 1 MB. Save it as a file instead.',
       invalid_credentials: 'The email or the password is wrong, or the email is not confirmed yet.',
       email_not_confirmed: 'The email or the password is wrong, or the email is not confirmed yet.',
       weak_password: 'This password is too weak or has appeared in a data breach. Choose another.',
@@ -117,10 +129,31 @@
     if (/captcha/i.test(msg)) return known.captcha_failed;
     if (/sign in again/i.test(msg)) return 'For safety, sign in again (less than 10 minutes ago) to do this.';
     if (/account full/i.test(msg)) return 'Your account is full (500 items). Delete some saved work first.';
+    if (/company full: at most 2000/i.test(msg)) return 'This company is full (2000 items). Delete some of its saved work first.';
+    if (/company full: at most 50/i.test(msg)) return 'This company already has 50 members.';
+    if (/too many open invitations/i.test(msg)) return 'This company has 100 open invitations. Withdraw some first.';
+    if (/at most 10 companies/i.test(msg)) return 'You can create at most 10 companies.';
+    if (/company needs an owner|last owner/i.test(msg)) return 'A company needs an owner. Make someone else owner first, or delete the company.';
+    if (/invitation is for another email/i.test(msg)) return 'This invitation is for another email address. Sign in with the address it was sent to.';
+    if (/invitation is not valid/i.test(msg)) return 'This invitation is not valid any more: it was used, withdrawn or has expired (after 7 days). Ask for a new one.';
+    if (/only owners and admins/i.test(msg)) return 'Only owners and admins of the company can do this.';
+    if (/two-factor needed/i.test(msg)) return 'Turn on two-factor sign-in and sign in with it first: this company requires it.';
+    if (/check constraint|violates check/i.test(msg)) return 'Something in the form is not in the expected format.';
     return 'Something went wrong. Try again in a moment.';
   }
 
-  const api = Object.freeze({ PAGES, TOOLS, TOOL_PAGE, PASSWORD_MIN, PASSWORD_MAX, ITEM_MAX, safeNext, passwordProblem, emailOk,
+  // Business accounts: roles in plain words, and the invitation secret from an #invite=... link.
+  const ROLES = { owner: 'Owner', admin: 'Admin', member: 'Member', viewer: 'Viewer' };
+  const canWrite = role => role === 'owner' || role === 'admin' || role === 'member';
+  const canManage = role => role === 'owner' || role === 'admin';
+  function inviteSecret(hash) {
+    const m = String(hash || '').match(/^#invite=([0-9a-f]{64})$/);
+    return m ? m[1] : null;
+  }
+  const vatOk = v => !v || /^[A-Z]{2}[A-Z0-9]{2,13}$/.test(String(v).replace(/\s+/g, '').toUpperCase());
+  const countryOk = c => !c || /^[A-Za-z]{2}$/.test(String(c).trim());
+
+  const api = Object.freeze({ ROLES, canWrite, canManage, inviteSecret, vatOk, countryOk, PAGES, TOOLS, TOOL_PAGE, PASSWORD_MIN, PASSWORD_MAX, ITEM_MAX, safeNext, signInHref, passwordProblem, emailOk,
     emailLink, storedUser, cleanName, localItems, sizeOf, exportBundle, explain });
   if (typeof module === 'object' && module.exports) module.exports = api; else root.AccountCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

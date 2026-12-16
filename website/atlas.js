@@ -1130,9 +1130,9 @@ async function main() {
   for (const id of ["show-res", "show-np", "show-ana", "show-ker"]) $(id).addEventListener("change", drawMap);
   $("zoom-reset").addEventListener("click", resetZoom);
   $("log-toggle").addEventListener("click", (e) => { state.log = !state.log; e.currentTarget.setAttribute("aria-pressed", String(state.log)); drawSpectrum(); captions(); });
-  $("map-png").addEventListener("click", () => { finishSweep(); mapPNG(); });
-  $("spec-png").addEventListener("click", () => { finishSweep(); specPNG(); });
-  $("spec-csv").addEventListener("click", downloadCSV);
+  window.AccountExports.bind($("map-png"), () => { finishSweep(); mapPNG(); });
+  window.AccountExports.bind($("spec-png"), () => { finishSweep(); specPNG(); });
+  window.AccountExports.bind($("spec-csv"), downloadCSV);
   const map = $("map");
   map.addEventListener("pointerdown", onMapDown);
   map.addEventListener("pointermove", onMapMove);

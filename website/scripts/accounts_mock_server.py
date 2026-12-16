@@ -33,6 +33,9 @@ mail = {}         # email -> last {token_hash, type}
 challenges = {}   # challenge id -> factor id
 settings = {}     # user id -> row
 rows = {}         # id -> row
+orgs = {}         # id -> company
+members = {}      # "org:user" -> membership
+invites = {}      # id -> invitation (token_hash never sent)
 log = []          # what the server was asked to do, for the tests
 
 
@@ -185,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
     # ---------------------------------------------------------------- test helpers
     def mock(self, method, path, q):
         if path == "/mock/reset":
-            for d in (users, by_email, refresh, codes, mail, challenges, settings, rows):
+            for d in (users, by_email, refresh, codes, mail, challenges, settings, rows, orgs, members, invites):
                 d.clear()
             log.clear()
             return self.reply(200, {"ok": True})
@@ -199,6 +202,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, log[-200:])
         if path == "/mock/rows":
             return self.reply(200, list(rows.values()))
+        if path == "/mock/orgs":
+            return self.reply(200, {"orgs": list(orgs.values()), "members": list(members.values()),
+                                    "invites": [{k: v for k, v in i.items() if k != "token_hash"} for i in invites.values()]})
         if path == "/mock/age-sign-in":   # make every session look like an old sign-in
             for rt, (uid, aal, amr) in list(refresh.items()):
                 refresh[rt] = (uid, aal, [{**m, "timestamp": m["timestamp"] - 3600} for m in amr])
@@ -343,38 +349,56 @@ class Handler(BaseHTTPRequestHandler):
         if not c:
             return self.pg(401, "42501", "permission denied")
         uid = c["sub"]
-        if table == "rpc/delete_my_account" and method == "POST":
+        aal2 = c.get("aal") == "aal2"
+        role = lambda org: (members.get(f"{org}:{uid}") or {}).get("role")
+        org_ok = lambda org: aal2 or not (orgs.get(org) or {}).get("require_mfa")
+        writer = lambda org: role(org) in ("owner", "admin", "member") and org_ok(org)
+        manager = lambda org: role(org) in ("owner", "admin") and org_ok(org)
+        owners = lambda org: [m for m in members.values() if m["org_id"] == org and m["role"] == "owner"]
+        if table.startswith("rpc/"):
+            if method != "POST":
+                return self.pg(405, "PGRST", "method not allowed")
             if not mfa_ok(c):
                 return self.pg(403, "42501", "two-factor needed")
-            if max((m["timestamp"] for m in c.get("amr", [])), default=0) < time.time() - 600:
-                return self.pg(403, "42501", "sign in again to delete the account")
-            u = users.pop(uid)
-            by_email.pop(u["email"], None)
-            settings.pop(uid, None)
-            for rid in [rid for rid, r in rows.items() if r["user_id"] == uid]:
-                del rows[rid]
-            return self.reply(204)
-        if table not in ("saved_work", "account_settings"):
+            return self.rpc(table[4:], self.body(), c, uid, role, org_ok, manager, owners)
+        if table not in ("saved_work", "account_settings", "organizations", "organization_members", "organization_invites"):
             return self.pg(404, "42P01", "relation does not exist")
         if not mfa_ok(c):   # the restrictive two-factor policy: nothing is visible
             return self.reply(200, [] if method == "GET" else None) if method in ("GET", "PATCH", "DELETE") else self.pg(403, "42501", "new row violates row-level security policy")
         prefer = self.headers.get("Prefer", "")
         single = "vnd.pgrst.object" in self.headers.get("Accept", "")
         cols = [x for x in q.get("select", "*").split(",") if x]
-        filters = {k: v for k, v in q.items() if k not in ("select", "order", "limit", "on_conflict", "columns")}
+        if table == "organization_invites" and ("*" in cols or "token_hash" in cols):
+            return self.pg(401, "42501", "permission denied for table organization_invites")
+        filters = {k: v for k, v in q.items() if k not in ("select", "order", "limit", "offset", "on_conflict", "columns")}
+        store = {"saved_work": rows, "account_settings": settings, "organizations": orgs,
+                 "organization_members": members, "organization_invites": invites}[table]
+
+        def can_see(r):
+            if table == "account_settings":
+                return r["user_id"] == uid
+            if table == "saved_work":
+                return (r.get("org_id") is None and r["user_id"] == uid) or (r.get("org_id") is not None and role(r["org_id"]) and org_ok(r["org_id"]))
+            if table == "organizations":
+                return bool(role(r["id"])) and org_ok(r["id"])
+            if table == "organization_members":
+                return bool(role(r["org_id"])) and org_ok(r["org_id"])
+            return manager(r["org_id"])
 
         def visible():
-            data = settings if table == "account_settings" else rows
-            out = [r for r in data.values() if r["user_id"] == uid]
+            out = [r for r in store.values() if can_see(r)]
             for k, v in filters.items():
                 op, _, val = v.partition(".")
-                if op != "eq":
+                if op == "eq":
+                    out = [r for r in out if str(r.get(k)).lower() == val.lower()]
+                elif op == "is" and val == "null":
+                    out = [r for r in out if r.get(k) is None]
+                else:
                     return None
-                out = [r for r in out if str(r.get(k)).lower() == val.lower()]
             return out
 
         def shape(found):
-            found = [{k: r[k] for k in r if cols == ["*"] or k in cols} for r in found]
+            found = [{k: r[k] for k in r if (cols == ["*"] or k in cols) and k != "token_hash"} for r in found]
             if "order" in q:
                 key, _, way = q["order"].partition(".")
                 found.sort(key=lambda r: r.get(key) or "", reverse=way.startswith("desc"))
@@ -382,32 +406,76 @@ class Handler(BaseHTTPRequestHandler):
                 if len(found) != 1:
                     return self.pg(406, "PGRST116", "JSON object requested, multiple (or no) rows returned")
                 return self.reply(200, found[0])
-            return self.reply(200, found)
+            start = int(q.get("offset", 0))
+            return self.reply(200, found[start:start + int(q.get("limit", 1000))])
 
         saving = settings.get(uid, {}).get("save_to_account")
+        found = visible() if method in ("GET", "PATCH", "DELETE") else []
+        if found is None:
+            return self.pg(400, "PGRST100", "unsupported filter")
         if method == "GET":
-            found = visible()
-            if found is None:
-                return self.pg(400, "PGRST100", "unsupported filter")
             return shape(found)
         if method == "DELETE":
-            for r in visible() or []:
-                (settings if table == "account_settings" else rows).pop(r["user_id"] if table == "account_settings" else r["id"], None)
+            for r in found:
+                if table == "saved_work":
+                    ok = (r.get("org_id") is None) or manager(r["org_id"]) or (role(r["org_id"]) == "member" and r["user_id"] == uid)
+                    if ok:
+                        rows.pop(r["id"], None)
+                elif table == "account_settings":
+                    continue   # no delete policy
+                elif table == "organizations":
+                    if role(r["id"]) == "owner":
+                        self.drop_org(r["id"])
+                elif table == "organization_members":
+                    me_owner = role(r["org_id"]) == "owner"
+                    if r["user_id"] == uid or (manager(r["org_id"]) and (r["role"] != "owner" or me_owner)):
+                        if r["role"] == "owner" and len(owners(r["org_id"])) <= 1:
+                            return self.pg(400, "P0001", "a company needs an owner: make someone else owner first, or delete the company")
+                        members.pop(f"{r['org_id']}:{r['user_id']}", None)
+                elif manager(r["org_id"]):
+                    invites.pop(r["id"], None)
             return self.reply(204)
         if method == "PATCH":
             b = self.body()
-            found = visible() or []
-            if table == "saved_work" and found and not saving:
-                return self.pg(403, "42501", "new row violates row-level security policy")
+            changed = []
             for r in found:
-                if b.get("user_id", uid) != uid or b.get("tool", r.get("tool")) != r.get("tool"):
-                    return self.pg(403, "42501", "owner, id, tool and creation time cannot change")
-                r.update({k: v for k, v in b.items() if k in ("name", "data", "format_version", "save_to_account", "imported_at")})
                 if table == "saved_work":
+                    if not ((r.get("org_id") is None and r["user_id"] == uid) or (r.get("org_id") and writer(r["org_id"]))):
+                        continue
+                    if not saving:
+                        return self.pg(403, "42501", "new row violates row-level security policy")
+                    if b.get("user_id", r["user_id"]) != r["user_id"] or b.get("tool", r["tool"]) != r["tool"] or b.get("org_id", r.get("org_id")) != r.get("org_id"):
+                        return self.pg(403, "42501", "owner, company, id, tool and creation time cannot change")
+                    r.update({k: v for k, v in b.items() if k in ("name", "data", "format_version")})
                     r["revision"] += 1
+                elif table == "account_settings":
+                    r.update({k: v for k, v in b.items() if k in ("save_to_account", "imported_at")})
+                elif table == "organizations":
+                    if not manager(r["id"]):
+                        continue
+                    nv = {k: v for k, v in b.items() if k in ("name", "country", "vat_number", "require_mfa")}
+                    if "name" in nv and not 2 <= len(str(nv["name"]).strip()) <= 120 or nv.get("country") and not re.fullmatch(r"[A-Z]{2}", nv["country"]) \
+                            or nv.get("vat_number") and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{2,13}", nv["vat_number"]):
+                        return self.pg(400, "23514", "new row violates check constraint")
+                    r.update(nv)
+                elif table == "organization_members":
+                    me_owner = role(r["org_id"]) == "owner"
+                    if not (manager(r["org_id"]) and (r["role"] != "owner" or me_owner)):
+                        continue
+                    if b.get("role") == "owner" and not me_owner:
+                        return self.pg(403, "42501", "new row violates row-level security policy")
+                    if r["role"] == "owner" and b.get("role") != "owner" and len(owners(r["org_id"])) <= 1:
+                        return self.pg(400, "P0001", "a company needs an owner: make someone else owner first, or delete the company")
+                    if b.get("role") in ("owner", "admin", "member", "viewer"):
+                        r["role"] = b["role"]
+                else:
+                    continue
                 r["updated_at"] = now_iso()
-            return shape(found) if "return=representation" in prefer else self.reply(204)
+                changed.append(r)
+            return shape(changed) if "return=representation" in prefer else self.reply(204)
         if method == "POST":
+            if table not in ("saved_work", "account_settings"):
+                return self.pg(403, "42501", "new row violates row-level security policy")
             b = self.body()
             items = b if isinstance(b, list) else [b]
             out = []
@@ -423,7 +491,8 @@ class Handler(BaseHTTPRequestHandler):
                     saving = r["save_to_account"]
                     out.append(r)
                     continue
-                if not saving:
+                org = item.get("org_id")
+                if not saving or (org and not writer(org)):
                     return self.pg(403, "42501", "new row violates row-level security policy")
                 if item.get("tool") not in TOOLS or not 1 <= len(str(item.get("name", ""))) <= 120 or len(json.dumps(item.get("data"))) > 1048576:
                     return self.pg(400, "23514", "new row violates check constraint")
@@ -437,15 +506,89 @@ class Handler(BaseHTTPRequestHandler):
                     continue
                 if same:
                     return self.pg(409, "23505", "duplicate key value violates unique constraint")
-                if sum(1 for r in rows.values() if r["user_id"] == uid) >= 500:
+                if org is None and sum(1 for r in rows.values() if r["user_id"] == uid and r.get("org_id") is None) >= 500:
                     return self.pg(400, "P0001", "account full: at most 500 saved items")
+                if org and sum(1 for r in rows.values() if r.get("org_id") == org) >= 2000:
+                    return self.pg(400, "P0001", "company full: at most 2000 saved items")
                 r = {"id": str(uuid.uuid4()), "user_id": uid, "tool": item["tool"], "name": item["name"], "data": item.get("data"),
                      "format_version": item.get("format_version", 1), "client_id": item.get("client_id"), "revision": 1,
-                     "created_at": now_iso(), "updated_at": now_iso()}
+                     "created_at": now_iso(), "updated_at": now_iso(), "org_id": org, "saved_by": uid}
                 rows[r["id"]] = r
                 out.append(r)
             return shape(out) if "return=representation" in prefer else self.reply(201)
         self.pg(405, "PGRST", "method not allowed")
+
+    def drop_org(self, org):
+        orgs.pop(org, None)
+        for k in [k for k, m in members.items() if m["org_id"] == org]:
+            del members[k]
+        for k in [k for k, i in invites.items() if i["org_id"] == org]:
+            del invites[k]
+        for k in [k for k, r in rows.items() if r.get("org_id") == org]:
+            del rows[k]
+
+    def rpc(self, fn, b, c, uid, role, org_ok, manager, owners):
+        u = users[uid]
+        if fn == "create_organization":
+            name = str(b.get("p_name") or "").strip()
+            country = (b.get("p_country") or "").strip().upper() or None
+            vat = (b.get("p_vat") or "").replace(" ", "").upper() or None
+            if sum(1 for o in orgs.values() if o["created_by"] == uid) >= 10:
+                return self.pg(400, "P0001", "at most 10 companies per person")
+            if not 2 <= len(name) <= 120 or country and not re.fullmatch(r"[A-Z]{2}", country) or vat and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{2,13}", vat):
+                return self.pg(400, "23514", "new row violates check constraint")
+            oid = str(uuid.uuid4())
+            orgs[oid] = {"id": oid, "name": name, "country": country, "vat_number": vat, "require_mfa": False, "created_by": uid,
+                         "created_at": now_iso(), "updated_at": now_iso()}
+            members[f"{oid}:{uid}"] = {"org_id": oid, "user_id": uid, "role": "owner", "email": u["email"], "joined_at": now_iso()}
+            return self.reply(200, oid)
+        if fn == "create_invite":
+            org = b.get("p_org")
+            if not manager(org):
+                return self.pg(403, "42501", "only owners and admins invite")
+            if b.get("p_role") not in ("admin", "member", "viewer") or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", str(b.get("p_email") or "")):
+                return self.pg(400, "22023", "unknown role or not an email address")
+            secret = secrets.token_hex(32)
+            iid = str(uuid.uuid4())
+            invites[iid] = {"id": iid, "org_id": org, "email": b["p_email"].strip().lower(), "role": b["p_role"],
+                            "token_hash": hashlib.sha256(secret.encode()).hexdigest(), "invited_by": uid, "created_at": now_iso(),
+                            "expires_at": datetime.fromtimestamp(time.time() + 7 * 86400, timezone.utc).isoformat(), "accepted_at": None}
+            return self.reply(200, secret)
+        if fn == "accept_invite":
+            h = hashlib.sha256(str(b.get("p_secret") or "").encode()).hexdigest()
+            inv = next((i for i in invites.values() if i["token_hash"] == h), None)
+            if not inv or inv["accepted_at"] or inv["expires_at"] <= now_iso():
+                return self.pg(400, "P0001", "this invitation is not valid: it may have expired or been used")
+            if not u["confirmed"] or u["email"].lower() != inv["email"]:
+                return self.pg(403, "42501", "this invitation is for another email address")
+            members.setdefault(f"{inv['org_id']}:{uid}", {"org_id": inv["org_id"], "user_id": uid, "role": inv["role"], "email": u["email"].lower(), "joined_at": now_iso()})
+            inv["accepted_at"] = now_iso()
+            return self.reply(200, inv["org_id"])
+        if fn == "delete_my_account":
+            if max((m["timestamp"] for m in c.get("amr", [])), default=0) < time.time() - 600:
+                return self.pg(403, "42501", "sign in again to delete the account")
+            mine = [m for m in members.values() if m["user_id"] == uid]
+            for m in mine:
+                others = [x for x in members.values() if x["org_id"] == m["org_id"] and x["user_id"] != uid]
+                if m["role"] == "owner" and others and not any(x["role"] == "owner" for x in others):
+                    return self.pg(400, "P0001", "you are the last owner of a company with other members: make someone else owner first, or delete the company")
+            for m in mine:
+                others = [x for x in members.values() if x["org_id"] == m["org_id"] and x["user_id"] != uid]
+                if not others:
+                    self.drop_org(m["org_id"])
+                else:
+                    heir = next(x["user_id"] for x in others if x["role"] == "owner")
+                    for r in rows.values():
+                        if r.get("org_id") == m["org_id"] and r["user_id"] == uid:
+                            r["user_id"], r["saved_by"] = heir, None
+                    members.pop(f"{m['org_id']}:{uid}", None)
+            users.pop(uid)
+            by_email.pop(u["email"], None)
+            settings.pop(uid, None)
+            for rid in [rid for rid, r in rows.items() if r["user_id"] == uid]:
+                del rows[rid]
+            return self.reply(204)
+        return self.pg(404, "PGRST202", "function not found")
 
 
 def main():

@@ -29,7 +29,7 @@ These run on every pull request. The Meep checks (`check_studio_*meep.py`) need 
 
 `check-accounts.cjs` runs the real vendored Supabase client against a local mock of the accounts project (`scripts/accounts_mock_server.py`). `check_accounts_sql.py` runs the migration and its Row Level Security tests on a throwaway PostgreSQL (it reports "skipped" when no PostgreSQL server programs are installed). `check-accounts-ui.mjs` drives the account page and the tools in Chromium against the mock; it needs Node Playwright and is run by hand: `node website/scripts/check-accounts-ui.mjs`.
 
-On localhost the pages talk to the mock: start it with `python website/scripts/accounts_mock_server.py`, or add `?accounts=live` to use the real project. Once the project exists, put its public URL, publishable key and Turnstile site key in with `python website/scripts/set_accounts_project.py --url ... --key ... --turnstile ...`.
+On localhost the pages talk to the mock: start it with `python website/scripts/accounts_mock_server.py`, or add `?accounts=live` to use the real project. Update only the public URL, publishable key and Turnstile site key with `python website/scripts/set_accounts_project.py --url ... --key ... --turnstile ...`.
 
 The floating Notes panel also has a focused browser check. With Python Playwright and its Chromium browser installed, run `python website/scripts/check-studio-notes.py` from the repository root. Use `--browser /path/to/chromium` for an existing browser. It uses an isolated browser profile and checks saved-note retention, moving and closing the panel, TXT/PNG downloads, mobile layout and offline access.
 
@@ -48,7 +48,7 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 | [Case study: TiO₂ anapole](case-tio2-anapole.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Metal films](metal-films.html) | `case.css`, `metal-films.css`, `assets/research/`; static page of simulation images; linked from Research |
 | [Work with me](services.html) | `services.css`; linked from the footer of every page with a footer |
-| [Account](account.html), [Privacy](privacy.html) | `account.js`, `account.css`; on every page `account-config.js` (public settings), `account-core.js`, `account-menu.js`, `account-ui.css`; on the tools `account-client.js` and `account-work.js`; `vendor/supabase.js` (supabase-js 2.119.2, MIT, pinned and hash-checked); SQL in `../supabase/`. Design: `docs/ACCOUNTS-DESIGN.md` |
+| [Account](account.html), [Privacy](privacy.html) | `account.js`, `account.css`; on every page `account-config.js` (public settings), `account-core.js`, `account-menu.js`, `account-ui.css`; on the tools `account-client.js`, `account-work.js`, `account-exports.js` and `account-crypto.js`; `vendor/supabase.js` (supabase-js 2.119.2, MIT, pinned and hash-checked); SQL in `../supabase/`. Design: `docs/ACCOUNTS-DESIGN.md` |
 | [Grid](play.html) | `grid.js`, `grid-api.js`, `grid-lab.js`, `grid-coating-lab.js` |
 
 Optical constants: [refractiveindex.info database](https://github.com/polyanskiy/refractiveindex.info-database) (CC0); sources are listed in `materials-data.json` and `coating-materials.json`.

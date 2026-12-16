@@ -1,7 +1,7 @@
 {
   "name": "Elyvris Studio",
   "short_name": "Studio",
-  "description": "Build shapes in 3D, read Meep scripts, measure, and get gdsfactory, Meep and GDS files. Works offline; nothing leaves this computer.",
+  "description": "Build and measure 3D structures offline. Sign in online to export files or save encrypted copies to your personal or company account.",
   "start_url": "studio.html",
   "scope": "./",
   "display": "standalone",

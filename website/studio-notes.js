@@ -17,7 +17,15 @@
   }
   function open() {
     panel.hidden = false;
-    if (!frame.hasAttribute('src')) frame.src = 'notes.html?embedded=1';
+    if (!frame.hasAttribute('src')) {
+      const target = new URL('notes.html?embedded=1', location.href);
+      const id = new URLSearchParams(location.search).get('account-open');
+      if (location.hash === '#notes' && /^[a-f0-9-]{36}$/i.test(id)) {
+        target.searchParams.set('account-open', id);
+        history.replaceState(history.state, '', location.pathname + '#notes');
+      }
+      frame.src = target.href;
+    }
     opener.setAttribute('aria-expanded', 'true');
     place(position ? position.x : window.innerWidth - panel.offsetWidth - 24,
           position ? position.y : Math.min(100, window.innerHeight - panel.offsetHeight - 16));
