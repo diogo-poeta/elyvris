@@ -1,0 +1,137 @@
+'use strict';
+// "Save to account" and "From account" for a tool. Shown only to someone signed in who has turned on
+// saving to the account; for everyone else the tool is exactly as before. Nothing is sent unless
+// the person presses Save. Opening an item uses the tool's own checks, as for a file.
+(() => {
+  const C = window.ACCOUNT_CONFIG, K = window.AccountCore, A = window.AccountClient;
+  const make = (tag, props, parent) => { const n = Object.assign(document.createElement(tag), props || {}); if (parent) parent.append(n); return n; };
+  const LINK = 'elyvris-account-linked-';
+
+  // options: { tool, mount, get: () => ({ name, data, formatVersion, localId }), open: (data, row) => bool|Promise, status: (text, isError) => void }
+  function attach(o) {
+    if (!A || !A.enabled || !o.mount || !A.storedUser()) return null;
+    const say = (text, bad) => o.status ? o.status(text, bad) : (note.textContent = text);
+    const box = make('span', { className: 'acct-work', hidden: true }, o.mount);
+    const note = make('span', { className: 'acct-work-note', role: 'status' });
+    const linkKey = local => LINK + o.tool + (local ? '-' + local : '');
+    const linked = local => { try { return JSON.parse(sessionStorage.getItem(linkKey(local)) || 'null'); } catch (_) { return null; } };
+    const setLinked = (local, row) => { try { row ? sessionStorage.setItem(linkKey(local), JSON.stringify({ id: row.id, revision: row.revision, name: row.name })) : sessionStorage.removeItem(linkKey(local)); } catch (_) {} };
+
+    async function ready() {
+      const s = await A.session();
+      if (!s) return 'out';
+      const lvl = await A.level();
+      if (lvl.nextLevel === 'aal2' && lvl.currentLevel !== 'aal2') return 'mfa';
+      const set = await A.settings();
+      return set && set.save_to_account ? 'on' : 'off';
+    }
+
+    async function draw() {
+      let state;
+      try { state = await ready(); } catch (_) { state = 'error'; }
+      box.replaceChildren();
+      if (state === 'out' || state === 'error') { box.hidden = true; return state; }
+      if (state === 'mfa') { make('a', { href: 'account.html', textContent: 'Finish signing in' }, box); box.hidden = false; return state; }
+      if (state === 'off') {
+        make('a', { href: 'account.html#saving', textContent: 'Save to account…', title: 'Turn on saving to your Elyvris account first' }, box);
+        box.hidden = false; return state;
+      }
+      if (o.canSave !== false) make('button', { type: 'button', textContent: 'Save to account', onclick: saveDialog }, box);
+      make('button', { type: 'button', textContent: 'From account', onclick: openDialog }, box);
+      if (!o.status) box.append(note);
+      box.hidden = false;
+      return state;
+    }
+
+    function dialog(title) {
+      const d = make('dialog', { className: 'acct-dialog' }, document.body);
+      const inner = make('div', {}, d);
+      make('h2', { textContent: title }, inner);
+      d.addEventListener('close', () => d.remove());
+      d.addEventListener('click', e => { if (e.target === d) d.close(); });
+      return { d, inner };
+    }
+
+    async function saveDialog() {
+      let item;
+      try { item = await o.get(); } catch (e) { say('Nothing to save: ' + e.message, true); return; }
+      if (!item) return;
+      if (K.sizeOf(item.data) > K.ITEM_MAX) { say('Too large to save in the account (over 1 MB). Save it as a file instead.', true); return; }
+      const link = linked(item.localId);
+      const { d, inner } = dialog('Save to your account');
+      make('p', { className: 'acct-small', textContent: 'It is sent to your Elyvris account (EU) and can be opened on any device where you sign in.' }, inner);
+      const field = make('label', { className: 'acct-field', textContent: 'Name' }, inner);
+      const name = make('input', { type: 'text', maxLength: 120, value: link ? link.name : K.cleanName(item.name) }, field);
+      const row = make('p', { className: 'acct-actions' }, inner);
+      if (link) make('button', { type: 'button', className: 'btn', textContent: 'Save changes', onclick: () => go(true) }, row);
+      make('button', { type: 'button', className: link ? 'btn btn-quiet' : 'btn', textContent: link ? 'Save as new' : 'Save', onclick: () => go(false) }, row);
+      make('button', { type: 'button', className: 'acct-link', textContent: 'Cancel', onclick: () => d.close() }, row);
+      d.showModal(); name.select();
+      async function go(update) {
+        for (const b of row.querySelectorAll('button')) b.disabled = true;
+        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion };
+        try {
+          let saved;
+          try {
+            saved = await A.save(o.tool, update ? { ...payload, id: link.id, revision: link.revision } : payload);
+          } catch (e) {
+            if (!(e && e.code === 'conflict')) throw e;
+            if (confirm('This item was changed on another device since you opened it. Replace that version with yours? (Cancel keeps both: yours is saved as a new item.)')) saved = await A.save(o.tool, { ...payload, id: link.id, force: true });
+            else saved = await A.save(o.tool, payload);
+          }
+          setLinked(item.localId, saved);
+          d.close();
+          say(`Saved “${saved.name}” to your account.`);
+        } catch (e) {
+          d.close();
+          say(e && e.code === 'too_big' ? 'Too large to save in the account (over 1 MB).' : K.explain(e), true);
+        }
+      }
+    }
+
+    async function openDialog() {
+      const { d, inner } = dialog('Open from your account');
+      const list = make('ul', { className: 'acct-list' }, inner);
+      make('li', { className: 'acct-meta', textContent: 'Loading…' }, list);
+      const row = make('p', { className: 'acct-actions' }, inner);
+      make('a', { className: 'acct-link', href: 'account.html#work', textContent: 'All saved work' }, row);
+      make('button', { type: 'button', className: 'acct-link', textContent: 'Close', onclick: () => d.close() }, row);
+      d.showModal();
+      try {
+        const rows = await A.list(o.tool);
+        list.replaceChildren();
+        if (!rows.length) make('li', { className: 'acct-meta', textContent: 'Nothing saved for this tool yet.' }, list);
+        for (const r of rows) {
+          const li = make('li', {}, list);
+          make('button', { type: 'button', className: 'acct-pick', textContent: r.name, onclick: async () => { d.close(); await openId(r.id); } }, li);
+          make('span', { className: 'acct-meta', textContent: new Date(r.updated_at).toLocaleString() }, li);
+        }
+      } catch (e) { list.replaceChildren(); make('li', { className: 'acct-meta', textContent: K.explain(e) }, list); }
+    }
+
+    async function openId(id) {
+      try {
+        const row = await A.get(id);
+        const ok = await o.open(row.data, row);
+        if (ok === false) return;
+        let local = null;
+        try { local = row.tool === 'notes' && row.data && typeof row.data.id === 'string' ? row.data.id.slice(0, 80) : ((await o.get()) || {}).localId; } catch (_) {}
+        setLinked(local, row);
+        say(`Opened “${row.name}” from your account.`);
+      } catch (e) { say(K.explain(e), true); }
+    }
+
+    // A link from the account page: tool.html?account-open=<id>
+    const params = new URLSearchParams(location.search), wanted = params.get('account-open');
+    draw().then(state => {
+      if (!wanted) return;
+      params.delete('account-open');
+      history.replaceState(history.state, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+      if (state === 'on' || state === 'off') { if (/^[0-9a-f-]{36}$/i.test(wanted)) openId(wanted); }
+      else if (state === 'mfa') say('Finish signing in (two-factor) to open saved work.', true);
+    });
+    return { refresh: draw };
+  }
+
+  window.AccountWork = Object.freeze({ attach });
+})();

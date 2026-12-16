@@ -340,8 +340,11 @@
   }
   const nmText = t => t.toFixed(Math.round(t * 100) % 10 ? 2 : 1); // 94.6, or 116.63 when a published design gives two decimals
   const describe = () => ['Air', ...state.layers.map(l => `${lib[l.material].label} ${nmText(l.thickness)} nm`), lib[state.substrate].label].join(' | ');
+  function linkState() {
+    return { g: state.goal, f: state.from, t: state.to, a: state.angle, p: state.pol, s: state.substrate, m: state.materials, c: state.count, l: state.layers.map(l => [l.material, l.thickness]) };
+  }
   function save() {
-    const s = { g: state.goal, f: state.from, t: state.to, a: state.angle, p: state.pol, s: state.substrate, m: state.materials, c: state.count, l: state.layers.map(l => [l.material, l.thickness]) };
+    const s = linkState();
     const hash = '#d=' + encodeURIComponent(JSON.stringify(s));
     try { history.replaceState(null, '', hash); } catch (_) {}
     const rep = $('report'); if (rep) rep.href = 'coating-report.html' + hash;
@@ -412,6 +415,18 @@
     sv.addEventListener('pointerleave', () => setHot(null));
     sv.addEventListener('click', e => { const g = e.target.closest('.cs-layer'); const row = g && document.querySelector(`#rows tr[data-i="${g.dataset.i}"] input`); if (row) row.focus(); });
     let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });
+    // A design link pasted into the address, or a design opened from the account.
+    addEventListener('hashchange', () => {
+      if (!load() || !state.layers.length) return;
+      tol = null; $('tol-result').textContent = '';
+      buildInputs(); changed(true);
+    });
+    // Signed in with saving turned on: "Save to account" and "From account" (account-work.js).
+    if (window.AccountWork) window.AccountWork.attach({
+      tool: 'coating', mount: $('account-work'), status: (text, bad) => status(text, bad ? 'error' : 'ok'),
+      get: () => ({ name: `${state.goal === 'hr' ? 'Mirror' : 'Anti-reflection'}, ${state.from} to ${state.to} nm, ${state.layers.length} layers on ${lib[state.substrate].label}`, data: linkState(), formatVersion: 1 }),
+      open: data => { location.hash = '#d=' + encodeURIComponent(JSON.stringify(data)); return true; }
+    });
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();

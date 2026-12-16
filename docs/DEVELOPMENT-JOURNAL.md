@@ -1,5 +1,25 @@
 # Development journal
 
+## 2026-12-15: Optional accounts (Google, GitHub, email and password)
+
+### Request and decisions
+
+- The owner asked for accounts, as safe as possible, so that signed-in people can keep their work on any device, while everything keeps working without one. The design (`docs/ACCOUNTS-DESIGN.md`) was approved first: Supabase Auth in a new project in the EU (Frankfurt), separate from the Grid's invitation-only project; Cloudflare Turnstile as the CAPTCHA.
+- `account.html`: sign in or create an account with Google, GitHub (OAuth with PKCE) or email and password (confirmation by email, at least 12 characters, generic error messages); forgotten password; optional two-factor (TOTP); sign out, or sign out everywhere; ways to sign in; saved work (open, rename, delete); download my data; delete my account (needs a sign-in under 10 minutes old). The page refuses to work inside another site's frame.
+- Saving is opt-in: signing in sends nothing. After "Save my work to my Elyvris account" is turned on, Studio, Coatings, Atlas and Notes show "Save to account" and "From account"; only what is saved with them is sent. The first time, the page offers to copy the Studio project and notes kept in this browser (they also stay there). Signed-out visitors see only a "Sign in" link in the header; the tools are unchanged and download nothing new beyond a few kB.
+- Database: `saved_work` and `account_settings`, with forced Row Level Security on both (each person only their own rows, nothing for anon), the opt-in and two-factor enforced by restrictive policies, at most 500 items of 1 MB each, revisions against overwriting a change made on another device.
+- The official supabase-js (2.119.2, MIT) is kept in `website/vendor/`, pinned by hash and loaded with an integrity check, from the site itself. The session is kept in sessionStorage (or localStorage with "Keep me signed in"), never in cookies.
+- Copy made true again: README, the Studio help line, SECURITY.md; new privacy notice (`privacy.html`, with a placeholder for the contact address the owner will choose).
+- The live project is not created yet. Until the owner follows the checklist in the design (Supabase, Google Cloud, GitHub OAuth app, Turnstile, email), no sign-in link shows on the published site.
+
+### Validation
+
+- `check_accounts_sql.py` (new, in CI): the migration and 22 SQL tests on a throwaway PostgreSQL 16 with a stand-in for Supabase's auth schema: anon reaches nothing, A cannot read, change, take or delete B's rows, saving needs the opt-in, a two-factor account needs aal2, 1 MB and 500 items, revisions, deletion. Four deliberately broken versions of the migration were each caught.
+- `check-accounts.cjs` (new, in CI): return pages (13 hostile forms), password rule, email links, local-work import, error wording, the pinned client file and its integrity hash, no secrets in the config, no HTML from outside data; and the real vendored client against the mock: PKCE with S256, a stolen code is useless, sign-up and confirmation, opt-in, conflicts, repeated import, another person's access, two-factor, deletion. 10 tests passed.
+- `check-accounts-ui.mjs` (new, by hand, Node Playwright): the real pages in Chromium against the mock, 43 checks passed, including no request to the account service and no client download for signed-out visitors, no cookies, sessionStorage only, save and open in Studio, Coatings and Atlas, export, two-factor at sign-in, GitHub sign-in, an outside return address ignored, the frame guard, and no overflow at 390 px on six pages. It found that hidden elements on the account page still showed (the theme's `display` rules won over `hidden`); fixed and now checked.
+- Site structure and links (with new rules on the pages' security policies), private-data scan (with Google and Turnstile secret patterns), Grid optics, coating engine and fabrication records, Studio browser checks (code 11, py 578, gds 11, ui 104): passed.
+- Not run: `check-studio-notes.py` (needs Python Playwright). Not tested: anything against the real Supabase project, Google, GitHub, Turnstile or email, which do not exist yet; Notes saving to the account in the browser (covered only by the import path and the shared widget); Safari and Firefox.
+
 ## 2026-12-14: Shareable links in the Atlas
 
 ### Request and decisions

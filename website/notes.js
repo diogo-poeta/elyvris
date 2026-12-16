@@ -604,10 +604,45 @@
   }
 
   /* ---------- a copy as a file ---------- */
+  // A note as plain JSON (images as data: URLs), as in "Save a copy" and the account; and back, checked.
+  async function plainNote(note) {
+    return { ...note, blocks: await Promise.all(note.blocks.map(async b => b.type === 'image' ? { ...b, blob: undefined, data: await toDataURL(b.blob) } : b)) };
+  }
+  async function noteFromPlain(n, id) {
+    if (!n || typeof n !== 'object' || !Array.isArray(n.blocks)) throw new Error('this is not an Elyvris note');
+    const blocks = await Promise.all(n.blocks.slice(0, 500).map(async b => {
+      if (b && b.type === 'image' && typeof b.data === 'string' && b.data.startsWith('data:image/') && b.data.includes(';base64,')) {
+        const [head, body] = b.data.split(',');
+        const bytes = Uint8Array.from(atob(body), ch => ch.charCodeAt(0));
+        const blob = new Blob([bytes], { type: head.slice(5, head.indexOf(';')) });
+        return { id: newId(), type: 'image', blob, caption: String(b.caption || '') };
+      }
+      if (b && (b.type === 'text' || b.type === 'calc')) return { id: newId(), type: b.type, text: String(b.text || '') };
+      if (b && b.type === 'drawing' && Array.isArray(b.strokes)) return { id: newId(), type: 'drawing', strokes: b.strokes, paper: ['plain', 'grid', 'lines'].includes(b.paper) ? b.paper : 'plain' };
+      return null;
+    }));
+    return { id, title: String(n.title || '').slice(0, 140), created: +n.created || Date.now(), updated: +n.updated || Date.now(), blocks: blocks.filter(Boolean) };
+  }
+  // Signed in with saving turned on: "Save to account" for the open note, "From account" in the list (account-work.js).
+  if (window.AccountWork) {
+    const fromAccount = async (data, row) => {
+      const existing = (await allNotes()).find(n => n.id === data.id);
+      if (existing && !confirm(`Replace “${existing.title || 'Untitled note'}” in this browser with the copy from your account?`)) return false;
+      await saveNow();
+      const note = await noteFromPlain(data, typeof data.id === 'string' && data.id ? data.id.slice(0, 80) : newId());
+      await putNote(note);
+      openNote(note);
+      return true;
+    };
+    const say = text => { status.textContent = text; };
+    window.AccountWork.attach({ tool: 'notes', mount: $('account-work-list'), canSave: false, status: text => alert(text), get: () => null, open: fromAccount });
+    window.AccountWork.attach({ tool: 'notes', mount: $('account-work-note'), status: say, open: fromAccount,
+      get: async () => { if (!current) return null; await saveNow(); return { name: current.title.trim() || 'Untitled note', data: await plainNote(current), formatVersion: 1, localId: current.id }; } });
+  }
   const toDataURL = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(r.error); r.readAsDataURL(blob); });
   $('notes-export').addEventListener('click', async () => {
     const notes = await allNotes();
-    const plain = await Promise.all(notes.map(async note => ({ ...note, blocks: await Promise.all(note.blocks.map(async b => b.type === 'image' ? { ...b, blob: undefined, data: await toDataURL(b.blob) } : b)) })));
+    const plain = await Promise.all(notes.map(plainNote));
     const file = new Blob([JSON.stringify({ format: 'elyvris-notes', version: 1, saved: new Date().toISOString(), notes: plain })], { type: 'application/json' });
     const link = make('a', { href: URL.createObjectURL(file), download: `elyvris-notes-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.appendChild(link); link.click(); link.remove();
@@ -623,19 +658,7 @@
       const existing = new Set((await allNotes()).map(n => n.id));
       let added = 0;
       for (const n of data.notes) {
-        const blocks = await Promise.all((n.blocks || []).map(async b => {
-          if (b.type === 'image' && typeof b.data === 'string' && b.data.startsWith('data:image/')) {
-            const [head, body] = b.data.split(',');
-            const bytes = Uint8Array.from(atob(body), ch => ch.charCodeAt(0));
-            const blob = new Blob([bytes], { type: head.slice(5, head.indexOf(';')) });
-            return { id: newId(), type: 'image', blob, caption: String(b.caption || '') };
-          }
-          if (b.type === 'text' || b.type === 'calc') return { id: newId(), type: b.type, text: String(b.text || '') };
-          if (b.type === 'drawing' && Array.isArray(b.strokes)) return { id: newId(), type: 'drawing', strokes: b.strokes, paper: ['plain', 'grid', 'lines'].includes(b.paper) ? b.paper : 'plain' };
-          return null;
-        }));
-        const id = existing.has(n.id) || !n.id ? newId() : String(n.id);
-        await putNote({ id, title: String(n.title || ''), created: +n.created || Date.now(), updated: +n.updated || Date.now(), blocks: blocks.filter(Boolean) });
+        await putNote(await noteFromPlain(n, existing.has(n.id) || !n.id ? newId() : String(n.id)));
         added++;
       }
       await showList();

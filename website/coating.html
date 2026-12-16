@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8775; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
   <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,7 +22,13 @@
   <script defer src="coating-chart.js?v=3"></script>
   <script defer src="coating-stack.js?v=2"></script>
   <script defer src="coating-processes.js?v=4"></script>
-  <script defer src="coating.js?v=13"></script>
+  <link rel="stylesheet" href="account-ui.css?v=1">
+  <script defer src="account-config.js?v=1"></script>
+  <script defer src="account-core.js?v=1"></script>
+  <script defer src="account-client.js?v=1"></script>
+  <script defer src="account-work.js?v=1"></script>
+  <script defer src="account-menu.js?v=1"></script>
+  <script defer src="coating.js?v=14"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -153,6 +159,7 @@
             <button type="button" id="save-json">JSON</button>
             <button type="button" id="save-csv">CSV</button>
             <button type="button" id="copy">Copy layers</button>
+            <span id="account-work"></span>
           </div>
           <p class="stack-line" id="stack-line"></p>
         </section>

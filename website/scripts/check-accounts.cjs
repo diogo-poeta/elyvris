@@ -1,0 +1,210 @@
+'use strict';
+// Accounts: the shared rules (account-core.js), the vendored Supabase client (pinned and unchanged),
+// and the whole flow with that real client against the local mock (accounts_mock_server.py):
+// PKCE sign-in, email confirmation, opt-in, saving, conflicts, import, two-factor, export and deletion.
+//   node --test website/scripts/check-accounts.cjs
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const vm = require('node:vm');
+const { spawn } = require('node:child_process');
+
+const SITE = path.resolve(__dirname, '..');
+const K = require(path.join(SITE, 'account-core.js'));
+const VENDOR_SHA256 = '8816af04d9915dbba1882d6f84f0b402dc40268063a63d9c66d24f52f371c263';   // @supabase/supabase-js 2.119.2, dist/umd/supabase.js
+
+// ---------------------------------------------------------------- rules
+test('return pages: only known pages, never another site', () => {
+  for (const ok of ['studio.html', 'coating.html#d=%7B%22g%22%3A%22ar%22%7D', 'atlas.html#d=%7B%7D', 'index.html', 'account.html'])
+    assert.equal(K.safeNext(ok), ok);
+  for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', 'https:evil.example', 'javascript:alert(1)',
+    'studio.html/../../evil', 'STUDIO.HTML', 'evil.html', '%2F%2Fevil.example', 'studio.html?x=1', ' studio.html', '', null, 42, 'x'.repeat(5000)])
+    assert.equal(K.safeNext(bad), 'account.html', String(bad).slice(0, 40));
+  assert.equal(K.safeNext('studio.html#<script>'), 'account.html');
+  assert.equal(K.safeNext('coating.html#elsewhere'), 'coating.html', 'only design links travel');
+});
+
+test('password rule: 12 to 72 characters, not trivial', () => {
+  assert.match(K.passwordProblem('short'), /12/);
+  assert.match(K.passwordProblem('a'.repeat(12)), /repeated/);
+  assert.match(K.passwordProblem('x'.repeat(73)), /72/);
+  assert.match(K.passwordProblem('é'.repeat(40)), /72/, 'counted in bytes, as the server does');
+  assert.match(K.passwordProblem('maria.silva-2026!', 'maria.silva@example.org'), /email/);
+  assert.equal(K.passwordProblem('violet beam through thin films'), '');
+});
+
+test('email links: only the expected kinds', () => {
+  assert.deepEqual(K.emailLink('?token_hash=abc123def&type=signup'), { token_hash: 'abc123def', type: 'signup' });
+  assert.equal(K.emailLink('?token_hash=abc123def&type=magiclink'), null);
+  assert.equal(K.emailLink('?token_hash=<x>&type=signup'), null);
+  assert.equal(K.emailLink(''), null);
+});
+
+test('stored session: email read without trusting anything else', () => {
+  assert.deepEqual(K.storedUser(JSON.stringify({ refresh_token: 'r', user: { email: 'a@b.c' } })), { email: 'a@b.c' });
+  assert.equal(K.storedUser('{"user":{"email":"a@b.c"}}'), null, 'no refresh token, no session');
+  assert.equal(K.storedUser('not json'), null);
+  assert.equal(K.storedUser(null), null);
+});
+
+test('local work found for import', () => {
+  const studio = JSON.stringify({ format: 'elyvris-studio-project', version: 1, saved: '2026-12-15T10:00:00Z', shapes: [{ type: 'box' }, { type: 'sphere' }] });
+  const notes = [{ id: 'n1', title: 'Run 4', blocks: [{ type: 'text', text: 'ALD at 120 C' }] }, { id: 'n2', title: '', blocks: [{ type: 'text', text: ' ' }] }];
+  const items = K.localItems(studio, notes);
+  assert.deepEqual(items.map(i => [i.tool, i.client_id, i.summary]), [['studio', 'studio-local', '2 shapes'], ['notes', 'note-n1', '1 block']]);
+  assert.equal(K.localItems('{"format":"elyvris-studio-project","shapes":[]}', []).length, 0, 'an empty project is not offered');
+  assert.equal(K.localItems('garbage', 'garbage').length, 0);
+  assert.equal(K.cleanName('a\u0000b\n  c'), 'a b c');
+  assert.equal(K.cleanName(' '.repeat(5), 'Untitled'), 'Untitled');
+  assert.equal(K.cleanName('x'.repeat(300)).length, 120);
+});
+
+test('errors in plain words, with no detail from the server echoed', () => {
+  assert.match(K.explain({ code: 'invalid_credentials' }), /email or the password/);
+  assert.equal(K.explain({ code: 'email_not_confirmed' }), K.explain({ code: 'invalid_credentials' }), 'no hint whether the address exists');
+  assert.match(K.explain({ message: 'Failed to fetch' }), /connection/);
+  assert.doesNotMatch(K.explain({ message: 'internal: relation saved_work at 10.0.0.3' }), /10\.0|relation/);
+});
+
+// ---------------------------------------------------------------- files
+test('vendored Supabase client is the pinned, unchanged file', () => {
+  const file = fs.readFileSync(path.join(SITE, 'vendor', 'supabase.js'));
+  assert.equal(crypto.createHash('sha256').update(file).digest('hex'), VENDOR_SHA256);
+  const sri = 'sha384-' + crypto.createHash('sha384').update(file).digest('base64');
+  assert.ok(fs.readFileSync(path.join(SITE, 'account-client.js'), 'utf8').includes(`'${sri}'`), 'account-client.js loads it with the matching integrity hash');
+  assert.ok(!/\bnew Function\(|\beval\(/.test(file.toString()), 'no eval: the pages forbid it');
+});
+
+test('only public values in account-config.js', () => {
+  const text = fs.readFileSync(path.join(SITE, 'account-config.js'), 'utf8');
+  const m = text.match(/const PROJECT = \{ url: '([^']*)', key: '([^']*)', turnstile: '([^']*)' \};/);
+  assert.ok(m, 'one PROJECT line');
+  const [, url, key, site] = m;
+  if (url) assert.match(url, /^https:\/\/[a-z0-9]{20}\.supabase\.co$/);
+  assert.notEqual(url, 'https://soyrjjixmdwwtffqpccn.supabase.co', 'not the Grid project');
+  if (key) assert.match(key, /^sb_publishable_/);
+  const code = text.split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
+  assert.ok(!/sb_secret_|service_role|eyJ[A-Za-z0-9_-]{10,}\./.test(code));
+  if (site) assert.ok(site.length <= 31, 'a Turnstile site key, not the secret');
+});
+
+test('outside data is never written as HTML by the account code', () => {
+  for (const f of ['account.js', 'account-work.js', 'account-client.js', 'account-core.js'])
+    assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(fs.readFileSync(path.join(SITE, f), 'utf8')), f);
+  const menu = fs.readFileSync(path.join(SITE, 'account-menu.js'), 'utf8');
+  assert.equal((menu.match(/innerHTML/g) || []).length, 1, 'the menu writes only its fixed icon');
+  assert.match(menu, /a\.innerHTML = ICON \+ '<span class="acct-word">Sign in<\/span>';/);
+});
+
+// ---------------------------------------------------------------- the real client against the mock
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), map: m };
+}
+function loadSupabase() {
+  const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, fetch, Headers, Request, Response, URL, URLSearchParams,
+    AbortController, TextEncoder, TextDecoder, crypto: globalThis.crypto, atob, btoa, structuredClone, queueMicrotask, Promise, WebSocket: globalThis.WebSocket };
+  ctx.globalThis = ctx; ctx.self = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(SITE, 'vendor', 'supabase.js'), 'utf8') + '\n;globalThis.supabase = supabase;', ctx);
+  return ctx.supabase;
+}
+
+test('full flow with the real client against the mock', async t => {
+  const port = 18775 + Math.floor(Math.random() * 1000);
+  const py = process.platform === 'win32' ? 'python' : 'python3';
+  const server = spawn(py, [path.join(__dirname, 'accounts_mock_server.py'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  t.after(() => server.kill());
+  await new Promise((resolve, reject) => { server.stdout.once('data', resolve); server.once('error', reject); setTimeout(() => reject(new Error('mock did not start')), 8000); });
+  const base = `http://127.0.0.1:${port}`, back = 'http://127.0.0.1:8000/account.html';
+  const sb = loadSupabase();
+  const open = () => {
+    const storage = memoryStorage();
+    const c = sb.createClient(base, 'mock-publishable-key', { auth: { flowType: 'pkce', storage, storageKey: 'elyvris-account', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } });
+    c.storage_ = storage;
+    return c;
+  };
+  const ok = r => { if (r.error) throw r.error; return r.data; };
+  const mock = async p => (await fetch(base + '/mock/' + p)).json();
+
+  // Sign-up needs a confirmed email; a password sign-in before that is refused.
+  const a = open();
+  ok(await a.auth.signUp({ email: 'ada@test.invalid', password: 'violet beam through thin films' }));
+  assert.equal((await a.auth.signInWithPassword({ email: 'ada@test.invalid', password: 'violet beam through thin films' })).error.code, 'invalid_credentials');
+  assert.equal((await a.auth.signUp({ email: 'bob@test.invalid', password: 'short' })).error.code, 'weak_password');
+  const letter = await mock('mail?email=ada@test.invalid');
+  ok(await a.auth.verifyOtp({ token_hash: letter.token_hash, type: 'signup' }));
+  assert.equal((await a.auth.getSession()).data.session.user.email, 'ada@test.invalid');
+  assert.ok([...a.storage_.map.values()].every(v => !v.includes('violet beam')), 'the password is never stored');
+
+  // Saving is refused until the opt-in is on.
+  const uidA = (await a.auth.getUser()).data.user.id;
+  assert.equal((await a.from('saved_work').insert({ tool: 'studio', name: 'x', data: {} }).select().single()).error.code, '42501');
+  ok(await a.from('account_settings').upsert({ user_id: uidA, save_to_account: true }, { onConflict: 'user_id' }).select().single());
+  const saved = ok(await a.from('saved_work').insert({ tool: 'coating', name: 'AR on N-BK7', data: { g: 'ar', l: [['MgF2', 94.6]] } }).select('id,revision').single());
+  assert.equal(saved.revision, 1);
+
+  // A change against an old revision writes nothing (the page then offers keep both or replace).
+  ok(await a.from('saved_work').update({ name: 'AR v2' }).eq('id', saved.id).eq('revision', 1).select('revision'));
+  assert.equal(ok(await a.from('saved_work').update({ name: 'stale' }).eq('id', saved.id).eq('revision', 1).select('revision')).length, 0);
+
+  // Import of local work twice: the second time updates.
+  for (let i = 0; i < 2; i++)
+    ok(await a.from('saved_work').upsert([{ user_id: uidA, tool: 'studio', name: 'Studio project', data: { shapes: [i] }, client_id: 'studio-local' }], { onConflict: 'user_id,tool,client_id' }).select('id'));
+  assert.equal(ok(await a.from('saved_work').select('id').eq('tool', 'studio')).length, 1);
+
+  // Another person sees none of it and cannot write rows for Ada.
+  const g = open();
+  const { data: oauth } = await g.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: back, skipBrowserRedirect: true } });
+  const auth = new URL(oauth.url);
+  assert.equal(auth.searchParams.get('code_challenge_method').toLowerCase(), 's256', 'PKCE with S256');
+  assert.ok(auth.searchParams.get('code_challenge'));
+  assert.ok(!oauth.url.includes('access_token'));
+  const redirect = await fetch(oauth.url, { redirect: 'manual' });
+  const landed = new URL(redirect.headers.get('location'));
+  assert.equal(landed.origin + landed.pathname, back);
+  assert.ok(!landed.hash.includes('access_token'), 'no tokens in the address, only a one-time code');
+  // The code is useless to anyone without this client's verifier.
+  const thief = open();
+  assert.ok((await thief.auth.exchangeCodeForSession(landed.searchParams.get('code'))).error);
+  const again = await fetch(oauth.url, { redirect: 'manual' });
+  ok(await g.auth.exchangeCodeForSession(new URL(again.headers.get('location')).searchParams.get('code')));
+  assert.equal(ok(await g.from('saved_work').select('id')).length, 0);
+  assert.equal((await g.from('saved_work').insert({ user_id: uidA, tool: 'atlas', name: 'planted', data: {} }).select().single()).error.code, '42501');
+  ok(await g.from('saved_work').delete().eq('id', saved.id));
+  assert.equal(ok(await a.from('saved_work').select('id').eq('id', saved.id)).length, 1, 'still there');
+
+  // A redirect outside the allow-list is refused by the server.
+  const bad = await fetch(`${base}/auth/v1/authorize?provider=github&redirect_to=${encodeURIComponent('https://evil.example/account.html')}&code_challenge=x&code_challenge_method=s256`, { redirect: 'manual' });
+  assert.equal(bad.status, 400);
+
+  // Two-factor: once on, an aal1 session sees nothing until the code is given.
+  const enrol = ok(await a.auth.mfa.enroll({ factorType: 'totp' }));
+  ok(await a.auth.mfa.challengeAndVerify({ factorId: enrol.id, code: (await mock('totp?email=ada@test.invalid')).code }));
+  assert.equal(ok(await a.auth.mfa.getAuthenticatorAssuranceLevel()).currentLevel, 'aal2');
+  const a2 = open();
+  ok(await a2.auth.signInWithPassword({ email: 'ada@test.invalid', password: 'violet beam through thin films' }));
+  const lvl = ok(await a2.auth.mfa.getAuthenticatorAssuranceLevel());
+  assert.deepEqual([lvl.currentLevel, lvl.nextLevel], ['aal1', 'aal2']);
+  assert.equal(ok(await a2.from('saved_work').select('id')).length, 0);
+  const factor = ok(await a2.auth.mfa.listFactors()).totp[0];
+  assert.ok((await a2.auth.mfa.challengeAndVerify({ factorId: factor.id, code: '000000' })).error, 'a wrong code fails');
+  ok(await a2.auth.mfa.challengeAndVerify({ factorId: factor.id, code: (await mock('totp?email=ada@test.invalid')).code }));
+  assert.equal(ok(await a2.from('saved_work').select('id')).length, 2);
+
+  // Deletion needs a recent sign-in, then removes everything.
+  await mock('age-sign-in');
+  ok(await a2.auth.refreshSession());
+  assert.match((await a2.rpc('delete_my_account')).error.message, /sign in again/);
+  const a3 = open();
+  ok(await a3.auth.signInWithPassword({ email: 'ada@test.invalid', password: 'violet beam through thin films' }));
+  ok(await a3.auth.mfa.challengeAndVerify({ factorId: factor.id, code: (await mock('totp?email=ada@test.invalid')).code }));
+  ok(await a3.rpc('delete_my_account'));
+  assert.equal((await mock('rows')).filter(r => r.user_id === uidA).length, 0);
+  assert.equal((await a3.auth.signInWithPassword({ email: 'ada@test.invalid', password: 'violet beam through thin films' })).error.code, 'invalid_credentials');
+
+  // Every request carried the publishable key, and only that.
+  assert.ok((await mock('log')).filter(l => !l.path.startsWith('/mock/') && !l.path.endsWith('/authorize')).every(l => l.apikey === 'mock-publishable-key'));
+});
