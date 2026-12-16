@@ -4,8 +4,8 @@
   const C = window.ACCOUNT_CONFIG, K = window.AccountCore, A = window.AccountClient;
   const $ = id => document.getElementById(id);
   const make = (tag, props, parent) => { const n = Object.assign(document.createElement(tag), props || {}); if (parent) parent.append(n); return n; };
-  const NEXT = 'elyvris-account-next';
-  const VIEWS = ['blocked', 'signin', 'forgot', 'sent', 'newpw', 'mfa', 'signout', 'home'];
+  const NEXT = 'elyvris-account-next', INVITE = 'elyvris-account-invite';
+  const VIEWS = ['blocked', 'pending', 'signin', 'forgot', 'sent', 'newpw', 'mfa', 'signout', 'home'];
   let mode = 'in', current = null, enrolling = null;
   const AUTOCOMPLETE = { in: 'current-password', up: 'new-password' };   // what the browser's password manager should offer
 
@@ -18,7 +18,11 @@
   // ---------- where to go after signing in ----------
   function rememberNext() {
     const p = new URLSearchParams(location.search).get('next');
-    if (p) { try { sessionStorage.setItem(NEXT, K.safeNext(p)); } catch (_) {} }
+    if (p) {
+      const fragment = new URLSearchParams(location.hash.slice(1)).get('return');
+      try { sessionStorage.setItem(NEXT, K.safeNext(p + (fragment ? '#' + fragment : ''))); } catch (_) {}
+      if (fragment) history.replaceState(null, '', accountUrl() + location.search);
+    }
   }
   function takeNext() {
     let n = 'account.html';
@@ -63,12 +67,44 @@
     $('b-forgot').hidden = m === 'up';
     $('signin-title').textContent = m === 'in' ? 'Sign in' : 'Create an account';
   }
+  let providers = {};
+  async function loadProviders() {
+    if (C.mock) return { google: true, github: true, email: true, signup: true };
+    const response = await fetch(C.url + '/auth/v1/settings', { headers: { apikey: C.key }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('network');
+    const config = await response.json();
+    return {
+      google: config.external?.google === true,
+      github: config.external?.github === true,
+      email: C.emailReady && !!C.turnstile && config.external?.email === true && config.mailer_autoconfirm === false,
+      signup: config.disable_signup === false
+    };
+  }
   function showSignIn() {
-    show('signin'); $('in-remember').checked = A.remembered(); mountCaptcha('captcha-in');
+    current = null; enrolling = null; companies = []; offered = [];
+    for (const id of ['work-list', 'org-list', 'import-list', 'identity-list', 'who-email', 'mfa-secret']) $(id).replaceChildren();
+    $('mfa-qr').removeAttribute('src');
+    for (const f of document.forms) f.reset();
+    $('f-delete').hidden = $('mfa-enrol').hidden = $('import').hidden = true;
+    const social = providers.github || providers.google;
+    if (!social && !providers.email) {
+      const next = peekNext();
+      $('pending-back').href = next === 'account.html' ? './' : next;
+      show('pending'); return;
+    }
+    for (const b of document.querySelectorAll('[data-provider]')) b.hidden = !providers[b.dataset.provider];
+    document.querySelector('.acct-providers').hidden = !social;
+    document.querySelector('.acct-or').hidden = !social || !providers.email;
+    $('account-tabs').hidden = !providers.email || !providers.signup;
+    $('f-email').hidden = !providers.email;
+    setMode('in');
+    show('signin'); $('in-remember').checked = A.remembered();
+    if (providers.email) mountCaptcha('captcha-in');
   }
 
   async function emailSubmit(event) {
     event.preventDefault();
+    if (!providers.email || (mode === 'up' && !providers.signup)) return;
     const form = event.target, email = $('in-email').value.trim().toLowerCase(), pw = $('in-password').value;
     if (!K.emailOk(email)) { status('Enter a valid email address.', 'error'); return; }
     if (mode === 'up') {
@@ -96,6 +132,7 @@
   }
 
   async function oauth(provider) {
+    if (!providers[provider]) return;
     status('');
     try {
       A.setRemember($('in-remember').checked);
@@ -125,7 +162,7 @@
     try { s = await A.settings(); } catch (_) { /* shown on the home view */ }
     const next = peekNext();
     // The first time, stay here so the person sees the choice to save work; otherwise go back.
-    if (fresh && s && next !== 'account.html') { location.assign(takeNext()); return; }
+    if (fresh && s && next !== 'account.html' && !pendingInvite()) { location.assign(takeNext()); return; }
     await home();
   }
   async function mfaSubmit(event) {
@@ -145,6 +182,28 @@
   }
 
   // ---------- signed in ----------
+  // ---------- invitations to a company ----------
+  // An invitation link is account.html#invite=<secret>. The secret is moved out of the address
+  // (and the history) at once and kept only in this tab until the person decides.
+  function takeInviteFromAddress() {
+    const secret = K.inviteSecret(location.hash);
+    if (!secret) return false;
+    try { sessionStorage.setItem(INVITE, secret); } catch (_) {}
+    history.replaceState(null, '', accountUrl() + location.search);
+    return true;
+  }
+  const pendingInvite = () => { try { return sessionStorage.getItem(INVITE); } catch (_) { return null; } };
+  const dropInvite = () => { try { sessionStorage.removeItem(INVITE); } catch (_) {} $('join').hidden = true; };
+  async function join() {
+    const secret = pendingInvite(); if (!secret) return;
+    try {
+      await A.acceptInvite(secret);
+      dropInvite();
+      status('You joined the company. Its saved work is listed below, and the tools now offer it in “Save to account”.', 'ok');
+      await renderOrgs(); await renderWork();
+    } catch (e) { fail(e); if (!/another email/i.test(String(e && e.message))) dropInvite(); }
+  }
+
   async function home() {
     current = await A.user();
     if (!current) { showSignIn(); return; }
@@ -154,10 +213,12 @@
     $('back-link').hidden = next === 'account.html';
     $('back-link').href = next;
     renderIdentities(); renderMfa();
+    $('join').hidden = !pendingInvite();
     let s = null;
     try { s = await A.settings(); } catch (e) { fail(e); }
     $('in-saving').checked = !!(s && s.save_to_account);
     $('saving-since').textContent = s && s.save_to_account && s.consented_at ? 'On since ' + new Date(s.consented_at).toLocaleDateString() + '.' : '';
+    await renderOrgs();
     await renderWork();
     if (s && s.save_to_account && !s.imported_at) await offerImport();
     if (location.hash === '#signout') show('signout');
@@ -171,7 +232,7 @@
       const li = make('li', {}, list);
       make('span', { textContent: names[i.provider] || i.provider }, li);
       if (i.identity_data && i.identity_data.email) make('span', { className: 'acct-meta', textContent: i.identity_data.email }, li);
-      if (ids.length > 1) {
+      if (ids.some(other => other !== i && providers[other.provider])) {
         const b = make('button', { type: 'button', className: 'acct-link', textContent: 'Remove' }, li);
         b.addEventListener('click', async () => {
           if (!confirm(`Stop signing in with ${names[i.provider] || i.provider}?`)) return;
@@ -179,9 +240,9 @@
         });
       }
     }
-    for (const b of document.querySelectorAll('[data-link]')) b.hidden = ids.some(i => i.provider === b.dataset.link);
-    $('link-row').hidden = ['google', 'github'].every(p => ids.some(i => i.provider === p));
-    $('pw-block').hidden = !ids.some(i => i.provider === 'email');
+    for (const b of document.querySelectorAll('[data-link]')) b.hidden = !C.linkingReady || !providers[b.dataset.link] || ids.some(i => i.provider === b.dataset.link);
+    $('link-row').hidden = !document.querySelector('[data-link]:not([hidden])');
+    $('pw-block').hidden = !providers.email || !ids.some(i => i.provider === 'email');
   }
 
   function renderMfa() {
@@ -220,18 +281,21 @@
 
   async function savingChange() {
     const on = $('in-saving').checked;
+    $('in-saving').disabled = true;
     try {
       const s = await A.setSettings({ save_to_account: on });
       status(on ? 'Saving to your account is on. The tools now show “Save to account”.' : 'Saving to your account is off. Saved work stays until you delete it.', 'ok');
       $('saving-since').textContent = on && s.consented_at ? 'On since ' + new Date(s.consented_at).toLocaleDateString() + '.' : '';
       if (on && !s.imported_at) await offerImport();
-      if (!on) $('import').hidden = true;
+      if (!on) { $('import').hidden = true; offered = []; }
     } catch (e) { $('in-saving').checked = !on; fail(e); }
+    finally { $('in-saving').disabled = false; }
   }
 
   // ---------- saved work ----------
   async function renderWork() {
     const list = $('work-list'); list.replaceChildren();
+    const orgName = Object.fromEntries(companies.map(o => [o.id, o.name]));
     let rows = [];
     try { rows = await A.list(); } catch (e) { fail(e); }
     $('work-empty').hidden = rows.length > 0;
@@ -239,21 +303,141 @@
       const li = make('li', {}, list);
       make('span', { className: 'acct-tool', textContent: K.TOOLS[r.tool] || r.tool }, li);
       make('span', { className: 'acct-name', textContent: r.name }, li);
-      make('span', { className: 'acct-meta', textContent: new Date(r.updated_at).toLocaleString() }, li);
+      make('span', { className: 'acct-meta', textContent: (r.org_id ? (orgName[r.org_id] || 'Company') + ' · ' : 'My work · ') + new Date(r.updated_at).toLocaleString() }, li);
       const open = make('a', { className: 'acct-link', textContent: 'Open', href: K.TOOL_PAGE[r.tool] + '?account-open=' + encodeURIComponent(r.id) + (r.tool === 'notes' ? '#notes' : '') }, li);
       open.setAttribute('aria-label', 'Open ' + r.name);
+      const role = companies.find(o => o.id === r.org_id)?.role;
+      if (r.org_id && !K.canWrite(role)) continue;
       const rn = make('button', { type: 'button', className: 'acct-link', textContent: 'Rename' }, li);
       rn.addEventListener('click', async () => {
-        const name = prompt('New name', r.name); if (name === null) return;
+        const name = prompt('New file label (visible to the account service)', r.name); if (name === null) return;
         try { await A.rename(r.id, name); await renderWork(); } catch (e) { fail(e); }
       });
+      if (r.org_id && !K.canManage(role) && r.saved_by !== current.id) continue;
       const del = make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Delete' }, li);
       del.addEventListener('click', async () => {
-        if (!confirm(`Delete “${r.name}” from your account? Copies in your browsers are not touched.`)) return;
+        if (!confirm(r.org_id ? `Delete “${r.name}” from the company? Everyone in it loses it.` : `Delete “${r.name}” from your account? Copies in your browsers are not touched.`)) return;
         try { await A.remove(r.id); await renderWork(); } catch (e) { fail(e); }
       });
     }
     $('b-import-again').hidden = !$('in-saving').checked;
+  }
+
+  // ---------- companies ----------
+  let companies = [];
+  async function renderOrgs() {
+    const box = $('org-list'); box.replaceChildren();
+    try { companies = await A.orgs(); } catch (e) { companies = []; fail(e); return; }
+    if (!companies.length) make('p', { className: 'acct-small', textContent: 'You are not in any company yet.' }, box);
+    for (const o of companies) box.append(await orgBlock(o));
+  }
+  async function orgBlock(o) {
+    const el = make('div', { className: 'acct-org' });
+    make('h3', { textContent: o.name }, el);
+    make('p', { className: 'acct-small', textContent: `Your role: ${K.ROLES[o.role] || o.role}` + (o.country ? ` · ${o.country}` : '') + (o.vat_number ? ` · VAT ${o.vat_number}` : '') + (o.require_mfa ? ' · two-factor required' : '') }, el);
+    const manage = K.canManage(o.role), owner = o.role === 'owner';
+    if (manage) {
+      make('h4', { textContent: 'Profile' }, el);
+      const f = make('form', { noValidate: true }, el);
+      const field = (label, value, max) => { const l = make('label', { className: 'acct-field', textContent: label }, f); return make('input', { type: 'text', value: value || '', maxLength: max }, l); };
+      const name = field('Company name', o.name, 120), country = field('Country (two letters)', o.country, 2), vat = field('VAT number', o.vat_number, 20);
+      const mfaLabel = make('label', { className: 'acct-check' }, f), mfa = make('input', { type: 'checkbox', checked: o.require_mfa }, mfaLabel);
+      mfaLabel.append(' Every member must sign in with two-factor to see this company');
+      make('p', { className: 'acct-actions' }, f).append(make('button', { type: 'submit', className: 'btn btn-quiet', textContent: 'Save the profile' }));
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (name.value.trim().length < 2) { status('Give the company a name of at least 2 characters.', 'error'); return; }
+        if (!K.countryOk(country.value)) { status('Country: two letters, for example PT or DE.', 'error'); return; }
+        if (!K.vatOk(vat.value)) { status('VAT number: the country letters, then the number, for example PT123456789.', 'error'); return; }
+        try { await A.updateOrg(o.id, { name: name.value, country: country.value, vat_number: vat.value, require_mfa: mfa.checked }); status('Profile saved.', 'ok'); await renderOrgs(); } catch (err) { fail(err); }
+      });
+    }
+    make('h4', { textContent: 'Members' }, el);
+    const ul = make('ul', { className: 'acct-list' }, el);
+    try {
+      for (const m of await A.members(o.id)) {
+        const li = make('li', {}, ul);
+        make('span', { className: 'acct-name', textContent: m.email + (current && m.user_id === current.id ? ' (you)' : '') }, li);
+        const mayEdit = manage && !(current && m.user_id === current.id) && (owner || m.role !== 'owner');
+        if (mayEdit) {
+          const sel = make('select', {}, li); sel.setAttribute('aria-label', 'Role of ' + m.email);
+          for (const r of owner ? ['owner', 'admin', 'member', 'viewer'] : ['admin', 'member', 'viewer']) sel.add(new Option(K.ROLES[r], r, false, r === m.role));
+          sel.addEventListener('change', async () => {
+            try { await A.setRole(o.id, m.user_id, sel.value); status('Role changed.', 'ok'); } catch (err) { fail(err); await renderOrgs(); }
+          });
+          make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Remove', onclick: async () => {
+            if (!confirm(`Remove ${m.email} from ${o.name}? They lose access to its work at once; what they saved stays in the company.`)) return;
+            try { await A.removeMember(o.id, m.user_id); await renderOrgs(); } catch (err) { fail(err); }
+          } }, li);
+        } else make('span', { className: 'acct-meta', textContent: K.ROLES[m.role] || m.role }, li);
+      }
+    } catch (err) { make('li', { className: 'acct-meta', textContent: K.explain(err) }, ul); }
+    if (manage) {
+      make('h4', { textContent: 'Invite a colleague' }, el);
+      const f = make('form', { noValidate: true }, el);
+      const row = make('div', { className: 'acct-row' }, f);
+      const el1 = make('label', { className: 'acct-field', textContent: 'Their email' }, row), email = make('input', { type: 'email', maxLength: 254, autocomplete: 'off' }, el1);
+      const el2 = make('label', { className: 'acct-field', textContent: 'Role' }, row), role = make('select', {}, el2);
+      for (const r of ['member', 'viewer', 'admin']) role.add(new Option(K.ROLES[r], r));
+      make('p', { className: 'acct-actions' }, f).append(make('button', { type: 'submit', className: 'btn btn-quiet', textContent: 'Make an invitation link' }));
+      const out = make('div', { hidden: true }, f);
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!K.emailOk(email.value.trim())) { status('Enter their email address.', 'error'); return; }
+        try {
+          const link = await A.createInvite(o.id, email.value, role.value);
+          out.replaceChildren();
+          make('p', { className: 'acct-small', textContent: `Send this link to ${email.value.trim()} yourself (email, chat). It works once, only when signed in with that address, for 7 days. It is shown only now.` }, out);
+          const r2 = make('div', { className: 'acct-invite-link' }, out), input = make('input', { type: 'text', readOnly: true, value: link }, r2);
+          input.setAttribute('aria-label', 'Invitation link');
+          make('button', { type: 'button', className: 'btn btn-quiet', textContent: 'Copy', onclick: async () => {
+            try { await navigator.clipboard.writeText(link); status('Link copied.', 'ok'); } catch (_) { input.select(); }
+          } }, r2);
+          out.hidden = false; email.value = '';
+          await listInvites();
+        } catch (err) { fail(err); }
+      });
+      const inv = make('ul', { className: 'acct-list' }, el);
+      async function listInvites() {
+        inv.replaceChildren();
+        try {
+          for (const i of (await A.invites(o.id)).filter(i => !i.accepted_at && new Date(i.expires_at) > new Date())) {
+            const li = make('li', {}, inv);
+            make('span', { className: 'acct-name', textContent: `${i.email} · ${K.ROLES[i.role]}` }, li);
+            make('span', { className: 'acct-meta', textContent: 'open until ' + new Date(i.expires_at).toLocaleDateString() }, li);
+            make('button', { type: 'button', className: 'acct-link', textContent: 'Withdraw', onclick: async () => {
+              try { await A.withdrawInvite(i.id); await listInvites(); } catch (err) { fail(err); }
+            } }, li);
+          }
+        } catch (err) { make('li', { className: 'acct-meta', textContent: K.explain(err) }, inv); }
+      }
+      await listInvites();
+    }
+    const actions = make('p', { className: 'acct-actions' }, el);
+    make('button', { type: 'button', className: 'acct-link', textContent: 'Leave the company', onclick: async () => {
+      if (!confirm(`Leave ${o.name}? You lose access to its work; what you saved there stays in the company.`)) return;
+      try { await A.leaveOrg(o.id); status(`You left ${o.name}.`, 'ok'); await renderOrgs(); await renderWork(); } catch (err) { fail(err); }
+    } }, actions);
+    if (owner) make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Delete the company', onclick: async () => {
+      const typed = prompt(`This deletes ${o.name}, its members' access and all its saved work, for everyone. Type the company name to confirm.`);
+      if (typed === null) return;
+      if (typed.trim() !== o.name) { status('The name did not match; nothing was deleted.', 'error'); return; }
+      try { await A.deleteOrg(o.id); status(`${o.name} is deleted.`, 'ok'); await renderOrgs(); await renderWork(); } catch (err) { fail(err); }
+    } }, actions);
+    return el;
+  }
+  async function createOrgSubmit(event) {
+    event.preventDefault();
+    const name = $('org-name').value.trim(), country = $('org-country').value, vat = $('org-vat').value;
+    if (name.length < 2) { status('Give the company a name of at least 2 characters.', 'error'); return; }
+    if (!K.countryOk(country)) { status('Country: two letters, for example PT or DE.', 'error'); return; }
+    if (!K.vatOk(vat)) { status('VAT number: the country letters, then the number, for example PT123456789.', 'error'); return; }
+    try {
+      await A.createOrg(name, country, vat);
+      event.target.reset(); $('org-new').open = false;
+      status(`${name} is created. You are its owner; invite colleagues below.`, 'ok');
+      await renderOrgs();
+    } catch (e) { fail(e); }
   }
 
   // Notes live in IndexedDB "elyvris-notes". Read them without creating the database when it is missing.
@@ -324,8 +508,8 @@
     if ($('delete-confirm').value.trim().toLowerCase() !== 'delete') { status('Type delete to confirm.', 'error'); return; }
     try {
       await A.deleteAccount();
-      show('signin'); setMode('in');
-      status('Your account and its saved work are deleted.', 'ok');
+      showSignIn();
+      status('Your account and personal work are deleted.', 'ok');
     } catch (e) {
       if (/sign in again/i.test(String(e && e.message))) {
         await A.signOut('local').catch(() => {});
@@ -360,9 +544,12 @@
       show('blocked'); $('blocked-text').textContent = 'For your safety, this page does not work inside another page. Open it directly.';
       return;
     }
-    if (!A.enabled) { show('blocked'); $('blocked-text').textContent = 'Accounts are not open yet. Every tool works without one.'; return; }
+    if (!A.enabled) { show('pending'); return; }
     rememberNext();
+    const invited = takeInviteFromAddress();
+    const available = loadProviders().catch(() => ({}));
     const params = new URLSearchParams(location.search), link = K.emailLink(location.search);
+    if (link) history.replaceState(null, '', accountUrl());
     const providerError = params.get('error_description') || params.get('error');
     let fresh = params.has('code') || !!link;
     try {
@@ -373,14 +560,19 @@
         if (error) throw error;
       }
       const { data } = await auth.getSession();
+      providers = await available;
       if (params.has('code') && !data.session) throw Object.assign(new Error('pkce'), { code: 'otp_expired' });
       history.replaceState(null, '', accountUrl() + location.hash);   // the code or link is used: drop it from the address
       if (providerError) status('Sign-in was cancelled or refused by the provider.', 'error');
       if (link && link.type === 'recovery' && data.session) { show('newpw'); $('newpw').focus(); return; }
       if (link && link.type === 'email_change') status('Your new email address is confirmed.', 'ok');
-      if (data.session) await afterSignIn(fresh); else showSignIn();
+      if (data.session) await afterSignIn(fresh); else {
+        showSignIn();
+        if (invited || pendingInvite()) status('You have an invitation to a company. Sign in, or create an account, with the email address it was sent to; then you can join.', 'ok');
+      }
     } catch (e) {
       history.replaceState(null, '', accountUrl());
+      providers = await available;
       showSignIn(); fail(e);
     }
   }
@@ -440,9 +632,17 @@
     $('f-delete').addEventListener('submit', deleteSubmit);
     $('so-go').addEventListener('click', signOut);
     $('b-everywhere').addEventListener('click', signOutEverywhere);
-    addEventListener('hashchange', () => { if (location.hash === '#signout' && current) show('signout'); });
+    addEventListener('hashchange', () => {
+      if (takeInviteFromAddress() && current) { $('join').hidden = false; $('join').scrollIntoView({ block: 'nearest' }); return; }
+      if (location.hash === '#signout' && current) show('signout');
+    });
+    $('b-join').addEventListener('click', join);
+    $('b-join-no').addEventListener('click', dropInvite);
+    $('f-org-new').addEventListener('submit', createOrgSubmit);
   }
 
+  // A restored history entry must not expose another account's saved-work list.
+  addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   wire();
   start();
 })();

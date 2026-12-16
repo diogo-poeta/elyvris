@@ -68,6 +68,35 @@ test('errors in plain words, with no detail from the server echoed', () => {
   assert.doesNotMatch(K.explain({ message: 'internal: relation saved_work at 10.0.0.3' }), /10\.0|relation/);
 });
 
+test('designs stay in fragments when returning from sign-in, including a report', () => {
+  const hash = '#d=%7B%22g%22%3A%22ar%22%7D&s=0.1&e=0.02&n=400';
+  const url = new URL(K.signInHref('coating-report.html', hash), 'https://site.test/');
+  assert.equal(url.search, '?next=coating-report.html');
+  assert.equal(K.safeNext(url.searchParams.get('next') + '#' + new URLSearchParams(url.hash.slice(1)).get('return')), 'coating-report.html' + hash);
+  assert.equal(K.signInHref('notes.html', ''), 'account.html?next=studio.html#return=notes');
+  assert.equal(K.signInHref('//other.example', hash), 'account.html?next=account.html');
+});
+
+test('work encryption round-trip, unique IVs and isolation by user, company and tool', async () => {
+  const V = require('../account-crypto.js');
+  const phrase = 'one test fixture for a private draft';
+  const data = { blocks: [{ text: 'Designação confidencial 🌿', image: 'λ'.repeat(8000) }] };
+  const writer = await V.writer(phrase);
+  const a = await writer(data, 'notes', 'user:1'), b = await writer(data, 'notes', 'user:1');
+  assert.notEqual(a.iv, b.iv);
+  assert.notEqual(a.ciphertext, b.ciphertext);
+  assert.ok(!JSON.stringify(a).includes('confidencial'));
+  assert.deepEqual(await V.decrypt(a, 'notes', 'user:1', phrase), data);
+  const locked = { code: 'vault_locked' };
+  await assert.rejects(V.decrypt(a, 'notes', 'user:1', 'another test fixture'), locked);
+  await assert.rejects(V.decrypt(a, 'notes', 'user:2', phrase), locked);
+  await assert.rejects(V.decrypt(a, 'notes', 'org:1', phrase), locked);
+  await assert.rejects(V.decrypt(a, 'studio', 'user:1', phrase), locked);
+  await assert.rejects(V.decrypt({ ...a, ciphertext: a.ciphertext.slice(4) }, 'notes', 'user:1', phrase), locked);
+  await assert.rejects(V.decrypt(data, 'notes', 'user:1', phrase), locked);
+  await assert.rejects(V.writer('short'), locked);
+});
+
 // ---------------------------------------------------------------- files
 test('vendored Supabase client is the pinned, unchanged file', () => {
   const file = fs.readFileSync(path.join(SITE, 'vendor', 'supabase.js'));
@@ -91,7 +120,7 @@ test('only public values in account-config.js', () => {
 });
 
 test('outside data is never written as HTML by the account code', () => {
-  for (const f of ['account.js', 'account-work.js', 'account-client.js', 'account-core.js'])
+  for (const f of ['account.js', 'account-work.js', 'account-client.js', 'account-core.js', 'account-crypto.js', 'account-exports.js'])
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(fs.readFileSync(path.join(SITE, f), 'utf8')), f);
   const menu = fs.readFileSync(path.join(SITE, 'account-menu.js'), 'utf8');
   assert.equal((menu.match(/innerHTML/g) || []).length, 1, 'the menu writes only its fixed icon');
@@ -207,4 +236,72 @@ test('full flow with the real client against the mock', async t => {
 
   // Every request carried the publishable key, and only that.
   assert.ok((await mock('log')).filter(l => !l.path.startsWith('/mock/') && !l.path.endsWith('/authorize')).every(l => l.apikey === 'mock-publishable-key'));
+});
+
+test('business accounts with the real client against the mock', async t => {
+  const port = 19775 + Math.floor(Math.random() * 1000);
+  const server = spawn(process.platform === 'win32' ? 'python' : 'python3', [path.join(__dirname, 'accounts_mock_server.py'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  t.after(() => server.kill());
+  await new Promise((resolve, reject) => { server.stdout.once('data', resolve); server.once('error', reject); setTimeout(() => reject(new Error('mock did not start')), 8000); });
+  const base = `http://127.0.0.1:${port}`, sb = loadSupabase();
+  const ok = r => { if (r.error) throw r.error; return r.data; };
+  const mock = async p => (await fetch(base + '/mock/' + p)).json();
+  async function person(email) {
+    const c = sb.createClient(base, 'mock-publishable-key', { auth: { flowType: 'pkce', storage: memoryStorage(), storageKey: 'elyvris-account', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } });
+    ok(await c.auth.signUp({ email, password: 'violet beam through thin films' }));
+    ok(await c.auth.verifyOtp({ token_hash: (await mock('mail?email=' + email)).token_hash, type: 'signup' }));
+    c.uid = ok(await c.auth.getUser()).user.id;
+    ok(await c.from('account_settings').upsert({ user_id: c.uid, save_to_account: true }, { onConflict: 'user_id' }).select().single());
+    return c;
+  }
+  const [owner, admin, member, viewer, outsider] = await Promise.all(['owner', 'admin', 'member', 'viewer', 'outsider'].map(n => person(n + '@test.invalid')));
+
+  const org = ok(await owner.rpc('create_organization', { p_name: 'Thin Films GmbH', p_country: 'DE', p_vat: 'DE123456789' }));
+  assert.match(String(org), /^[0-9a-f-]{36}$/);
+  const invite = async (email, role) => ok(await owner.rpc('create_invite', { p_org: org, p_email: email, p_role: role }));
+  const secrets = { admin: await invite('admin@test.invalid', 'admin'), member: await invite('member@test.invalid', 'member'), viewer: await invite('viewer@test.invalid', 'viewer') };
+  assert.equal(K.inviteSecret('#invite=' + secrets.admin), secrets.admin, 'the link format the page reads');
+  assert.ok((await owner.from('organization_invites').select('*').eq('org_id', org)).error, 'select * (with the hash) is refused');
+  assert.equal(ok(await owner.from('organization_invites').select('id,email,role').eq('org_id', org)).length, 3);
+
+  // An invitation works only for its email, once.
+  assert.match((await outsider.rpc('accept_invite', { p_secret: secrets.admin })).error.message, /another email/);
+  for (const [who, c] of [['admin', admin], ['member', member], ['viewer', viewer]]) ok(await c.rpc('accept_invite', { p_secret: secrets[who] }));
+  assert.match((await admin.rpc('accept_invite', { p_secret: secrets.admin })).error.message, /not valid/);
+  assert.equal(ok(await member.from('organization_members').select('user_id,role').eq('org_id', org)).length, 4);
+  assert.equal(ok(await outsider.from('organizations').select('id')).length, 0);
+
+  // Company work is shared; private work stays private; viewers only read.
+  ok(await member.from('saved_work').insert({ tool: 'coating', name: 'Shared AR', data: { l: [] }, org_id: org }).select('id').single());
+  ok(await member.from('saved_work').insert({ tool: 'studio', name: 'Private', data: {} }).select('id').single());
+  assert.equal(ok(await admin.from('saved_work').select('name')).map(r => r.name).join('|'), 'Shared AR');
+  assert.equal((await viewer.from('saved_work').insert({ tool: 'atlas', name: 'v', data: {}, org_id: org }).select().single()).error.code, '42501');
+  assert.equal(ok(await viewer.from('saved_work').select('id').eq('org_id', org)).length, 1);
+  assert.equal(ok(await outsider.from('saved_work').select('id')).length, 0);
+
+  // Roles: members cannot change roles; admins cannot touch owners; the last owner stays.
+  assert.equal(ok(await member.from('organization_members').update({ role: 'admin' }).eq('org_id', org).select('user_id')).length, 0);
+  assert.equal(ok(await admin.from('organization_members').update({ role: 'admin' }).eq('user_id', owner.uid).select('user_id')).length, 0);
+  assert.ok((await owner.from('organization_members').delete().eq('org_id', org).eq('user_id', owner.uid)).error, 'the last owner cannot leave');
+  ok(await admin.from('organization_members').update({ role: 'member' }).eq('org_id', org).eq('user_id', viewer.uid).select('role'));
+
+  // The profile: admins edit it, members cannot.
+  assert.equal(ok(await member.from('organizations').update({ name: 'Hijack' }).eq('id', org).select('id')).length, 0);
+  assert.equal(ok(await admin.from('organizations').update({ name: 'Thin Films AG' }).eq('id', org).select('name'))[0].name, 'Thin Films AG');
+
+  // Removing a member ends their access at once.
+  ok(await admin.from('organization_members').delete().eq('org_id', org).eq('user_id', viewer.uid));
+  assert.equal(ok(await viewer.from('saved_work').select('id')).length, 0);
+
+  // The bundle of "Download my data" lists the companies and the company work the person saved.
+  const companies = ok(await member.from('organizations').select('id,name'));
+  const bundle = K.exportBundle({ id: member.uid, email: 'member@test.invalid' }, null, ok(await member.from('saved_work').select('*')), companies.map(c => ({ ...c, role: 'member' })));
+  assert.equal(bundle.companies.map(c => c.name).join('|'), 'Thin Films AG');
+  assert.equal(bundle.saved_work.filter(r => r.company === org).length, 1);
+
+  // Deleting the company removes its members and work for everyone.
+  ok(await owner.from('organizations').delete().eq('id', org));
+  const left = await mock('orgs');
+  assert.equal(left.orgs.length + left.members.length + left.invites.length, 0);
+  assert.equal((await mock('rows')).map(r => r.name).join('|'), 'Private');
 });

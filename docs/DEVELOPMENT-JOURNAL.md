@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-16 — Account exports and encrypted project storage
+
+- Combined the company account changes with the feedback links and sitemap on main.
+- Added session and second-factor checks to file exports, copy controls and the report print button. Visitors can continue working locally.
+- Added browser encryption for personal and company saves, including imported notes. Clarified administrator visibility and recovery limits in the privacy notice. Account login and GitHub stars are independent.
+- Registered the GitHub OAuth application. Production provider configuration and a live round trip are separate release steps. Browser tests use an isolated mock.
+
 ## 2026-12-16: Feedback form, a section for companies and a sitemap
 
 ### Request and decisions
@@ -12,6 +19,23 @@
 ### Validation
 
 - Site structure and links, private-data scan: passed. The Node and Studio checks run on GitHub.
+
+## 2026-12-16: Business accounts, and the live accounts project
+
+### Request and decisions
+
+- The owner asked for the sign-in button to go live and for companies to be able to create business accounts. They chose a shared team workspace, invitations, roles and a company profile, self-serve; and invitations by link, as recommended (design: `docs/ACCOUNTS-DESIGN.md`, sections 13 and 14).
+- The owner turned on the Supabase and Cloudflare connectors and approved creating the project and the CAPTCHA widget. Created: Supabase project `elyvris-accounts` in Frankfurt (organisation "Elyvris", free plan; the Grid project unchanged) and the Turnstile widget "Elyvris accounts" for `diogo-poeta.github.io`. Only the widget's public site key was read; its secret stays in Cloudflare.
+- Database (`supabase/migrations/20261216*`): companies with owner, admin, member and viewer roles; invitations whose secret is shown once and stored only as a SHA-256 hash, valid 7 days, once, and only for the invited confirmed email; company work next to private work; optional two-factor per company; a company never loses its last owner; deleting an account keeps the work it saved in companies and deletes companies where nobody else is left. All company rows are created through three database functions, never inserted directly.
+- Site: a Companies section on the account page (create, profile, members and roles, invitation links with Copy, open invitations, leave, delete with the name typed); the invitation secret travels in the address fragment and is removed from the address at once; tools' "Save to account" asks "My work" or a company; "From account" and the saved-work list say where each item lives; "Download my data" includes companies.
+- The site now points at the live project (`account-config.js`, and `connect-src` on the five pages that use it). The sign-in link will appear on the published site as soon as this is merged, so the pull request waits for the owner's dashboard steps (design, section 14): redirect URL, CAPTCHA secret, email settings and SMTP, Google and GitHub sign-in apps.
+
+### Validation
+
+- SQL, local throwaway PostgreSQL: 56 tests (22 personal, 34 company), including a test that pins each role's exact table privileges. Deliberately broken versions of the company rules (invite for anyone, viewers writing, no last-owner rule, members list open, company two-factor ignored, invitations reusable or never expiring, no 10-company limit, last owner deleting their account, members deleting any item, the 500-item limit) were each caught.
+- SQL, live project: both suites ran inside a rolled-back transaction and passed, leaving no rows. The first live run failed: Supabase grants all privileges on new tables to `authenticated`, which the migrations had not revoked, so invitation hashes were readable by company admins and `TRUNCATE` was granted. Fixed with `20261216000200_exact_grants.sql`; the local stand-in now copies Supabase's default grants so the local run reproduces it. Supabase security advisor: the one real finding fixed; eight expected warnings explained in the design.
+- `check-accounts.cjs`: 11 tests, including companies with the real client against the mock. `check-accounts-ui.mjs`: 55 checks in Chromium, including creating a company, an invitation link opened in a second browser, sign-up and joining with the invited address, the secret leaving the address and never sent in a request, and a design saved from Coatings into the company and seen by the owner. Companies section at 1280 and 390 px: no overflow.
+- Not tested: anything against the live sign-in itself (Google, GitHub, email confirmation, Turnstile), which needs the dashboard steps first; this session's network does not reach the project's address, so its sign-in settings could not be read.
 
 ## 2026-12-16: Metal films, a page of simulation images
 

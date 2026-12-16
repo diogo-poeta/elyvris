@@ -28,3 +28,15 @@
   .top-in:has(.acct-menu) { gap: 6px; }
   .acct-menu > a, .acct-menu > button { padding: 5px; border-color: transparent; }
 }
+
+/* Keep the format visible. The lock is also described to assistive technology. */
+button.acct-locked::before {
+  content: ""; display: inline-block; flex: none; width: .84em; height: .94em; margin-right: .25em;
+  background: currentColor; vertical-align: -.05em; opacity: .8;
+  mask: url("assets/brand/account-lock.svg") center/contain no-repeat;
+}
+.acct-dialog p { line-height: 1.5; }
+.acct-dialog .acct-field input, .acct-dialog .acct-field select { min-width: 0; width: 100%; }
+.acct-dialog select { padding: 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-2); color: var(--text); }
+.acct-dialog [role=alert] { color: var(--danger); }
+.acct-dialog [role=alert]:empty { display: none; }

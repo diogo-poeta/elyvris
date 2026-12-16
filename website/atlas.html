@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8775; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8775 https://oiufprvpeutcknlrcjpe.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <!-- Chrome and Edge: when the pointer rests on a link to another tool, prepare that page so it opens at once. -->
   <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -16,13 +16,16 @@
   <link rel="stylesheet" href="screens.css?v=1">
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=1"></script>
-  <link rel="stylesheet" href="account-ui.css?v=1">
-  <script defer src="account-config.js?v=1"></script>
-  <script defer src="account-core.js?v=1"></script>
-  <script defer src="account-client.js?v=1"></script>
-  <script defer src="account-work.js?v=1"></script>
-  <script defer src="account-menu.js?v=1"></script>
-  <script type="module" src="atlas.js?v=13"></script>
+  <link rel="stylesheet" href="account.css?v=2">
+  <link rel="stylesheet" href="account-ui.css?v=2">
+  <script defer src="account-config.js?v=2"></script>
+  <script defer src="account-core.js?v=2"></script>
+  <script defer src="account-client.js?v=2"></script>
+  <script defer src="account-exports.js?v=1"></script>
+  <script defer src="account-crypto.js?v=1"></script>
+  <script defer src="account-work.js?v=2"></script>
+  <script defer src="account-menu.js?v=2"></script>
+  <script type="module" src="atlas.js?v=14"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
 </head>
 <body>

@@ -403,9 +403,9 @@
     $('refine').addEventListener('click', refine);
     $('tolerance').addEventListener('click', tolerance);
     $('add').addEventListener('click', addLayer);
-    $('save-json').addEventListener('click', () => download('elyvris-coating-design.json', JSON.stringify(record(), null, 2) + '\n', 'application/json'));
-    $('save-csv').addEventListener('click', () => download('elyvris-coating-spectrum.csv', csv(), 'text/csv'));
-    $('copy').addEventListener('click', async () => {
+    window.AccountExports.bind($('save-json'), () => download('elyvris-coating-design.json', JSON.stringify(record(), null, 2) + '\n', 'application/json'));
+    window.AccountExports.bind($('save-csv'), () => download('elyvris-coating-spectrum.csv', csv(), 'text/csv'));
+    window.AccountExports.bind($('copy'), async () => {
       try { await navigator.clipboard.writeText(describe()); status('Copied.', 'ok'); } catch (_) { status(describe(), 'ok'); }
     });
     $('chart').addEventListener('pointermove', hover);

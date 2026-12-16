@@ -9,6 +9,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import threading
+import subprocess
+import sys
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -26,6 +28,9 @@ def run(browser_path, screenshots):
     origin = f"http://127.0.0.1:{server.server_port}"
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
+    mock = subprocess.Popen([sys.executable, "-u", str(SITE / "scripts" / "accounts_mock_server.py")], stdout=subprocess.PIPE)
+    if not mock.stdout.readline():
+        raise RuntimeError("The accounts mock needs 127.0.0.1:8775")
     checks = []
     try:
         with sync_playwright() as p:
@@ -37,6 +42,9 @@ def run(browser_path, screenshots):
             page = context.new_page()
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(origin + "/account.html")
+            page.locator('[data-provider="github"]').click()
+            expect(page.locator("#v-home")).to_be_visible()
             page.goto(origin + "/studio.html")
             expect(page.locator("#studio-notes")).to_be_hidden()
             page.evaluate("""() => new Promise((resolve, reject) => {
@@ -173,6 +181,8 @@ def run(browser_path, screenshots):
             assert not errors, errors
             browser.close()
     finally:
+        mock.terminate()
+        mock.wait(timeout=10)
         server.shutdown()
     print(json.dumps({"status":"passed", "checks":checks}, indent=2))
 

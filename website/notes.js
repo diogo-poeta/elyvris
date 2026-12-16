@@ -1,6 +1,6 @@
 /* Elyvris Notes.
    Each note has a title and a list of blocks: text, drawing, image or calculation.
-   Everything is kept in this browser's own database (IndexedDB). Nothing is sent anywhere. */
+   Drafts live in IndexedDB. Only an explicit account save sends an encrypted copy. */
 (() => {
   'use strict';
 
@@ -129,7 +129,7 @@
   }
 
   $('note-title').addEventListener('input', event => { current.title = event.target.value; touch(); });
-  $('note-save-text').addEventListener('click', async () => {
+  window.AccountExports.bind($('note-save-text'), async () => {
     if (!current) return;
     const note = current;
     await saveNow();
@@ -334,7 +334,7 @@
     const redoBtn = make('button', { type: 'button', className: 'n-btn n-small', textContent: 'Redo' }, ag);
     const clearBtn = make('button', { type: 'button', className: 'n-btn n-small', textContent: 'Clear' }, ag);
     const pngBtn = make('button', { type: 'button', className: 'n-btn n-small', textContent: 'Save PNG' }, ag);
-    pngBtn.addEventListener('click', async () => {
+    window.AccountExports.bind(pngBtn, async () => {
       if (!current) return;
       const note = current;
       const number = note.blocks.filter(b => b.type === 'drawing').indexOf(block) + 1;
@@ -635,12 +635,12 @@
       return true;
     };
     const say = text => { status.textContent = text; };
-    window.AccountWork.attach({ tool: 'notes', mount: $('account-work-list'), canSave: false, status: text => alert(text), get: () => null, open: fromAccount });
+    window.AccountWork.attach({ tool: 'notes', mount: $('account-work-list'), acceptLink: false, canSave: false, status: text => alert(text), get: () => null, open: fromAccount });
     window.AccountWork.attach({ tool: 'notes', mount: $('account-work-note'), status: say, open: fromAccount,
       get: async () => { if (!current) return null; await saveNow(); return { name: current.title.trim() || 'Untitled note', data: await plainNote(current), formatVersion: 1, localId: current.id }; } });
   }
   const toDataURL = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(r.error); r.readAsDataURL(blob); });
-  $('notes-export').addEventListener('click', async () => {
+  window.AccountExports.bind($('notes-export'), async () => {
     const notes = await allNotes();
     const plain = await Promise.all(notes.map(plainNote));
     const file = new Blob([JSON.stringify({ format: 'elyvris-notes', version: 1, saved: new Date().toISOString(), notes: plain })], { type: 'application/json' });

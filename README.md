@@ -53,7 +53,7 @@ Articles and theses, each readable in full on the [research page](https://diogo-
 
 ## Accounts
 
-Optional. Every tool works without an account and keeps your work in the browser. With an [account](https://diogo-poeta.github.io/elyvris/account.html) (Google, GitHub, or email and password, with optional two-factor sign-in) you can choose to save Studio projects, coating designs, Atlas views and notes, and open them on any device. Nothing is sent until you turn saving on and press "Save to account". The data is kept in the EU; you can download it or delete the account at any time. See the [privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) and [`docs/ACCOUNTS-DESIGN.md`](docs/ACCOUNTS-DESIGN.md).
+Explore the tools without signing in. The hosted export buttons require a free [account](https://diogo-poeta.github.io/elyvris/account.html) and an online session check. Your local drafts stay on the device. Optionally save an encrypted copy of a Studio project, coating design, Atlas view or note, and open it on another device with the work passphrase. Create a company, invite colleagues as admins, members or viewers, and transfer ownership when needed. Share the company passphrase separately. File labels and company details remain visible to the service. GitHub stars are voluntary. Read the [privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) and [account design](docs/ACCOUNTS-DESIGN.md).
 
 ## For companies
 

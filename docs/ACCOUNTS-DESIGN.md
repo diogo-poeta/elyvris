@@ -1,6 +1,23 @@
 # User accounts: design
 
-Status: approved by the owner (separate EU project, Cloudflare Turnstile) and built (stage 2). The live project does not exist yet: until the owner completes section 9, the site shows no sign-in link in production, and locally it talks to a mock (`website/scripts/accounts_mock_server.py`). Section 12 lists where the build differs from the first draft.
+## Release candidate, 16 December 2026
+
+The latest behaviour is described here. Sections 1–13 preserve the earlier proposal and implementation history. Section 14 records the original setup. The SQL migrations are authoritative for database access.
+
+- The public tools retain their local drafts. The hosted download, copy and print controls check the user's session with Supabase and require the second factor when enrolled. This is a product restriction. Public client code, browser printing, taking screenshots, copying text and using the MIT code independently remain possible. Research publications and the separate Grid have no new restrictions.
+- The GitHub OAuth app is registered for the exact Supabase callback. The account page reads the enabled providers from the public Auth settings. Configure the GitHub client ID and secret directly in Supabase, set the exact site and redirect URL from section 14, then test a full login before release. Use the GitHub provider alone until others are ready. The UI displays no password form by default. Also disable unused providers in the dashboard. Hiding UI does not disable a service endpoint.
+- Email requires working external SMTP, confirmation, reset templates, server-side Turnstile, and a tested password policy. Only then change `emailReady` in `website/account-config.js` to true. Enable `linkingReady` only after configuring and testing manual linking. Local test doubles enable both. GitHub stars are an optional link. The app never requests starring permissions, enumerates stars or publishes a user list.
+- The hosted interface encrypts the content of each personal or company save before transport. Imports make new snapshots with neutral file labels. Account exports contain the encrypted records, while individual tool exports produce regular local files. The 1 MB limit includes the ciphertext and base64 encoding. Existing unencrypted records do not open automatically.
+- The database administrator still has access to identifiers, account and company details, member and invited email addresses, file labels, tool type, size and timestamps. Local drafts, readable downloads and copied design URLs can be sensitive. The design travels in the URL fragment during sign-in. A malicious script on this origin or a compromised site deployment could access inputs and unencrypted work. This design does not protect against that threat.
+- Each save uses a separate work passphrase supplied by the user. For company files, members must share it outside Elyvris. Removing a member cannot revoke copies or keys they already hold. Use a fresh passphrase for new files and re-save shared content after a membership change.
+
+### Encrypted work format 1
+
+`website/account-crypto.js` derives a non-exportable AES-256-GCM key from the NFC-normalised UTF-8 work passphrase using PBKDF2-HMAC-SHA-256 (600,000 iterations) with a random 16-byte salt per save or import batch. Each file gets a random 12-byte IV and a 128-bit authentication tag. Authenticated data is the UTF-8 JSON array `["elyvris-work",1,tool,scope]`. Scope is `user:<account-id>` for personal files or `org:<company-id>` for shared files. The app does not persist the passphrase or derived key.
+
+The JSON export can be read independently using the same module's `decrypt(row.data, row.tool, scope, phrase)` in a trusted local environment with Web Crypto. It returns the original parsed object. A lost passphrase cannot be recovered through sign-in or password reset.
+
+References include [Web Crypto AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams), [OWASP password-based key derivation](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [GitHub sign-in with Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-github), [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) and [GitHub acceptable use](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies#4-spam-and-inauthentic-activity-on-github).
 
 ## 1. What this adds
 
@@ -362,4 +379,119 @@ Differences from the draft above:
 8. Linking another provider (Add Google, Add GitHub) needs "Manual linking" turned on in Supabase, Authentication, Sign In / Providers. Add this to step A5 of the checklist.
 
 After section 9: run `python website/scripts/set_accounts_project.py --url https://<ref>.supabase.co --key sb_publishable_... --turnstile 0x4...`; it writes `account-config.js` and adds the project to the pages' `connect-src`, refusing anything that looks like a secret.
+
+
+## 13. Business accounts (design for review)
+
+Status: approved and built (2026-12-16). The owner chose: a shared team workspace, inviting colleagues, roles, and a company profile; anyone signed in may create one (self-serve). Section 14 records how it was built and what is still needed to go live.
+
+### 13.1 What it is
+
+A business account is a company inside Elyvris. Each person keeps their own sign-in and their personal saved work; a person can also belong to one or more companies. In the tools, "Save to account" asks where to save, "My work" or the company's name, and "From account" lists both. Nothing about personal accounts changes, and nothing changes for visitors without an account.
+
+### 13.2 Roles
+
+| Role | Read company work | Save and change company work | Delete company work | Invite and remove members, change roles | Edit company profile | Delete the company |
+| --- | --- | --- | --- | --- | --- | --- |
+| Owner | yes | yes | yes | yes | yes | yes |
+| Admin | yes | yes | yes | yes, except owners | yes | no |
+| Member | yes | yes | only what they saved | no | no | no |
+| Viewer | yes | no | no | no | no | no |
+
+A company always has at least one owner. The last owner cannot leave, be removed or delete their own personal account until they hand over ownership or delete the company. This is enforced in the database, not only in the page.
+
+### 13.3 Data model (additions to the SQL in section 4)
+
+```sql
+create table public.organizations (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(name) between 2 and 120),
+  country    text check (country ~ '^[A-Z]{2}$'),                      -- ISO 3166 code, optional
+  vat_number text check (vat_number ~ '^[A-Z]{2}[A-Z0-9]{2,13}$'),     -- format only; not checked with VIES
+  created_by uuid not null default auth.uid() references auth.users (id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table public.organization_members (
+  org_id     uuid not null references public.organizations (id) on delete cascade,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  role       text not null check (role in ('owner', 'admin', 'member', 'viewer')),
+  email      text not null,                                            -- copied at join, so colleagues can see who is in
+  joined_at  timestamptz not null default now(),
+  primary key (org_id, user_id)
+);
+create table public.organization_invites (
+  id          uuid primary key default gen_random_uuid(),
+  org_id      uuid not null references public.organizations (id) on delete cascade,
+  email       text not null check (char_length(email) <= 254),
+  role        text not null check (role in ('admin', 'member', 'viewer')),
+  token_hash  text not null unique,                                    -- sha256 of the secret in the link; the secret is never stored
+  invited_by  uuid not null references auth.users (id) on delete cascade,
+  expires_at  timestamptz not null default now() + interval '7 days',
+  accepted_at timestamptz
+);
+alter table public.saved_work add column org_id uuid references public.organizations (id) on delete cascade;
+alter table public.saved_work add column saved_by uuid references auth.users (id) on delete set null;
+```
+
+`saved_work.org_id` empty means personal work, as today. For company work, `user_id` stays the person who saved it (and `saved_by` keeps that when their account is deleted, so the company keeps its work).
+
+Row Level Security, through small security-definer helpers `org_role(org_id)` (the caller's role in that company or null) and the existing two-factor check:
+
+- `organizations`: members read their companies; admins and owners update; anyone signed in may create one (a trigger makes the creator its owner in the same transaction); only owners delete. At most 10 companies created per person.
+- `organization_members`: members see the member list of their companies (emails and roles, nothing else); admins and owners add, change and remove members (not owners, unless they are owners); a member may remove themselves; the last-owner rule above is a trigger.
+- `organization_invites`: admins and owners create, list and withdraw; nobody reads `token_hash` back. Accepting goes through `accept_invite(token)`, a security-definer function that hashes the token, checks it is unexpired and unused, and checks that the signed-in person's confirmed email equals the invited email (case-insensitive). An invite link sent to the wrong person is useless.
+- `saved_work`: the existing own-row policies stay for personal work. For company work: read with any role; insert and update with member, admin or owner; delete with admin or owner, or by the member who saved it. Opt-in: saving company work needs the saver's own opt-in, as for personal work. Two-factor stays per person; a company can also require it for all members (`organizations.require_mfa`), checked in the same restrictive policy.
+- Limits: 2000 items per company, 50 members, 100 open invites.
+
+SQL tests in the style of `supabase/tests/accounts.sql`: a non-member reads nothing of a company; a viewer cannot write; a member cannot delete another member's item or change roles; an admin cannot remove an owner; the last owner cannot leave; an invite works once, expires, and fails for a different email; removing a member removes their access at once.
+
+### 13.4 Inviting colleagues
+
+The admin types the colleague's email and role. The page shows a one-time link, `account.html#invite=<secret>`, to copy and send by any channel (email, chat). The secret is in the fragment, so it is never sent to GitHub Pages or appears in server logs.
+
+Speculation on the alternative: sending the invitation email from Elyvris would need a Supabase Edge Function holding SMTP credentials, plus abuse protection, so that anyone creating a free company cannot use Elyvris to send mail to arbitrary addresses. I recommend the copy-a-link approach first and adding sent emails later if the owner wants them.
+
+### 13.5 Pages
+
+- Account page: a "Companies" section: create a company; for each company, the profile (name, country, VAT number), members with roles, invites, "Leave", and for owners "Delete the company".
+- Tools: the save dialog gets a "Save to" choice (My work or each company where the person may write); "From account" groups items by My work and each company.
+- Export: "Download my data" also includes the companies the person belongs to and the company work they saved. An owner can download all of a company's work.
+- Privacy notice: company members see each other's email and role; the company profile is visible to its members; a company's work stays when a member leaves.
+
+### 13.6 Risks and open points
+
+1. Self-serve companies make "invite by link" the main abuse path: a leaked link lets the wrong person in only if their confirmed email matches, which mitigates it.
+2. The VAT number is checked for format only. Checking it against the EU VIES service would need a server-side call; not planned.
+3. Members' emails become visible to colleagues; this is expected but goes in the privacy notice.
+4. Roles are enforced by the database, but the first version has no audit log of who changed what.
+5. Billing is out of scope (the owner chose free, self-serve).
+
+### 13.7 Owner setup still needed first
+
+None of this can go live before section 9 is done: the Supabase project, the Google and GitHub sign-in apps, Turnstile, and an email provider. Those need the owner's own logins, and this session has no access to Supabase, Google Cloud, GitHub developer settings or Cloudflare. Business accounts add nothing to that checklist: the SQL above runs in the same project.
+
+## 14. Live project and go-live (2026-12-16)
+
+### Done through the Supabase and Cloudflare connectors
+
+- Supabase project `elyvris-accounts`, ref `oiufprvpeutcknlrcjpe`, organisation "Elyvris" (free plan), region Frankfurt (`eu-central-1`). The Grid project is unchanged.
+- Migrations applied, in order: `20261215000000_accounts`, `20261216000000_business_accounts`, `20261216000100_revoke_trigger_execute`, `20261216000200_exact_grants`.
+- Both SQL test suites (`supabase/tests/accounts.sql`, `business.sql`) ran on the live database inside a rolled-back transaction and passed; nothing was left behind.
+- The live run found a real problem the local run had missed: Supabase grants `anon` and `authenticated` all privileges on every new table, and the first migrations revoked them from `anon` only. `authenticated` could therefore read invitation hashes (only for companies where it is an admin, because Row Level Security still applied) and held `TRUNCATE`, which the API cannot send. `20261216000200_exact_grants` grants exactly what the design needs; the local test database now copies Supabase's default grants, and a test pins every role's privileges, so this cannot come back unnoticed. No real account existed at the time.
+- Supabase security advisor: one finding fixed (trigger functions callable through the API, `20261216000100`). Eight warnings remain by design: signed-in users may call `create_organization`, `create_invite`, `accept_invite` and `delete_my_account` (the page's own actions), and `org_role`, `org_mfa_ok`, `account_mfa_ok` and `account_saving_on`, which the policies need and which only tell the caller about themselves.
+- Cloudflare Turnstile widget "Elyvris accounts", hostname `diogo-poeta.github.io`, Managed mode. Its site key is in `website/account-config.js`; its secret key was never read through the connector and stays in Cloudflare.
+- `website/account-config.js` holds the project URL, the publishable key and the Turnstile site key (all public), set with `set_accounts_project.py`.
+
+### Original dashboard checklist (see the release candidate above for current provider availability)
+
+Merging the pull request publishes the sign-in link, so these come first. None of them can be done through the connectors available: the Supabase connector has no tool for Authentication settings, and Google and GitHub sign-in apps have no API.
+
+1. Supabase, Authentication, URL Configuration: Site URL `https://diogo-poeta.github.io/elyvris/account.html`; Redirect URLs exactly that address.
+2. Supabase, Authentication, Attack Protection: turn on CAPTCHA, provider Cloudflare Turnstile, and paste the secret key of the "Elyvris accounts" widget (Cloudflare dashboard, Turnstile, the widget, Settings). Without this the page shows the widget but the server does not check it.
+3. Supabase, Authentication, Sign In / Providers: Email on with "Confirm email"; minimum password length 12; "Manual linking" on; anonymous, phone and magic-link sign-in off. The leaked-password check needs the Pro plan; the project is on the free plan, so it stays off (risk 4 in section 11).
+4. Supabase, Authentication, Emails: an SMTP provider and a sending domain the owner controls (Supabase's built-in email reaches only the project's team members), and the templates in section 9 F.
+5. Google Cloud: OAuth client with redirect URI `https://oiufprvpeutcknlrcjpe.supabase.co/auth/v1/callback`; paste its ID and secret into Supabase, Providers, Google. GitHub: OAuth app with the same callback; paste into Supabase, Providers, GitHub.
+6. Supabase, JWT expiry 900 s (section 9 A7).
+7. Then, on the live site: create an account with email, confirm it, sign in with Google and with GitHub, turn on two-factor, create a company, invite a second address, accept, save a design to the company, export, delete. Until these pass, report the live sign-in as untested.
 

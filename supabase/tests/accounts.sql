@@ -13,7 +13,7 @@
 begin;
 
 insert into auth.users (id, email) values (:A, 'a@test.invalid'), (:B, 'b@test.invalid'), (:C, 'c@test.invalid');
-insert into auth.mfa_factors (user_id, status) values (:C, 'verified');
+insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), :C, 'totp', 'verified', now(), now());
 
 -- claims(user, aal, minutes since sign-in): what PostgREST would set for a request.
 create function pg_temp.claims(u uuid, aal text, age_min int) returns text language sql as $$
@@ -154,7 +154,7 @@ insert into public.saved_work (tool, name, data) select 'atlas', 'v' || i, '{}' 
 do $$ begin
   begin insert into public.saved_work (tool, name, data) values ('atlas', 'one too many', '{}');
     raise exception 'FAIL: item 501 accepted';
-  exception when raise_exception then raise notice 'ok: at most 500 items per account'; end;
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; raise notice 'ok: at most 500 items per account'; end;
 end $$;
 
 -- ---------------------------------------------------------------- deleting an account

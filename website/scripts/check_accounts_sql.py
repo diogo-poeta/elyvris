@@ -56,7 +56,8 @@ def main():
             print(r.stdout, r.stderr)
             return 1
         try:
-            files = [SQL / "tests" / "auth-stub.sql", *sorted((SQL / "migrations").glob("*.sql")), SQL / "tests" / "accounts.sql"]
+            files = [SQL / "tests" / "auth-stub.sql", *sorted((SQL / "migrations").glob("*.sql")),
+                     *sorted(f for f in (SQL / "tests").glob("*.sql") if f.name != "auth-stub.sql")]
             notices = []
             for f in files:
                 text = f.read_text(encoding="utf-8")
@@ -67,7 +68,7 @@ def main():
                     print(f"FAILED in {f.relative_to(ROOT)}:\n{r.stderr.strip()}")
                     return 1
             passed = [n for n in notices if n.startswith("ok:")]
-            print(json.dumps({"status": "passed", "check": "accounts SQL: RLS, opt-in, two-factor, limits, deletion", "tests": len(passed)}))
+            print(json.dumps({"status": "passed", "check": "accounts SQL: RLS, opt-in, two-factor, limits, deletion, companies", "tests": len(passed)}))
             for n in passed:
                 print("  " + n)
             return 0
