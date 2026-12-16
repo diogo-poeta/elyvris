@@ -1,5 +1,18 @@
 # Development journal
 
+## 2026-12-16: Feedback form, a section for companies and a sitemap
+
+### Request and decisions
+
+- The owner asked to make it easier for people to find the tools, try them and give feedback, and for companies to get in touch.
+- Feedback: a new "Feedback" issue form (`.github/ISSUE_TEMPLATE/feedback.yml`, label `feedback`) and a footer line on the main pages: "Free and open. Send feedback · Star it on GitHub". The README asks for feedback and a star near the top. The issue chooser links "Work with me" for companies.
+- Companies: a "For companies" section in the README pointing to `services.html`.
+- `website/sitemap.xml` lists the public pages, for search engines. GitHub Pages serves no `robots.txt` for a project site, so the owner must submit the sitemap in Google Search Console.
+
+### Validation
+
+- Site structure and links, private-data scan: passed. The Node and Studio checks run on GitHub.
+
 ## 2026-12-16: Metal films, a page of simulation images
 
 ### Request and decisions

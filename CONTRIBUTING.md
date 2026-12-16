@@ -4,6 +4,7 @@ Help is welcome. Replies can take a few days.
 
 ## Ways to help
 
+- **Feedback:** tried a tool? Tell us what worked and what didn't with the [Feedback form](https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml).
 - **Problem:** [open an issue](https://github.com/diogo-poeta/elyvris/issues/new/choose) with the "Problem" form.
 - **Idea:** use the "Idea" form.
 - **Small task:** pick a [`good first issue`](https://github.com/diogo-poeta/elyvris/labels/good%20first%20issue) and comment before you start.

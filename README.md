@@ -16,6 +16,8 @@
 
 Elyvris is a set of optics and photonics tools that run in your browser, with nothing to install. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full.
 
+**Try it and tell us how it went.** [Open a tool](https://diogo-poeta.github.io/elyvris/), then [send feedback](https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml) (two minutes, any level of detail). If Elyvris is useful to you, a ⭐ star on this repository helps other people in optics find it.
+
 <a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-tools.jpg" alt="The four tools. Studio: a TiO₂ anapole metasurface on a membrane in the 3D view. Coatings: a four-layer anti-reflection coating on N-BK7 and its reflectance. Atlas: the resonance map of a silicon sphere in air. Research: the list of articles and theses with the PhD thesis open."></a>
 
 ## Studio
@@ -53,6 +55,10 @@ Articles and theses, each readable in full on the [research page](https://diogo-
 
 Optional. Every tool works without an account and keeps your work in the browser. With an [account](https://diogo-poeta.github.io/elyvris/account.html) (Google, GitHub, or email and password, with optional two-factor sign-in) you can choose to save Studio projects, coating designs, Atlas views and notes, and open them on any device. Nothing is sent until you turn saving on and press "Save to account". The data is kept in the EU; you can download it or delete the account at any time. See the [privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) and [`docs/ACCOUNTS-DESIGN.md`](docs/ACCOUNTS-DESIGN.md).
 
+## For companies
+
+The tools and their code stay free. For a specific project, such as an ultraviolet coating, an ALD thin-film stack, a UV nanostructure or a VUV feasibility study, see [Work with me](https://diogo-poeta.github.io/elyvris/services.html): designs checked against measured optical constants and published fabrication records, with a report your team can use.
+
 ## Run it locally
 
 No build step and no dependencies: the site is plain HTML, CSS and JavaScript.
@@ -67,7 +73,7 @@ Then open http://localhost:8000. The checks that run on every pull request are l
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Good places to start: [`good first issue`](https://github.com/diogo-poeta/elyvris/labels/good%20first%20issue).
+Feedback from people who tried a tool is the most useful help right now: [feedback form](https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml). For code, see [CONTRIBUTING.md](CONTRIBUTING.md). Good places to start: [`good first issue`](https://github.com/diogo-poeta/elyvris/labels/good%20first%20issue).
 
 ## Licence
 
