@@ -1,6 +1,6 @@
 // Accounts in the real pages, in Chromium, against the local mock of the accounts project.
 //   node website/scripts/check-accounts-ui.mjs        (needs Node Playwright and its Chromium)
-// Checks: signed-out visitors get the tools exactly as before (no account code, no requests);
+// Checks: guests can edit locally, while exports require sign-in and no guest request reaches Auth.
 // sign-up with email confirmation; opt-in; import of local work; save and open in Studio,
 // Coatings and Atlas; two-factor; sign-in with GitHub (PKCE); safe return pages; export;
 // sign-out; deletion; the frame guard; phone width.
