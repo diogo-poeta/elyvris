@@ -49,7 +49,7 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 | [Case study: UV-C coating](case-uvc-coating.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Case study: TiO₂ anapole](case-tio2-anapole.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Metal films](metal-films.html) | `case.css`, `metal-films.css`, `assets/research/`; static page of simulation images; linked from Research |
-| [Work with me](services.html) | `services.css`; linked from the footer of every page with a footer |
+| [Work with me](services.html) | `services.css` and an inline TiO₂ thickness diagram. The [example CSV](documents/tio2-optical-constants.csv) and diagram use Tables 1 and 2, respectively, of [Poeta et al. (2026)](https://doi.org/10.1364/OME.611814) |
 | [Account](account.html), [Privacy](privacy.html) | `account.js`, `account.css`; on every page `account-config.js` (public settings), `account-core.js`, `account-menu.js`, `account-ui.css`; on the tools `account-client.js`, `account-work.js`, `account-exports.js` and `account-crypto.js`; `vendor/supabase.js` (supabase-js 2.119.2, MIT, pinned and hash-checked); SQL in `../supabase/`. Design: `docs/ACCOUNTS-DESIGN.md` |
 | [Grid](play.html) | `grid.js`, `grid-api.js`, `grid-lab.js`, `grid-coating-lab.js` |
 

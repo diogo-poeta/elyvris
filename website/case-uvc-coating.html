@@ -53,7 +53,7 @@
           <a class="btn" href="coating.html#d=%7B%22g%22%3A%22ar%22%2C%22f%22%3A255%2C%22t%22%3A285%2C%22a%22%3A0%2C%22p%22%3A%22avg%22%2C%22s%22%3A%22FusedSilica%22%2C%22m%22%3A%5B%22SiO2%22%2C%22HfO2%22%5D%2C%22c%22%3A2%2C%22l%22%3A%5B%5B%22SiO2%22%2C57%5D%2C%5B%22HfO2%22%2C13.9%5D%5D%7D">Open this design in the coating designer</a>
           <a class="btn btn-quiet" href="coating-report.html#d=%7B%22g%22%3A%22ar%22%2C%22f%22%3A255%2C%22t%22%3A285%2C%22a%22%3A0%2C%22p%22%3A%22avg%22%2C%22s%22%3A%22FusedSilica%22%2C%22m%22%3A%5B%22SiO2%22%2C%22HfO2%22%5D%2C%22c%22%3A2%2C%22l%22%3A%5B%5B%22SiO2%22%2C57%5D%2C%5B%22HfO2%22%2C13.9%5D%5D%7D">Open its report</a>
         </p>
-        <p class="cs-note">A worked example, not a client project. It shows the method a client would buy: design from measured optical constants, an independent check of the calculation, a thickness tolerance analysis and a check of every interface against published fabrication records. All numbers come from the Elyvris coating engine, run on 14 December 2026.</p>
+        <p class="cs-note">This worked example uses measured optical constants and published fabrication records. It includes an independent calculation and a thickness tolerance analysis. All numbers come from the Elyvris coating engine, run on 14 December 2026.</p>
       </header>
 
       <section aria-labelledby="problem">
@@ -164,8 +164,8 @@
       </section>
 
       <section aria-labelledby="deliver">
-        <h2 id="deliver">What a client receives, and the limits</h2>
-        <p>A client receives the layer stack with thicknesses, the spectrum as a CSV file, the tolerance analysis, the interface evidence with links to each paper, and a short report like this one. The coating designer exports the design record and the CSV directly.</p>
+        <h2 id="deliver">What to check before deposition</h2>
+        <p>The coating designer exports the layer stack and a CSV of the predicted spectrum. These are the assumptions I’d check with the coating supplier before using this design.</p>
         <ol>
           <li><strong>The measured comparison is indirect.</strong> Check 5 reproduces a published coating and its stated target, not the measured curve point by point. A measured spectrum, from the paper's data or from a coated sample, is the next step.</li>
           <li><strong>Film constants must come from the coating house.</strong> Check 5 shows a 0.04 difference in the SiO₂ index is enough to miss a UV target. The design should be refined with the constants of the films that will actually be deposited.</li>
@@ -173,7 +173,7 @@
           <li><strong>Geometry.</strong> Reflectance is computed at normal incidence, with angles up to 30° shown. Window figures assume identical coatings on both faces and add the faces' reflections incoherently.</li>
           <li><strong>No laser damage assessment.</strong> For a 266 nm laser path, damage threshold matters. Alam et al. measured it at 355 nm for their films, which is a starting point, not a substitute.</li>
         </ol>
-        <p class="cs-actions"><a class="btn" href="services.html#contact-me">Ask for a quote</a> <a class="btn btn-quiet" href="services.html">All services</a></p>
+        <p class="cs-actions"><a class="btn" href="services.html#contact-me">Request a thin-film review</a> <a class="btn btn-quiet" href="services.html#proof">Sample report</a></p>
       </section>
 
       <section aria-labelledby="sources" class="cs-sources">

@@ -1,0 +1,4 @@
+film,substrate,process,oxidant,cycles,approx_thickness_nm,wavelength_nm,approx_n,approx_k,source_doi,source_table
+TiO2,Si,thermal ALD,O3,2135,98,380,2.975,0.019,10.1364/OME.611814,1
+TiO2,Si,thermal ALD,O3,2135,98,400,2.881,0.014,10.1364/OME.611814,1
+TiO2,Si,thermal ALD,O3,2135,98,800,2.459,0.00079,10.1364/OME.611814,1

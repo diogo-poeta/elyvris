@@ -59,9 +59,11 @@ Articles and theses, each readable in full on the [research page](https://diogo-
 
 Explore the tools without signing in. The hosted export buttons require a free [account](https://diogo-poeta.github.io/elyvris/account.html) and an online session check. Your local drafts stay on the device. Optionally save an encrypted copy of a Studio project, coating design, Atlas view or note, and open it on another device with the work passphrase. Create a company, invite colleagues as admins, members or viewers, and transfer ownership when needed. Share the company passphrase separately. File labels and company details remain visible to the service. GitHub stars are voluntary. Read the [privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) and [account design](docs/ACCOUNTS-DESIGN.md).
 
-## For companies
+## Work with me
 
-The tools and their code stay free. For a specific project, such as an ultraviolet coating, an ALD thin-film stack, a UV nanostructure or a VUV feasibility study, see [Work with me](https://diogo-poeta.github.io/elyvris/services.html): designs checked against measured optical constants and published fabrication records, with a report your team can use.
+**Why doesn’t your spectrum match the model?** I offer [thin-film reviews](https://diogo-poeta.github.io/elyvris/services.html) for R&D teams and individual researchers. I compare your ellipsometry or spectral data with optical simulations and check how thickness, refractive index and absorption affect the result.
+
+You get a short report, CSV data and a recommendation for what to change or measure before the next deposition. Your lab or coating supplier handles fabrication and measurements. [Read a sample report](https://diogo-poeta.github.io/elyvris/services.html#proof) based on my TiO₂ research or [request a quote](https://diogo-poeta.github.io/elyvris/services.html#contact-me).
 
 ## Run it locally
 

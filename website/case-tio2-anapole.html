@@ -53,7 +53,7 @@
           <a class="btn" href="atlas.html#d=%7B%22p%22%3A%22TiO2_Jolivet2023%22%2C%22m%22%3A%22air%22%2C%22r%22%3A102%7D">Open this sphere in the Atlas</a>
           <a class="btn btn-quiet" href="research.html#ol-2024">The 2024 anapole paper</a>
         </p>
-        <p class="cs-note">The Atlas button opens TiO₂ (Jolivet 2023) in air at a radius of 102 nm. A worked example, not a client project. It shows the method a client would buy: choose the material from measured optical constants, find the resonance with exact theory, check the calculation independently, test how fabrication errors move it, and compare with published work. All numbers come from the Elyvris Atlas Mie engine and the Atlas data for ALD-grown TiO₂, run on 14 December 2026.</p>
+        <p class="cs-note">The Atlas button opens TiO₂ (Jolivet 2023) in air at a radius of 102 nm. This worked example uses measured optical constants to locate a resonance, checks it independently and tests how fabrication errors move it. All numbers come from the Elyvris Atlas Mie engine and the Atlas data for ALD-grown TiO₂, run on 14 December 2026.</p>
       </header>
 
       <section aria-labelledby="problem">
@@ -132,8 +132,8 @@
       </section>
 
       <section aria-labelledby="deliver">
-        <h2 id="deliver">What a client receives, and the limits</h2>
-        <p>A client receives the material choice with its optical-constant source, the resonance map and the anapole line for their wavelength, the size and index tolerances, the multipole breakdown as data, and a recommendation on shape. For the next step, a full-wave simulation of an elongated particle, <a href="studio.html">Studio</a> exports the geometry as a Meep script and a gdsfactory layout.</p>
+        <h2 id="deliver">What the model can tell us</h2>
+        <p>The sphere calculation helps rule out a geometry. To test an elongated particle, <a href="studio.html">Studio</a> can export the geometry for a full-wave simulation in Meep.</p>
         <ol>
           <li><strong>Spheres only.</strong> Exact Mie theory covers homogeneous spheres. The recommended elongated shapes need a full-wave simulation (FDTD or similar), which Elyvris does not run; Atlas maps for other shapes are planned.</li>
           <li><strong>Free particle in air.</strong> A substrate shifts the anapole; the 2024 paper notes this for fused silica. The Atlas also holds TiO₂ in water and in silica, which bracket the effect.</li>
@@ -141,7 +141,7 @@
           <li><strong>No measurement.</strong> Both this study and the published nano-rectangle design are simulations.</li>
           <li><strong>Plane-wave illumination.</strong> A focused beam or a dense array changes the response; arrays need their own simulation.</li>
         </ol>
-        <p class="cs-actions"><a class="btn" href="services.html#contact-me">Ask for a quote</a> <a class="btn btn-quiet" href="case-uvc-coating.html">Case study: a UV-C coating</a></p>
+        <p class="cs-actions"><a class="btn" href="services.html">Thin-film reviews</a> <a class="btn btn-quiet" href="case-uvc-coating.html">Case study: a UV-C coating</a></p>
       </section>
 
       <section aria-labelledby="sources" class="cs-sources">
