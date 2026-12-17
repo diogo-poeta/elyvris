@@ -26,6 +26,7 @@ async function scenario(win, own, other, makeText) {
   const count = () => $('shape-list').querySelectorAll('li').length;
   const area = $('code-area');
 
+  $('edit-code').click();
   $(`tab-${own}`).click();
   const text = makeText(win.ElyvrisStudioCode);
   area.focus();                                       // as a user would; the page does not rewrite a focused box
@@ -90,7 +91,7 @@ async function settings() {
 
   // 6b. The user's own code: the text stays, the shapes change size.
   const area = $('code-area'), own = 'import meep as mp\ngeometry = [mp.Sphere(radius=0.1, center=mp.Vector3(), material=mp.Medium(index=2))]\n';
-  area.focus(); area.value = own; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur();
+  $('edit-code').click(); area.focus(); area.value = own; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur();
   same(win.ElyvrisStudio.shapes()[0].radius, 100, 'own code, 1 µm: radius 0.1 is 100 nm');
   await typeIn(win, 'meep-scale', 0.5);
   same(area.value, own, 'own code, unit 0.5 µm: the text is unchanged');
@@ -98,7 +99,7 @@ async function settings() {
 
   // 7. A stated length unit wins when code is pasted, and survives a reload.
   const stated = '# Elyvris Studio: Meep geometry. Length unit: 1 = 2 micrometre.\n' + own;
-  area.focus(); area.value = stated; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur();
+  $('edit-code').click(); area.focus(); area.value = stated; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur();
   same($('meep-scale').value, '2', 'stated unit: the field follows the first line (2 µm)');
   same(win.ElyvrisStudio.shapes()[0].radius, 200, 'stated unit: radius 0.1 is 200 nm');
   frame.remove(); frame = await openStudio(); win = frame.contentWindow;
@@ -119,7 +120,7 @@ async function settings() {
 async function previewCoverage() {
   let frame = await openStudio(), win = frame.contentWindow;
   const $ = id => win.document.getElementById(id);
-  const paste = async text => { const area = $('code-area'); area.focus(); area.value = text; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur(); };
+  const paste = async text => { $('edit-code').click(); const area = $('code-area'); area.focus(); area.value = text; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur(); };
   const box = () => $('code-coverage');
   const state = () => box().hidden ? 'hidden' : box().dataset.state;
   const marks = () => [...$('shape-list').querySelectorAll('li')].map(li => !!li.querySelector('.approx-mark'));
@@ -193,7 +194,7 @@ async function projectFile() {
   const strip = p => { const copy = JSON.parse(JSON.stringify(p)); delete copy.saved; return copy; };
   let frame = await openStudio(), win = frame.contentWindow;
   const $ = id => win.document.getElementById(id);
-  const paste = async text => { const area = $('code-area'); area.focus(); area.value = text; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur(); };
+  const paste = async text => { $('edit-code').click(); const area = $('code-area'); area.focus(); area.value = text; area.dispatchEvent(new win.Event('input', { bubbles: true })); await pause(400); area.blur(); };
   // 11. Build a project with every kind of state, save it, open it in a fresh Studio.
   $('tab-meep').click();
   await typeIn(win, 'index-wavelength', 1550);
@@ -262,6 +263,7 @@ async function firstVisit() {
   win.HTMLAnchorElement.prototype.click = () => {};                                 // no real download in the check
   $('project-save').click();
   same(tour.dataset.step, '3', 'walkthrough: saving before step 4 does not skip step 3');
+  $('edit-code').click();
   $('code-area').click();
   same([tour.dataset.step, ticks()], ['4', [true, true, true, false]], 'walkthrough: a click in the code ticks step 3');
   $('project-save').click();

@@ -302,6 +302,7 @@
   function goToLine(line) {
     const lines = codeArea.value.split('\n'); let pos = 0;
     for (let i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+    window.Workspace.show('code');
     codeArea.focus({ preventScroll: true }); codeArea.setSelectionRange(pos, pos + (lines[line - 1] || '').length);
     const lineHeight = parseFloat(getComputedStyle(codeArea).lineHeight) || 20;
     codeArea.scrollTop = Math.max(0, (line - 3) * lineHeight);
@@ -354,6 +355,7 @@
   const list = $('shape-list'), form = $('shape-form');
   function shapeTitle(shape) { return `${C.TYPES[shape.type]} · ${C.materialLabel(shape)}`; }
   function renderList() {
+    if (!shapes.length) $('shape-palette').open = true;
     const hadFocus = list.contains(document.activeElement);
     $('object-count').textContent = String(shapes.length);
     list.replaceChildren(...shapes.map((shape, index) => {
@@ -1018,23 +1020,27 @@
     try { startCard.hidden = localStorage.getItem(START_KEY) === '1'; } catch (error) { startCard.hidden = false; }
     $('start-hide').addEventListener('click', hideStart);
     $('start-example').addEventListener('click', () => {
+      window.Workspace.show('shapes');
       hideStart(); remember();
       setTab('meep');                         // your own text, if any, is kept under "Bring back my code"
       putBackCode(STARTER, 0);
       codeStatus.textContent = 'Example loaded. Select a pillar and change its radius in the form: the Studio edits r in the code, and all three pillars change.';
       startTour();
-      $('view3d').scrollIntoView({ block: 'nearest' });
+      $('studio').scrollIntoView({ block: 'nearest' });
     });
     $('start-paste').addEventListener('click', () => {
       hideStart(); endTour();
       if (tab !== 'meep') setTab('meep');
-      codeArea.scrollIntoView({ block: 'center' }); codeArea.focus(); codeArea.select();
+      window.Workspace.show('code');
+      codeArea.focus(); codeArea.select();
       codeStatus.textContent = 'Paste your Meep script now (Ctrl+V or ⌘V): it replaces the selected text. Undo brings the previous design back.';
       codeStatus.classList.remove('warning');
     });
     $('start-new').addEventListener('click', () => {
       hideStart(); endTour(); remember();
       shapes = []; selected = -1; refresh('structure');
+      window.Workspace.show('shapes');
+      $('shape-palette').open = true;
       $('say-input').focus();
       $('say-status').textContent = 'Empty design. Add a shape with the buttons above, or type a sentence such as "TiO2 cylinder, radius 150 nm, height 200 nm". Undo brings the previous design back.';
     });

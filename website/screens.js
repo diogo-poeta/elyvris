@@ -1,64 +1,26 @@
-// Workspace pages (Studio, Atlas, Coatings): one scroll moves between the first screen and the part below it.
-// Only with a mouse wheel or touchpad, on windows where screens.css fits the first screen, and not with reduced
-// motion. A wheel over something that scrolls by itself (the inspector, a list, a text box) scrolls that first.
+// Switch tools in place. Keep each editor mounted so drafts and selections survive.
 (() => {
-  const first = document.querySelector('.screen-1'), second = document.querySelector('.screen-2');
-  if (!first || !second) return;
-  const fits = matchMedia('screen and (min-width: 1001px) and (min-height: 560px)');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const DURATION = 650;
-  let glide = null, lastWheel = 0;
-
-  const padTop = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  // Layout position, not the drawn one: the arrival animation moves the second part while it comes in.
-  const secondTop = () => {
-    let y = 0;
-    for (let el = second; el; el = el.offsetParent) y += el.offsetTop;
-    return Math.max(0, Math.min(Math.round(y - padTop()), document.documentElement.scrollHeight - innerHeight));
-  };
-  const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-  // Is there an element under the pointer that can still scroll this way?
-  function innerScroll(target, down) {
-    for (let el = target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
-      if (el.scrollHeight <= el.clientHeight + 1) continue;
-      const y = getComputedStyle(el).overflowY;
-      if (y !== 'auto' && y !== 'scroll') continue;
-      if (down ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+  const main = document.querySelector('#main');
+  const buttons = [...main.querySelectorAll('[data-work]')];
+  const panels = main.querySelectorAll('[data-pane]');
+  const narrow = matchMedia('(max-width: 900px)');
+  const preview = main.querySelector('[data-preview]');
+  let editor = buttons[0].dataset.work;
+  function show(view) {
+    if (view === preview.dataset.work && !narrow.matches) view = editor;
+    if (!buttons.some(button => button.dataset.work === view)) return;
+    if (view !== preview.dataset.work) editor = view;
+    main.dataset.view = view;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.work === view));
+    for (const panel of panels) {
+      const views = narrow.matches && panel.dataset.compact ? panel.dataset.compact : panel.dataset.pane;
+      panel.hidden = !views.split(' ').includes(view);
     }
-    return false;
   }
-
-  function go(to) {
-    const from = scrollY, start = performance.now();
-    glide = { to };
-    const step = now => {
-      if (!glide) return;
-      const t = Math.min(1, (now - start) / DURATION);
-      scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
-      if (t < 1) glide.frame = requestAnimationFrame(step);
-      else glide.done = true;
-    };
-    glide.frame = requestAnimationFrame(step);
-  }
-  const stop = () => { if (glide) { cancelAnimationFrame(glide.frame); glide = null; } };
-
-  addEventListener('wheel', event => {
-    if (!fits.matches || still.matches || event.ctrlKey || event.defaultPrevented) return;
-    if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
-    const now = performance.now(), gap = now - lastWheel;
-    lastWheel = now;
-    // While gliding, and while one touchpad swipe's tail is still arriving, the page does not scroll by itself.
-    if (glide) {
-      if (!glide.done || gap < 220) { event.preventDefault(); return; }
-      glide = null;
-    }
-    const down = event.deltaY > 0, target = secondTop(), y = scrollY;
-    if (target < 40 || innerScroll(event.target, down)) return;
-    if (down && y < target - 8) { event.preventDefault(); go(target); }
-    else if (!down && y > 0 && y <= target + 8) { event.preventDefault(); go(0); }
-  }, { passive: false });
-
-  // Any other way of moving the page takes over at once.
-  for (const type of ['mousedown', 'keydown', 'touchstart']) addEventListener(type, stop, { passive: true });
+  for (const button of buttons) button.addEventListener('click', () => show(button.dataset.work));
+  const initial = buttons.find(button => '#' + button.getAttribute('aria-controls') === location.hash);
+  const start = narrow.matches && preview.hasAttribute('data-first') ? preview : buttons[0];
+  show((initial || start).dataset.work);
+  narrow.addEventListener('change', () => show(main.dataset.view));
+  window.Workspace = { show };
 })();

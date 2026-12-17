@@ -12,12 +12,12 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="coating.css?v=11">
-  <link rel="stylesheet" href="screens.css?v=1">
+  <link rel="stylesheet" href="coating.css?v=12">
+  <link rel="stylesheet" href="screens.css?v=2">
   <link rel="preload" href="coating-materials.json?v=3" as="fetch" crossorigin>
   <link rel="preload" href="coating-processes.json?v=7" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
-  <script defer src="screens.js?v=1"></script>
+  <script defer src="screens.js?v=2"></script>
   <script defer src="coating-engine.js?v=3"></script>
   <script defer src="coating-chart.js?v=3"></script>
   <script defer src="coating-stack.js?v=2"></script>
@@ -31,7 +31,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=15"></script>
+  <script defer src="coating.js?v=16"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -54,10 +54,19 @@
       <div class="coat-screen screen-1">
       <header class="coat-head">
         <h1>Coatings</h1>
+        <div class="workspace-switch" role="group" aria-label="Coating tools">
+          <button type="button" id="edit-design" data-work="design" aria-controls="design-pane" aria-pressed="true">Design</button>
+          <button type="button" id="edit-layers" data-work="layers" aria-controls="coat-more" aria-pressed="false">Layers</button>
+          <button type="button" id="edit-spectrum" data-work="spectrum" data-preview aria-controls="spectrum-pane" aria-pressed="false">Spectrum</button>
+          <button type="button" id="edit-tolerance" data-work="tolerance" aria-controls="tol-pane" aria-pressed="false">Tolerance</button>
+          <button type="button" id="edit-fabrication" data-work="fabrication" aria-controls="fab-pane" aria-pressed="false">Fabrication</button>
+          <button type="button" id="edit-export" data-work="export" aria-controls="export-pane" aria-pressed="false">Export</button>
+        </div>
+        <span id="account-work"></span>
       </header>
-
+      <p class="status" id="status" role="status" aria-live="polite"></p>
       <div class="coat-grid screen-fill">
-        <section class="panel c-setup" aria-labelledby="t-setup">
+        <section data-pane="design" id="design-pane" class="panel c-setup" aria-labelledby="t-setup">
           <header class="panel-bar"><h2 id="t-setup">Set up</h2></header>
           <form class="controls" id="setup" novalidate>
             <label>Goal
@@ -81,21 +90,70 @@
               </label>
             </div>
             <label>Substrate <select id="substrate"></select></label>
-            <fieldset class="mats">
-              <legend>Materials <span class="hint">n at centre</span></legend>
+            <details class="mats">
+              <summary>Materials <span id="mat-count"></span></summary>
+              <p class="hint">Refractive index at the centre wavelength</p>
               <div id="materials"></div>
-            </fieldset>
+            </details>
             <div class="go-bar">
               <div class="go">
                 <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
                 <button type="submit" class="btn" id="design">Design</button>
               </div>
-              <p class="status" id="status" role="status" aria-live="polite"></p>
             </div>
           </form>
         </section>
-
-        <div class="coat-main">
+        <section data-pane="layers" id="coat-more" hidden class="panel c-layers" aria-labelledby="t-layers">
+          <header class="panel-bar">
+            <h2 id="t-layers">Layers</h2>
+            <div class="panel-tools">
+              <select id="published" aria-label="Load a published design" hidden><option value="">Published</option></select>
+              <button type="button" id="add">Add layer</button>
+              <button type="button" id="refine">Refine</button>
+            </div>
+          </header>
+          <div class="layers-body">
+          <div class="table-wrap">
+            <table class="layers">
+              <thead><tr><th scope="col">#</th><th scope="col">Material</th><th scope="col">Thickness (nm)</th><th scope="col"><abbr title="Refractive index at the band centre">n</abbr></th><th scope="col" class="qw"><abbr title="Optical thickness in quarter waves at the band centre">λ/4</abbr></th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          </div>
+        </section>
+        <section data-pane="tolerance" id="tol-pane" hidden class="panel c-tol" aria-labelledby="t-tol">
+          <header class="panel-bar"><h2 id="t-tol">Tolerance</h2></header>
+          <div class="controls tol-controls">
+            <div class="pair">
+              <label>Error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
+              <label>Runs <input id="samples" type="number" min="20" max="2000" step="10" value="300" inputmode="numeric"></label>
+            </div>
+            <div class="actions"><button type="button" class="btn btn-quiet" id="tolerance">Run</button></div>
+          </div>
+          <p class="tol-result" id="tol-result"></p>
+        </section>
+        <section data-pane="fabrication" id="fab-pane" hidden class="panel c-fab" aria-labelledby="t-fab">
+        <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
+        <p class="fab-summary" id="fab-summary"></p>
+        <ol class="fab-list" id="fab-list"></ol>
+        </section>
+          <figure data-pane="fabrication" hidden class="stack-fig">
+            <svg id="stack" class="stack" role="img" aria-label="Cross-section of the coating: air, the layers to scale, the substrate, and the light reflected and passing through"></svg>
+            <figcaption class="mark-key">
+              <span class="mk mk-direct">Reported</span><span class="mk mk-stack">Same stack</span><span class="mk mk-film">Other surfaces</span><span class="mk mk-none">No record</span>
+            </figcaption>
+          </figure>
+        <section data-pane="export" id="export-pane" hidden class="panel c-export" aria-labelledby="t-export">
+          <header class="panel-bar"><h2 id="t-export">Export</h2></header>
+          <div class="actions wrap-actions">
+            <a class="btn btn-quiet" id="report" href="coating-report.html">Report</a>
+            <button type="button" id="save-json">JSON</button>
+            <button type="button" id="save-csv">CSV</button>
+            <button type="button" id="copy">Copy layers</button>
+          </div>
+          <p class="stack-line" id="stack-line"></p>
+        </section>
+        <div class="coat-main" id="spectrum-pane" data-pane="design layers tolerance export spectrum" data-compact="spectrum">
         <section class="panel c-result" aria-labelledby="t-result">
           <header class="panel-bar">
             <h2 id="t-result">Reflectance</h2>
@@ -113,66 +171,6 @@
 
         </div>
       </div>
-      <a class="screen-cue" href="#coat-more">Layers and fabrication</a>
-      </div>
-
-      <div class="coat-more screen-2" id="coat-more">
-        <section class="panel c-layers" aria-labelledby="t-layers">
-          <header class="panel-bar">
-            <h2 id="t-layers">Layers</h2>
-            <div class="panel-tools">
-              <select id="published" aria-label="Load a published design" hidden><option value="">Published</option></select>
-              <button type="button" id="add">Add layer</button>
-              <button type="button" id="refine">Refine</button>
-            </div>
-          </header>
-          <div class="layers-body">
-          <figure class="stack-fig">
-            <svg id="stack" class="stack" role="img" aria-label="Cross-section of the coating: air, the layers to scale, the substrate, and the light reflected and passing through"></svg>
-            <figcaption class="mark-key">
-              <span class="mk mk-direct">Reported</span><span class="mk mk-stack">Same stack</span><span class="mk mk-film">Other surfaces</span><span class="mk mk-none">No record</span>
-            </figcaption>
-          </figure>
-          <div class="table-wrap">
-            <table class="layers">
-              <thead><tr><th scope="col">#</th><th scope="col">Material</th><th scope="col">Thickness (nm)</th><th scope="col"><abbr title="Refractive index at the band centre">n</abbr></th><th scope="col" class="qw"><abbr title="Optical thickness in quarter waves at the band centre">λ/4</abbr></th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-          </div>
-        </section>
-
-        <div class="coat-pair">
-        <section class="panel c-tol" aria-labelledby="t-tol">
-          <header class="panel-bar"><h2 id="t-tol">Tolerance</h2></header>
-          <div class="controls tol-controls">
-            <div class="pair">
-              <label>Error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
-              <label>Runs <input id="samples" type="number" min="20" max="2000" step="10" value="300" inputmode="numeric"></label>
-            </div>
-            <div class="actions"><button type="button" class="btn btn-quiet" id="tolerance">Run</button></div>
-          </div>
-          <p class="tol-result" id="tol-result"></p>
-        </section>
-
-        <section class="panel c-export" aria-labelledby="t-export">
-          <header class="panel-bar"><h2 id="t-export">Export</h2></header>
-          <div class="actions wrap-actions">
-            <a class="btn btn-quiet" id="report" href="coating-report.html">Report</a>
-            <button type="button" id="save-json">JSON</button>
-            <button type="button" id="save-csv">CSV</button>
-            <button type="button" id="copy">Copy layers</button>
-            <span id="account-work"></span>
-          </div>
-          <p class="stack-line" id="stack-line"></p>
-        </section>
-        </div>
-
-      <section class="panel c-fab" aria-labelledby="t-fab">
-        <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
-        <p class="fab-summary" id="fab-summary"></p>
-        <ol class="fab-list" id="fab-list"></ol>
-      </section>
       </div>
 
       <details class="about">
