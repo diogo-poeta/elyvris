@@ -59,7 +59,7 @@ for name in pages:
     if 'account-client.js' in html:
         assert 'http://127.0.0.1:8775' in pol['connect-src'], f'{name}: connect-src lacks the local accounts mock'
         if cfg: assert cfg in pol['connect-src'], f'{name}: connect-src lacks the accounts project {cfg}'
-    if 'class="top' in html and name not in ('play.html','account.html','privacy.html'):
+    if 'class="top' in html and name not in ('account.html','privacy.html'):
         assert 'account-menu.js' in html and 'account-config.js' in html, f'{name}: the header needs the account menu'
 acc=csp('account.html')
 assert acc['script-src']==["'self'",'https://challenges.cloudflare.com'] and acc['frame-src']==['https://challenges.cloudflare.com'], 'account.html: only the site and Turnstile may run scripts'

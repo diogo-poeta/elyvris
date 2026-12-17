@@ -17,6 +17,11 @@
 .studio-mast .top-in { justify-content: flex-start; }
 .studio-mast .brand { flex-shrink: 0; }
 .studio-mast nav { margin-left: auto; }
+@media (min-width: 901px) {
+  .studio-mast .top-in { position: relative; }
+  .studio-mast nav { position: absolute; left: 50%; transform: translateX(-50%); }
+  .studio-mast .top-tools { margin-left: auto; border-left: 0; }
+}
 .top-tools { display: flex; align-items: center; gap: 4px; padding-left: 12px; margin-left: 8px; border-left: 1px solid var(--line); }
 .guide-button {
   display: inline-flex; align-items: center; gap: 7px; min-height: var(--control); padding: 6px 12px;
@@ -223,6 +228,7 @@
 /* ---- Laptops and desktops: the inspector and the view fit the window (screens.css sizes the first screen) ---- */
 @media screen and (min-width: 1001px) and (min-height: 560px) {
   .studio-grid { grid-template-rows: minmax(0, 1fr); }
+  .studio-grid > .viewer { grid-column: 2; grid-row: 1; }
   .studio-grid > .panel { min-height: 0; }
   /* The inspector scrolls inside itself, under its own title bar. */
   .build { overflow-y: auto; scrollbar-width: thin; }

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-PAGES = ["account.html", "coating-report.html", "studio.html", "coating.html", "atlas.html", "notes.html"]
+PAGES = ["account.html", "coating-report.html", "studio.html", "coating.html", "atlas.html", "notes.html", "play.html"]
 
 
 def main():
@@ -43,7 +43,8 @@ def main():
         html = page.read_text(encoding="utf-8")
 
         def fix(m):
-            parts = [p for p in m.group(1).split() if not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", p) or p == a.url]
+            parts = [p for p in m.group(1).split() if not re.fullmatch(r"https://[a-z0-9]{20}\.supabase\.co", p)
+                     or p == a.url or (name == "play.html" and p == "https://soyrjjixmdwwtffqpccn.supabase.co")]
             if a.url not in parts:
                 parts.append(a.url)
             return "connect-src " + " ".join(parts) + ";"

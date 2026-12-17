@@ -863,7 +863,7 @@
 
   try {
     view = View ? View.create($('view3d'), $('view-labels'), {
-      onViewChange: name => document.querySelectorAll('[data-view]').forEach(button => {
+      onViewChange: name => document.querySelectorAll('button[data-view]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.view === name));
       }),
       onPick: index => { if (index !== selected) { selected = index; refresh('select'); } },
@@ -886,7 +886,7 @@
   } catch (error) { view = null; }
   if (!view) { $('stage-fallback').hidden = false; $('view3d').hidden = true; document.querySelectorAll('.stage-top, .stage-bottom, .stage-scale').forEach(node => { node.hidden = true; }); }
   else {
-    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => view.view(button.dataset.view)));
+    document.querySelectorAll('button[data-view]').forEach(button => button.addEventListener('click', () => view.view(button.dataset.view)));
     $('view-zoom-in').addEventListener('click', () => view.zoom(1 / 1.25));
     $('view-zoom-out').addEventListener('click', () => view.zoom(1.25));
     $('view-fit').addEventListener('click', () => view.fit());

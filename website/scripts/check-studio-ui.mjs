@@ -8,9 +8,10 @@ function same(actual, expected, label) {
 }
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-async function openStudio() {
+async function openStudio(width = 1200) {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1200px;height:900px;';
+  frame.style.width = width + 'px';
   frame.src = new URL(`../studio.html?check=${Date.now()}`, import.meta.url).href;   // a new address, so the browser cache cannot serve an old page
   const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
   document.body.appendChild(frame);
@@ -312,8 +313,18 @@ const saved = STORES.map(key => localStorage.getItem(key));
 let frame;
 try {
   clearSaves();                                       // start from the default design
-  frame = await openStudio();
+  frame = await openStudio(390);
   const win = frame.contentWindow;
+  const doc = win.document;
+  same(doc.querySelector('[data-work][aria-pressed="true"]').dataset.work, 'preview', 'phone starts in Preview');
+  frame.style.width = '1278px';
+  await until(() => doc.getElementById('shape-editor').offsetWidth > 0, 'widening Studio restores Shapes');
+  const nav = doc.querySelector('.studio-mast nav').getBoundingClientRect();
+  same(Math.abs(nav.left + nav.width / 2 - doc.documentElement.clientWidth / 2) < 1, true, 'navigation centred');
+  same(doc.getElementById('studio-preview').offsetWidth > win.innerWidth / 2, true, 'desktop view fills the wider column');
+  doc.querySelector('button[data-view="front"]').click();
+  doc.getElementById('edit-code').click();
+  same(doc.querySelector('button[data-view="front"]').getAttribute('aria-pressed'), 'true', 'editor switch preserves camera');
   // Meep text written by hand, as a user would paste it.
   await scenario(win, 'meep', 'gds', () => [
     'import meep as mp',

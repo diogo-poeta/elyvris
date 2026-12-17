@@ -85,6 +85,24 @@
   }
   // { current, next }: 'aal2' is needed once two-factor is on.
   async function level() { const { data, error } = await (await auth()).mfa.getAuthenticatorAssuranceLevel(); if (error) throw error; return data; }
+  // Match a server-verified identity and its MFA level to the same session throughout.
+  async function verifiedAccess() {
+    if (!storedUser()) return { reason: 'guest' };
+    const current = await session();
+    if (!current) return { reason: 'guest' };
+    const { data, error } = await (await auth()).getUser(current.access_token);
+    if (error && (!error.status || error.status >= 500)) throw error;
+    const person = data?.user;
+    if (error || !person?.email_confirmed_at || person.is_anonymous || person.id !== current.user.id) {
+      return { reason: 'guest' };
+    }
+    const assurance = await level();
+    const needsMfa = person.factors?.some(f => f.status === 'verified') || assurance.nextLevel === 'aal2';
+    if (needsMfa && assurance.currentLevel !== 'aal2') return { reason: 'mfa' };
+    if ((await session())?.access_token !== current.access_token) return { reason: 'guest' };
+    return { id: person.id, expiresAt: current.expires_at };
+  }
+
   async function signOut(scope) {
     const { error } = await (await auth()).signOut({ scope: scope || 'local' });
     if (error && error.status !== 401) throw error;
@@ -245,6 +263,6 @@
   }
 
   window.AccountClient = Object.freeze({ enabled: !!(C && C.enabled), client, auth, storedUser, setRemember, remembered,
-    session, user, level, signOut, settings, setSettings, list, get, save, importItems, rename, remove, removeAll, exportAll, deleteAccount,
+    session, user, level, verifiedAccess, signOut, settings, setSettings, list, get, save, importItems, rename, remove, removeAll, exportAll, deleteAccount,
     orgs, createOrg, updateOrg, deleteOrg, members, setRole, removeMember, leaveOrg, invites, createInvite, withdrawInvite, acceptInvite });
 })();
