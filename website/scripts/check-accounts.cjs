@@ -17,7 +17,7 @@ const VENDOR_SHA256 = '8816af04d9915dbba1882d6f84f0b402dc40268063a63d9c66d24f52f
 
 // ---------------------------------------------------------------- rules
 test('return pages: only known pages, never another site', () => {
-  for (const ok of ['studio.html', 'coating.html#d=%7B%22g%22%3A%22ar%22%7D', 'atlas.html#d=%7B%7D', 'index.html', 'account.html'])
+  for (const ok of ['studio.html', 'play.html', 'coating.html#d=%7B%22g%22%3A%22ar%22%7D', 'atlas.html#d=%7B%7D', 'index.html', 'account.html'])
     assert.equal(K.safeNext(ok), ok);
   for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', 'https:evil.example', 'javascript:alert(1)',
     'studio.html/../../evil', 'STUDIO.HTML', 'evil.html', '%2F%2Fevil.example', 'studio.html?x=1', ' studio.html', '', null, 42, 'x'.repeat(5000)])

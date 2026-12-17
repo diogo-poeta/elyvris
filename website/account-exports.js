@@ -40,20 +40,8 @@
       busy = true;
       button.setAttribute('aria-busy', 'true');
       try {
-        const session = await A.session();
-        if (!session) { explain('guest'); return; }
-        // Verify this exact token and its MFA level, not just the cached header state.
-        const auth = await A.auth();
-        const { data, error } = await auth.getUser(session.access_token);
-        if (error && (!error.status || error.status >= 500)) throw error;
-        const user = data?.user;
-        if (error || !user?.email_confirmed_at || user.is_anonymous || user.id !== session.user.id) {
-          explain('guest'); return;
-        }
-        const level = await A.level();
-        const needsMfa = user.factors?.some(f => f.status === 'verified') || level.nextLevel === 'aal2';
-        if (needsMfa && level.currentLevel !== 'aal2') { explain('mfa'); return; }
-        if ((await A.session())?.access_token !== session.access_token) { explain('guest'); return; }
+        const access = await A.verifiedAccess();
+        if (!access.id) { explain(access.reason); return; }
       } catch (_) {
         explain('offline'); return;
       } finally {

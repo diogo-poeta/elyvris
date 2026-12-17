@@ -66,6 +66,10 @@ try {
     await offer.locator('button').click();
     await offer.waitFor({ state: 'detached' });
   };
+  await page.goto(BASE + '/play.html?founder');
+  check('Grid direct link shows sign-in for guests', await page.isVisible('#access-login') &&
+    await page.getAttribute('#access-login', 'href') === 'account.html?next=play.html');
+  check('guest never loads Grid', !requests.some(url => /\/grid(?:-api|-wall|-space)?\.js/.test(url)));
   let guestFiles = 0;
   const countGuest = () => guestFiles++;
   page.on('download', countGuest);
@@ -143,6 +147,9 @@ try {
   check('imported project listed as saved work', /Studio import/.test(await page.textContent('#work-list')));
   check('local copy kept', await page.evaluate(() => !!localStorage.getItem('elyvris-studio-project-v1')));
 
+  await page.goto(BASE + '/play.html');
+  await page.waitForSelector('#wall');
+  check('verified account can start Grid but private sector stays locked', await page.isHidden('#spaceShell'));
   // ---- Studio: save and open
   await page.goto(BASE + '/studio.html'); await page.waitForSelector('#account-work .acct-work:not([hidden]) button');
   check('signed in: account menu shows', await page.locator('.acct-menu button').isVisible());

@@ -3,7 +3,7 @@
 // No network, no storage writes: plain functions, also loaded by the Node checks (scripts/check-accounts.cjs).
 (function (root) {
   // Pages a sign-in may return to. Anything else returns to the account page itself.
-  const PAGES = ['index.html', 'metal-films.html', 'studio.html', 'coating.html', 'atlas.html', 'research.html', 'services.html',
+  const PAGES = ['index.html', 'metal-films.html', 'studio.html', 'coating.html', 'atlas.html', 'research.html', 'services.html', 'play.html',
     'coating-report.html', 'case-uvc-coating.html', 'case-tio2-anapole.html', 'privacy.html', 'account.html'];
   const TOOLS = { studio: 'Studio', coating: 'Coatings', atlas: 'Atlas', notes: 'Notes' };
   const TOOL_PAGE = { studio: 'studio.html', coating: 'coating.html', atlas: 'atlas.html', notes: 'studio.html' };

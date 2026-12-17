@@ -15,6 +15,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Very faint scan lines over the gate: the scene reads as one old screen. Not over the work inside. */
 body.locked::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 40; background: repeating-linear-gradient(180deg, #0000 0 2px, #00000014 2px 3px); }
 
+.grid-access {
+  min-height: calc(100svh - var(--header-h) - 1px);
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, var(--violet-soft), transparent 64%);
+}
+.grid-access svg { color: var(--violet); }
+.grid-access h2 { font: 500 clamp(44px, 6vw, 72px)/1.1 var(--display); margin: 14px 0; }
+.grid-access p { margin: 0 auto 24px; max-width: 32ch; color: var(--text-2); }
+.grid-access .btn { margin: 4px; }
+
 /* ---------- Header (shared .top, overlay variant) ---------- */
 .top.is-overlay { background: linear-gradient(180deg, color-mix(in srgb, var(--void) 55%, transparent), color-mix(in srgb, var(--void) 0%, transparent)); }
 .top.is-overlay .top-in { width: min(100% - 32px, 1440px); }

@@ -5,7 +5,9 @@
   const panels = main.querySelectorAll('[data-pane]');
   const narrow = matchMedia('(max-width: 900px)');
   const preview = main.querySelector('[data-preview]');
-  let editor = buttons[0].dataset.work;
+  // Preview is the first mobile button in Studio, but can never occupy the editor column.
+  const firstEditor = buttons.find(button => button !== preview);
+  let editor = firstEditor.dataset.work;
   function show(view) {
     if (view === preview.dataset.work && !narrow.matches) view = editor;
     if (!buttons.some(button => button.dataset.work === view)) return;
@@ -19,8 +21,10 @@
   }
   for (const button of buttons) button.addEventListener('click', () => show(button.dataset.work));
   const initial = buttons.find(button => '#' + button.getAttribute('aria-controls') === location.hash);
-  const start = narrow.matches && preview.hasAttribute('data-first') ? preview : buttons[0];
+  const start = narrow.matches && preview.hasAttribute('data-first') ? preview : firstEditor;
   show((initial || start).dataset.work);
-  narrow.addEventListener('change', () => show(main.dataset.view));
+  const sync = () => show(main.dataset.view);
+  narrow.addEventListener('change', sync);
+  window.addEventListener('pageshow', sync);
   window.Workspace = { show };
 })();
