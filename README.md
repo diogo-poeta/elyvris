@@ -34,6 +34,10 @@ The [coating designer](https://diogo-poeta.github.io/elyvris/coating.html) desig
 
 The [Atlas explorer](https://diogo-poeta.github.io/elyvris/atlas.html) maps the optical resonances of homogeneous spheres: nine optical-constant datasets (Si, Ge, GaP, TiO₂, Ag, Au, Al) in air, water and silica. Each map shows the strongest multipole by colour, with resonances, anapoles and Kerker points marked by written labelling rules, and exact Mie spectra are calculated in the browser. It is the first, published part of the Resonance Atlas, which is in development.
 
+### Silicon rings
+
+The [silicon microring designer](website/atlas.html#rings) screens 147 passive rib geometries per target wavelength, from 1530 to 1570 nm. A precomputed effective-index model estimates how width and etch errors shift each resonance. Inspect the error map, check possible higher modes and export a Studio project, GDS footprint or CSV. These pass fractions describe a discrete grid of perturbations. Measured yield and full-vector device validation remain open. See [model and build notes](docs/SILICON-RINGS.md).
+
 ## Python package
 
 [elyvris-multipoles](https://github.com/diogo-poeta/elyvris-multipoles) reads the electric field inside a particle, from Meep, Lumerical or exact Mie theory, splits the scattered light into multipoles and tells you whether there is an anapole. It runs on your own computer, on the CPU or an NVIDIA GPU. It is built on MENP, by Tatsuki Hinamoto and Minoru Fujii. New to Python? Start with the [beginner's guide](https://github.com/diogo-poeta/elyvris-multipoles/blob/main/GETTING-STARTED.md).

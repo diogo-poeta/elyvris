@@ -1287,13 +1287,27 @@ async function loadPrediction() {
 // The package guide works independently, even if Atlas data is unavailable.
 // The prediction link remembers the sphere, comparison and chart while away.
 let loading = false;
+let ringsModule;
 async function route() {
   const analysis = location.hash === "#multipoles";
+  const rings = location.hash === "#rings" || location.hash.startsWith("#d=rings1.");
   for (const dialog of document.querySelectorAll(".atlas-dialog[open]")) dialog.close();
-  $("prediction").hidden = $("predict-tools").hidden = analysis;
+  $("prediction").hidden = $("predict-tools").hidden = analysis || rings;
   $("analysis").hidden = !analysis;
-  $("predict-link").setAttribute("aria-current", analysis ? "false" : "page");
+  $("rings").hidden = !rings;
+  $("rings-link").setAttribute("aria-current", rings ? "page" : "false");
+  $("predict-link").setAttribute("aria-current", analysis || rings ? "false" : "page");
   $("multipoles").setAttribute("aria-current", analysis ? "page" : "false");
+  if (rings) {
+    try {
+      ringsModule ??= await import("./rings.js?v=1");
+      if (!$("rings").hidden) ringsModule.openRings(location.hash);
+    } catch (error) {
+      $("rings").textContent = "Could not open the ring designer. Reload this page to retry.";
+      console.error(error);
+    }
+    return;
+  }
   if (analysis || loading) return;
   if (!state.index) {
     loading = true;
