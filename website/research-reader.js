@@ -96,11 +96,27 @@
     list.scrollTo({ top: Math.max(0, y), behavior: nudge && !still.matches ? 'smooth' : 'auto' });
   }
 
+  const visibleCards = () => cards.filter(card => !card.parentElement.hidden);
+  const filters = document.querySelector('.paper-filters');
+  filters.hidden = false;
+  filters.addEventListener('click', event => {
+    const button = event.target.closest('[data-filter]');
+    if (!button) return;
+    const type = button.dataset.filter;
+    for (const option of filters.children) option.setAttribute('aria-pressed', String(option === button));
+    for (const card of cards) {
+      card.parentElement.hidden = type !== 'all' && isThesis(card) !== (type === 'thesis');
+    }
+    $('in-progress').hidden = type !== 'all';
+    if (chosen && chosen.parentElement.hidden) chosen = null;
+    setRoom();
+  });
+
   function setRoom() {
     const on = !!view && room.matches;
     if (view) view.hidden = !on;
     main.classList.toggle('has-view', on);
-    if (on) { if (!chosen) choose(cards[cards.length - 1], false); else mark(chosen); requestAnimationFrame(() => reveal(chosen)); }
+    if (on) { if (!chosen) choose(visibleCards()[0], false); else mark(chosen); requestAnimationFrame(() => reveal(chosen)); }
     else if (!(hasDialog && reader.open)) mark(null);
   }
 
@@ -122,7 +138,7 @@
     setRoom();
   }
 
-  cards.forEach((card, i) => {
+  cards.forEach(card => {
     card.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
       if (view && room.matches) {
@@ -139,7 +155,8 @@
     // In the list, the arrow keys move between works and choose them.
     card.addEventListener('keydown', (event) => {
       if (!(view && room.matches) || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
-      const next = cards[i + (event.key === 'ArrowDown' ? 1 : -1)];
+      const visible = visibleCards();
+      const next = visible[visible.indexOf(card) + (event.key === 'ArrowDown' ? 1 : -1)];
       if (!next) return;
       event.preventDefault();
       next.focus({ preventScroll: true });

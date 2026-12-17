@@ -46,7 +46,7 @@
       const name = document.createElement('span'); name.className = 'm-name'; name.textContent = m.label;
       const n = document.createElement('span'); n.className = 'm-n'; n.dataset.id = id;
       lab.append(cb, name, n); box.append(lab);
-      cb.addEventListener('change', () => { state.materials = [...box.querySelectorAll('input:checked')].map(x => x.value); save(); });
+      cb.addEventListener('change', () => { state.materials = [...box.querySelectorAll('input:checked')].map(x => x.value); refreshMaterials(); save(); });
     }
     for (const [id, key] of [['goal', 'goal'], ['pol', 'pol'], ['substrate', 'substrate']]) $(id).value = state[key];
     for (const key of ['from', 'to', 'angle', 'count']) $(key).value = state[key];
@@ -60,6 +60,7 @@
       cb.disabled = !ok; span.parentElement.classList.toggle('off', !ok);
       if (!ok && cb.checked) { cb.checked = false; state.materials = state.materials.filter(x => x !== m.id); }
     }
+    $('mat-count').textContent = state.materials.length + ' selected';
   }
   function readInputs() {
     const num = (id, lo, hi) => { const v = Number($(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : NaN; };
@@ -120,7 +121,7 @@
     height: chartHeight(), view: data.v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design, bare: data.bare, showDesign: state.layers.length > 0,
     tol: tol ? tol.band : null, fx: true, cursor, ymax: holdY, colours: pal,
   });
-  function paint() { if (data) plot = window.CoatingChart.draw($('chart'), chartOpts(shown || data.design)); }
+  function paint() { if (data && $('chart').parentElement.clientWidth) plot = window.CoatingChart.draw($('chart'), chartOpts(shown || data.design)); }
   // animate: true for a new or edited design; a change of band, angle or substrate redraws at once.
   function draw(animate = false) {
     cancelAnimationFrame(tween);
@@ -213,6 +214,7 @@
       state.layers = r.layers; tol = null;
       status(`Done, ${((performance.now() - t0) / 1000).toFixed(1)} s.${r.layers.length < state.count ? ` ${state.count - r.layers.length} layer${state.count - r.layers.length > 1 ? 's' : ''} under 5 nm removed.` : ''}`, 'ok');
       changed(true);
+      if ($('main').dataset.view === 'design') window.Workspace.show('spectrum');
     } catch (err) { status('The design could not finish: ' + err.message, 'error'); }
     setBusy(false);
   }
@@ -413,8 +415,8 @@
     const sv = $('stack');
     sv.addEventListener('pointerover', e => { const g = e.target.closest('.cs-layer'); setHot(g ? +g.dataset.i : null); });
     sv.addEventListener('pointerleave', () => setHot(null));
-    sv.addEventListener('click', e => { const g = e.target.closest('.cs-layer'); const row = g && document.querySelector(`#rows tr[data-i="${g.dataset.i}"] input`); if (row) row.focus(); });
-    let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 120); });
+    sv.addEventListener('click', e => { const g = e.target.closest('.cs-layer'); const row = g && document.querySelector(`#rows tr[data-i="${g.dataset.i}"] input`); if (row) { window.Workspace.show('layers'); row.focus(); } });
+    new ResizeObserver(paint).observe($('chart').parentElement);
     // A design link pasted into the address, or a design opened from the account.
     addEventListener('hashchange', () => {
       if (!load() || !state.layers.length) return;

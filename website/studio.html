@@ -18,10 +18,10 @@
   <link rel="manifest" href="studio.webmanifest">
   <link rel="apple-touch-icon" href="assets/app/icon-192.png">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="studio.css?v=25">
-  <link rel="stylesheet" href="screens.css?v=1">
+  <link rel="stylesheet" href="studio.css?v=26">
+  <link rel="stylesheet" href="screens.css?v=2">
   <script defer src="theme.js?v=1"></script>
-  <script defer src="screens.js?v=1"></script>
+  <script defer src="screens.js?v=2"></script>
   <script defer src="materials.js?v=6"></script>
   <script defer src="studio-assistant.js?v=2"></script>
   <script defer src="studio-py.js?v=5"></script>
@@ -38,7 +38,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="studio.js?v=21"></script>
+  <script defer src="studio.js?v=22"></script>
   <link rel="stylesheet" href="studio-companion.css?v=12">
   <script defer src="studio-companion.js?v=5"></script>
   <link rel="stylesheet" href="studio-viewport.css?v=3">
@@ -72,7 +72,11 @@
     <div class="studio-head">
       <div>
         <h1 id="studio-title">Studio</h1>
-        <p class="studio-lead">Build a structure in 3D and edit its gdsfactory or Meep code.</p>
+        <div class="workspace-switch" role="group" aria-label="Studio editor">
+          <button type="button" id="edit-preview" data-work="preview" data-preview data-first aria-controls="studio-preview" aria-pressed="false">Preview</button>
+          <button type="button" id="edit-shapes" data-work="shapes" aria-controls="shape-editor" aria-pressed="true">Shapes</button>
+          <button type="button" id="edit-code" data-work="code" aria-controls="studio-more" aria-pressed="false">Code</button>
+        </div>
       </div>
       <div class="head-tools">
         <button type="button" id="app-install" class="app-install" hidden>Install app</button>
@@ -100,6 +104,7 @@
           <option value="empty">Empty</option>
           </select>
         </label>
+        <button type="button" id="undo" disabled>Undo</button>
         <button type="button" id="project-open" title="Open a .elyvris.json project file">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 3h7a2 2 0 0 1 2 2v2M3 18l3-7h16l-3 8H4Z"/></svg>Open project
         </button>
@@ -149,8 +154,8 @@
       </div>
       <ol class="tour-steps">
         <li><strong>Select a pillar.</strong> Click one in the 3D view or in the shape list (the first one is already selected).</li>
-        <li><strong>Change its radius</strong> in the shape's form (the Radius field), for example to 120 nm.</li>
-        <li><strong>Look at the code.</strong> The Studio changed only the number in <code>r = …</code><span id="tour-r"></span>, so all three pillars changed. Click in the code box when you have seen it.</li>
+        <li><strong>Change its radius</strong> in Shapes (the Radius field), for example to 120 nm.</li>
+        <li><strong>Open Code.</strong> The Studio changed only the number in <code>r = …</code><span id="tour-r"></span>, so all three pillars changed. Click in the code box when you have seen it.</li>
         <li><strong>Sign in and save the project</strong> with “Save project” at the top. “Open project” reads the file back, in this or another browser.</li>
       </ol>
       <p class="tour-now" id="tour-now" role="status" aria-live="polite"></p>
@@ -158,17 +163,16 @@
     </section>
 
     <div class="studio-grid screen-fill" id="studio">
-      <section class="panel build scroll-more" aria-labelledby="build-title">
+      <section class="panel build scroll-more" data-pane="shapes" id="shape-editor" aria-labelledby="build-title">
         <div class="panel-top">
           <h2 id="build-title"><svg class="panel-symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h7m4 0h7M3 17h11m4 0h3"/><circle cx="12" cy="7" r="2.4"/><circle cx="16" cy="17" r="2.4"/></svg>Shape inspector</h2>
           <div class="panel-tools">
             <label for="unit" class="visually-hidden">Length unit</label>
             <select id="unit"><option value="nm">nm</option><option value="um">µm</option></select>
-            <button type="button" id="undo" disabled>Undo</button>
           </div>
         </div>
-        <div class="inspector-block">
-          <h3 class="inspector-label" id="add-heading">Add a shape</h3>
+        <details class="inspector-block" id="shape-palette">
+          <summary id="add-heading">Add a shape</summary>
           <div class="add-row" id="add-row" role="group" aria-labelledby="add-heading"></div>
           <form class="say-form" id="say-form" autocomplete="off">
             <label class="visually-hidden" for="say-input">Add a shape with words</label>
@@ -176,7 +180,7 @@
             <button type="submit">Add</button>
           </form>
           <p class="say-status" id="say-status" role="status" aria-live="polite"></p>
-        </div>
+        </details>
         <div class="inspector-block">
           <h3 class="inspector-label">Scene objects <span id="object-count"></span></h3>
           <ul class="shape-list scroll-more" id="shape-list" aria-label="Shapes in the design"></ul>
@@ -184,7 +188,35 @@
         <form class="shape-form" id="shape-form" novalidate></form>
       </section>
 
-      <section class="panel viewer" aria-label="3D view">
+      <section class="panel code" data-pane="code" id="studio-more" hidden aria-labelledby="code-title">
+        <div class="panel-top">
+          <h2 id="code-title"><svg class="panel-symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Code editor</h2>
+          <div class="tabs" role="tablist" aria-label="Code">
+            <button type="button" role="tab" id="tab-gds" aria-selected="true" aria-controls="code-panel">gdsfactory (KLayout)</button>
+            <button type="button" role="tab" id="tab-meep" aria-selected="false" aria-controls="code-panel" tabindex="-1">Meep</button>
+          </div>
+          <div class="panel-tools code-tools">
+            <label class="meep-only" id="index-label" hidden>Index at <input id="index-wavelength" type="number" min="1" step="any" value="633" aria-label="Wavelength for the material index, in nanometres"> nm</label>
+            <label class="meep-only" id="scale-label" hidden>1 Meep unit = <input id="meep-scale" type="number" min="0.000001" step="any" value="1" aria-label="Meep length unit, in micrometres"> µm</label>
+            <button type="button" id="code-restore" hidden>Bring back my code</button>
+            <button type="button" id="code-copy">Copy</button>
+            <button type="button" id="code-download">Download layout script (.py)</button>
+            <button type="button" id="gds-download" title="The layout file itself (GDSII), for KLayout or a mask shop: flat outlines, one layer per material, no heights">Download layout (.gds)</button>
+          </div>
+        </div>
+        <div role="tabpanel" id="code-panel" aria-labelledby="tab-gds">
+          <p class="tab-hint" id="tab-hint"></p>
+          <label class="visually-hidden" for="code-area">Code. Edit it to change the shapes.</label>
+          <div class="code-wrap">
+            <textarea id="code-area" spellcheck="false" autocapitalize="off" autocomplete="off" rows="14"></textarea>
+            <div class="code-band" id="code-band" aria-hidden="true" hidden></div>
+          </div>
+          <p class="code-status" id="code-status" role="status" aria-live="polite"></p>
+          <div class="code-coverage" id="code-coverage" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel viewer" id="studio-preview" data-pane="shapes code preview" data-compact="preview" aria-label="3D view">
         <div class="viewport-head">
           <h2>
             <svg class="viewport-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.7 8.5 4.8v9L12 21.3l-8.5-4.8v-9zM3.5 7.5l8.5 5 8.5-5M12 12.5v8.8"/></svg>
@@ -250,37 +282,7 @@
       </section>
 
     </div>
-    <a class="screen-cue" href="#studio-more">Code editor</a>
     </div>
-
-    <div class="studio-more screen-2" id="studio-more">
-      <section class="panel code" aria-labelledby="code-title">
-        <div class="panel-top">
-          <h2 id="code-title"><svg class="panel-symbol" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Code editor</h2>
-          <div class="tabs" role="tablist" aria-label="Code">
-            <button type="button" role="tab" id="tab-gds" aria-selected="true" aria-controls="code-panel">gdsfactory (KLayout)</button>
-            <button type="button" role="tab" id="tab-meep" aria-selected="false" aria-controls="code-panel" tabindex="-1">Meep</button>
-          </div>
-          <div class="panel-tools code-tools">
-            <label class="meep-only" id="index-label" hidden>Index at <input id="index-wavelength" type="number" min="1" step="any" value="633" aria-label="Wavelength for the material index, in nanometres"> nm</label>
-            <label class="meep-only" id="scale-label" hidden>1 Meep unit = <input id="meep-scale" type="number" min="0.000001" step="any" value="1" aria-label="Meep length unit, in micrometres"> µm</label>
-            <button type="button" id="code-restore" hidden>Bring back my code</button>
-            <button type="button" id="code-copy">Copy</button>
-            <button type="button" id="code-download">Download layout script (.py)</button>
-            <button type="button" id="gds-download" title="The layout file itself (GDSII), for KLayout or a mask shop: flat outlines, one layer per material, no heights">Download layout (.gds)</button>
-          </div>
-        </div>
-        <div role="tabpanel" id="code-panel" aria-labelledby="tab-gds">
-          <p class="tab-hint" id="tab-hint"></p>
-          <label class="visually-hidden" for="code-area">Code. Edit it to change the shapes.</label>
-          <div class="code-wrap">
-            <textarea id="code-area" spellcheck="false" autocapitalize="off" autocomplete="off" rows="14"></textarea>
-            <div class="code-band" id="code-band" aria-hidden="true" hidden></div>
-          </div>
-          <p class="code-status" id="code-status" role="status" aria-live="polite"></p>
-          <div class="code-coverage" id="code-coverage" hidden></div>
-        </div>
-      </section>
 
     <details class="studio-help">
       <summary>How it works</summary>
@@ -297,8 +299,6 @@
       </ul>
       <p class="help-commands">Read in code. Meep: <code>Sphere</code>, <code>Cylinder</code>, <code>Block</code>, <code>Cone</code>, <code>Ellipsoid</code>, <code>Prism</code>, <code>Medium(index=…)</code>, variables, <code>for</code>, <code>if</code>, lists, simple <code>def</code> functions, basic <code>math</code>/<code>numpy</code>. gdsfactory: <code>circle</code>, <code>rectangle</code>, <code>ellipse</code>, <code>ring</code>, <code>straight</code>, <code>add_ref</code>, <code>move</code>, <code>add_polygon</code>.</p>
     </details>
-    </div>
-
   </main>
 
   <footer class="foot">

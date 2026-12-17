@@ -7,10 +7,10 @@
 // a second sphere B to compare, CSV of the spectrum, PNG of each figure (with title and legend),
 // and a validation table: published reference spheres recalculated live (atlas-validation.js).
 // Effects: plots sweep in from left to right after a big change (a thin line of light), linked
-// cursors on the map and the spectrum, optional interface sounds (atlas-fx.js). No effect changes a value.
+// cursors on the plots, optional interface sounds (atlas-fx.js). No effect changes a value.
 
 import { sphere } from "./atlas-mie.js";
-import { sfx, decode, typeOut, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
+import { sfx, decode, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
 import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
 import { render as renderSphere, wavelengthColour } from "./atlas-sphere.js";
 
@@ -34,7 +34,7 @@ const MONO = 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Libera
 const FONT = `12px ${MONO}`;
 const TOTALS = [
   { key: "Q_sca", name: "Q_sca · total scattering", colour: C.white, width: 2.4, dash: [], swatch: "", on: true },
-  { key: "Q_ext", name: "Q_ext · extinction", colour: "#7fd8cc", width: 1.6, dash: [6, 4], swatch: "dashed", on: true },
+  { key: "Q_ext", name: "Q_ext · extinction", colour: "#7fd8cc", width: 1.6, dash: [6, 4], swatch: "dashed", on: false },
   { key: "Q_abs", name: "Q_abs · absorption", colour: "#c9c9c9", width: 1.6, dash: [2, 3], swatch: "dotted", on: false },
   { key: "Q_back", name: "Q_back · back-scattering", colour: "#8f9bff", width: 1.6, dash: [8, 3, 2, 3], swatch: "dashdot", on: false },
 ];
@@ -46,7 +46,7 @@ const chName = (c) => c.replace("order n >= 4", "all orders n ≥ 4");
 const $ = (id) => document.getElementById(id);
 const state = {
   index: null, A: null, B: null, specA: null, specB: null, radius: 100, unit: "nm", log: false,
-  view: null, drag: null, cache: new Map(), curves: [], mapGeom: null, specGeom: null,
+  chart: "spec", tags: false, view: null, drag: null, cache: new Map(), curves: [], mapGeom: null, specGeom: null,
   reveal: 1,      // 0..1: how much of each plot is drawn (the left-to-right sweep)
   hover: null,    // shared cursor: { wl, r, src: "map" | "spec" }
 };
@@ -59,8 +59,7 @@ function particleName(id) {
 }
 
 function setStatus(text, isError = false) {
-  $("status").textContent = text;                 // read once by screen readers
-  typeOut($("status-typed"), text);                // shown on screen
+  $("status").textContent = text;
   $("status-line").classList.toggle("error", isError);
   if (isError) sfx.error();
 }
@@ -114,6 +113,7 @@ const curveValue = (s, key, i) => (key.startsWith("ch") ? s.ch[+key.slice(2)][i]
 
 // Multipole tag -> words. ED/MD dipole, EQ/MQ quadrupole, EO/MO octupole; E4, M5 ... = order n.
 const POLE = { D: "dipole", Q: "quadrupole", O: "octupole" };
+const CHANNELS = CH_SHORT.map((tag, i) => i === 6 ? "Orders ≥ 4" : multipoleWords(tag));
 function multipoleWords(tag) {
   const kind = tag[0] === "E" ? "electric" : "magnetic";
   return POLE[tag[1]] ? `${kind} ${POLE[tag[1]]}` : `${kind}, order ${tag.slice(1)}`;
@@ -149,19 +149,14 @@ function viewRange() {
 
 // ---------------------------------------------------------------- canvas helpers
 
-// On a laptop or desktop the first screen fits the window (screens.css): there the map takes the height of its box.
-const FIT = matchMedia("screen and (min-width: 1001px) and (min-height: 560px)");
-
-function setupCanvas(canvas, aspect, minH = 240, maxH = 600, overlay = null, fill = false) {
-  const w = canvas.clientWidth || canvas.parentElement.clientWidth;
-  const box = fill && FIT.matches ? canvas.parentElement.clientHeight : 0;
-  const h = box >= 160 ? Math.round(box) : Math.round(Math.max(minH, Math.min(maxH, w * aspect)));
+// CSS sizes the plot independently of its backing canvases.
+function setupCanvas(canvas, overlay = null) {
+  const { clientWidth: w, clientHeight: h } = canvas.parentElement;
   const dpr = window.devicePixelRatio || 1;
   for (const c of overlay ? [canvas, overlay] : [canvas]) {
     if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
     if (c.height !== Math.round(h * dpr)) c.height = Math.round(h * dpr);
   }
-  canvas.style.height = `${h}px`;
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
@@ -192,7 +187,7 @@ function drawScanEdge(ctx, box) {
   ctx.beginPath(); ctx.moveTo(x, box.t); ctx.lineTo(x, box.t + box.h); ctx.stroke();
 }
 
-// Sweep all three plots in from left to right (after a new material, axis or zoom).
+// Sweep the active plot in from left to right (after a new material, axis or zoom).
 function sweepIn(sound = true) {
   cancelAnimationFrame(state.sweepRaf || 0);
   if (reducedMotion()) { state.reveal = 1; drawPlots(); return; }
@@ -262,7 +257,7 @@ function mapGeometry(w, h) {
 
 function drawMap() {
   const d = state.A; if (!d) return;
-  const { ctx, w, h } = setupCanvas($("map"), 0.56, 260, 620, $("map-ov"), true);
+  const { ctx, w, h } = setupCanvas($("map"), $("map-ov"));
   const g = mapGeometry(w, h), { box, v, X, Y } = g;
   state.mapGeom = g;
   const W = d.wl.length, R = d.grid.length, wl0 = d.wl[0], rs = d.radius_nm.start;
@@ -389,8 +384,7 @@ function mapReadout(px, py) {
   const j = Math.min(d.wl.length - 1, Math.max(0, Math.round(p.wl - d.wl[0])));
   const r = Math.round(p.r), i = r - d.radius_nm.start;
   if (i < 0 || i >= d.grid.length) return;
-  $("map-readout").textContent = `λ ${d.wl[j]} nm · ${(HC / d.wl[j]).toFixed(3)} eV · r ${r} nm · strongest ${d.channels[d.grid[i][j]]} · ` +
-    `n ${d.n[j].toFixed(3)} + ${d.k[j].toFixed(3)}i · n_medium ${d.n_medium[j].toFixed(4)}`;
+  $("map-readout").textContent = `${fmtX(d.wl[j])} · r ${r} nm · ${CHANNELS[d.grid[i][j]]} · n ${d.n[j].toFixed(3)} + ${d.k[j].toFixed(3)}i`;
 }
 
 function onMapDown(ev) {
@@ -400,8 +394,6 @@ function onMapDown(ev) {
   state.drag = { x0: px, y0: py, x1: px, y1: py, zoom: ev.pointerType !== "touch" };
   $("map").setPointerCapture(ev.pointerId);
 }
-
-function drawOverlays() { drawMapOverlay(); drawSpecOverlay(); }
 
 function onMapMove(ev) {
   const g = state.mapGeom; if (!g) return;
@@ -414,15 +406,19 @@ function onMapMove(ev) {
   }
   const p = insideBox(g.box, px, py) ? g.inv(px, py) : null;
   state.hover = p ? { wl: Math.round(p.wl), r: p.r, src: "map" } : null;   // wavelength on the 1 nm grid
-  drawOverlays();
-  if (state.hover) specReadout(state.hover.wl);
+  if (!p) mapHint();
+  drawMapOverlay();
+}
+
+function mapHint() {
+  $("map-readout").textContent = `Colour shows the strongest multipole. The dashed line marks ${state.radius} nm.`;
 }
 
 function onLeave() {
   if (state.drag) return;
   state.hover = null;
-  drawOverlays();
-  sphereArt();
+  if (state.chart === "map") { drawMapOverlay(); mapHint(); }
+  if (state.chart === "spec" && state.specA) { drawSpecOverlay(); specReadout(); sphereArt(); }
 }
 
 function onMapUp() {
@@ -465,7 +461,7 @@ function onMapDoubleClick() {
 
 function drawNK() {
   const d = state.A; if (!d) return;
-  const { ctx, w, h } = setupCanvas($("nk"), 0.6, 190, 300);
+  const { ctx, w, h } = setupCanvas($("nk"));
   const box = { l: 46, t: 10, w: w - 46 - 12, h: h - 10 - 44 };
   const v = viewRange();
   const xr = [Math.min(toAxis(v.w0), toAxis(v.w1)), Math.max(toAxis(v.w0), toAxis(v.w1))];
@@ -509,7 +505,8 @@ function nkLegend() {
 // ---------------------------------------------------------------- spectrum
 
 function specGeometry(w, h) {
-  const box = { l: 64, t: 46, w: w - 64 - 16, h: h - 46 - 52 };
+  const top = state.tags ? 46 : 14;
+  const box = { l: 64, t: top, w: w - 64 - 16, h: h - top - 48 };
   const v = viewRange();
   const xr = [Math.min(toAxis(v.w0), toAxis(v.w1)), Math.max(toAxis(v.w0), toAxis(v.w1))];
   const X = (wl) => box.l + ((toAxis(wl) - xr[0]) / (xr[1] - xr[0])) * box.w;
@@ -520,7 +517,7 @@ function visibleCurves() { return state.curves.filter((c) => c.on); }
 
 function drawSpectrum() {
   const d = state.A, s = state.specA; if (!d || !s) return;
-  const { ctx, w, h } = setupCanvas($("spectrum"), 0.48, 260, 560, $("spec-ov"));
+  const { ctx, w, h } = setupCanvas($("spectrum"), $("spec-ov"));
   const g = specGeometry(w, h), { box, v, X } = g;
   const curves = visibleCurves();
   const series = curves.map((c) => ({ c, d, s }));
@@ -544,7 +541,7 @@ function drawSpectrum() {
   drawGrid(ctx, box, xt.map(xPix), yt.map(Y));
 
   // Label lines at this radius (sphere A).
-  const labels = labelsAtRadius(d, state.radius).filter((L) => L.wl >= v.w0 && L.wl <= v.w1);
+  const labels = state.tags ? labelsAtRadius(d, state.radius).filter((L) => L.wl >= v.w0 && L.wl <= v.w1) : [];
   const kindColour = { res: "rgba(242,255,253,.28)", np: "rgba(141,154,160,.45)", ana: "rgba(56,242,255,.7)", ker: "rgba(255,181,71,.7)" };
   ctx.save(); clipData(ctx, box);
   for (const L of labels) {
@@ -565,6 +562,11 @@ function drawSpectrum() {
       if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
     });
     ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (curves.some(c => c.key === "Q_sca")) {
+    const x = X(d.wl[state.peak]), y = Y(s.Q_sca[state.peak]);
+    ctx.fillStyle = C.beam; ctx.lineWidth = 2; ctx.strokeStyle = C.bg;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
   drawScanEdge(ctx, box);
@@ -609,7 +611,9 @@ function drawSpecOverlay() {
 
 function fillLabelList(labels) {
   const ul = $("spec-labels"); ul.textContent = "";
-  $("labels-tag").textContent = String(labels.length);
+  const count = `${labels.length} feature${labels.length === 1 ? "" : "s"}`;
+  $("labels-tag").textContent = count;
+  decode($("st-labels"), count);
   if (!labels.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "None found by the label rules at this radius."; ul.append(li); return; }
   for (const L of labels) {
     const li = document.createElement("li"); li.className = `k-${L.kind}`;
@@ -622,24 +626,47 @@ function fillLabelList(labels) {
 function onSpecMove(ev) {
   const g = state.specGeom; if (!g || !state.specA) return;
   const { px, py } = canvasPoint($("spectrum"), ev);
-  if (!insideBox(g.box, px, py)) { state.hover = null; drawOverlays(); sphereArt(); return; }
+  if (!insideBox(g.box, px, py)) { if (state.hover) onLeave(); return; }
   const wl = fromAxis(g.xr[0] + ((px - g.box.l) / g.box.w) * (g.xr[1] - g.xr[0]));
   state.hover = { wl: Math.round(wl), src: "spec" };
-  drawOverlays();
+  drawSpecOverlay();
   sphereArt();
   specReadout(wl);
 }
 
-function specReadout(wl) {
-  const d = state.A, s = state.specA;
-  const i = Math.min(d.wl.length - 1, Math.max(0, Math.round(wl - d.wl[0])));
-  const parts = visibleCurves().map((c) => `${c.short} ${curveValue(s, c.key, i).toFixed(3)}`);
-  let text = `λ ${d.wl[i]} nm · ${(HC / d.wl[i]).toFixed(3)} eV · ${parts.join(" · ")}`;
-  if (state.B && state.specB) {
-    const jb = Math.round(d.wl[i] - state.B.wl[0]);
-    if (jb >= 0 && jb < state.B.wl.length) text += ` | B: Q_sca ${state.specB.Q_sca[jb].toFixed(3)} · Q_ext ${state.specB.Q_ext[jb].toFixed(3)}`;
+function lineSwatch(c) {
+  const sw = document.createElement("span");
+  sw.className = `line-swatch ${c.swatch}`.trim();
+  sw.style.borderColor = c.colour; sw.style.color = c.colour;
+  return sw;
+}
+
+// Keep the legend in place as the pointer moves. Reserve space for its values.
+function spectrumLegend() {
+  const row = $("spec-readout");
+  row.replaceChildren();
+  const curves = visibleCurves();
+  if (state.B) for (const c of TOTALS.slice(0, 2)) {
+    curves.push({ ...c, short: c.key, colour: C.red, comparison: true });
   }
-  $("spec-readout").textContent = text;
+  for (const c of curves) {
+    const item = document.createElement("span"), value = document.createElement("b");
+    const name = curves.length > 4 ? c.short : c.label || c.name.split(" · ")[1];
+    item.append(lineSwatch(c), (c.comparison ? "B " : "") + name[0].toUpperCase() + name.slice(1), value);
+    item.title = c.name;
+    row.append(item);
+    c.display = value;
+  }
+  state.legend = curves;
+  specReadout();
+}
+
+function specReadout(wl) {
+  for (const c of state.legend) {
+    const d = c.comparison ? state.B : state.A, s = c.comparison ? state.specB : state.specA;
+    const i = Math.round(wl - d.wl[0]);
+    c.display.textContent = i >= 0 && i < d.wl.length ? curveValue(s, c.key, i).toFixed(3) : "";
+  }
 }
 
 // ---------------------------------------------------------------- readout, legends, captions
@@ -652,9 +679,12 @@ function updateStats() {
   s.ch.forEach((arr, c) => { if (arr[im] > s.ch[ic][im]) ic = c; });
   decode($("st-peak"), fmtX(d.wl[im]));
   decode($("st-q"), s.Q_sca[im].toFixed(2));
-  decode($("st-dom"), d.channels[ic]);
-  decode($("st-labels"), String(labelsAtRadius(d, state.radius).length));
-  decode($("readout-tag"), `r = ${state.radius} nm`);
+  const mode = CHANNELS[ic];
+  decode($("st-dom"), mode[0].toUpperCase() + mode.slice(1));
+  $("st-dom").title = d.channels[ic];
+  decode($("readout-tag"), `${state.radius} nm`);
+  $("selected-radius").textContent = `${state.radius} nm`;
+  $("particle-summary").textContent = `${d.particle.split("_")[0]} in ${MEDIUM_NAMES[d.medium]}` + (state.B ? " + B" : "");
   state.peak = im;
   sphereArt();
 }
@@ -666,39 +696,46 @@ function sphereArt() {
   if (!d || !s || !svg) return;
   const hv = state.hover && state.hover.src === "spec" ? state.hover.wl : null;
   const i = hv == null ? state.peak : Math.min(d.wl.length - 1, Math.max(0, Math.round(hv - d.wl[0])));
-  if (svg.dataset.key === `${d.block}|${state.radius}|${i}`) return;
-  svg.dataset.key = `${d.block}|${state.radius}|${i}`;
+  const key = `${d.block}|${state.radius}|${i}|${state.unit}`;
+  if (svg.dataset.key === key) return;
+  svg.dataset.key = key;
   let ic = 0;
   s.ch.forEach((arr, c) => { if (arr[i] > s.ch[ic][i]) ic = c; });
   const top = Math.max(...s.Q_sca) || 1;
   renderSphere(svg, { wl: d.wl[i], r: state.radius, nk: [d.n[i], d.k[i]], nMed: d.n_medium[i], colour: PAL[ic], strength: s.Q_sca[i] / top, still: reducedMotion() });
   const band = wavelengthColour(d.wl[i]).band;
-  $("sphere-cap").textContent = `${hv == null ? "Strongest scattering" : "Under the pointer"}: ${fmtX(d.wl[i])} (${band}), ${d.channels[ic]} strongest, ` +
-    `Q_sca ${s.Q_sca[i].toFixed(2)}. Sphere and wavelength to scale; the lobe is the exact scattered intensity in the plane of E and k.`;
+  $("sphere-cap").textContent = `${hv == null ? "Strongest scattering" : "Under the pointer"} at ${fmtX(d.wl[i])} (${band}), ${CHANNELS[ic]} strongest, ` +
+    `Q_sca ${s.Q_sca[i].toFixed(2)}. The sphere and wavelength are to scale. The lobe shows scattered intensity in the plane of E and k.`;
 }
 
 function buildLegends() {
   const d = state.A;
   const ml = $("map-legend"); ml.textContent = "";
+  $("map-key").replaceChildren();
   d.channels.forEach((c, k) => {
     const li = document.createElement("li"), sw = document.createElement("span");
     sw.className = "swatch"; sw.style.background = PAL[k]; sw.style.color = PAL[k];
-    li.append(sw, chName(c)); ml.append(li);
+    li.append(sw, CH_SHORT[k]); li.title = CHANNELS[k]; ml.append(li);
+    const key = document.createElement("li");
+    key.append(sw.cloneNode(), k === 6 ? CHANNELS[k] : `${chName(c)} · ${CHANNELS[k]}`); $("map-key").append(key);
   });
   if (!state.curves.length) {
     state.curves = [
       ...TOTALS.map((t) => ({ ...t, short: t.key })),
-      ...d.channels.map((name, k) => ({ key: `ch${k}`, name: `${chName(name)}`, short: CH_SHORT[k], colour: PAL[k], width: 1.6, dash: [], swatch: "", on: true })),
+      ...d.channels.map((name, k) => ({ key: `ch${k}`, name: `${chName(name)}`, label: CHANNELS[k], short: CH_SHORT[k], colour: PAL[k], width: 1.8, dash: [], swatch: "", on: k < 2 })),
     ];
   }
   const cl = $("curve-list"); cl.textContent = "";
   for (const c of state.curves) {
-    const li = document.createElement("li"), lab = document.createElement("label"), box = document.createElement("input"), sw = document.createElement("span");
+    const li = document.createElement("li"), lab = document.createElement("label"), box = document.createElement("input");
     box.type = "checkbox"; box.checked = c.on;
-    box.addEventListener("change", () => { c.on = box.checked; drawSpectrum(); captions(); });
-    sw.className = `line-swatch ${c.swatch}`.trim();
-    sw.style.borderColor = c.colour; sw.style.color = c.colour;
-    lab.append(box, sw, c.name); li.append(lab); cl.append(li);
+    box.addEventListener("change", () => {
+      c.on = box.checked;
+      if (!visibleCurves().length) { c.on = box.checked = true; return; }
+      spectrumLegend(); drawPlots(); captions();
+    });
+    lab.append(box, lineSwatch(c), c.label && c.key !== "ch6" ? `${c.name} · ${c.label}` : c.name);
+    li.append(lab); cl.append(li);
   }
 }
 
@@ -713,7 +750,7 @@ function captions() {
     `horizontal axis in ${state.unit === "nm" ? "vacuum wavelength" : "photon energy, E = 1239.84 eV nm / λ"}).${zoom} ` +
     `White dots: ${d.resonance.length} resonance peaks (plasmons and Mie resonances, family A); grey crosses: ${d.not_plasmon.length} metallic features that are not plasmons (rule A2); ` +
     `cyan rings: ${d.anapole.length} electric anapoles (B1); amber diamonds: ${d.kerker.length} first Kerker points (B4, Q_back/Q_sca ≤ 0.01); one mark per radius where the rules found the feature. ` +
-    `Red dashed line: the radius of the spectrum below. Labels from the Elyvris labelling rules v${d.label_version}, applied to the stored Atlas data. ` +
+    `The red dashed line marks the selected radius. Use Key to choose which markers to show. The labels follow the Elyvris rules v${d.label_version} applied to the stored Atlas data. ` +
     `Particle optical constants: ${d.particle_reference}. Medium: ${d.medium_reference}. Simulation only, not measured. Atlas ${d.atlas_version}, block ${d.block}.`);
 
   const sp = $("spec-caption"); sp.textContent = "";
@@ -723,9 +760,8 @@ function captions() {
   sp.append(b, `Q is a cross-section divided by the geometric cross-section πr². Curves shown: ${visibleCurves().map((c) => c.name).join("; ")}` +
     `${state.B ? "; sphere B in red (solid Q_sca, dashed Q_ext)" : ""}. Multipole curves are partial scattering efficiencies ` +
     `(electric/magnetic dipole ED/MD, quadrupole EQ/MQ, octupole EO/MO, all orders n ≥ 4 together). ${state.log ? "Logarithmic vertical axis over four decades. " : ""}` +
-    `Vertical lines mark the labels the Atlas found for sphere A at this radius (tags: multipole for resonance peaks, such as MD magnetic dipole or E4 electric order 4; A anapole; K first Kerker point; ` +
-    `where tags would overlap some are left out, and the panel "Labels at this radius" lists them all); ` +
-    `label positions are refined between grid points. Calculated in this browser with exact Mie theory (Bohren & Huffman 1983) on a 1 nm wavelength grid. ` +
+    `Turn on Markers to see the features for sphere A. Multipole codes mark peaks, A marks an electric anapole and K marks a first Kerker point. The features list includes overlapping markers. ` +
+    `Label positions are refined between grid points. Calculated in this browser with exact Mie theory (Bohren & Huffman 1983) on a 1 nm wavelength grid. ` +
     `Particle optical constants: ${d.particle_reference}. Medium: ${d.medium_reference}. Simulation only, not measured. Atlas ${d.atlas_version}, labels v${d.label_version}.`);
 }
 
@@ -842,7 +878,12 @@ function specPNG() {
 
 // ---------------------------------------------------------------- wiring
 
-function drawPlots() { drawMap(); drawNK(); drawSpectrum(); }
+function drawPlots() {
+  if (!state.A || $("prediction").hidden) return;
+  if (state.chart === "map") drawMap();
+  else if (state.chart === "nk") drawNK();
+  else drawSpectrum();
+}
 
 // Recalculate and redraw everything; sweep = true plays the left-to-right sweep
 // (with its sound unless sound = false).
@@ -851,6 +892,13 @@ function redrawAll(sweep = false, sound = true) {
   state.specA = computeSpectrum(state.A, state.radius);
   state.specB = state.B ? computeSpectrum(state.B, state.radius) : null;
   fillLabelList(labelsAtRadius(state.A, state.radius));
+  spectrumLegend();
+  mapHint();
+  $("zoom-line").hidden = !state.view;
+  if (state.view) {
+    const v = viewRange();
+    $("zoom-range").textContent = `Map zoom · ${fmtX(Math.round(v.w0))} – ${fmtX(Math.round(v.w1))}`;
+  }
   nkLegend();
   updateStats();
   captions();
@@ -866,7 +914,7 @@ function finishSweep() {
 }
 
 // ---------------------------------------------------------------- shareable link
-// The chosen spheres travel in the address as #d={"p":..,"m":..,"r":..} (and "bp", "bm" for sphere B),
+// Links use #d={"p":..,"m":..,"r":..}, with optional "bp", "bm" for sphere B and "v" for the chart,
 // like the coating designer's links. Every value is checked against the Atlas index before it is used.
 
 function blockExists(particle, medium) {
@@ -885,34 +933,47 @@ function readLink() {
   const withB = blockExists(s.bp, s.bm);
   $("cmp-on").checked = withB;
   if (withB) { $("particle-b").value = s.bp; $("medium-b").value = s.bm; }
+  showChart(s.v === "map" || s.v === "nk" ? s.v : "spec");
   return true;
 }
 
 function linkState() {
   const s = { p: $("particle").value, m: $("medium").value, r: state.radius };
   if ($("cmp-on").checked) { s.bp = $("particle-b").value; s.bm = $("medium-b").value; }
+  if (state.chart !== "spec") s.v = state.chart;
   return s;
 }
 
 function writeLink() {
-  const s = linkState();
-  try { history.replaceState(null, "", "#d=" + encodeURIComponent(JSON.stringify(s))); } catch (_) { /* the page works without it */ }
+  const hash = "#d=" + encodeURIComponent(JSON.stringify(linkState()));
+  $("predict-link").hash = hash;
+  if ($("prediction").hidden) return;
+  try { history.replaceState(null, "", hash); } catch (_) { /* the page works without it */ }
 }
 
 async function selectA() {
   const name = `${$("particle").value}__${$("medium").value}`;
-  setStatus(`loading ${name}…`);
+  const wanted = () => name === `${$("particle").value}__${$("medium").value}`;
+  setStatus("Loading sphere data…");
   try {
-    state.A = await loadBlock(name);
+    const block = await loadBlock(name);
+    if (!wanted()) return;
+    state.A = block;
   } catch (e) {
-    setStatus(`could not load ${name}: ${e.message}`, true);
+    if (!wanted()) return;
+    if (state.A) {
+      $("particle").value = state.A.particle;
+      $("medium").value = state.A.medium;
+      redrawAll();
+      writeLink();
+    }
+    setStatus(`Could not load ${name}. ${e.message}`, true);
     return;
   }
   state.view = null; $("zoom-reset").disabled = true;
   buildLegends();
   redrawAll(true);
-  const d = state.A;
-  setStatus(`${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · ${d.resonance.length} resonance labels · ${d.anapole.length} anapole points · ${d.kerker.length} Kerker points · ready`);
+  setStatus("");
   sfx.ready();
   writeLink();
 }
@@ -921,11 +982,21 @@ async function selectB() {
   writeLink();
   if (!$("cmp-on").checked) { state.B = null; redrawAll(); return; }
   const name = `${$("particle-b").value}__${$("medium-b").value}`;
+  const wanted = () => $("cmp-on").checked && name === `${$("particle-b").value}__${$("medium-b").value}`;
   try {
-    state.B = await loadBlock(name);
+    const block = await loadBlock(name);
+    if (!wanted()) return;
+    state.B = block;
   } catch (e) {
-    setStatus(`could not load sphere B (${name}): ${e.message}`, true);
-    state.B = null;
+    if (!wanted()) return;
+    setStatus(`Could not load sphere B (${name}). ${e.message}`, true);
+    if (state.B) {
+      $("particle-b").value = state.B.particle;
+      $("medium-b").value = state.B.medium;
+    } else {
+      $("cmp-on").checked = false;
+    }
+    writeLink();
   }
   redrawAll(true);
 }
@@ -943,7 +1014,7 @@ function setRadius(r) {
 // ---------------------------------------------------------------- validation
 // Tier 1: published reference spheres, recalculated with the same sphere() that draws the
 // spectrum. Tier 2: features of two published simulations (atlas-validation.js, runTier2).
-// Runs once when the panel first comes into view, and again on "Run again".
+// Runs on first opening the validation details, and again on "Run again".
 
 const fmtIndex = ([n, k]) => (k ? `${n} + ${k}i` : `${n}`);
 
@@ -1074,21 +1145,57 @@ async function runValidation(withSound = false) {
   if (!trs.length) finish();
 }
 
-function wireValidation() {
+function showChart(chart) {
+  state.chart = chart;
+  state.hover = state.drag = null;
+  for (const btn of document.querySelectorAll("[data-view]")) {
+    const active = btn.dataset.view === chart;
+    btn.setAttribute("aria-pressed", String(active));
+    $(btn.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+
+function chooseChart(chart) {
+  showChart(chart);
+  if (state.A) { onLeave(); drawPlots(); writeLink(); }
+}
+
+function wireTools() {
+  for (const btn of document.querySelectorAll("[data-view]")) {
+    btn.addEventListener("click", () => chooseChart(btn.dataset.view));
+  }
+  $("see-spectrum").addEventListener("click", () => { chooseChart("spec"); $("chart-spec").focus(); });
+  $("edit-sphere").addEventListener("click", (e) => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+    $("edit-action").textContent = open ? "Done" : "Edit";
+  });
+  for (const btn of document.querySelectorAll(".examples .views button")) {
+    btn.addEventListener("click", () => {
+      for (const item of btn.parentElement.children) {
+        item.setAttribute("aria-pressed", String(item === btn));
+        $(item.getAttribute("aria-controls")).hidden = item !== btn;
+      }
+    });
+  }
+  for (const btn of document.querySelectorAll("[data-open]")) {
+    btn.addEventListener("click", () => $(btn.dataset.open).showModal());
+  }
+  for (const dialog of document.querySelectorAll(".atlas-dialog")) {
+    dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  }
   $("valid-run").addEventListener("click", () => runValidation(true));
-  const panel = document.querySelector(".p-valid");
-  if (!("IntersectionObserver" in window)) { runValidation(); return; }
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); runValidation(); }
-  }, { threshold: 0.15 });
-  io.observe(panel);
+  $("validation").addEventListener("toggle", () => {
+    if ($("validation").open && !$("valid-rows").children.length) runValidation();
+  });
 }
 
 // Interface sounds for every control (atlas-fx.js); sounds never change what is calculated.
 function wireSounds() {
   const page = $("main");
   // Silent by Diogo's choice (29 Nov 2026): the resonance-map panel and the radius controls.
-  const silent = (el) => el.closest(".p-map") || el.closest(".radius-row");
+  const silent = (el) => el.closest(".p-map, .radius-row, #markers, #zoom-reset");
   page.addEventListener("click", (e) => {
     const b = e.target.closest("button:not(:disabled)");
     if (b && !silent(b) && !["spec-png", "spec-csv", "sfx-toggle"].includes(b.id)) sfx.click();
@@ -1106,8 +1213,7 @@ function wireSounds() {
   show();
 }
 
-async function main() {
-  wireValidation();   // needs no Atlas data, so it works even if the data cannot load
+async function initPrediction() {
   try {
     state.index = await loadJSON("atlas-data/index.json");
   } catch (e) {
@@ -1123,13 +1229,26 @@ async function main() {
   $("medium").addEventListener("change", selectA);
   $("particle-b").addEventListener("change", selectB);
   $("medium-b").addEventListener("change", selectB);
-  $("cmp-on").addEventListener("change", selectB);
+  $("cmp-on").addEventListener("change", () => {
+    if ($("cmp-on").checked && state.chart === "map") chooseChart("spec");
+    selectB();
+  });
   $("radius").addEventListener("input", (e) => setRadius(+e.target.value));
   $("radius-num").addEventListener("change", (e) => setRadius(+e.target.value));
   for (const r of document.querySelectorAll('input[name="unit"]')) r.addEventListener("change", (e) => { state.unit = e.target.value; redrawAll(true); });
   for (const id of ["show-res", "show-np", "show-ana", "show-ker"]) $(id).addEventListener("change", drawMap);
   $("zoom-reset").addEventListener("click", resetZoom);
-  $("log-toggle").addEventListener("click", (e) => { state.log = !state.log; e.currentTarget.setAttribute("aria-pressed", String(state.log)); drawSpectrum(); captions(); });
+  $("log-toggle").addEventListener("click", (e) => {
+    state.log = !state.log;
+    e.currentTarget.setAttribute("aria-pressed", String(state.log));
+    drawPlots();
+    if (state.A) captions();
+  });
+  $("tags-toggle").addEventListener("click", (e) => {
+    state.tags = !state.tags;
+    e.currentTarget.setAttribute("aria-pressed", String(state.tags));
+    drawPlots();
+  });
   window.AccountExports.bind($("map-png"), () => { finishSweep(); mapPNG(); });
   window.AccountExports.bind($("spec-png"), () => { finishSweep(); specPNG(); });
   window.AccountExports.bind($("spec-csv"), downloadCSV);
@@ -1143,30 +1262,8 @@ async function main() {
   $("spectrum").addEventListener("pointermove", onSpecMove);
   $("spectrum").addEventListener("pointerleave", onLeave);
   wireSounds();
-  // Redraw the plots when the page width changes (not its height, which the plots themselves set).
-  let t, lastWidth = 0;
-  new ResizeObserver((entries) => {
-    const w = Math.round(entries[0].contentRect.width);
-    if (w === lastWidth) return;
-    lastWidth = w;
-    clearTimeout(t); t = setTimeout(() => { if (state.A) drawPlots(); }, 80);
-  }).observe($("main"));
-  // In the fitted first screen the map's box also changes with the window's height.
-  let lastPlotH = 0;
-  new ResizeObserver((entries) => {
-    const h = Math.round(entries[0].contentRect.height);
-    if (!FIT.matches || h === lastPlotH) return;
-    lastPlotH = h;
-    clearTimeout(t); t = setTimeout(() => { if (state.A) drawPlots(); }, 80);
-  }).observe($("map").parentElement);
-  const linked = readLink();
-  // A link pasted into an open page: apply it without reloading.
-  window.addEventListener("hashchange", async () => {
-    if (!readLink()) return;
-    $("radius").value = state.radius; $("radius-num").value = state.radius;
-    await selectA();
-    if ($("cmp-on").checked) await selectB(); else { state.B = null; redrawAll(); }
-  });
+  const resize = new ResizeObserver(drawPlots);
+  for (const plot of document.querySelectorAll(".plot")) resize.observe(plot);
   // Signed in with saving turned on: "Save to account" and "From account" (account-work.js).
   if (window.AccountWork) window.AccountWork.attach({
     tool: "atlas", mount: $("account-work"), status: (text, bad) => setStatus(text, !!bad),
@@ -1176,9 +1273,38 @@ async function main() {
     },
     open: (data) => { location.hash = "#d=" + encodeURIComponent(JSON.stringify(data)); return true; },
   });
-  $("radius").value = state.radius; $("radius-num").value = state.radius;
-  await selectA();
-  if (linked && $("cmp-on").checked) await selectB();
+  await loadPrediction();
 }
 
-main();
+async function loadPrediction() {
+  readLink();
+  $("radius").value = state.radius; $("radius-num").value = state.radius;
+  state.B = null;
+  await selectA();
+  if ($("cmp-on").checked) await selectB();
+}
+
+// The package guide works independently, even if Atlas data is unavailable.
+// The prediction link remembers the sphere, comparison and chart while away.
+let loading = false;
+async function route() {
+  const analysis = location.hash === "#multipoles";
+  for (const dialog of document.querySelectorAll(".atlas-dialog[open]")) dialog.close();
+  $("prediction").hidden = $("predict-tools").hidden = analysis;
+  $("analysis").hidden = !analysis;
+  $("predict-link").setAttribute("aria-current", analysis ? "false" : "page");
+  $("multipoles").setAttribute("aria-current", analysis ? "page" : "false");
+  if (analysis || loading) return;
+  if (!state.index) {
+    loading = true;
+    try { await initPrediction(); } finally { loading = false; }
+  } else if (location.hash.startsWith("#d=") && (!state.A || location.hash !== $("predict-link").hash)) {
+    await loadPrediction();
+  } else {
+    drawPlots();
+  }
+}
+
+wireTools();
+window.addEventListener("hashchange", route);
+route();

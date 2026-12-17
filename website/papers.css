@@ -86,7 +86,12 @@ a.paper:focus-visible { outline-offset: 2px; }
 .paper-soon::before { width: 21px; height: 0; background: none; border-top: 2px dashed var(--line-2); box-shadow: none; top: 38px; }
 
 /* ---- The chosen work (wide screens with scripts; research-reader.js adds .has-view) ---- */
-.index-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.index-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.index-bar h2 { margin: 0; font-size: 22px; }
+.paper-filters:not([hidden]) { display: flex; gap: 4px; }
+.paper-filters button { padding: 8px 12px; background: transparent; color: var(--text-2); border: 0; border-radius: var(--radius-sm); font: 600 14px/1.35 var(--sans); cursor: pointer; }
+.paper-filters button:hover { color: var(--text); background: var(--surface-2); }
+.paper-filters button[aria-pressed="true"] { color: var(--text); background: var(--violet-soft); }
 .papers-view[hidden] { display: none; }
 
 @media (min-width: 1001px) {
@@ -110,25 +115,24 @@ a.paper:focus-visible { outline-offset: 2px; }
 
   /* The list: the same beam and layers, smaller. */
   .has-view .papers-index { display: flex; flex-direction: column; overflow: hidden; }
-  .has-view .index-bar { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+  .has-view .index-bar { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .index-bar h2 { margin: 0; font-size: 21px; line-height: 1.25; }
-  .index-tag { font: 500 12px/1 var(--mono); color: var(--muted); }
   .has-view .papers-list { flex: 1 1 auto; min-height: 0; max-width: none; padding: 16px 0 10px; overflow-y: auto; scrollbar-width: thin; --scroll-fade: var(--surface); }
   .has-view .papers-list::before { top: 12px; bottom: 84px; }
   .has-view .papers-list::after { bottom: 10px; height: 74px; }
   .has-view .papers-list > li:first-child::before { top: 5px; }
   .has-view .papers-list > li { border-radius: 0; }
   .has-view .papers-list > li + li { margin-top: 0; }
-  .has-view .paper { column-gap: calc(var(--spine) - var(--yr) + 24px); padding: 12px 18px 12px 0; border-radius: 0; }
+  .has-view .paper { column-gap: calc(var(--spine) - var(--yr) + 24px); padding: 8px 18px 8px 0; border-radius: 0; }
   .has-view .paper::before { top: 21px; }
   .has-view .p-year { font-size: 12.5px; }
   .has-view .p-body { gap: 3px; }
   .has-view .p-venue { font-size: 13px; }
-  .has-view .p-title { font-size: 17px; line-height: 1.32; }
-  .has-view .p-foot { margin-top: 3px; }
+  .has-view .p-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; line-height: 1.32; }
+  .has-view .p-foot { display: none; }
   .has-view .p-role { font-size: 11px; }
   .has-view .p-read, .has-view .p-fund { display: none; }
-  .has-view .papers-list > li:has(> .p-fund) > .paper { padding-bottom: 12px; }
+  .has-view .papers-list > li:has(> .p-fund) > .paper { padding-bottom: 8px; }
   .has-view .is-soon { margin-top: 14px !important; }
   .has-view .paper-soon::before { top: 22px; }
   .has-view .paper-soon .p-year { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -259,4 +263,13 @@ html:has(.reader[open]) { overflow: hidden; }
   .papers-list::before, .papers-list::after, .paper::before, .p-read, .papers-tools, .reader { display: none; }
   .reveal { opacity: 1; transform: none; }
   .paper, .p-title, .p-year, .p-venue { color: #000; }
+}
+
+@media (max-width: 1000px) {
+  .papers { padding-top: 30px; }
+  .papers-head { margin-bottom: 28px; }
+  .papers-lede, .papers-tools { margin-top: 16px; }
+  .papers-lede { font-size: 16px; }
+  .papers-tools .btn { padding-inline: 12px; font-size: 13px; }
+  .paper-filters button { padding-inline: 10px; }
 }

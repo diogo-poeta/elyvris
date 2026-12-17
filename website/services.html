@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="services.css?v=3">
+  <link rel="stylesheet" href="services.css?v=4">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
@@ -39,58 +39,56 @@
   </header>
 
   <main id="main" class="svc wrap">
-    <section class="svc-hero">
-      <p class="eyebrow">Work with me · Ultraviolet optics</p>
-      <h1>Ultraviolet optics, designed and checked</h1>
-      <p class="svc-lede">I design ultraviolet coatings, thin films and nanostructures, and I check each design against measured optical constants and published fabrication records before you spend a coating or lithography run on it.</p>
-      <p class="svc-actions">
-        <a class="btn" href="#contact-me">Ask for a quote</a>
-        <a class="btn btn-quiet" href="#proof">See the published work</a>
-      </p>
-    </section>
-
-    <section class="svc-section svc-hard" aria-labelledby="hard-title">
-      <h2 id="hard-title">Why the ultraviolet is hard</h2>
-      <ul class="svc-points">
-        <li class="reveal"><h3>Few materials are clear</h3><p>Below about 300 nm most oxides start to absorb. The usable set shrinks to fluorides and a handful of wide-gap oxides, each with its own deposition limits.</p></li>
-        <li class="reveal"><h3>Films are not bulk</h3><p>The optical constants of a film depend on how it was grown. An ALD, sputtered or evaporated layer of the same oxide can differ enough to move a design.</p></li>
-        <li class="reveal"><h3>Errors cost more</h3><p>A layer's optical phase scales with thickness over wavelength, so the same thickness error shifts a spectrum more at 260 nm than at 1550 nm.</p></li>
-      </ul>
-    </section>
-
-    <section class="svc-section" aria-labelledby="offer-title">
-      <h2 id="offer-title">What I can do for you</h2>
-      <ul class="svc-cards">
-        <li class="svc-card reveal">
-          <p class="eyebrow">Coatings</p>
-          <h3>Ultraviolet coatings, 250 to 400 nm</h3>
-          <p>Anti-reflection coatings, mirrors and filters for UV-A, UV-B and UV-C, designed from measured optical constants of fluoride and oxide films (MgF₂, LaF₃, HfO₂, Al₂O₃, Sc₂O₃, SiO₂ and others), with absorption and the angle of incidence included. Each interface is checked against published records of which film has been grown on which surface, and how.</p>
-          <p class="svc-get"><span>You get</span> the layer stack, spectra, a thickness tolerance analysis and a report with sources.</p>
-        </li>
-        <li class="svc-card reveal">
-          <p class="eyebrow">Thin films</p>
-          <h3>ALD oxide films for UV and nonlinear optics</h3>
-          <p>Choosing film material and thickness for ultraviolet response and third-harmonic generation in ALD-grown TiO₂ and Al₂O₃, using energy velocity as a design indicator, the method from my 2026 Optical Materials Express article.</p>
-          <p class="svc-get"><span>You get</span> recommended stacks and thicknesses, the calculations behind them and the expected trade-offs.</p>
-        </li>
-        <li class="svc-card reveal">
-          <p class="eyebrow">Nanophotonics</p>
-          <h3>Ultraviolet nanostructures and resonances</h3>
-          <p>Dielectric nanostructures and metasurfaces that resonate in the ultraviolet, including anapoles, from exact Mie analysis of single particles to full layouts. My 2024 Optics Letters article showed anapoles excited by UV-A light.</p>
-          <p class="svc-get"><span>You get</span> resonance maps and spectra, plus a gdsfactory script, a GDS file and a Meep geometry for the chosen design.</p>
-        </li>
-        <li class="svc-card reveal">
-          <p class="eyebrow">Feasibility</p>
-          <h3>VUV light and photoionization sensing</h3>
-          <p>Technical reviews and feasibility studies for vacuum-ultraviolet light from thin-film nonlinear optics and for photoionization gas sensing, drawing on work that reached tunable light down to 120 nm and real-time BTEX detection.</p>
-          <p class="svc-get"><span>You get</span> a written assessment of what is physically achievable, the main risks and the published evidence.</p>
-        </li>
-      </ul>
-      <p class="svc-also">Also available: courses and workshops on ultraviolet thin-film design, Mie theory and Python layout with gdsfactory and Meep, online or in person.</p>
-    </section>
+    <div class="svc-start">
+      <section class="svc-hero">
+        <p class="eyebrow">Work with me · Ultraviolet optics</p>
+        <h1>Ultraviolet optics, designed and checked</h1>
+        <p class="svc-lede">I design UV coatings, thin films and nanostructures. Before fabrication, I check each design against measured optical constants and published fabrication records.</p>
+        <p class="svc-actions">
+          <a class="btn" href="#contact-me">Ask for a quote</a>
+          <a class="btn btn-quiet" href="#proof">See the published work</a>
+        </p>
+      </section>
+      <section class="svc-offers" aria-labelledby="offer-title">
+        <h2 id="offer-title">What I can do for you</h2>
+        <ul class="svc-cards">
+          <li class="svc-card reveal">
+            <details name="services">
+              <summary><span class="eyebrow">Coatings</span><span class="svc-name">Ultraviolet coatings, 250 to 400 nm</span></summary>
+              <p>Anti-reflection coatings, mirrors and filters for UV-A, UV-B and UV-C, designed from measured optical constants of fluoride and oxide films (MgF₂, LaF₃, HfO₂, Al₂O₃, Sc₂O₃, SiO₂ and others), with absorption and the angle of incidence included. Each interface is checked against published records of which film has been grown on which surface, and how.</p>
+              <p class="svc-get"><span>You get</span> the layer stack, spectra, a thickness tolerance analysis and a report with sources.</p>
+            </details>
+          </li>
+          <li class="svc-card reveal">
+            <details name="services">
+              <summary><span class="eyebrow">Thin films</span><span class="svc-name">ALD oxide films for UV and nonlinear optics</span></summary>
+              <p>Choosing film material and thickness for ultraviolet response and third-harmonic generation in ALD-grown TiO₂ and Al₂O₃, using energy velocity as a design indicator, the method from my 2026 Optical Materials Express article.</p>
+              <p class="svc-get"><span>You get</span> recommended stacks and thicknesses, the calculations behind them and the expected trade-offs.</p>
+            </details>
+          </li>
+          <li class="svc-card reveal">
+            <details name="services">
+              <summary><span class="eyebrow">Nanophotonics</span><span class="svc-name">Ultraviolet nanostructures and resonances</span></summary>
+              <p>Dielectric nanostructures and metasurfaces that resonate in the ultraviolet, including anapoles, from exact Mie analysis of single particles to full layouts. My 2024 Optics Letters article showed anapoles excited by UV-A light.</p>
+              <p class="svc-get"><span>You get</span> resonance maps and spectra, plus a gdsfactory script, a GDS file and a Meep geometry for the chosen design.</p>
+            </details>
+          </li>
+          <li class="svc-card reveal">
+            <details name="services">
+              <summary><span class="eyebrow">Feasibility</span><span class="svc-name">VUV light and photoionization sensing</span></summary>
+              <p>Technical reviews and feasibility studies for vacuum-ultraviolet light from thin-film nonlinear optics and for photoionization gas sensing, drawing on work that reached tunable light down to 120 nm and real-time BTEX detection.</p>
+              <p class="svc-get"><span>You get</span> a written assessment of what is physically achievable, the main risks and the published evidence.</p>
+            </details>
+          </li>
+        </ul>
+        <p class="svc-also">Also available: courses and workshops on ultraviolet thin-film design, Mie theory and Python layout with gdsfactory and Meep, online or in person.</p>
+      </section>
+    </div>
 
     <section class="svc-section" id="proof" aria-labelledby="proof-title">
       <h2 id="proof-title">The published work behind it</h2>
+      <details class="svc-sources">
+        <summary>Articles and thesis</summary>
       <ul class="svc-proof">
         <li class="reveal"><a href="research.html#ome-2026">Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films</a><span>Optical Materials Express, 2026 · first author</span></li>
         <li class="reveal"><a href="research.html#ol-2024">Optical anapoles excited by UV-A illumination</a><span>Optics Letters, 2024 · first author</span></li>
@@ -98,6 +96,7 @@
         <li class="reveal"><a href="research.html#eti-2026">Real-time molecular specific BTEX detection at TLV-TWA concentration levels</a><span>Environmental Technology &amp; Innovation, 2026 · co-author</span></li>
         <li class="reveal"><a href="research.html#phd-2026">Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing</a><span>PhD thesis, Bielefeld University, 2026</span></li>
       </ul>
+      </details>
       <p class="svc-case"><a href="case-uvc-coating.html">Case study: a UV-C anti-reflection coating, designed and checked</a><span>Two layers on fused silica raise window transmission from 92% to 99.6% at 255 to 285 nm, with five checks a client would ask for.</span></p>
       <p class="svc-case"><a href="case-tio2-anapole.html">Case study: an ultraviolet anapole in a TiO₂ nanoparticle</a><span>Exact Mie theory shows why a sphere cannot go dark at 365 nm and what shape the design needs instead, checked four ways.</span></p>
       <p>The design tools I use are public: try the <a href="coating.html">coating designer</a>, the <a href="atlas.html">Atlas</a> of Mie resonances and <a href="studio.html">Studio</a> yourself.</p>
@@ -112,6 +111,15 @@
         <li class="reveal"><h3>Delivery</h3><p>Files in open formats and a short report you can hand to your team, with time to answer questions afterwards.</p></li>
       </ol>
     </section>
+
+    <details class="svc-section svc-hard">
+      <summary>Why the ultraviolet is hard</summary>
+      <ul class="svc-points">
+        <li class="reveal"><h3>Few materials are clear</h3><p>Below about 300 nm most oxides start to absorb. The usable set shrinks to fluorides and a handful of wide-gap oxides, each with its own deposition limits.</p></li>
+        <li class="reveal"><h3>Films are not bulk</h3><p>The optical constants of a film depend on how it was grown. An ALD, sputtered or evaporated layer of the same oxide can differ enough to move a design.</p></li>
+        <li class="reveal"><h3>Errors cost more</h3><p>A layer's optical phase scales with thickness over wavelength, so the same thickness error shifts a spectrum more at 260 nm than at 1550 nm.</p></li>
+      </ul>
+    </details>
 
     <section class="svc-section svc-why" aria-labelledby="why-title">
       <h2 id="why-title">Who you work with</h2>

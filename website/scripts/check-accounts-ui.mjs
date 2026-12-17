@@ -71,6 +71,7 @@ try {
   page.on('download', countGuest);
   await page.goto(BASE + '/coating.html');
   await page.waitForFunction(() => location.hash.startsWith('#d='));
+  await page.click('#edit-export');
   for (const id of ['#save-json', '#save-csv', '#copy']) await guestClick(page, id);
   await page.locator('.acct-menu a').hover();
   const linkBack = new URL(await page.locator('.acct-menu a').getAttribute('href'), BASE);
@@ -161,6 +162,7 @@ try {
   await page.locator('.acct-export-prompt button').click();
   await page.unroute(userEndpoint);
   await file('#project-save', '.json');
+  await page.click('#edit-code');
   await file('#code-download', '.py');
   await file('#figure-save', '.png');
   await page.click('#tab-gds');
@@ -199,6 +201,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('.acct-dialog'));
   check('verified edits get a new revision and ciphertext', (await mock('rows')).some(r => r.id === coat.id &&
     r.revision === coat.revision + 1 && r.data.ciphertext !== coat.data.ciphertext));
+  await page.click('#edit-export');
   await file('#save-json', '.json');
   await file('#save-csv', '.csv');
   await page.goto(BASE + '/coating.html?account-open=' + coat.id);

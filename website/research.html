@@ -12,13 +12,13 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="papers.css?v=6">
+  <link rel="stylesheet" href="papers.css?v=7">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
   <script defer src="account-core.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="research-reader.js?v=3"></script>
+  <script defer src="research-reader.js?v=4"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/research.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/research.html">
   <meta property="og:title" content="Research · Elyvris">
@@ -45,7 +45,7 @@
      <div class="papers-intro">
       <p class="eyebrow">Research · 2021 to 2026</p>
       <h1>Articles and theses</h1>
-      <p class="papers-lede">Light through metal films, ultraviolet anapoles, tunable vacuum-ultraviolet light, gas sensing and slow light in TiO₂. Four journal articles and two theses, each free to read in full.</p>
+      <p class="papers-lede">Four articles and two theses, free to read in full.</p>
      </div>
       <p class="papers-tools"><a class="btn btn-quiet" href="publications.bib" download>Download citations (BibTeX)</a> <a class="btn btn-quiet" href="https://scholar.google.com/citations?user=9GATdmUAAAAJ" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a></p>
     </header>
@@ -56,48 +56,40 @@
          the reader: first page, citation, links and copyright notice. -->
     <div class="papers-room">
     <section class="papers-index" aria-labelledby="t-works">
-      <header class="index-bar"><h2 id="t-works">Works</h2><span class="index-tag">6 · oldest first</span></header>
-    <ol class="papers-list" aria-label="Works, oldest first">
-      <li id="msc-2021" class="reveal">
-        <a class="paper" href="extraordinary-transparency-msc.pdf"
-           data-page="assets/papers/msc-2021.webp"
-           data-doi="https://doi.org/10.5281/zenodo.6346240"
-           data-cite="D. Poeta · MSc thesis, University of Minho (2021)"
-           data-notice="© 2021 Diogo Poeta. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Record at Zenodo:">
-          <span class="p-year">2021</span>
+      <header class="index-bar"><h2 id="t-works">Works</h2>
+        <div class="paper-filters" role="group" aria-label="Filter publications" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="article" aria-pressed="false">Articles</button>
+          <button type="button" data-filter="thesis" aria-pressed="false">Theses</button>
+        </div>
+      </header>
+    <ol class="papers-list" aria-label="Works, newest first">
+      <li id="phd-2026" class="reveal">
+        <a class="paper" href="documents/articles/poeta-2026-phd-thesis.pdf"
+           data-page="assets/papers/phd-2026.webp"
+           data-doi="https://doi.org/10.4119/unibi/3020621"
+           data-cite="D. Poeta · PhD thesis, Bielefeld University (2026)"
+           data-notice="© 2026 Diogo Poeta. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Record at Bielefeld University:">
+          <span class="p-year">2026</span>
           <span class="p-body">
-            <span class="p-venue">MSc thesis, University of Minho</span>
-            <span class="p-title">Extraordinary transparency in continuous metallic thin films</span>
+            <span class="p-venue">PhD thesis, Bielefeld University</span>
+            <span class="p-title">Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing</span>
             <span class="p-foot"><span class="p-role">Author</span><span class="p-read" aria-hidden="true">Read</span></span>
           </span>
         </a>
-        <p class="p-fund">Funding: <a href="https://cordis.europa.eu/project/id/840064" rel="noopener noreferrer">EU Horizon 2020 · Marie Skłodowska-Curie Actions · 2D_PHOT</a></p>
+        <p class="p-fund">Funding: <a href="https://cordis.europa.eu/project/id/101057510" rel="noopener noreferrer">EU Horizon Europe · LEARN</a></p>
       </li>
-      <li id="ol-2024" class="reveal">
-        <a class="paper" href="documents/articles/poeta-2024-optics-letters.pdf"
-           data-page="assets/papers/ol-2024.webp"
-           data-doi="https://doi.org/10.1364/OL.536925"
-           data-cite="D. Poeta, R. Vilarinho, M. López-García and P. A. A. De Beule · Optics Letters 49(24), 7198–7201 (2024)"
-           data-notice="© 2024 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
-          <span class="p-year">2024</span>
+      <li id="ome-2026" class="reveal">
+        <a class="paper" href="documents/articles/poeta-2026-optical-materials-express.pdf"
+           data-page="assets/papers/ome-2026.webp"
+           data-doi="https://doi.org/10.1364/OME.611814"
+           data-cite="D. Poeta, C. Maibohm, C. Calaza, A. Miranda, M. López-García and P. A. A. De Beule · Optical Materials Express 16(10), 3342–3356 (2026)"
+           data-notice="© 2026 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
+          <span class="p-year">2026</span>
           <span class="p-body">
-            <span class="p-venue"><i>Optics Letters</i></span>
-            <span class="p-title">Optical anapoles excited by UV-A illumination</span>
+            <span class="p-venue"><i>Optical Materials Express</i></span>
+            <span class="p-title">Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films</span>
             <span class="p-foot"><span class="p-role">First author</span><span class="p-read" aria-hidden="true">Read</span></span>
-          </span>
-        </a>
-      </li>
-      <li id="oe-2025" class="reveal">
-        <a class="paper" href="documents/articles/vilarinho-2025-optics-express.pdf"
-           data-page="assets/papers/oe-2025.webp"
-           data-doi="https://doi.org/10.1364/OE.564577"
-           data-cite="R. Vilarinho, H. Mahmoodnia, C. Maibohm, D. Poeta, et al. · Optics Express 33(12), 26342–26355 (2025)"
-           data-notice="© 2025 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
-          <span class="p-year">2025</span>
-          <span class="p-body">
-            <span class="p-venue"><i>Optics Express</i></span>
-            <span class="p-title">Volatile organic compound photoionization utilizing tunable quasi-monochromatic vacuum ultraviolet down to 120 nm obtained by third harmonic generation from a suspended dielectric nanomembrane</span>
-            <span class="p-foot"><span class="p-role">Co-author</span><span class="p-read" aria-hidden="true">Read</span></span>
           </span>
         </a>
       </li>
@@ -115,34 +107,48 @@
           </span>
         </a>
       </li>
-      <li id="ome-2026" class="reveal">
-        <a class="paper" href="documents/articles/poeta-2026-optical-materials-express.pdf"
-           data-page="assets/papers/ome-2026.webp"
-           data-doi="https://doi.org/10.1364/OME.611814"
-           data-cite="D. Poeta, C. Maibohm, C. Calaza, A. Miranda, M. López-García and P. A. A. De Beule · Optical Materials Express 16(10), 3342–3356 (2026)"
-           data-notice="© 2026 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
-          <span class="p-year">2026</span>
+      <li id="oe-2025" class="reveal">
+        <a class="paper" href="documents/articles/vilarinho-2025-optics-express.pdf"
+           data-page="assets/papers/oe-2025.webp"
+           data-doi="https://doi.org/10.1364/OE.564577"
+           data-cite="R. Vilarinho, H. Mahmoodnia, C. Maibohm, D. Poeta, et al. · Optics Express 33(12), 26342–26355 (2025)"
+           data-notice="© 2025 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
+          <span class="p-year">2025</span>
           <span class="p-body">
-            <span class="p-venue"><i>Optical Materials Express</i></span>
-            <span class="p-title">Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films</span>
+            <span class="p-venue"><i>Optics Express</i></span>
+            <span class="p-title">Volatile organic compound photoionization utilizing tunable quasi-monochromatic vacuum ultraviolet down to 120 nm obtained by third harmonic generation from a suspended dielectric nanomembrane</span>
+            <span class="p-foot"><span class="p-role">Co-author</span><span class="p-read" aria-hidden="true">Read</span></span>
+          </span>
+        </a>
+      </li>
+      <li id="ol-2024" class="reveal">
+        <a class="paper" href="documents/articles/poeta-2024-optics-letters.pdf"
+           data-page="assets/papers/ol-2024.webp"
+           data-doi="https://doi.org/10.1364/OL.536925"
+           data-cite="D. Poeta, R. Vilarinho, M. López-García and P. A. A. De Beule · Optics Letters 49(24), 7198–7201 (2024)"
+           data-notice="© 2024 Optica Publishing Group. Published under the terms of the Optica Open Access Publishing Agreement. Online abstract:">
+          <span class="p-year">2024</span>
+          <span class="p-body">
+            <span class="p-venue"><i>Optics Letters</i></span>
+            <span class="p-title">Optical anapoles excited by UV-A illumination</span>
             <span class="p-foot"><span class="p-role">First author</span><span class="p-read" aria-hidden="true">Read</span></span>
           </span>
         </a>
       </li>
-      <li id="phd-2026" class="reveal">
-        <a class="paper" href="documents/articles/poeta-2026-phd-thesis.pdf"
-           data-page="assets/papers/phd-2026.webp"
-           data-doi="https://doi.org/10.4119/unibi/3020621"
-           data-cite="D. Poeta · PhD thesis, Bielefeld University (2026)"
-           data-notice="© 2026 Diogo Poeta. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Record at Bielefeld University:">
-          <span class="p-year">2026</span>
+      <li id="msc-2021" class="reveal">
+        <a class="paper" href="extraordinary-transparency-msc.pdf"
+           data-page="assets/papers/msc-2021.webp"
+           data-doi="https://doi.org/10.5281/zenodo.6346240"
+           data-cite="D. Poeta · MSc thesis, University of Minho (2021)"
+           data-notice="© 2021 Diogo Poeta. Licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Record at Zenodo:">
+          <span class="p-year">2021</span>
           <span class="p-body">
-            <span class="p-venue">PhD thesis, Bielefeld University</span>
-            <span class="p-title">Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing</span>
+            <span class="p-venue">MSc thesis, University of Minho</span>
+            <span class="p-title">Extraordinary transparency in continuous metallic thin films</span>
             <span class="p-foot"><span class="p-role">Author</span><span class="p-read" aria-hidden="true">Read</span></span>
           </span>
         </a>
-        <p class="p-fund">Funding: <a href="https://cordis.europa.eu/project/id/101057510" rel="noopener noreferrer">EU Horizon Europe · LEARN</a></p>
+        <p class="p-fund">Funding: <a href="https://cordis.europa.eu/project/id/840064" rel="noopener noreferrer">EU Horizon 2020 · Marie Skłodowska-Curie Actions · 2D_PHOT</a></p>
       </li>
       <li id="in-progress" class="is-soon reveal">
         <div class="paper paper-soon">

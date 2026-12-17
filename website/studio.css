@@ -30,10 +30,10 @@
 
 /* ---- Title row: what the Studio is, and the project actions ---- */
 .studio-head { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 24px 0 20px; }
-.studio-head > div:first-child { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; min-width: 0; }
+.studio-head > div:first-child { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; min-width: 0; }
 .studio-head h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .studio-lead { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.head-tools { display: flex; align-items: center; gap: 8px; }
+.head-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .head-tools button, .head-tools select {
   min-height: var(--control-lg); border-radius: 999px; font: 500 14px/1.2 var(--sans); cursor: pointer;
   transition: background var(--fast), border-color var(--fast), color var(--fast);
@@ -42,7 +42,8 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; white-space: nowrap;
   color: var(--text); background: transparent; border: 1px solid var(--line-2);
 }
-.head-tools button:hover { background: var(--surface-2); border-color: var(--text-2); }
+.head-tools button:disabled { opacity: .55; cursor: not-allowed; }
+.head-tools button:hover:not(:disabled) { background: var(--surface-2); border-color: var(--text-2); }
 .head-tools #project-save { color: var(--beam-ink); background: var(--beam); border-color: var(--beam); font-weight: 600; }
 .head-tools #project-save:hover { background: var(--beam-hover); border-color: var(--beam-hover); }
 .example-picker { position: relative; display: flex; align-items: center; }
@@ -122,7 +123,7 @@
   animation: s-in var(--enter) var(--ease) both;
 }
 .panel.viewer { animation-delay: .06s; }
-.panel.code { grid-column: 1 / -1; animation-delay: .14s; }
+.panel.code { min-width: 0; overflow: auto; scrollbar-width: thin; animation-delay: .14s; }
 @keyframes s-in { from { opacity: 0; transform: translateY(8px); } }
 .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-height: 52px; padding: 9px 16px; border-bottom: 1px solid var(--line); }
 .panel-top h2 { display: inline-flex; align-items: center; gap: 9px; margin: 0; font: 600 14px/1.2 var(--sans); letter-spacing: 0; color: var(--text); }
@@ -218,7 +219,6 @@
 .studio-help code { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); font: 12.5px var(--mono); color: var(--text-2); }
 
 /* ---- The second part: code and help ---- */
-.studio-more { margin-top: var(--gap); }
 
 /* ---- Laptops and desktops: the inspector and the view fit the window (screens.css sizes the first screen) ---- */
 @media screen and (min-width: 1001px) and (min-height: 560px) {
@@ -228,7 +228,6 @@
   .build { overflow-y: auto; scrollbar-width: thin; }
   .build > .panel-top { position: sticky; top: 0; z-index: 2; background: inherit; }
   .studio-grid .viewer .stage { min-height: 0; }   /* beats the fixed height in studio-viewport.css */
-  .studio-more { margin-top: 0; }
 }
 /* Laptop heights: a shorter title row, and the quick start on one line. */
 @media screen and (min-width: 1001px) and (min-height: 560px) and (max-height: 880px) {
@@ -256,7 +255,6 @@
 /* ---- Smaller screens ---- */
 @media (max-width: 900px) {
   .studio-grid { grid-template-columns: minmax(0, 1fr); }
-  .panel.viewer { order: -1; }   /* one column: the view first, then the shapes that make it */
 }
 @media (max-width: 760px) {
   /* The header keeps the shared look; the two Studio tools shrink to icons. */
@@ -316,4 +314,24 @@
   .studio-mast nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .studio-mast nav::-webkit-scrollbar { display: none; }
   .studio-mast nav a { flex: none; }
+}
+
+#add-heading { color: var(--violet); font: 600 14px/1.5 var(--sans); cursor: pointer; }
+#shape-palette[open] summary { margin-bottom: 10px; }
+.tour .tour-steps { grid-template-columns: 1fr; }
+.tour-steps li:not(.now) { display: none; }
+.tour-steps li.now::before { content: none; }
+.studio-main .studio-head { padding: 14px 0; }
+@media (min-width: 901px) {
+  .studio-main[data-view="code"] .studio-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .studio-main .studio-head > div:first-child { gap: 8px; }
+  .studio-main .studio-grid .viewer .stage { min-height: 230px; height: min(36svh, 330px); }
+}
+
+@media (max-width: 760px) {
+  .start-choices .launch-art { display: none; }
+  .studio-main .start-choices button { justify-content: center; padding: 8px 4px; }
+  .studio-main .start-head { margin-bottom: 6px; }
 }
