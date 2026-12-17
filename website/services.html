@@ -8,11 +8,11 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Work with me · Elyvris</title>
-  <meta name="description" content="Ultraviolet coatings, ALD thin films, UV nanostructures and VUV feasibility studies, designed and checked against measured data by Diogo Poeta, the physicist behind Elyvris. Quoted per project.">
+  <meta name="description" content="Diogo Poeta compares your thin-film measurements with optical simulations and recommends what to change or measure before your next coating run.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="services.css?v=5">
+  <link rel="stylesheet" href="services.css?v=6">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
@@ -20,7 +20,7 @@
   <script defer src="account-menu.js?v=2"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/services.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/services.html">
-  <meta property="og:title" content="Work with me · Elyvris">
+  <meta property="og:title" content="Thin-film reviews with Diogo Poeta · Elyvris">
   <meta property="og:image" content="https://diogo-poeta.github.io/elyvris/assets/brand/elyvris-social.png">
 </head>
 <body>
@@ -39,100 +39,106 @@
   </header>
 
   <main id="main" class="svc wrap">
-    <div class="svc-start">
-      <section class="svc-hero">
-        <p class="eyebrow">Work with me · Ultraviolet optics</p>
-        <h1>Ultraviolet optics, designed and checked</h1>
-        <p class="svc-lede">I design UV coatings, thin films and nanostructures. Before fabrication, I check each design against measured optical constants and published fabrication records.</p>
+    <div class="svc-hero">
+      <div>
+        <p class="eyebrow">Work with me · Diogo Poeta</p>
+        <h1>Why doesn’t your spectrum match the model?</h1>
+        <p class="svc-lede">I help coating teams and individual researchers decide what to change before the next deposition. I compare your thin-film measurements with simulations and recommend a specific test or adjustment.</p>
         <p class="svc-actions">
-          <a class="btn" href="#contact-me">Ask for a quote</a>
-          <a class="btn btn-quiet" href="#proof">See the published work</a>
+          <a class="btn" href="#contact-me">Request a review</a>
+          <a class="btn btn-quiet" href="#proof">See a sample report</a>
         </p>
-      </section>
-      <section class="svc-offers" aria-labelledby="offer-title">
-        <h2 id="offer-title">What I can do for you</h2>
-        <ul class="svc-cards">
-          <li class="svc-card reveal">
-            <details name="services">
-              <summary><span class="eyebrow">Coatings</span><span class="svc-name">Ultraviolet coatings, 250 to 400 nm</span></summary>
-              <p>Anti-reflection coatings, mirrors and filters for UV-A, UV-B and UV-C, designed from measured optical constants of fluoride and oxide films (MgF₂, LaF₃, HfO₂, Al₂O₃, Sc₂O₃, SiO₂ and others), with absorption and the angle of incidence included. Each interface is checked against published records of which film has been grown on which surface, and how.</p>
-              <p class="svc-get"><span>You get</span> the layer stack, spectra, a thickness tolerance analysis and a report with sources.</p>
-            </details>
-          </li>
-          <li class="svc-card reveal">
-            <details name="services">
-              <summary><span class="eyebrow">Thin films</span><span class="svc-name">ALD oxide films for UV and nonlinear optics</span></summary>
-              <p>Choosing film material and thickness for ultraviolet response and third-harmonic generation in ALD-grown TiO₂ and Al₂O₃, using energy velocity as a design indicator, the method from my 2026 Optical Materials Express article.</p>
-              <p class="svc-get"><span>You get</span> recommended stacks and thicknesses, the calculations behind them and the expected trade-offs.</p>
-            </details>
-          </li>
-          <li class="svc-card reveal">
-            <details name="services">
-              <summary><span class="eyebrow">Nanophotonics</span><span class="svc-name">Ultraviolet nanostructures and resonances</span></summary>
-              <p>Dielectric nanostructures and metasurfaces that resonate in the ultraviolet, including anapoles, from exact Mie analysis of single particles to full layouts. My 2024 Optics Letters article showed anapoles excited by UV-A light.</p>
-              <p class="svc-get"><span>You get</span> resonance maps and spectra, plus a gdsfactory script, a GDS file and a Meep geometry for the chosen design.</p>
-            </details>
-          </li>
-          <li class="svc-card reveal">
-            <details name="services">
-              <summary><span class="eyebrow">Feasibility</span><span class="svc-name">VUV light and photoionization sensing</span></summary>
-              <p>Technical reviews and feasibility studies for vacuum-ultraviolet light from thin-film nonlinear optics and for photoionization gas sensing, drawing on work that reached tunable light down to 120 nm and real-time BTEX detection.</p>
-              <p class="svc-get"><span>You get</span> a written assessment of what is physically achievable, the main risks and the published evidence.</p>
-            </details>
-          </li>
-        </ul>
-      </section>
+      </div>
+      <figure class="svc-figure">
+        <p class="svc-label">TiO₂ on silicon · 1,250 ALD cycles</p>
+        <svg viewBox="0 0 480 196" role="img" aria-labelledby="film-title film-desc">
+          <title id="film-title">One cycle count, three film thicknesses</title>
+          <desc id="film-desc">Approximate TiO₂ thickness by oxidant in our study. Water yielded 42 nm, hydrogen peroxide 53 nm and ozone 59 nm. The film heights share a common scale.</desc>
+          <defs>
+            <g id="wafer">
+              <path class="base" d="M-65 0 0 21 65 0v12L0 33l-65-21Z"/>
+              <path d="M0 21v12"/>
+            </g>
+            <path id="face" d="M-65 0 0-21 65 0 0 21Z"/>
+          </defs>
+          <g class="specimen" transform="translate(80 126)">
+            <use href="#wafer"/>
+            <path d="M-65 0v-42L0-21V21Z"/><path class="side" d="M65 0v-42L0-21V21Z"/>
+            <use href="#face" y="-42"/>
+            <text y="-77">42 nm</text><text class="oxidant" y="63">H₂O</text>
+          </g>
+          <g class="specimen" transform="translate(240 126)">
+            <use href="#wafer"/>
+            <path d="M-65 0v-53L0-32V21Z"/><path class="side" d="M65 0v-53L0-32V21Z"/>
+            <use href="#face" y="-53"/>
+            <text y="-88">53 nm</text><text class="oxidant" y="63">H₂O₂</text>
+          </g>
+          <g class="specimen" transform="translate(400 126)">
+            <use href="#wafer"/>
+            <path d="M-65 0v-59L0-38V21Z"/><path class="side" d="M65 0v-59L0-38V21Z"/>
+            <use href="#face" y="-59"/>
+            <text y="-94">59 nm</text><text class="oxidant" y="63">O₃</text>
+          </g>
+        </svg>
+        <figcaption>We changed the oxidant and kept the number of atomic layer deposition cycles fixed. Ellipsometry showed a 17 nm spread in thickness. When switching oxidants, I’d recalibrate the growth rate before changing the optical design.</figcaption>
+        <a href="research.html#ome-2026">Poeta et al. · Optical Materials Express, Table 2</a>
+      </figure>
     </div>
 
-    <section class="svc-section" id="proof" aria-labelledby="proof-title">
-      <h2 id="proof-title">The published work behind it</h2>
-      <details class="svc-sources">
-        <summary>Articles and thesis</summary>
-      <ul class="svc-proof">
-        <li class="reveal"><a href="research.html#ome-2026">Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films</a><span>Optical Materials Express, 2026 · first author</span></li>
-        <li class="reveal"><a href="research.html#ol-2024">Optical anapoles excited by UV-A illumination</a><span>Optics Letters, 2024 · first author</span></li>
-        <li class="reveal"><a href="research.html#oe-2025">Volatile organic compound photoionization utilizing tunable quasi-monochromatic vacuum ultraviolet down to 120 nm obtained by third harmonic generation from a suspended dielectric nanomembrane</a><span>Optics Express, 2025 · co-author</span></li>
-        <li class="reveal"><a href="research.html#eti-2026">Real-time molecular specific BTEX detection at TLV-TWA concentration levels</a><span>Environmental Technology &amp; Innovation, 2026 · co-author</span></li>
-        <li class="reveal"><a href="research.html#phd-2026">Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing</a><span>PhD thesis, Bielefeld University, 2026</span></li>
-      </ul>
-      </details>
-      <p class="svc-case"><a href="case-uvc-coating.html">Case study: a UV-C anti-reflection coating, designed and checked</a><span>Two layers on fused silica raise window transmission from 92% to 99.6% at 255 to 285 nm, with five checks a client would ask for.</span></p>
-      <p class="svc-case"><a href="case-tio2-anapole.html">Case study: an ultraviolet anapole in a TiO₂ nanoparticle</a><span>Exact Mie theory shows why a sphere cannot go dark at 365 nm and what shape the design needs instead, checked four ways.</span></p>
-      <p>The design tools I use are public: try the <a href="coating.html">coating designer</a>, the <a href="atlas.html">Atlas</a> of Mie resonances and <a href="studio.html">Studio</a> yourself.</p>
-    </section>
-
-    <section class="svc-section" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol class="svc-steps">
-        <li class="reveal"><h3>Tell me the problem</h3><p>A few lines on what you need: the wavelength range, the materials, the substrate, the deposition method, the deadline.</p></li>
-        <li class="reveal"><h3>A short call and a quote</h3><p>We agree on scope, deliverables, price and dates in writing before any work starts. Projects are quoted individually.</p></li>
-        <li class="reveal"><h3>The work</h3><p>I design, check and document. You see intermediate results, so the direction can change early.</p></li>
-        <li class="reveal"><h3>Delivery</h3><p>Files in open formats and a short report you can hand to your team, with time to answer questions afterwards.</p></li>
+    <section class="svc-section" id="how" aria-labelledby="review-title">
+      <h2 id="review-title">What you get from a thin-film review</h2>
+      <p class="svc-intro">A short technical report and CSV files for one agreed question about your film or stack.</p>
+      <ol class="svc-outputs">
+        <li class="reveal">
+          <h3>A material model</h3>
+          <p>I check thickness, refractive index (<i>n</i>) and extinction coefficient (<i>k</i>) against your ellipsometry or spectral data. I flag which values come from measurements, fits or literature and where the data are inconclusive.</p>
+        </li>
+        <li class="reveal">
+          <h3>Measured and simulated spectra</h3>
+          <p>I plot the two together at your measurement angle and polarization, then vary thickness and optical constants to see which changes could explain the mismatch.</p>
+        </li>
+        <li class="reveal">
+          <h3>A recommendation for the next run</h3>
+          <p>I identify the first parameter I’d change and the result I’d expect. If several explanations fit, I recommend a measurement or control sample to tell them apart.</p>
+        </li>
       </ol>
     </section>
 
-    <details class="svc-section svc-hard">
-      <summary>Why the ultraviolet is hard</summary>
-      <ul class="svc-points">
-        <li class="reveal"><h3>Few materials are clear</h3><p>Below about 300 nm most oxides start to absorb. The usable set shrinks to fluorides and a handful of wide-gap oxides, each with its own deposition limits.</p></li>
-        <li class="reveal"><h3>Films are not bulk</h3><p>The optical constants of a film depend on how it was grown. An ALD, sputtered or evaporated layer of the same oxide can differ enough to move a design.</p></li>
-        <li class="reveal"><h3>Errors cost more</h3><p>A layer's optical phase scales with thickness over wavelength, so the same thickness error shifts a spectrum more at 260 nm than at 1550 nm.</p></li>
-      </ul>
-    </details>
-
-    <section class="svc-section svc-why" aria-labelledby="why-title">
-      <h2 id="why-title">Who you work with</h2>
-      <p>I am Diogo Poeta, a physicist with a PhD from Bielefeld University. My research is on ultraviolet and vacuum-ultraviolet light in thin films and nanostructures: anapoles under UV-A light, slow light and third-harmonic generation in ALD-grown TiO₂, and VUV light for gas sensing.</p>
-      <p>What I do not do: fabricate or measure samples. I work with your coating house or foundry, or point you to one. What you send me stays confidential.</p>
+    <section class="svc-section svc-report" id="proof" aria-labelledby="sample-title">
+      <div>
+        <p class="svc-label">Sample report excerpt · TiO₂ on silicon</p>
+        <h2 id="sample-title">Is the TiO₂ film absorbing the missing UV light?</h2>
+        <p>In my PhD study, an ozone-grown TiO₂ film on silicon showed a dip in reflectance near 380 nm. Should we change the deposition recipe?</p>
+        <p class="svc-verdict">Keep the recipe fixed for a control run. Deposit a second film on a UV-transparent substrate alongside the silicon sample.</p>
+      </div>
+      <div class="svc-evidence">
+        <h3>What the measurements tell us</h3>
+        <p>At 380 nm, the ellipsometry fit for this roughly 98 nm film gave <i>n</i> ≈ 2.975 and <i>k</i> ≈ 0.019. The film absorbs some light, but silicon absorbs too. Specular reflectance alone can’t tell us how much light the film absorbed.</p>
+        <h3>How to test it</h3>
+        <p>Check that the two films have comparable thickness and optical properties. Measure total reflection and transmission on the transparent sample and a bare substrate. Compare both with the model before attributing the loss to the film.</p>
+        <p class="svc-links"><a href="documents/tio2-optical-constants.csv" download>Download the n, k data (CSV)</a> <a href="research.html#ome-2026">Paper, Table 1</a></p>
+      </div>
     </section>
 
-    <section class="svc-section svc-contact" id="contact-me" aria-labelledby="contact-title">
-      <h2 id="contact-title">Ask for a quote</h2>
-      <p>Send me a message on LinkedIn with a few lines about your project. I reply with questions or a time for a short call.</p>
-      <p class="svc-actions">
+    <section class="svc-section svc-split" aria-labelledby="background-title">
+      <h2 id="background-title">My work in the lab</h2>
+      <div>
+        <p>For my <a href="research.html#phd-2026">PhD at Bielefeld University</a>, I designed the TiO₂ growth study and worked with colleagues on the depositions. I ran the spectroscopic ellipsometry and UV–Vis–NIR reflectance measurements. I interpreted roughness, crystal structure and chemical composition data from colleagues and used the optical constants in FDTD simulations.</p>
+        <p>In my <a href="research.html#msc-2021">master’s research</a>, we fabricated and measured a transparent electrode with a thin gold layer between two MoS₂ flakes.</p>
+        <p class="svc-links"><a href="case-uvc-coating.html">UV-C coating tolerances</a> <a href="case-tio2-anapole.html">TiO₂ resonance simulations</a></p>
+      </div>
+    </section>
+
+    <section class="svc-section svc-split svc-contact" id="contact-me" aria-labelledby="contact-title">
+      <div>
+        <p class="eyebrow">Request a review</p>
+        <h2 id="contact-title">What are you trying to decide?</h2>
+      </div>
+      <div>
+        <p>Start with a short, non-confidential message. Tell me the film and substrate, the deposition method, your wavelength range and what you expected to see. Mention which measurements you have.</p>
+        <p>I work from your data. Your lab or coating supplier handles fabrication and measurements. We agree on the question, files, fee and delivery date in writing before I start.</p>
         <a class="btn" href="https://pt.linkedin.com/in/diogo-poeta" rel="noopener noreferrer">Message me on LinkedIn <span aria-hidden="true">↗</span></a>
-      </p>
-      <p class="svc-small">The tools on this site, their code (MIT licence) and the published research stay free, whether or not you hire me.</p>
+      </div>
     </section>
   </main>
 
