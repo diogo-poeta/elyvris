@@ -22,6 +22,8 @@ jobs:
         run: python3 website/scripts/check-private-data.py
       - name: Pages, ids and local links
         run: python3 website/scripts/check-site.py
+      - name: Atlas silicon ring sweeps and layouts
+        run: node website/scripts/check-rings.mjs
       - name: Grid coating lab verification
         run: node --test website/scripts/check-grid-optics.cjs
       - name: Coating designer engine verification

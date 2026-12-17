@@ -1,0 +1,107 @@
+/* Silicon ring screening within Atlas */
+#rings { color:var(--text); font-size:14px; scroll-margin-top:160px; }
+.rg-banner,.rg-line,.rg-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.rg-banner,.rg-actions,.rg-wrap { flex-wrap:wrap; }
+.rg-banner { margin:2px 0 20px; }
+#rings h2 { font-size:clamp(28px,3vw,36px); }
+.rg-banner p { color:var(--text-2); margin-top:4px; font-size:15px; }
+.rg-actions { gap:8px; justify-content:flex-start; }
+.rg-switch { margin:0 0 15px; }
+#rg-target:disabled { opacity:.78; }
+#rg-odd:not(:empty) { margin-top:5px; }
+#rg-audit { font-size:13px; margin-top:8px; color:var(--text-2); }
+#rg-audit summary { color:var(--text); cursor:pointer; }
+#rg-audit p { margin-top:6px; }
+.rg-grid { display:grid; grid-template-columns: minmax(265px, .95fr) minmax(0,2.55fr); gap:var(--gap); }
+.rg-grid .panel,#rg-list { padding:clamp(16px,1.9vw,25px); }
+.rg-controls { gap:13px; }
+.rg-controls label { display:grid; gap:6px; color:var(--text-2); }
+.rg-controls .rg-line,.rg-controls .rg-check { display:flex; align-items:center; }
+.rg-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.rg-pair label { display:block; min-width:0; font-size:13px; }
+.rg-pair small { color:var(--text-2); font:12px var(--mono); white-space:nowrap; }
+.rg-pair input { display:block; margin-top:6px; }
+.rg-rule { height:1px; background:var(--line-2); margin-block:2px; }
+.rg-controls output { font:15px var(--mono); color:var(--text); }
+.rg-controls input[type="range"] { width:100%; cursor:pointer; }
+.rg-controls .rg-check { align-items:flex-start; gap:9px; color:var(--text); line-height:1.45; cursor:pointer; }
+.rg-controls .rg-check input { margin-top:2px; }
+.rg-sub,#rg-status,.rg-disclaimer,#rg-notice { color:var(--text-2); font-size:13px; line-height:1.52; }
+#rg-status { text-align:center; }
+#rings #rg-find { background:var(--beam); border-color:var(--beam); color:var(--beam-ink); min-height:44px; margin-top:auto; font-size:15px; font-weight:650; }
+#rings #rg-find:hover { background:var(--beam-hover); }
+#rg-empty { margin:auto; max-width:32em; padding:24px; color:var(--text-2); text-align:center; }
+.rg-focus { flex-wrap:wrap; }
+.rg-focus button:disabled { visibility:hidden; }
+.rg-readings { display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:12px; padding:16px 0; margin-top:14px; border-block:1px solid var(--line-2); }
+.rg-readings div { display:grid; align-content:start; }
+.rg-readings div+div { padding-left:clamp(10px,2vw,28px); border-left:1px solid var(--line); }
+.rg-readings span,.rg-readings small { color:var(--text-2); font-size:13px; }
+.rg-readings strong { font:500 clamp(20px,2vw,28px)/1.45 var(--mono); letter-spacing:-.05em; }
+#rg-rate { color:var(--beam); }
+.rg-scenes { display:grid; grid-template-columns:.94fr 1.06fr; gap:16px; padding:16px 0 12px; text-align:center; }
+.rg-scenes h4 { font:500 14px/1.5 var(--sans); margin:0 0 6px; }
+.rg-scenes h4 span { font:12px var(--mono); color:var(--text-2); margin-left:3px; }
+.rg-scenes svg { margin:auto; width:100%; overflow:visible; font:12px var(--mono); fill:var(--text); }
+#rg-map { max-width:310px; cursor:crosshair; }
+#rg-drawing { max-width:270px; margin-top:15px; }
+.rg-field { border-left:1px solid var(--line); padding-left:12px; }
+.rg-key { display:flex; align-items:center; justify-content:center; gap:9px; font-size:12px; color:var(--text-2); }
+.rg-key i { background:linear-gradient(90deg,rgb(86,168,250),rgb(36,39,55),rgb(255,120,88)); height:7px; width:28%; border-radius:4px; }
+#rg-read { font:13px/1.6 var(--mono); margin-top:8px; color:var(--text-2); }
+#rg-read b { color:var(--text); }
+.rg-verdict { border-top:1px solid var(--line-2); padding-top:12px; font-size:13.5px; }
+#rg-flag { color:var(--ok); }
+#rg-flag.rg-caution { color:var(--beam); }
+#rg-compare { color:var(--text-2); }
+#rings .rg-disclaimer { margin:12px 0 20px; }
+#rg-num { color:var(--text-2); font:16px var(--mono); }
+#rg-ranknote,#rg-download,#rg-notice:not(:empty) { margin-top:12px; }
+#rg-notice { color:var(--beam); }
+.rg-table { overflow-x:auto; margin:16px 0 12px; }
+.rg-table table { width:100%; text-align:right; border-collapse:collapse; white-space:nowrap; font:14px var(--mono); }
+.rg-table tr { border-bottom:1px solid var(--line); cursor:pointer; }
+.rg-table th { cursor:default; color:var(--text-2); font:500 13px var(--sans); }
+.rg-table td,.rg-table th { padding:8px 12px; }
+.rg-table td:first-child,.rg-table th:first-child { text-align:left; }
+.rg-table button { min-width:55px; }
+.rg-table tbody tr:hover { background:var(--surface-2); }
+.rg-table .rg-active { color:var(--text); background:var(--violet-soft); }
+.rg-table .rg-active td:nth-child(5) { color:var(--beam); }
+#rg-answer { display:block; width:100%; margin:8px 0; padding:10px; font:inherit; background:var(--surface-2); border:1px solid var(--line-2); border-radius:var(--radius-sm); color:var(--text); resize:vertical; }
+#rg-reply-status { margin-top:10px; }
+@media(max-width:980px){
+  .rg-scenes { gap:5px; }
+  .rg-field { padding-left:4px; }
+  .rg-grid { grid-template-columns:255px minmax(0,1fr); }
+  .rg-readings strong { font-size:18px; }
+  .rg-readings div+div { padding-left:8px; }
+  .rg-pair label { font-size:12px; }
+}
+@media(max-width:820px){
+  .rg-grid { grid-template-columns:minmax(0,1fr); }
+  .rg-banner { margin-top:12px; }
+  .rg-grid .rg-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 18px; }
+  .rg-controls>div:first-child,.rg-controls .rg-rule { grid-column:1/-1; }
+  .rg-controls .rg-pair { grid-row:2; grid-column:1; }
+  .rg-controls label:has(select) { grid-row:2; grid-column:2; }
+  .rg-controls #rg-range { grid-area:3/2; }
+  .rg-controls label[for="rg-dh"] { grid-row:5; grid-column:2; }
+  .rg-controls .rg-check,#rg-status { grid-column:1/-1; }
+  #rg-find { grid-column:1/-1; }
+}
+@media(max-width:560px){
+  .rg-grid .rg-controls { display:flex; }
+  .rg-pair label { font-size:14px; }
+  .rg-readings { grid-template-columns:1fr 1fr; gap:12px 4px; }
+  .rg-readings div:last-child { grid-column:1/-1; border:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0; }
+  .rg-readings small { font-size:12px; }
+  .rg-scenes { grid-template-columns:minmax(0,1fr); gap:20px; }
+  #rg-drawing { width:230px; }
+  .rg-field { border:none; padding:0; }
+  .rg-focus button:disabled { display:none; }
+  .rg-actions { gap:6px; }
+  #rings .rg-actions button { padding-inline:10px; }
+  .rg-table td,.rg-table th { padding:6px; }
+  .rg-page { flex-wrap:wrap; }
+}
