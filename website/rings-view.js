@@ -90,9 +90,8 @@ export const markup = `
   <div class="dialog-head"><h3>Five-minute test</h3><button type="button" data-close>Close</button></div>
   <div class="dialog-body">
     <p>Find a 1550 nm ring with ±5 nm width and etch errors. Allow a ±3 nm shift. Compare the top design with and without the higher-mode filter. Which would you send for a full simulation, and why?</p>
-    <p lang="pt">Procure um anel para 1550 nm com erros de ±5 nm na largura e no ataque e um desvio máximo de ±3 nm. Compare os resultados com e sem o filtro de modos superiores. Qual escolheria para uma simulação completa?</p>
     <label>What worked, what was confusing, and what would you check next?
-      <textarea id="rg-answer" rows="4" maxlength="1200" placeholder="English or Portuguese · Public examples only"></textarea>
+      <textarea id="rg-answer" rows="4" maxlength="1200" placeholder="Public examples only"></textarea>
     </label>
     <p>Nothing is sent automatically. Copy your reply into the invitation, or use the public GitHub form. Keep confidential data out of both.</p>
     <div class="rg-actions"><button id="rg-reply">Copy reply</button>
