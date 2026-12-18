@@ -1,48 +1,84 @@
-<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-banner.jpg" alt="Elyvris: optics and photonics tools that run in your browser. A beam of light passes through the four parts of the site: Studio, a metasurface of pillars; Coatings, a stack of thin films; Atlas, a resonating nanosphere; Research, a page where the light opens into a spectrum and a measured curve."></a>
-
 <p align="center">
-  <a href="https://diogo-poeta.github.io/elyvris/"><b>Open Elyvris</b></a> ·
-  <a href="https://diogo-poeta.github.io/elyvris/studio.html">Studio</a> ·
-  <a href="https://diogo-poeta.github.io/elyvris/coating.html">Coatings</a> ·
-  <a href="https://diogo-poeta.github.io/elyvris/atlas.html">Atlas</a> ·
-  <a href="https://diogo-poeta.github.io/elyvris/research.html">Research</a>
+  <a href="https://diogo-poeta.github.io/elyvris/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/elyvris-scattering.png">
+      <img src="docs/elyvris-scattering.gif" width="100%" alt="Elyvris — Photonics in your browser. A silicon sphere scatters light mostly backwards at 565 nm and forwards at 659 nm.">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://doi.org/10.5281/zenodo.24310867"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24310867.svg" alt="DOI 10.5281/zenodo.24310867"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-A38CD9" alt="Code licence: MIT"></a>
-  <a href="https://diogo-poeta.github.io/elyvris/"><img src="https://img.shields.io/badge/runs_in-the_browser-EFB653" alt="Runs in the browser"></a>
+  <a href="https://diogo-poeta.github.io/elyvris/"><strong>Open Elyvris</strong></a> &nbsp; · &nbsp;
+  <a href="#explore-the-tools">Tools</a> &nbsp; · &nbsp;
+  <a href="#check-the-physics">Validation</a> &nbsp; · &nbsp;
+  <a href="#run-it-locally">Local setup</a> &nbsp; · &nbsp;
+  <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml">Feedback</a>
 </p>
 
-Elyvris is a set of optics and photonics tools that run in your browser, with nothing to install. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full.
+**Elyvris** is a free set of optics and photonics tools. Explore how nanoparticles scatter light, design thin-film coatings and build 3D structures in your browser. You can start without installing anything or creating an account.
 
-**Try it and tell us how it went.** [Open a tool](https://diogo-poeta.github.io/elyvris/), then [send feedback](https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml) (two minutes, any level of detail). If Elyvris is useful to you, a ⭐ star on this repository helps other people in optics find it.
+## Explore the tools
 
-<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-tools.jpg" alt="The four tools. Studio: a TiO₂ anapole metasurface on a membrane in the 3D view. Coatings: a four-layer anti-reflection coating on N-BK7 and its reflectance. Atlas: the resonance map of a silicon sphere in air. Research: the list of articles and theses with the PhD thesis open."></a>
+<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-tools.jpg" width="100%" alt="Studio shows a 3D metasurface on a membrane. Coatings plots the reflectance of a four-layer anti-reflection coating. Atlas maps the resonances of a silicon sphere in air. Research displays a PhD thesis alongside the publication list."></a>
 
-## Studio
+| Open | What you can do |
+| :--- | :--- |
+| [**Studio**](https://diogo-poeta.github.io/elyvris/studio.html) | Draw a nanostructure in 3D. Export a GDS layout, a [gdsfactory](https://github.com/gdsfactory/gdsfactory) script or [Meep](https://github.com/NanoComp/meep) geometry. Studio prepares the geometry for a separate solver. |
+| [**Coatings**](https://diogo-poeta.github.io/elyvris/coating.html) | Design a mirror or an anti-reflection coating and test thickness errors. See how [two layers on each face of a UV window](https://diogo-poeta.github.io/elyvris/case-uvc-coating.html) raise modelled transmission from 92.35% to 99.60% over 255–285 nm. |
+| [**Atlas**](https://diogo-poeta.github.io/elyvris/atlas.html) | Calculate Mie spectra for spheres in air, water or silica. Find resonances, anapoles and Kerker points on a [radius map](https://diogo-poeta.github.io/elyvris/atlas.html#d=%7B%22p%22%3A%22Si_Green2008%22%2C%22m%22%3A%22air%22%2C%22r%22%3A75%2C%22v%22%3A%22map%22%7D). |
+| [**Python**](https://github.com/diogo-poeta/elyvris-multipoles) | Analyse electric fields from Meep, Lumerical or Mie theory. Separate scattered light into multipoles on your CPU or NVIDIA GPU. [Get started](https://github.com/diogo-poeta/elyvris-multipoles/blob/main/GETTING-STARTED.md). |
+| [**Research**](https://diogo-poeta.github.io/elyvris/research.html) | Read four papers and two theses in full, from transparent metal films to ultraviolet nanophotonics. |
 
-[Studio](https://diogo-poeta.github.io/elyvris/studio.html) turns 3D shapes into a [gdsfactory](https://github.com/gdsfactory/gdsfactory) layout script, a GDS file and a [Meep](https://github.com/NanoComp/meep) geometry list, and draws pasted code. It runs in the browser. Nothing is uploaded unless you sign in and choose to save your work to your account. It draws; it does not simulate.
+<details>
+<summary>Materials, models and file formats</summary>
 
-## Coatings
+- **Studio** also draws geometry from pasted code. Try the TiO₂ metasurface in the example library.
+- **Coatings** uses measured optical constants for 26 materials, including dielectrics, metals and substrates. It accounts for absorption, angle of incidence and s and p polarisation. Each interface is checked against [fabrication records](website/coating-processes.json) that include the growth technique, temperature and source paper. You can start from published stacks with known layer thicknesses.
+- **Atlas** covers nine optical datasets for Si, Ge, GaP, TiO₂, Ag, Au and Al. The sphere model assumes plane-wave illumination in a uniform medium. The map colour identifies the dominant multipole. [Explore a TiO₂ sphere under ultraviolet light](https://diogo-poeta.github.io/elyvris/case-tio2-anapole.html).
+- **Python** runs locally. The package builds on [MENP](https://doi.org/10.1364/OSAC.425189) by Tatsuki Hinamoto and Minoru Fujii.
 
-The [coating designer](https://diogo-poeta.github.io/elyvris/coating.html) designs anti-reflection coatings and mirrors from measured optical constants, then checks how the design holds up to layer thickness errors. Exact thin-film optics with absorption, oblique incidence and s and p light, checked against an independent calculation. It runs in the browser. Nothing is uploaded unless you sign in and choose to save your work to your account.
+</details>
 
-26 materials: dielectric films (evaporated, sputtered and ALD oxides, fluorides for the UV, silicon nitride and AlN), Al, Ag, Au and Cr for mirrors, and N-BK7, fused silica, CaF2, sapphire and silicon substrates. Every interface of a design is checked against sourced fabrication records (`website/coating-processes.json`): which film has been grown on which surface, by what technique and at what temperature, with the paper it comes from. Published designs with every thickness given can be loaded as a starting point.
+Exploring is free. Hosted exports require a free [account](https://diogo-poeta.github.io/elyvris/account.html) and an online session check. Your drafts stay on your device unless you choose to save them to your account.
 
-## Atlas
+## One sphere, two directions
 
-The [Atlas explorer](https://diogo-poeta.github.io/elyvris/atlas.html) maps the optical resonances of homogeneous spheres: nine optical-constant datasets (Si, Ge, GaP, TiO₂, Ag, Au, Al) in air, water and silica. Each map shows the strongest multipole by colour, with resonances, anapoles and Kerker points marked by written labelling rules, and exact Mie spectra are calculated in the browser. It is the first, published part of the Resonance Atlas, which is in development.
+The silicon sphere in the opening animation stays the same size. At **565 nm**, it scatters more light back towards the source. At **659 nm**, it scatters about **7.5 times** as much light forwards as backwards.
 
-### Silicon rings
+**[Open the 75 nm sphere in Atlas →](https://diogo-poeta.github.io/elyvris/atlas.html#d=%7B%22p%22%3A%22Si_Green2008%22%2C%22m%22%3A%22air%22%2C%22r%22%3A75%7D)**
 
-The [silicon microring designer](website/atlas.html#rings) screens 147 passive rib geometries per target wavelength, from 1530 to 1570 nm. A precomputed effective-index model estimates how width and etch errors shift each resonance. Inspect the error map, check possible higher modes and export a Studio project, GDS footprint or CSV. These pass fractions describe a discrete grid of perturbations. Measured yield and full-vector device validation remain open. See [model and build notes](docs/SILICON-RINGS.md).
+Move your pointer across the spectrum to see the scattering pattern change. Then try changing the **radius** from 75 to 80 nm. Where does the strongest peak go?
 
-## Python package
+<details>
+<summary>Check your answer</summary>
 
-[elyvris-multipoles](https://github.com/diogo-poeta/elyvris-multipoles) reads the electric field inside a particle, from Meep, Lumerical or exact Mie theory, splits the scattered light into multipoles and tells you whether there is an anapole. It runs on your own computer, on the CPU or an NVIDIA GPU. It is built on MENP, by Tatsuki Hinamoto and Minoru Fujii. New to Python? Start with the [beginner's guide](https://github.com/diogo-poeta/elyvris-multipoles/blob/main/GETTING-STARTED.md).
+For silicon in air using Green’s 2008 optical constants, **Peak scattering** moves from **610 nm** to **642 nm**. That’s a 32 nm shift for a 5 nm increase in radius. On a phone, tap **Edit** to reveal the radius control.
+
+The peak measures total scattering efficiency. The animation shows how the scattered light is distributed by direction at a fixed radius. Its colours are illustrative.
+
+</details>
+
+## Check the physics
+
+In [Atlas](https://diogo-poeta.github.io/elyvris/atlas.html), open **Method & checks → Validation → Run again**. The browser reruns 14 reference cases and six comparisons with published simulations.
+
+| Reference calculation | Published | Elyvris |
+| :--- | :--- | :--- |
+| Peak forward/backward scattering ratio for a silicon sphere of radius 75 nm · [Fu et al., Fig. 1](https://doi.org/10.1038/ncomms2538) | ≈8 at 660 nm | 7.51 at 658.7 nm |
+| Sphere diameter at which electric dipole scattering vanishes, with refractive index 4 and 550 nm illumination · [Miroshnichenko et al., Fig. 2](https://doi.org/10.1038/ncomms9069) | ≈204 nm | 204.03 nm |
+
+These comparisons test the model against other calculations. For the first case, Elyvris uses Green’s silicon data and integrates over each hemisphere. For the second, it assumes air around the sphere. [Inspect the solver](website/atlas-mie.js) · [See the reference values and tolerances](website/atlas-validation.js)
+
+## What should Atlas model next?
+
+I’m working towards geometries beyond spheres. A disk on glass, for example, brings in the substrate, the angle of incidence and the polarisation of the light.
+
+**[Suggest a geometry](https://github.com/diogo-poeta/elyvris/issues/new?template=idea.yml)**. A shape, a material and the result you need are enough. A public paper or dataset would help me check the calculation. Please keep confidential designs out of public issues.
 
 ## Research
+
+<details>
+<summary>Four articles, two theses and supplementary data</summary>
 
 Articles and theses, each readable in full on the [research page](https://diogo-poeta.github.io/elyvris/research.html).
 
@@ -55,9 +91,18 @@ Articles and theses, each readable in full on the [research page](https://diogo-
 | 2026 | *Energy velocity as an optical design indicator for the ultraviolet nonlinear response of ALD-grown TiO₂ thin films.* Optical Materials Express 16, 3342 | [Paper](https://doi.org/10.1364/OME.611814) · [Supplement](https://doi.org/10.6084/m9.figshare.33781774.v2) |
 | 2026 | *Tunable VUV photoionization and slow-light enhanced third-harmonic generation in TiO₂ for selective VOC sensing.* PhD thesis, Bielefeld University | [Thesis](https://doi.org/10.4119/unibi/3020621) |
 
+</details>
+
 ## Accounts
 
-Explore the tools without signing in. The hosted export buttons require a free [account](https://diogo-poeta.github.io/elyvris/account.html) and an online session check. Your local drafts stay on the device. Optionally save an encrypted copy of a Studio project, coating design, Atlas view or note, and open it on another device with the work passphrase. Create a company, invite colleagues as admins, members or viewers, and transfer ownership when needed. Share the company passphrase separately. File labels and company details remain visible to the service. GitHub stars are voluntary. Read the [privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) and [account design](docs/ACCOUNTS-DESIGN.md).
+<details>
+<summary>Saving projects, sharing work and privacy</summary>
+
+You can save an encrypted copy of a Studio project, coating design, Atlas view or note and open it on another device with the work passphrase. To collaborate, create a company, invite colleagues as admins, members or viewers and share the company passphrase separately. You can transfer ownership later. File labels and company details remain visible to the service.
+
+[Privacy notice](https://diogo-poeta.github.io/elyvris/privacy.html) · [Account design](docs/ACCOUNTS-DESIGN.md)
+
+</details>
 
 ## Work with me
 
@@ -67,7 +112,7 @@ You get a short report, CSV data and a recommendation for what to change or meas
 
 ## Run it locally
 
-No build step and no dependencies: the site is plain HTML, CSS and JavaScript.
+The site uses plain HTML, CSS and JavaScript. To serve it with Python 3, run the following commands.
 
 ```sh
 git clone https://github.com/diogo-poeta/elyvris.git
@@ -75,11 +120,11 @@ cd elyvris/website
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. The checks that run on every pull request are listed in [`website/README.md`](website/README.md#checks).
+Then open [localhost:8000](http://localhost:8000). The checks that run on every pull request are listed in [`website/README.md`](website/README.md#checks).
 
 ## Contributing
 
-Feedback from people who tried a tool is the most useful help right now: [feedback form](https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml). For code, see [CONTRIBUTING.md](CONTRIBUTING.md). Good places to start: [`good first issue`](https://github.com/diogo-poeta/elyvris/labels/good%20first%20issue).
+[Send feedback](https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml), pick a [good first issue](https://github.com/diogo-poeta/elyvris/labels/good%20first%20issue) or read the [contribution guide](CONTRIBUTING.md). If Elyvris helps your work, starring the repository helps other researchers find it. Stars are voluntary.
 
 ## Licence
 
