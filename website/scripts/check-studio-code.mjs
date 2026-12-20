@@ -1,6 +1,6 @@
 const inNode = typeof process !== 'undefined' && !!process.versions?.node;
 let C;
-if (inNode) { const { createRequire } = await import('node:module'); C = createRequire(import.meta.url)('../studio-code.js'); }
+if (inNode) { const { createRequire } = await import('node:module'); const req = createRequire(import.meta.url); req('../studio-py.js'); C = req('../studio-code.js'); }
 else C = globalThis.ElyvrisStudioCode;
 
 let checks = 0;

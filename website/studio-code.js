@@ -9,6 +9,7 @@
     { id: 'au', label: 'Au', code: 'Au', lib: 'gold-johnson', color: '#e0a83c' },
     { id: 'al', label: 'Al', code: 'Al', lib: 'aluminum-rakic', color: '#aab0c0' },
     { id: 'bk7', label: 'N-BK7', code: 'BK7', lib: 'bk7-schott', color: '#9fb0d6' },
+    { id: 'si3n4', label: 'Si₃N₄', code: 'Si3N4', lib: 'si3n4-luke', color: '#8a9f7a' },
     { id: 'air', label: 'Air', code: 'mp.air', color: '#dfe5ec' },
     { id: 'custom', label: 'Custom', code: '', color: '#a38cd9' }
   ];
@@ -386,7 +387,7 @@
     statement.marks.forEach(function (mark) { if (mark[0] <= offset) line = mark[1]; });
     return line;
   }
-  var KNOWN = { si: 'si', csi: 'si', silicon: 'si', tio2: 'tio2', sio2: 'sio2', silica: 'sio2', fused_quartz: 'sio2', mgf2: 'mgf2', au: 'au', gold: 'au', al: 'al', aluminium: 'al', aluminum: 'al', bk7: 'bk7', air: 'air', vacuum: 'air' };
+  var KNOWN = { si: 'si', csi: 'si', silicon: 'si', tio2: 'tio2', sio2: 'sio2', silica: 'sio2', fused_quartz: 'sio2', mgf2: 'mgf2', au: 'au', gold: 'au', al: 'al', aluminium: 'al', aluminum: 'al', bk7: 'bk7', si3n4: 'si3n4', silicon_nitride: 'si3n4', air: 'air', vacuum: 'air' };
   function materialFromName(name, mediums) {
     if (mediums[name] !== undefined) return { material: 'custom', customName: name, customN: mediums[name] };
     var key = name.replace(/^(mp|meep)\./, '').toLowerCase();
