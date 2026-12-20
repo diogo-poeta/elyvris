@@ -935,6 +935,13 @@
       make('box', 'sio2', { sx: 6000, sy: 3000, sz: 1000, z: -500 }),
       make('box', 'si', { sx: 6000, sy: 450, sz: 220, y: 325, z: 110 }),
       make('box', 'si', { sx: 6000, sy: 450, sz: 220, y: -325, z: 110 })],
+    /* Slot waveguide: two Si rails (250 nm wide, 220 nm high) with a 100 nm gap on oxide.
+       Sizes from Almeida et al., "Guiding and confining light in void nanostructure",
+       Opt. Lett. 29, 1209-1211 (2004), https://doi.org/10.1364/OL.29.001209 */
+    slot: () => [
+      make('box', 'sio2', { sx: 6000, sy: 3000, sz: 1000, z: -500 }),
+      make('box', 'si', { sx: 6000, sy: 250, sz: 220, y: 175, z: 110 }),
+      make('box', 'si', { sx: 6000, sy: 250, sz: 220, y: -175, z: 110 })],
     adddrop: () => [
       make('box', 'sio2', { sx: 4600, sy: 5200, sz: 500, z: -250 }),
       make('ring', 'si', { radius: 1500, width: 450, height: 220, z: 110 }),
