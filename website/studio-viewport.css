@@ -113,6 +113,8 @@
 .viewport-figure[open] summary::after { transform: rotate(225deg); margin-top: -2px; }
 .viewer .viewport-figure[open] summary { background: var(--surface-2); color: var(--text); }
 .figure-options {
+  max-height: min(70dvh, 370px);
+  overflow: auto;
   position: absolute;
   right: 0;
   bottom: calc(100% + 8px);
@@ -172,6 +174,107 @@
   .viewer .viewport-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .viewer .view-directions button { padding-inline: 8px; }
 }
+.finish-switch {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  background: rgba(13, 16, 23, .9);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+}
+.finish-switch button, #finish-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--text-2);
+  font: 500 13px var(--sans);
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.finish-switch button:hover, #finish-close:hover { background: var(--surface-3); color: white; }
+.finish-switch button[aria-pressed=true] { background: var(--surface-3); color: white; }
+#finish-lustre { color: #d7c4fc; }
+#finish-lustre[aria-pressed=true] { background: linear-gradient(120deg, #58427f, #37385e); color: white; }
+#finish-lustre[aria-busy=true] { opacity: .7; cursor: progress; }
+#finish-lock { width: 13px; height: 13px; }
+#finish-preview {
+  margin: auto;
+  width: min(840px, 94vw);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 100px #0009;
+}
+#finish-preview::backdrop { background: #06070bdd; }
+#finish-preview header, #finish-preview footer, .finish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+#finish-preview header { padding: 12px 16px 12px 22px; }
+#finish-title { margin: 0; font: 600 17px var(--sans); }
+#finish-close { font-size: 22px; }
+#finish-preview footer { padding: 20px 22px; font-size: 14px; }
+#finish-preview footer > div:first-child { flex: 1 1 300px; }
+#finish-preview p { margin: 4px 0 0; font: 13px/1.5 var(--sans); color: var(--text-2); }
+#finish-login { color: var(--text-2); }
+.finish-compare {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 40%, #242b38, #0b0e14 80%);
+  border-block: 1px solid var(--line);
+}
+.finish-compare span {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  color: var(--text-2);
+  font: 12px var(--sans);
+}
+.finish-compare span + span { left: auto; right: 18px; color: #dac3ff; }
+#finish-images { position: relative; }
+#finish-images canvas { display: block; width: 100%; max-height: 56dvh; object-fit: contain; }
+#finish-images canvas:first-child { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+#finish-images canvas + canvas { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)); }
+#finish-images::after {
+  content: "‹  ›";
+  position: absolute;
+  left: var(--split);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  font: 18px/30px var(--sans);
+  color: white;
+  background: #262334;
+  border: 1px solid #d5c3f6;
+  border-radius: 50%;
+}
+#finish-images::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 var(--split);
+  width: 1px;
+  background: linear-gradient(#d5c3f688 calc(50% - 16px), transparent calc(50% - 16px) calc(50% + 16px), #d5c3f688 calc(50% + 16px));
+}
+#finish-split { position: absolute; inset: 0; z-index: 2; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; }
+.finish-compare:focus-within { outline: 2px solid var(--violet); outline-offset: -2px; }
+.finish-compare { overflow: hidden; }
+@media (pointer: coarse) { .finish-switch button { min-height: 36px; } }
 @media print {
+  .finish-switch, #finish-preview { display: none; }
   .viewer .viewport-tools, .viewer .view-directions, .viewer .stage-measure { display: none; }
 }

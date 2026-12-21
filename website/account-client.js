@@ -100,7 +100,9 @@
     const needsMfa = person.factors?.some(f => f.status === 'verified') || assurance.nextLevel === 'aal2';
     if (needsMfa && assurance.currentLevel !== 'aal2') return { reason: 'mfa' };
     if ((await session())?.access_token !== current.access_token) return { reason: 'guest' };
-    return { id: person.id, expiresAt: current.expires_at };
+    // Only the fresh getUser response can grant a finish. Never trust a saved
+    // session's copy of app_metadata or the user's editable user_metadata.
+    return { id: person.id, expiresAt: current.expires_at, studioLustre: person.app_metadata?.studio_lustre === true };
   }
 
   async function signOut(scope) {

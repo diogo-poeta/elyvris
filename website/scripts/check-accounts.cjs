@@ -127,6 +127,34 @@ test('outside data is never written as HTML by the account code', () => {
   assert.match(menu, /a\.innerHTML = ICON \+ '<span class="acct-word">Sign in<\/span>';/);
 });
 
+test('Studio Lustre requires a verified paid account in the same session', async () => {
+  const person = { id: 'alice', email: 'alice@test.invalid', email_confirmed_at: 'today', user_metadata: { studio_lustre: true } };
+  const session = { access_token: 'test', refresh_token: 'test', user: { ...person, app_metadata: { studio_lustre: true } } };
+  const auth = {
+    getSession: async () => ({ data: { session } }),
+    getUser: async () => ({ data: { user: person } }),
+    mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: 'aal1' } }) }
+  };
+  const window = { ACCOUNT_CONFIG: { enabled: true }, AccountCore: K, supabase: { createClient: () => ({ auth }) } };
+  vm.runInNewContext(fs.readFileSync(path.join(SITE, 'account-client.js'), 'utf8'), {
+    window, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => JSON.stringify(session) }
+  });
+  const check = window.AccountClient.verifiedAccess;
+  assert.equal((await check()).studioLustre, false, 'ignore cached grants and editable user metadata');
+  person.app_metadata = { studio_lustre: 'true' };
+  assert.equal((await check()).studioLustre, false, 'require a boolean');
+  person.app_metadata.studio_lustre = true;
+  assert.equal((await check()).studioLustre, true);
+  person.factors = [{ status: 'verified' }];
+  assert.equal((await check()).reason, 'mfa');
+  person.factors = [];
+  person.app_metadata.studio_lustre = false;
+  assert.equal((await check()).studioLustre, false, 'honour revocation');
+  person.app_metadata.studio_lustre = true;
+  person.id = 'bob';
+  assert.equal((await check()).reason, 'guest');
+});
+
 // ---------------------------------------------------------------- the real client against the mock
 function memoryStorage() {
   const m = new Map();
