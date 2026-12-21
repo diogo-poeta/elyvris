@@ -434,6 +434,17 @@ body:has(.atlas-dialog[open]) { overflow: hidden; }
 .ft-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 600 12px var(--mono); color: var(--void); }
 .ft-a { background: #38f2ff; }
 .ft-k { background: #ffb547; border-radius: 0; width: 28px; height: 28px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.glance { margin-top: 30px; }
+.glance h3 { margin: 0 0 8px; font: 600 20px/1.3 var(--sans); }
+.glance > p { max-width: 82ch; font-size: 14px; color: var(--text-2); }
+.glance-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+.glance-table th, .glance-table td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--text-2); }
+.glance-table thead th { font-weight: 500; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+.glance-table tbody th { font-weight: 600; color: var(--text); min-width: 9em; }
+.glance-table tbody tr:last-child > * { border-bottom: 0; }
+.glance-table td:nth-child(4) { min-width: 9em; }
+.glance-table td:last-child { min-width: 11em; color: var(--muted); }
+.glance-note { font-size: 13px !important; color: var(--muted) !important; margin-top: 10px; }
 .guide-refs { margin-top: 24px; font-size: 14px; color: var(--text-2); }
 .guide-refs summary { cursor: pointer; color: var(--text); font-weight: 600; }
 .guide-refs ol { padding-left: 22px; }

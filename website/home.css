@@ -1,394 +1,122 @@
-/* The optical scene blends into the same dark surface as the site header. */
 .home .wrap { width: min(var(--wrap), 92%); }
-.hero { overflow: hidden; }
-.hero-in {
+.home .tools-link { display: none; }
+
+.intro { padding-block: clamp(40px, 5vw, 72px) clamp(28px, 3.5vw, 48px); }
+.intro h1 {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 72px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.intro h1 span { display: inline-block; }
+.intro p { margin: 14px 0 0; color: var(--text-2); font-size: clamp(16px, 1.4vw, 19px); }
+
+/* Each figure and caption is a single link, including on touch screens. */
+.tools {
   display: grid;
-  grid-template-columns: 44% 56%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tool { display: block; height: 100%; text-decoration: none; }
+.tool img {
+  width: 100%;
+  height: auto;
+  border-radius: clamp(10px, 1.7vw, 22px);
+  outline: 1px solid var(--line-2);
+  outline-offset: -1px;
+}
+.tool h2 {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  min-height: clamp(365px, 49svh, 458px);
-  padding-block: 34px 40px;
+  margin: 20px 6px 8px 0;
+  font-size: clamp(28px, 2.7vw, 38px);
+  line-height: 1.15;
 }
-.hero-copy { position: relative; z-index: 1; }
-.hero-copy > * { animation: hero-in var(--enter) var(--ease) both; }
-.hero-copy > :nth-child(2) { animation-delay: .03s; }
-.hero-copy > :nth-child(3) { animation-delay: .06s; }
-.hero-copy > :nth-child(4) { animation-delay: .09s; }
-@keyframes hero-in { from { opacity: 0; transform: translateY(8px); } }
-.hero .eyebrow {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 20px; letter-spacing: .18em;
-}
-.hero .eyebrow::before { content: ""; height: 1px; width: 28px; background: currentColor; }
-.hero h1 {
-  margin: 0 0 0 -.034em;
-  font-size: clamp(76px, 8.6vw, 118px);
-  line-height: .96;
-  letter-spacing: -.046em;
-}
-.lede {
-  margin: 19px 0 0;
-  max-width: min(24em, 95%);
-  font-size: clamp(16px, 1.4vw, 18px);
-  line-height: 1.56;
-  color: var(--text-2);
-}
-.hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 26px; font-size: 15px; }
-.hero-links a { text-decoration: none; }
-.hero-links .btn { padding: 10px 20px; gap: 15px; min-height: 43px; }
-.hero-links a span { display: inline-block; font-size: 18px; transition: transform var(--fast); }
-.hero-links a:not(.btn) span { color: var(--beam); margin-left: 4px; font-size: 16px; }
-.hero-links a:hover span { transform: translateX(3px); }
+.tool p { margin: 0 10px 0 0; color: var(--text-2); font-size: 16px; line-height: 1.55; }
+.tool h2 span, .resources a > span:last-child { color: var(--beam); font: 400 24px/1 var(--sans); }
+.tool:is(:hover, :focus-visible) h2, .resources a:is(:hover, :focus-visible) strong { color: var(--beam); }
+.tool:is(:hover, :focus-visible) img { outline-color: var(--beam); }
 
-/* A native range input scrubs the same sweep that plays automatically. */
-.experiment {
-  margin: 0; position: relative; display: flex; align-items: flex-end; justify-content: center;
-  min-width: 0; align-self: stretch; min-height: clamp(286px, 26vw, 350px);
-}
-#hero-scene {
-  position: absolute; pointer-events: none; left: 50%; top: 43%;
-  transform: translate(-50%, -50%);
-  width: 117%; max-width: none; height: auto;
-  mask-image: radial-gradient(ellipse 52% 54% at center, black 62%, transparent 98%);
-}
-.instrument {
-  z-index: 1; width: min(86%, 500px); display: flex;
-  justify-content: center; align-items: center; gap: clamp(10px, 1.6vw, 24px);
-  font: 13px/1.3 var(--mono); color: var(--text-2);
-}
-.sample { padding-block: 10px; white-space: nowrap; text-decoration: none; }
-.sample span[aria-hidden] { font: 16px/1 var(--sans); color: var(--beam); }
-.sweep:not([hidden]) { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
-.playback {
-  padding: 0; width: 34px; height: 34px; flex: none; display: grid; place-items: center;
-  cursor: pointer; border: 1px solid var(--line-2); border-radius: 50%;
-  color: var(--text); background: var(--glass);
-}
-.playback:hover { color: var(--beam); border-color: currentColor; }
-.playback svg { fill: currentColor; }
-.playback.playing .play-icon, .playback:not(.playing) .pause-icon { display: none; }
-.wavelength { color: var(--beam); font-size: 14px; white-space: nowrap; }
-.sweep input {
-  appearance: none; cursor: ew-resize; min-width: 0; margin: 0; padding: 0; flex: 1; height: 36px;
-  background: linear-gradient(90deg, var(--violet), var(--text-2), var(--beam)) center / 100% 1px no-repeat,
-              repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 5%) center / 96% 9px no-repeat;
-}
-.sweep input::-webkit-slider-thumb {
-  appearance: none; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--beam); border: 2px solid var(--text); box-shadow: 0 0 12px var(--beam);
-}
-.sweep input::-moz-range-thumb {
-  width: 9px; height: 9px; border-radius: 50%; background: var(--beam);
-  border: 2px solid var(--text); box-shadow: 0 0 12px var(--beam);
-}
-
-/* ---------- Doors ---------- */
-.doors { padding-top: 4px; }
-.name h2 { margin: 0; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; }
-.door-list {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px;
-}
-/* Three browser tools followed by the library and Grid. */
-.door-list > li { min-width: 0; grid-column: span 2; }
-.door-list > li:nth-child(n+4) { grid-column: span 3; }
-.door-list > li:nth-child(2), .door-list > li:nth-child(4) { transition-delay: .04s; }
-.door-list > li:nth-child(5) { transition-delay: .08s; }
-.door {
-  position: relative;
+.resources {
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  min-height: 0;
-  height: 100%;
-  padding: 16px 21px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-  overflow: hidden;
-  isolation: isolate;
-  transition: border-color var(--slow) var(--ease), background var(--slow) var(--ease), transform var(--slow) var(--ease);
+  grid-template-columns: 1fr 1fr;
+  margin-top: clamp(36px, 4vw, 60px);
+  padding-block: 24px;
+  border-block: 1px solid var(--line-2);
 }
-/* A soft light under the drawing, and on hover a light that follows the pointer (home-doors.js sets --mx, --my). */
-.door::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(420px circle at var(--mx, 50%) var(--my, 40%), rgba(239, 182, 83, .10), transparent 62%),
-    radial-gradient(60% 46% at 50% 38%, rgba(163, 140, 217, .07), transparent 70%);
-  opacity: .35;
-  transition: opacity var(--slow) var(--ease);
-}
-.door:hover::after, .door:focus-visible::after { opacity: 1; }
-.door:hover { transform: translateY(-3px); }
-/* The beam: a thin line of light that crosses the top edge on hover. */
-.door::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
-  background: var(--beam);
-  transform: scaleX(0); transform-origin: left;
-  transition: transform var(--slow) var(--ease);
-}
-.door:hover, .door:focus-visible { color: var(--text); border-color: var(--line-2); background: var(--surface-2); }
-.door:hover::before, .door:focus-visible::before { transform: scaleX(1); }
-.door:focus-visible { outline-offset: 4px; border-radius: var(--radius); }
-
-.door-top { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: .14em; color: var(--muted); }
-.door-tag { font: 500 10px/1.3 var(--mono); color: var(--violet); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; margin-left: 8px; }
-.door-go { margin-left: auto; font: 400 20px/1 var(--sans); letter-spacing: 0; color: var(--muted); transition: transform var(--slow) var(--ease), color var(--fast); }
-.door:hover .door-go, .door:focus-visible .door-go { color: var(--beam); transform: translateX(4px); }
-
-.door-art {
-  align-self: center; justify-self: center; width: min(clamp(165px, 25vh, 250px), 93%); height: auto; margin: 0 0 8px; overflow: visible;
-  /* The drawing leans a little toward the pointer (--px, --py from -0.5 to 0.5). */
-  transform: translate(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 7px));
-  transition: transform .9s var(--ease);
-}
-.door-art path, .door-art circle, .door-art ellipse { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.da-faint { stroke: var(--line-2); stroke-width: 1; }
-.da-form { stroke: var(--text-2); stroke-width: 1.2; opacity: .7; }
-.da-layer { stroke: var(--violet); stroke-width: 1.4; opacity: .75; }
-.da-beam {
-  stroke: var(--beam); stroke-width: 1.6;
-  stroke-dasharray: 2 7; opacity: .5;
-  animation: da-flow 1.6s linear infinite;
-  transition: opacity var(--slow) var(--ease), stroke-width var(--slow) var(--ease);
-}
-.door:hover .da-beam, .door:focus-visible .da-beam { opacity: 1; stroke-width: 2; animation-duration: .8s; }
-/* Filled shapes and computed curves (drawn by scripts/make_home_art.mjs). */
-.door-art .da-dash { stroke-dasharray: 3 4; }
-.door-art .da-slab { fill: rgba(126, 170, 196, .30); stroke: rgba(150, 192, 214, .55); stroke-width: 1; }
-.door-art .da-slab-side { fill: rgba(96, 138, 162, .30); stroke: rgba(150, 192, 214, .35); stroke-width: 1; }
-.door-art .da-slab-side.da-dark { fill: rgba(70, 104, 126, .34); }
-.door-art .da-pillar { fill: rgba(239, 182, 83, .78); stroke: rgba(26, 18, 7, .35); stroke-width: .8; }
-.door-art .da-pillar.da-mid { fill: rgba(196, 146, 62, .8); }
-.door-art .da-pillar.da-dark { fill: rgba(150, 108, 44, .82); }
-.door-art .da-axis { stroke: var(--text-2); stroke-width: 1; opacity: .6; }
-.door-art .da-hi { fill: rgba(163, 140, 217, .62); stroke: none; }
-.door-art .da-lo { fill: rgba(236, 231, 220, .20); stroke: none; }
-.door-art .da-glass { fill: rgba(150, 192, 214, .10); stroke: var(--line-2); stroke-width: 1; }
-.door-art .da-band { fill: var(--beam-soft); stroke: none; opacity: .6; }
-.door-art .da-curve { stroke: var(--beam); stroke-width: 1.8; }
-.door-art .da-curve-v { stroke: var(--violet); stroke-width: 1.8; }
-.door-art .da-sphere { fill: rgba(163, 140, 217, .22); stroke: var(--text-2); stroke-width: 1.2; }
-.door-art .da-paper { fill: rgba(236, 231, 220, .06); stroke: var(--text-2); stroke-width: 1.1; }
-.door-art .da-paper.da-back { fill: rgba(236, 231, 220, .025); stroke: var(--line-2); }
-.door-art .da-fig { fill: rgba(239, 182, 83, .05); stroke: var(--line-2); stroke-width: 1; }
-.door-art .da-screen { fill: rgba(163, 140, 217, .07); stroke: var(--text-2); stroke-width: 1.2; }
-.door-art text { font: 500 8.5px/1 var(--mono); fill: var(--muted); letter-spacing: .02em; }
-.door-art text.da-v { fill: var(--violet); }
-.door-art text.da-a { fill: var(--beam); }
-
-/* Shapes added with the drawings that show what each tool does. */
-.door-art .da-head { stroke: var(--beam); stroke-width: 1.6; opacity: .8; }
-.door-art .da-panel { fill: rgba(8, 11, 16, .55); stroke: var(--line-2); stroke-width: 1; }
-.door-art text.da-tabname { font-size: 6.6px; fill: var(--muted); }
-.door-art .da-tabline { stroke: var(--beam); stroke-width: 1.4; }
-.door-art text.da-ln { font-size: 6.4px; fill: var(--text-2); }
-.door-art tspan.da-kw { fill: var(--beam); }
-.door-art tspan.da-str { fill: var(--violet); }
-.door-art .da-caret { fill: var(--beam); stroke: none; }
-.door-art .da-check { stroke: var(--beam); stroke-width: 1.4; }
-.door-art .da-ring-s { stroke: var(--text-2); stroke-width: 1; }
-.door-art .da-map { opacity: .9; }
-.door-art .da-ridge-v { stroke: var(--violet); stroke-width: 1; stroke-dasharray: 2 2.5; opacity: .9; }
-.door-art .da-ridge-a { stroke: var(--beam); stroke-width: 1; stroke-dasharray: 2 2.5; opacity: .9; }
-.door-art .da-cursor { stroke: var(--text); stroke-width: 1; opacity: .8; }
-.door-art .da-membrane { fill: rgba(163, 140, 217, .30); stroke: var(--text-2); stroke-width: 1; }
-.door-art .da-wave-in { stroke: var(--beam); stroke-width: 1.6; }
-.door-art .da-wave-out { stroke: var(--violet); stroke-width: 1.6; }
-.door-art text.da-term { font-size: 7px; letter-spacing: .08em; }
-.door-art .da-tile { fill: rgba(163, 140, 217, .10); stroke: rgba(163, 140, 217, .55); stroke-width: 1; }
-.door-art .da-tile-hi { fill: rgba(239, 182, 83, .22); stroke: var(--beam); }
-.door-art .da-tile-art { stroke: var(--text-2); stroke-width: 1; }
-.door-art .da-lockbody { fill: rgba(239, 182, 83, .25); stroke: var(--beam); stroke-width: 1; }
-.door-art .da-shackle { stroke: var(--beam); stroke-width: 1.4; }
-.door-art .da-scan { stroke: rgba(236, 231, 220, .10); stroke-width: 6; }
-
-/* ---------- Door motion: always running, more on hover ---------- */
-@keyframes da-flow { to { stroke-dashoffset: -18; } }                    /* light moving along a dashed beam */
-@keyframes da-rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.6px); } }
-@keyframes da-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
-@keyframes da-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-@keyframes da-draw { 0% { stroke-dashoffset: 1; } 42%, 78% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
-@keyframes da-read { 0% { transform: translateY(0); opacity: 0; } 10%, 85% { opacity: .9; } 100% { transform: translateY(16px); opacity: 0; } }
-@keyframes da-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-/* Studio: two files, each typed line by line, then the other (12 s). */
-@keyframes da-show { 0%, 47% { opacity: 1; } 50%, 97% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes da-type { 0% { clip-path: inset(-2px 100% -2px 0); } 4%, 45% { clip-path: inset(-2px 0 -2px 0); } 46%, 100% { clip-path: inset(-2px 100% -2px 0); } }
-@keyframes da-tab { 0%, 47% { transform: translateX(0); } 50%, 97% { transform: translateX(50px); } 100% { transform: translateX(0); } }
-@keyframes da-tabname { 0%, 47% { fill: var(--text); } 50%, 100% { fill: var(--muted); } }
-/* Research: waves moving through the membrane. */
-@keyframes da-wave-in { to { transform: translateX(18px); } }
-@keyframes da-wave-out { to { transform: translateX(6px); } }
-/* Grid: gate, then the wall (10 s). */
-@keyframes da-gate { 0%, 42% { opacity: 1; } 45%, 97% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes da-wall { 0%, 47% { opacity: 0; } 51%, 93% { opacity: 1; } 96%, 100% { opacity: 0; } }
-@keyframes da-key { 0%, 8% { clip-path: inset(-2px 100% -2px 0); } 30%, 100% { clip-path: inset(-2px 0 -2px 0); } }
-@keyframes da-unlock { 0%, 40% { transform: translateY(0); } 46%, 94% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
-@keyframes da-scan { from { transform: translateY(0); } to { transform: translateY(92px); } }
-@keyframes da-tile-hi { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-
-/* Studio */
-.door-art .da-p { animation: da-rise 3.4s ease-in-out infinite; animation-delay: calc(var(--k) * .28s - 3.4s); }
-.door-art .da-code { animation: da-show 12s step-end infinite; }
-.door-art .da-code-b { animation-delay: -6s; }
-.door-art .da-ln { animation: da-type 12s linear infinite; animation-delay: calc(var(--l) * .55s - 12s); }
-.door-art .da-code-b .da-ln { animation-delay: calc(var(--l) * .55s - 6s); }
-.door-art .da-tabline { animation: da-tab 12s var(--ease) infinite; }
-.door-art .da-tab-a { animation: da-tabname 12s step-end infinite; }
-.door-art .da-tab-b { animation: da-tabname 12s step-end infinite; animation-delay: -6s; }
-.door-art .da-caret { animation: da-blink 1s step-end infinite; }
-.door:hover .da-pillar { filter: brightness(1.12); }
-.door:hover .da-panel { stroke: var(--text-2); }
-
-/* Coatings: the layers grow (SMIL) and shimmer; on hover the stack lifts apart. */
-.door-art .da-hi { animation: da-shimmer 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); }
-.door-art .da-L { transition: transform .7s var(--ease); }
-.door:hover .da-L, .door:focus-visible .da-L { transform: translateY(calc(var(--i) * -2px)); }
-.door-art .da-band { transition: opacity var(--slow) var(--ease); }
-.door:hover .da-band { opacity: 1; }
-
-/* Atlas: the cursor and the spectrum move together (SMIL); on hover the ridges stand out. */
-.door-art .da-ridge-v, .door-art .da-ridge-a { animation: da-flow 2.4s linear infinite; transition: opacity var(--slow) var(--ease), stroke-width var(--slow) var(--ease); }
-.door:hover .da-ridge-v, .door:hover .da-ridge-a { opacity: 1; stroke-width: 1.6; }
-.door:hover .da-curve-v { stroke-width: 2.4; }
-
-/* Research: the waves run, the pages float, the figure draws itself; on hover the pages fan out. */
-.door-art .da-wave-in { animation: da-wave-in 1.2s linear infinite; }
-.door-art .da-wave-out { animation: da-wave-out .4s linear infinite; }
-.door:hover .da-wave-in { animation-duration: .7s; }
-.door:hover .da-wave-out { animation-duration: .233s; }
-.door:hover .da-membrane { fill: rgba(163, 140, 217, .45); }
-.door-art .da-float { animation: da-float 5s ease-in-out infinite; }
-.door-art .da-float.da-late { animation-delay: -2.5s; }
-.door-art .da-back, .door-art .da-front { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .7s var(--ease); }
-.door:hover .da-back, .door:focus-visible .da-back { transform: translate(8px, 2px) rotate(5deg); }
-.door:hover .da-front, .door:focus-visible .da-front { transform: translateY(-3px) rotate(-2deg); }
-.door-art .da-draw { stroke-dasharray: 1 1; animation: da-draw 5.5s ease-in-out infinite; }
-.door-art .da-read { stroke: var(--beam); stroke-width: 1.2; opacity: 0; animation: da-read 4.5s ease-in-out infinite; }
-
-/* Grid: the key goes in, the lock opens, the wall of entries appears. */
-.door-art .da-gate { animation: da-gate 10s linear infinite; }
-.door-art .da-wall { opacity: 0; animation: da-wall 10s linear infinite; }
-.door-art .da-key { animation: da-key 10s steps(16, end) infinite; }
-.door-art .da-enter { animation: da-blink 1s step-end infinite; }
-.door-art .da-shackle { animation: da-unlock 10s var(--ease) infinite; }
-.door-art .da-scan { animation: da-scan 4s linear infinite; }
-.door-art .da-tile-hi { animation: da-tile-hi 2.4s ease-in-out infinite; }
-.door:hover .da-screen { fill: rgba(163, 140, 217, .13); }
-
-/* Off screen (home-doors.js), nothing runs. */
-.door-idle .door-art * { animation-play-state: paused; }
-
-.door-title { font: 500 clamp(26px, 2.4vw, 33px)/1.05 var(--display); letter-spacing: -.01em; }
-.door-text { min-height: 3.1em; margin-top: 7px; max-width: 28em; color: var(--text-2); font-size: 15px; line-height: 1.55; }
-
-/* A still from each model gives way to its working diagram on hover or focus. */
-.tool-image { display: block; width: 100%; height: auto; pointer-events: none; }
-.tool-image + .door-art { opacity: 0; pointer-events: none; }
-.door-top { position: relative; z-index: 1; }
-.door-go { color: var(--text-2); }
-@media (min-width: 861px) {
-  .door-list > li:nth-child(-n+3) .door {
-    grid-template-rows: clamp(120px, 11vw, 154px) auto 1fr;
-    background: linear-gradient(180deg, var(--void), var(--surface));
-  }
-  .door-list > li:nth-child(-n+3) .door-top,
-  .tool-image, .tool-image + .door-art { grid-area: 1 / 1; }
-  .door-list > li:nth-child(-n+3) .door-top { align-self: start; }
-  .tool-image {
-    align-self: center; justify-self: center; width: calc(100% + 44px);
-    max-width: none; height: calc(100% + 32px); object-fit: cover;
-    mask-image: linear-gradient(black 62%, transparent 100%);
-    transition: opacity .42s var(--ease), transform .65s var(--ease);
-  }
-  .tool-image + .door-art {
-    width: auto; height: 94%; max-width: 86%; margin: 0;
-    transition: opacity .4s var(--ease), transform .9s var(--ease);
-  }
-  .door:is(:hover, :focus-visible) .tool-image { opacity: .06; transform: scale(1.09); }
-  .door:is(:hover, :focus-visible) .tool-image + .door-art { opacity: 1; }
-}
-
-/* ---------- The name ---------- */
-.name { padding-top: 44px; }
-.name-fig {
-  display: grid; grid-template-columns: auto minmax(0, max-content); justify-content: center; align-items: center; gap: 18px;
-  margin: 0 auto;
-}
-.name-fig img { width: 40px; height: auto; }
-.name-fig figcaption {
-  font: 400 clamp(14px, 1.15vw, 16px)/1.5 var(--display);
+.resources a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
   color: var(--text-2);
+  font-size: 15px;
+  text-decoration: none;
+}
+.resources a:first-child { padding-right: 3vw; border-right: 1px solid var(--line-2); }
+.resources a:last-child { padding-left: 3vw; }
+.resources strong { display: block; font: 500 24px/1.3 var(--display); color: var(--text); }
+.resources svg {
+  width: 26px; fill: none; stroke: var(--violet);
+  stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round;
+}
+.resources a > span:last-child { font-size: 20px; }
+
+.name-fig {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 44px 0;
+  color: var(--text-2);
+  font: 400 16px/1.5 var(--display);
   text-wrap: pretty;
 }
-.name-fig strong { color: var(--text); font-weight: 500; }
-.name-fig em { color: var(--text); }
+.name-fig img { width: 40px; height: auto; }
+.name-fig strong, .name-fig em { color: var(--text); }
+.home .foot { margin-top: 0; }
 
-
-.home .foot { margin-top: 56px; }
-.door-list > li:nth-child(n+4) .door-title { grid-column: 2; grid-row: 1 / 3; align-self: center; }
-@media (min-width: 861px) {
-  .door-list > li:nth-child(n+4) .door { grid-template-columns: 90px 1fr auto; grid-template-rows: auto auto; column-gap: 18px; padding: 18px 22px; }
-  .door-list > li:nth-child(n+4) .door-top { grid-column: 3; grid-row: 1 / 3; }
-  .door-list > li:nth-child(n+4) .door-art { grid-column: 1; grid-row: 1 / 3; margin: 0; width: 100%; }
-  .door-list > li:nth-child(n+4) .door-title { font-size: 23px; }
+@media (max-width: 900px) {
+  .tool p, .resources a { font-size: 15px; }
+  .resources a { gap: 12px; }
 }
-@media (max-width: 1000px) {
-  .instrument { width: 94%; font-size: 12px; }
-  .sweep:not([hidden]) { gap: 10px; }
+@media (max-width: 760px) {
+  .home .wrap { width: calc(100% - 36px); }
+  .intro { padding-block: 32px 24px; }
+  .intro h1 { font-size: clamp(34px, 7.5vw, 44px); }
+  .intro p { font-size: 15px; line-height: 1.5; }
+  .tools { grid-template-columns: 1fr; gap: 0; }
+  .tools li { border-top: 1px solid var(--line-2); }
+  .tool {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+    column-gap: 18px;
+    align-items: center;
+    padding-block: 22px;
+  }
+  .tool img { grid-row: 1 / 3; }
+  .tool h2 { align-self: end; margin: 0 0 6px; }
+  .tool p { align-self: start; margin: 0; }
+  .resources { grid-template-columns: 1fr; padding: 0; margin-top: 4px; }
+  .resources a:first-child, .resources a:last-child { padding: 16px 0; border-right: 0; }
+  .resources a + a { border-top: 1px solid var(--line); }
+  .resources strong { font-size: 21px; }
+  .name-fig { margin: 30px 0; font-size: 15px; }
 }
-@media (max-width: 860px) {
-  .home .wrap { width: min(94%, 100% - 32px); }
-  .hero-in { grid-template-columns: 1fr; gap: 2px; padding-block: 30px 20px; }
-  .hero-copy { text-align: center; }
-  .hero h1 { font-size: clamp(60px, 17vw, 80px); }
-  .hero .eyebrow { margin-bottom: 12px; justify-content: center; font-size: 11px; }
-  .hero .eyebrow::after { content: ""; height: 1px; width: 28px; background: currentColor; }
-  .lede { margin: 12px auto 0; max-width: 26em; font-size: 16px; }
-  .hero-links { font-size: 14px; gap: 14px; margin-top: 17px; justify-content: center; }
-  .hero-links .btn { padding: 9px 16px; gap: 8px; min-height: 40px; }
-  .experiment { min-height: 0; height: clamp(218px, 60vw, 331px); }
-  #hero-scene { width: min(118%, 650px); top: 42%; }
-  .instrument { width: min(100%, 460px); }
-  .tool-image { grid-area: 1 / 1 / 3; width: 155%; max-width: none; place-self: center; mask-image: radial-gradient(ellipse, black 44%, transparent 72%); }
-  .tool-image + .door-art { display: none; }
-  .door-list { grid-template-columns: 1fr; gap: 10px; }
-  .door-list > li:nth-child(n) { grid-column: auto; transition-delay: 0s; }
-  .door { grid-template-columns: minmax(72px, 25%) 1fr auto; grid-template-rows: auto auto; column-gap: 14px; padding: 16px; }
-  .door-top { grid-column: 3; grid-row: 1 / 3; }
-  .door-tag { display: none; }
-  .door-art { grid-column: 1; grid-row: 1 / 3; width: 100%; margin: 0; }
-  .door-title { font-size: 23px; align-self: end; }
-  .door-text { margin-top: 4px; min-height: 0; font-size: 14px; line-height: 1.4; }
-  .name-fig { gap: 20px; }
-  .name-fig img { width: 36px; }
-  .name-fig figcaption { font-size: 15px; }
-}
-@media (max-width: 495px) {
-  .home .brand-name { display: none; }
+@media (max-width: 540px) {
+  .home .brand-name, .home .tools-link { display: inline; }
+  .home .tool-link { display: none; }
   .home .top-in { gap: 4px; }
+  .tool { grid-template-columns: 31% 1fr; column-gap: 14px; padding-block: 18px; }
+  .tool h2 { font-size: 24px; }
+  .tool h2 span { font-size: 20px; }
+  .tool p, .resources a { font-size: 14px; line-height: 1.45; }
 }
-@media (max-width: 420px) {
-  .door { padding: 14px 12px; column-gap: 10px; }
-  .door-top { display: none; }
-  .door { grid-template-columns: 23% 1fr; }
-  .instrument { font-size: 11px; gap: 8px; }
-  .wavelength { font-size: 12px; }
-  .sweep:not([hidden]) { gap: 8px; }
-  .hero-links { gap: 12px; font-size: 13px; }
-  .hero-links .btn { padding-inline: 13px; font-size: 13px; }
-  .lede { font-size: 15px; }
-}
-@media (max-width: 365px) {
+@media (max-width: 380px) {
   .home .top nav a { padding-inline: 3px; font-size: 12px; }
-  .sample .sample-type { position: absolute; clip-path: inset(50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-copy > * { animation: none; }
-  .door-art *, .door-art { animation: none !important; transition: none !important; }
-  .door-art .da-read, .door-art .da-gate, .door-art .da-scan, .door-art .da-code-b, .door-art .da-caret { display: none; }
-  .door-art .da-wall { opacity: 1; }
-  .door-art .da-shackle { transform: translateY(-3px); }
-  .door-art .da-draw { stroke-dasharray: none; }
-  .door:hover { transform: none; }
+  .home .wrap { width: calc(100% - 24px); }
 }

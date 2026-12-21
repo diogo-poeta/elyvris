@@ -13,6 +13,11 @@
 
 - Site structure and links, private-data scan, grid optics, coating engine, fabrication records, accounts (client and SQL), Studio browser checks: passed. In Chromium: Atlas Mie (120 cases), validation (14) and sound checks pass; after a double-click the link holds the restored radius; after 300 fast slider steps it holds the last value; a change made just before opening Multipoles leaves `#multipoles` in the address; copied links and the TiO₂ case study button reopen the right sphere. No console errors. Safari, where the write limit applies, was not tested.
 
+## 2026-12-21: PyPI link for the Python package
+
+- elyvris-multipoles 0.1.0 is on PyPI since 21 December. The owner asked for a link to it on the Atlas page: a third text link, "PyPI", next to "Getting started" and "Validation" in the package panel (`atlas.html#multipoles`).
+- Preview at desktop width and 375 px: the three links fit on one row, no console errors.
+
 ## 2026-12-16 — Account exports and encrypted project storage
 
 - Combined the company account changes with the feedback links and sitemap on main.

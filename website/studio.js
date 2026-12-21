@@ -54,7 +54,8 @@
       const points = shape.points.map(p => [Number(p[0]), Number(p[1])]);
       if (points.every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]))) out.points = points;
     }
-    // A name for figures only; it never goes into the code.
+    // Display properties never go into the code or layout.
+    if (typeof shape.tint === 'string' && /^#[0-9a-f]{6}$/i.test(shape.tint)) out.tint = shape.tint.toLowerCase();
     if (typeof shape.label === 'string' && shape.label.trim()) out.label = shape.label.trim().slice(0, 40);
     return out;
   }
@@ -185,7 +186,11 @@
     if (!previous) return;
     const state = thaw(previous); shapes = state.shapes; selected = Math.min(state.selected, shapes.length - 1);
     applySettings(state.settings); save();
-    if (state.code && state.code.tab === tab) { lostCode = null; putBackCode(state.code.text, state.selected); } else refresh('structure');
+    if (state.code && state.code.tab === tab) {
+      // Undoing a display change leaves the current script and kept draft intact.
+      if (state.code.text !== codeArea.value) lostCode = null;
+      putBackCode(state.code.text, state.selected);
+    } else refresh('structure');
   });
 
   function buildScene() {
@@ -213,7 +218,7 @@
       const at = [s.x, s.y, s.z].map((v, k) => endless[k] && clipped(k) ? drawn.center[k] : v);
       const along = AXIS[s.axis] === undefined ? 2 : AXIS[s.axis];      // the world direction of a height
       const f = (v, k) => Number.isFinite(v) ? v : endlessSize(k);
-      const part = { at, half, endless, color: C.materialColor(s), selected: i === selected, axis: 'z' };
+      const part = { at, half, endless, color: displayColor(s), metal: ['au', 'al'].includes(s.material) || s.customName === 'Ag', selected: i === selected, axis: 'z' };
       if (s.type === 'sphere') { part.mesh = 'sphere'; part.size = [2 * s.radius, 2 * s.radius, 2 * s.radius]; }
       else if (s.type === 'cylinder') { part.mesh = 'cylinder'; part.size = [2 * s.radius, 2 * s.radius, f(s.height, along)]; part.axis = s.axis; }
       else if (s.type === 'cone') { const widest = Math.max(s.radius, s.radius2 || 0); part.mesh = 'cone'; part.bottom = s.radius / widest; part.top = (s.radius2 || 0) / widest; part.size = [2 * widest, 2 * widest, f(s.height, along)]; part.axis = s.axis; }
@@ -221,6 +226,7 @@
       else if (s.type === 'ellipsoid') { part.mesh = 'sphere'; part.size = [f(s.sx, 0), f(s.sy, 1), f(s.sz, 2)]; }
       else if (s.type === 'ring') { part.mesh = 'ring'; part.inner = (s.radius - s.width) / s.radius; part.size = [2 * s.radius, 2 * s.radius, f(s.height, 2)]; }
       else { part.mesh = 'prism'; part.points = C.prismPoints(s); part.size = [1, 1, f(s.height, 2)]; }
+      part.air = s.material === 'air';
       return part;
     });
     return { parts, center, radius, grid, setup: cell ? setupScene(drawn, grid) : null };
@@ -329,7 +335,7 @@
   function figureMarks() {
     const groups = [];
     shapes.forEach(shape => {
-      const detail = sizeText(shape), key = [shape.label || '', shape.type, C.materialLabel(shape), detail].join('|');
+      const detail = sizeText(shape), key = [shape.label || '', shape.type, C.materialLabel(shape), displayColor(shape), detail].join('|');
       const group = groups.find(g => g.key === key);
       if (group) group.members.push(shape); else groups.push({ key, detail, members: [shape] });
     });
@@ -347,12 +353,19 @@
       const corners = endless.some(Boolean) ? [] : g.members.map(m => [-1, 1].flatMap(a => [-1, 1].flatMap(b => [-1, 1].map(c => [m.x + a * h[0], m.y + b * h[1], m.z + c * h[2]]))));
       // Places the line may start from: the middle of the top, then points out toward the top's edges.
       const anchors = [[s.x, s.y, top]];
-      if (!endless[0] && !endless[1]) [0.6, 0.85].forEach(f => [[f, 0], [-f, 0], [0, f], [0, -f], [f, f], [-f, f], [f, -f], [-f, -f]].forEach(([a, b]) => anchors.push([s.x + a * h[0], s.y + b * h[1], top])));
+      if (s.type === 'ring') {
+        const r = s.radius - s.width / 2;
+        anchors.length = 0;
+        for (let i = 0; i < 8; i++) anchors.push([s.x + r * Math.cos(i * Math.PI / 4), s.y + r * Math.sin(i * Math.PI / 4), top]);
+      } else if (s.type === 'box' && !endless[0] && !endless[1]) {
+        [0.6, 0.85].forEach(f => [[f, 0], [-f, 0], [0, f], [0, -f], [f, f], [-f, f], [f, -f], [-f, -f]].forEach(([a, b]) => anchors.push([s.x + a * h[0], s.y + b * h[1], top])));
+      }
       return { title, detail: g.detail, anchors, corners };
     });
   }
 
   const list = $('shape-list'), form = $('shape-form');
+  function displayColor(s) { return s.tint || C.materialColor(s); }
   function shapeTitle(shape) { return `${C.TYPES[shape.type]} · ${C.materialLabel(shape)}`; }
   function renderList() {
     if (!shapes.length) $('shape-palette').open = true;
@@ -364,7 +377,7 @@
       button.type = 'button'; button.setAttribute('aria-pressed', String(index === selected));
       number.className = 'object-number'; number.textContent = String(index + 1).padStart(2, '0');
       material.className = 'object-material'; material.textContent = C.materialLabel(shape);
-      dot.style.background = C.materialColor(shape); dot.setAttribute('aria-hidden', 'true');
+      dot.style.background = displayColor(shape); dot.setAttribute('aria-hidden', 'true');
       material.prepend(dot);
       button.append(number, shape.label || C.TYPES[shape.type], material);
       button.addEventListener('click', () => { selected = index; refresh('select'); });
@@ -392,6 +405,26 @@
   }
   function row(className, children) { const div = document.createElement('div'); div.className = className; div.append(...children); return div; }
   function action(text, run, className) { const button = document.createElement('button'); button.type = 'button'; button.textContent = text; if (className) button.className = className; button.addEventListener('click', run); return button; }
+
+  function colorField(s) {
+    const label = document.createElement('label'), picker = document.createElement('input');
+    picker.type = 'color'; picker.value = displayColor(s);
+    label.append('Display colour', picker);
+    const reset = action('Reset', () => { remember(); picker.value = C.materialColor(shapes[selected]); update(); });
+    reset.disabled = !s.tint;
+    function update() {
+      const current = shapes[selected];
+      if (picker.value === C.materialColor(current)) delete current.tint;
+      else current.tint = picker.value;
+      reset.disabled = !current.tint;
+      // Colour changes must not rewrite a pasted script or change its ownership.
+      view?.setScene(buildScene(), false);
+      renderList(); save(); $('undo').disabled = !history.length;
+    }
+    picker.addEventListener('click', remember);
+    picker.addEventListener('input', update);
+    return row('display-color', [label, reset]);
+  }
 
   function renderForm() {
     form.replaceChildren();
@@ -424,6 +457,7 @@
         field('Index n', s.customN === null || s.customN === undefined ? '' : s.customN, text => { if (text.trim() === '') { s.customN = null; return true; } const n = Number(text); if (!(n > 0 && n <= 20)) return false; s.customN = n; delete s.customCode; return true; })
       ]));
     }
+    nodes.push(colorField(s));
     // Changing the name only redraws the list: the code and the 3D view do not use it.
     nodes.push(field('Name in figures (optional)', s.label || '', text => {
       const name = text.trim(); if (name.length > 40) return false;
@@ -577,8 +611,13 @@
   /* Take the shapes (with their lines and number places) from a reading of the code box. */
   function adopt(result) {
     const pairs = result.shapes.map(s => ({ shape: clean(s), lines: [s.line, s.endLine], origins: s.origins || null, approx: s.approx || [] })).filter(pair => pair.shape).slice(0, MAX_SHAPES);
-    // Code has no figure names: keep each shape's name while its place and type stay the same.
-    pairs.forEach((pair, i) => { const before = shapes[i]; if (before && before.label && before.type === pair.shape.type) pair.shape.label = before.label; });
+    // Keep display properties while a shape's place and type stay the same.
+    pairs.forEach((pair, i) => {
+      const before = shapes[i];
+      if (before?.type !== pair.shape.type) return;
+      if (before.label) pair.shape.label = before.label;
+      if (before.tint) pair.shape.tint = before.tint;
+    });
     shapes = pairs.map(pair => pair.shape); shapeLines = pairs.map(pair => pair.lines); shapeOrigins = pairs.map(pair => pair.origins);
     shapeApprox = pairs.map(pair => pair.approx);
     setup = result.setup || null;
@@ -861,8 +900,10 @@
     renderCoverage();
   }
 
+  let finish;
   try {
     view = View ? View.create($('view3d'), $('view-labels'), {
+      useLustre: () => finish?.active(),
       onViewChange: name => document.querySelectorAll('button[data-view]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.view === name));
       }),
@@ -899,16 +940,31 @@
     if ($('mode-measure')) $('mode-measure').addEventListener('click', () => setMode($('mode-measure').getAttribute('aria-pressed') === 'true' ? 'orbit' : 'measure'));
     $('mode-orbit').addEventListener('click', () => setMode('orbit'));
     $('mode-move').addEventListener('click', () => setMode('move'));
+    finish = window.StudioFinish?.bind(view);
     const Figure = window.ElyvrisFigure;
-    if (Figure && $('figure-save')) window.AccountExports.bind($('figure-save'), () => {
+    $('figure-background').addEventListener('change', () => {
+      $('figure-fit').disabled = $('figure-background').value === 'screen';
+      $('figure-fit').parentElement.hidden = $('figure-fit').disabled;
+    });
+    if (Figure && $('figure-save')) window.AccountExports.bind($('figure-save'), access => {
+      if (finish && !finish.allowFigure(access)) return;
       const background = $('figure-background') ? $('figure-background').value : 'paper';
-      const shot = view.snapshot(Number($('figure-size').value) || 2000, { background });
+      const key = $('figure-key').checked, labelled = $('figure-marks').checked;
+      const shot = view.snapshot(Number($('figure-size').value) || 2000, {
+        background, key, labelled, fit: background !== 'screen' && $('figure-fit').checked
+      });
       if (!shot) return;
       const materials = [];
-      shapes.forEach(shape => { const label = C.materialLabel(shape); if (!materials.some(m => m.label === label)) materials.push({ label, color: C.materialColor(shape) }); });
-      const marks = $('figure-marks') && $('figure-marks').checked ? figureMarks() : null;
+      shapes.forEach(shape => {
+        const label = C.materialLabel(shape), color = displayColor(shape);
+        if (!materials.some(m => m.label === label && m.color === color)) materials.push({ label, color });
+      });
+      const marks = labelled ? figureMarks() : null;
       const name = background === 'paper' ? 'elyvris_studio_figure.png' : `elyvris_studio_figure_${background === 'screen' ? 'dark' : 'transparent'}.png`;
-      Figure.save(Figure.compose(shot, materials, { marks }), name).catch(() => { /* the browser refused to make the file */ });
+      Figure.save(Figure.compose(shot, key ? materials : [], { marks }), name).catch(() => {
+        $('stage-measure').hidden = false;
+        $('stage-measure').textContent = 'Could not save this figure. Try the 1000 px width.';
+      });
     });
   }
   $('unit').addEventListener('change', () => { unit = $('unit').value; refresh('unit'); });
@@ -926,7 +982,7 @@
         make('box', 'sio2', { sx: 2000, sy: 2000, sz: 63, z: i * 95 + 32 + 31.5 })])),
     anapole: () => [make('box', 'sio2', { sx: 2199, sy: 2199, sz: 600, z: -300 })].concat(
       range(3, 733).flatMap(x => range(3, 733).map(y => make('box', 'tio2', { sx: 190, sy: 160, sz: 100, x, y, z: 50 })))),
-    msc: () => [own('box', 'Ag', { sx: 2900, sy: 2000, sz: 30, z: 0 })].concat(
+    msc: () => [own('box', 'Ag', { sx: 2900, sy: 2000, sz: 30, z: 0, tint: '#b3c4d6' })].concat(
       range(5, 580).flatMap(x => [
         own('box', 'MoS2', { sx: 174, sy: 2000, sz: 150, x, z: 15 + 75 }),
         own('box', 'MoS2', { sx: 174, sy: 2000, sz: 150, x, z: -15 - 75 })])),
