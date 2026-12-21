@@ -1,8 +1,8 @@
 # Development journal
 
-## 2026-12-21: PyPI link for the Python package
+## 2026-12-21 — PyPI link for the Python package
 
-- elyvris-multipoles 0.1.0 is on PyPI since 21 December. The owner asked for a link to it on the Atlas page: a third text link, "PyPI", next to "Getting started" and "Validation" in the package panel (`atlas.html#multipoles`).
+- Linked the elyvris-multipoles 0.1.0 release on PyPI from the [Atlas analysis panel](https://diogo-poeta.github.io/elyvris/atlas.html#multipoles).
 - Preview at desktop width and 375 px: the three links fit on one row, no console errors.
 
 ## 2026-12-16 — Account exports and encrypted project storage
