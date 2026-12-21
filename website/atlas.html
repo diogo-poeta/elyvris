@@ -7,13 +7,12 @@
   <script type="speculationrules">{"prerender": [{"source": "document", "where": {"href_matches": {"pathname": "{/*}?/(studio|atlas|coating|research|notes).html"}}, "eagerness": "moderate"}]}</script>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atlas · Spheres, silicon rings and multipoles · Elyvris</title>
-  <meta name="description" content="Predict sphere resonances, screen passive silicon microrings for fabrication tolerances or analyse simulated fields with elyvris-multipoles.">
+  <title>Atlas · Sphere resonances and multipoles · Elyvris</title>
+  <meta name="description" content="Learn the resonance types, predict sphere resonances or analyse simulated fields with elyvris-multipoles.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="atlas.css?v=16">
-  <link rel="stylesheet" href="rings.css?v=1">
+  <link rel="stylesheet" href="atlas.css?v=17">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
@@ -24,7 +23,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script type="module" src="atlas.js?v=17"></script>
+  <script type="module" src="atlas.js?v=18"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
 </head>
 <body>
@@ -54,10 +53,6 @@
         <a id="predict-link" href="atlas.html" aria-current="page">
           <svg class="line-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 19h2c3 0 3-14 6-14s2 14 5 14 2-8 5-8c1.5 0 1.5 6 2 7"/><circle cx="10" cy="5" r="2"/></svg>
           <span>Predict resonances<small>Sphere · Browser</small></span>
-        </a>
-        <a id="rings-link" href="#rings">
-          <svg class="line-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="5.4"/><path d="M2 21h20"/></svg>
-          <span>Silicon rings<small>Inverse design</small></span>
         </a>
         <a id="multipoles" href="#multipoles">
           <svg class="line-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="12" cy="12" rx="4.3" ry="11" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="4.3" ry="11" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1.5"/></svg>
@@ -119,7 +114,7 @@
       <div class="features">
         <section>
           <h3><span class="ft-mark ft-a" aria-hidden="true">A</span> Anapole</h3>
-          <p>A dip, not a peak. Inside the sphere the Cartesian electric dipole <var>p</var> and the toroidal dipole <var>T</var> (currents running round a doughnut) send out the same field with opposite sign. When <var>p</var> = −i<var>k</var><var>T</var> they cancel, and the electric-dipole term <var>a</var><sub>1</sub>, which contains both, nearly vanishes (Miroshnichenko 2015; Gaussian units). The field still circulates inside, but radiates almost nothing.</p>
+          <p>A dip, not a peak. Inside the sphere the Cartesian electric dipole <var>p</var> and the toroidal dipole <var>T</var> (currents running round a doughnut) send out the same field with opposite sign. When <var>p</var> = −(i<var>k</var>/<var>c</var>)<var>T</var> they cancel, and the electric-dipole term <var>a</var><sub>1</sub>, which contains both, nearly vanishes (Miroshnichenko 2015, Fig. 2; SI units). The field still circulates inside, but radiates almost nothing.</p>
         </section>
         <section>
           <h3><span class="ft-mark ft-k" aria-hidden="true">K</span> Kerker point</h3>
@@ -149,9 +144,6 @@
       <p class="guide-go"><a class="btn" href="atlas.html">Open Predict resonances <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <div id="rings" aria-labelledby="rings-link" hidden>
-      <p class="hint" role="status">Opening the microring designer…</p>
-    </div>
     <div id="prediction" aria-labelledby="predict-link">
       <p class="status-line" id="status-line" role="status"><span id="status">Loading sphere data…</span></p>
       <div class="atlas-grid">
