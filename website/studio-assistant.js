@@ -10,7 +10,7 @@
     { name: 'aluminium', formula: 'Al', id: 'aluminum-rakic', words: ['aluminium', 'aluminum', 'al'] },
     { name: 'N-BK7 optical glass', formula: 'N-BK7', id: 'bk7-schott', words: ['n-bk7', 'bk7', 'borosilicate glass', 'glass'] },
     { name: 'amorphous silicon', formula: 'a-Si', id: null, words: ['amorphous silicon', 'a-si'] },
-    { name: 'silicon nitride', formula: 'Si₃N₄', id: null, words: ['silicon nitride', 'si3n4', 'sin'] },
+    { name: 'silicon nitride', formula: 'Si₃N₄', id: 'si3n4-luke', words: ['silicon nitride', 'si3n4', 'sin'] },
     { name: 'silicon carbide', formula: 'SiC', id: null, words: ['silicon carbide', 'sic'] },
     { name: 'silver', formula: 'Ag', id: null, words: ['silver', 'ag'] },
     { name: 'copper', formula: 'Cu', id: null, words: ['copper', 'cu'] },

@@ -538,6 +538,7 @@
       else if (event.key === '-') camera.distance *= 1.2;
       else if (event.key === '0' || event.key === 'Home') fit(true);
       else if (event.key === 'Escape' && mode === 'measure') clearRuler();
+      else if (event.key === 'Escape' && handlers.onPick) handlers.onPick(-1);   // the same as a click on empty space
       else handled = false;
       if (handled && event.key.indexOf('Arrow') === 0) setProjection('3d');
       if (handled) { event.preventDefault(); clampCamera(); invalidate(); }

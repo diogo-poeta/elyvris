@@ -1,6 +1,10 @@
 const inNode = typeof process !== 'undefined' && !!process.versions?.node;
 let C;
-if (inNode) { const { createRequire } = await import('node:module'); C = createRequire(import.meta.url)('../studio-code.js'); }
+if (inNode) {
+  // studio-code.js reads Meep text with the parser in studio-py.js (window.ElyvrisPy in the page), so load it first.
+  const { createRequire } = await import('node:module'); const load = createRequire(import.meta.url);
+  load('../studio-py.js'); C = load('../studio-code.js');
+}
 else C = globalThis.ElyvrisStudioCode;
 
 let checks = 0;
@@ -47,6 +51,14 @@ same(gdsBack.shapes.map(s => [s.type, s.material, Math.round(s.x), Math.round(s.
   ['ellipsoid', 'mgf2', 700, 400, 75], ['ring', 'si', -900, 0, 75], ['prism', 'custom', 900, -400, 60], ['prism', 'bk7', 115, 900, 20]
 ], 'gdsfactory round trip: shapes');
 same([gdsBack.shapes[5].radius, gdsBack.shapes[5].width, gdsBack.shapes[3].radius2, gdsBack.shapes[6].customName, gdsBack.shapes[6].customN], [400, 100, 30, 'my_glass', 1.9], 'gdsfactory round trip: details');
+
+// 3. Silicon nitride is a library material: its name in Meep and gdsfactory code reads back as Si3N4.
+const nitride = [shape('box', 'si3n4', { sx: 6000, sy: 1000, sz: 300, z: 150 })];
+const nitrideMeep = C.toMeep(nitride, meepOptions);
+same(/^Si3N4 = mp\.Medium\(index=2\)  # n at 633 nm$/m.test(nitrideMeep), true, 'Si3N4: Meep definition');
+same(C.fromMeep(nitrideMeep, meepOptions).shapes.map(s => s.material), ['si3n4'], 'Si3N4: Meep round trip');
+same(C.fromGds(C.toGds(nitride)).shapes.map(s => s.material), ['si3n4'], 'Si3N4: gdsfactory round trip');
+same(C.materialById('si3n4').lib, 'si3n4-luke', 'Si3N4: library record');
 
 const hand = C.fromMeep(['import meep as mp', 'r = 0.1', 'h = 2*r', 'glass = mp.Medium(index=1.5)', 'geometry = [',
   '    mp.Block(size=mp.Vector3(mp.inf, mp.inf, 1), center=mp.Vector3(z=-0.5), material=glass),',
