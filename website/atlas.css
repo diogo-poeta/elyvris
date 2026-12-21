@@ -37,7 +37,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 .atlas-head { min-height: var(--head); gap: clamp(24px, 3.8vw, 60px); }
-.tool-picker { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; margin-right: auto; }
+.tool-picker { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; margin-right: auto; }
 @media (min-width:821px) and (max-width:1070px) {
   .atlas .atlas-head { gap: 10px; }
   .atlas .tool-picker a { padding-inline: 8px; gap: 6px; font-size: 13px; }
@@ -45,7 +45,7 @@
   .atlas .head-tools { gap: 3px; }
 }
 @media (max-width:580px) {
-  .atlas .tool-picker { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; }
+  .atlas .tool-picker { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3px; }
   .atlas .tool-picker a { text-align: center; padding: 8px 2px; font-size: 13px; }
   .atlas .tool-picker small, .atlas .tool-picker .line-icon { display: none; }
 }
@@ -398,3 +398,45 @@ body:has(.atlas-dialog[open]) { overflow: hidden; }
 }
 @media (pointer: coarse) { .drag-help { display: none; } }
 @media (max-width: 420px) { .top .brand-name { display: none; } }
+
+/* Resonance types: a short guide to the multipole channels. */
+.guide { max-width: 1060px; margin: 0 auto; padding: clamp(20px, 4vh, 44px) 0 clamp(28px, 6vh, 64px); }
+.guide h2 { font-size: clamp(30px, 3vw, 39px); margin: 8px 0 14px; }
+.guide-intro > p:not(.eyebrow) { color: var(--text-2); max-width: 74ch; }
+.guide var { font-family: var(--display); font-style: italic; }
+.guide .eq {
+  margin: 18px 0; padding: 14px 18px; overflow-x: auto; white-space: nowrap;
+  font: 400 18px/1.4 var(--display); color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.guide .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .86em; margin: 0 2px; }
+.guide .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+.guide .frac > span:last-child { padding: 1px 3px 0; }
+.guide .sum { font-size: 1.3em; }
+.guide .sum sub { font-size: .5em; }
+.guide-note { font-size: 14px; }
+.modes { list-style: none; padding: 0; margin: 30px 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+.modes li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: var(--radius); }
+.modes h3 { margin: 0 0 6px; font: 600 17px/1.3 var(--sans); color: var(--c); }
+.modes h3 abbr { text-decoration: none; }
+.modes h3 span { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-2); }
+.modes p { margin: 0; font-size: 14px; color: var(--text-2); }
+.mode-art { width: 92px; height: 92px; }
+.mode-axis { stroke: var(--line-2); stroke-width: 1; fill: none; }
+.mode-lobe { fill: color-mix(in srgb, var(--c) 22%, transparent); stroke: var(--c); stroke-width: 1.6; stroke-linejoin: round; }
+.mode-ball { fill: var(--text); }
+.modes-cap { font-size: 13px; color: var(--muted); margin: 0 0 30px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.features section { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.features h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 600 17px/1.3 var(--sans); }
+.features p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+.features .eq { font-size: 16px; margin: 10px 0; }
+.ft-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 600 12px var(--mono); color: var(--void); }
+.ft-a { background: #38f2ff; }
+.ft-k { background: #ffb547; border-radius: 0; width: 28px; height: 28px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.guide-refs { margin-top: 24px; font-size: 14px; color: var(--text-2); }
+.guide-refs summary { cursor: pointer; color: var(--text); font-weight: 600; }
+.guide-refs ol { padding-left: 22px; }
+.guide-refs li { margin-bottom: 6px; }
+.guide-go { margin-top: 24px; }
+@media (max-width: 580px) { .modes li { grid-template-columns: 64px minmax(0, 1fr); } .mode-art { width: 64px; height: 64px; } }
