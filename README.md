@@ -1,25 +1,27 @@
+<h1 align="center">
+  <img src="website/assets/brand/elyvris-avatar.svg" width="34" align="absmiddle" alt="">
+  Elyvris
+</h1>
+
+<p align="center">Build nanostructures, design thin-film coatings and map optical resonances in your browser.</p>
+
 <p align="center">
-  <a href="https://diogo-poeta.github.io/elyvris/">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/elyvris-scattering.png">
-      <img src="docs/elyvris-scattering.gif" width="100%" alt="Elyvris — Photonics in your browser. A silicon sphere scatters light mostly backwards at 565 nm and forwards at 659 nm.">
-    </picture>
-  </a>
+  <a href="https://diogo-poeta.github.io/elyvris/studio.html"><img src="website/assets/home/studio.webp" width="32%" alt="Open Studio — a 3D array of titanium dioxide blocks"></a>
+  <a href="https://diogo-poeta.github.io/elyvris/coating.html"><img src="website/assets/home/coatings.webp" width="32%" alt="Open Coatings — a stack of thin films"></a>
+  <a href="https://diogo-poeta.github.io/elyvris/atlas.html"><img src="website/assets/home/atlas.webp" width="32%" alt="Open Atlas — an optical resonance map"></a>
 </p>
 
 <p align="center">
   <a href="https://diogo-poeta.github.io/elyvris/"><strong>Open Elyvris</strong></a> &nbsp; · &nbsp;
   <a href="#explore-the-tools">Tools</a> &nbsp; · &nbsp;
   <a href="#check-the-physics">Validation</a> &nbsp; · &nbsp;
-  <a href="#run-it-locally">Local setup</a> &nbsp; · &nbsp;
+  <a href="#run-it-locally">Local&nbsp;setup</a> &nbsp; · &nbsp;
   <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml">Feedback</a>
 </p>
 
-**Elyvris** is a free set of optics and photonics tools. Explore how nanoparticles scatter light, design thin-film coatings and build 3D structures in your browser. You can start without installing anything or creating an account.
-
 ## Explore the tools
 
-<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-tools.jpg" width="100%" alt="Studio shows a 3D metasurface on a membrane. Coatings plots the reflectance of a four-layer anti-reflection coating. Atlas maps the resonances of a silicon sphere in air. Research displays a PhD thesis alongside the publication list."></a>
+Studio, Coatings and Atlas are free to use. You can start without installing anything or creating an account.
 
 | Open | What you can do |
 | :--- | :--- |
@@ -28,6 +30,13 @@
 | [**Atlas**](https://diogo-poeta.github.io/elyvris/atlas.html) | Calculate Mie spectra for spheres in air, water or silica. Find resonances, anapoles and Kerker points on a [radius map](https://diogo-poeta.github.io/elyvris/atlas.html#d=%7B%22p%22%3A%22Si_Green2008%22%2C%22m%22%3A%22air%22%2C%22r%22%3A75%2C%22v%22%3A%22map%22%7D). |
 | [**Python**](https://github.com/diogo-poeta/elyvris-multipoles) | Analyse electric fields from Meep, Lumerical or Mie theory. Separate scattered light into multipoles on your CPU or NVIDIA GPU. [Get started](https://github.com/diogo-poeta/elyvris-multipoles/blob/main/GETTING-STARTED.md). |
 | [**Research**](https://diogo-poeta.github.io/elyvris/research.html) | Read four papers and two theses in full, from transparent metal films to ultraviolet nanophotonics. |
+
+<details>
+<summary>See screenshots of Studio, Coatings, Atlas and Research</summary>
+
+<a href="https://diogo-poeta.github.io/elyvris/"><img src="docs/elyvris-tools.jpg" width="100%" alt="Studio shows a 3D metasurface on a membrane. Coatings plots the reflectance of a four-layer anti-reflection coating. Atlas maps the resonances of a silicon sphere in air. Research displays a PhD thesis alongside the publication list."></a>
+
+</details>
 
 <details>
 <summary>Materials, models and file formats</summary>
@@ -39,22 +48,18 @@
 
 </details>
 
-Exploring is free. Hosted exports require a free [account](https://diogo-poeta.github.io/elyvris/account.html) and an online session check. Your drafts stay on your device unless you choose to save them to your account.
+Hosted exports require a free [account](https://diogo-poeta.github.io/elyvris/account.html) and an online session check. Your drafts stay on your device unless you choose to save them to your account.
 
-## One sphere, two directions
+<details>
+<summary>Atlas example · How does radius change the scattering peak?</summary>
 
-The silicon sphere in the opening animation stays the same size. At **565 nm**, it scatters more light back towards the source. At **659 nm**, it scatters about **7.5 times** as much light forwards as backwards.
+For a silicon sphere in air with a radius of 75 nm, more light scatters backwards at **565 nm**. At **659 nm**, the sphere scatters about **7.5 times** as much light forwards as backwards.
 
 **[Open the 75 nm sphere in Atlas →](https://diogo-poeta.github.io/elyvris/atlas.html#d=%7B%22p%22%3A%22Si_Green2008%22%2C%22m%22%3A%22air%22%2C%22r%22%3A75%7D)**
 
 Move your pointer across the spectrum to see the scattering pattern change. Then try changing the **radius** from 75 to 80 nm. Where does the strongest peak go?
 
-<details>
-<summary>Check your answer</summary>
-
-For silicon in air using Green’s 2008 optical constants, **Peak scattering** moves from **610 nm** to **642 nm**. That’s a 32 nm shift for a 5 nm increase in radius. On a phone, tap **Edit** to reveal the radius control.
-
-The peak measures total scattering efficiency. The animation shows how the scattered light is distributed by direction at a fixed radius. Its colours are illustrative.
+Using Green’s 2008 optical constants, the peak in total scattering efficiency moves from **610 nm** to **642 nm**. That’s a 32 nm shift for a 5 nm increase in radius. On a phone, tap **Edit** to reveal the radius control.
 
 </details>
 
