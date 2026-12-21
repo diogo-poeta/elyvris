@@ -79,14 +79,14 @@
         <div class="eq" role="math" aria-label="Q sca equals sigma sca over pi r squared equals 2 over x squared times the sum over n of 2n plus 1 times the squared magnitudes of a n and b n, with x equal to 2 pi n medium r over lambda">
           <var>Q</var><sub>sca</sub> = <span class="frac"><span><var>σ</var><sub>sca</sub></span><span><var>π r</var><sup>2</sup></span></span> = <span class="frac"><span>2</span><span><var>x</var><sup>2</sup></span></span> <span class="sum">∑<sub><var>n</var></sub></span> (2<var>n</var> + 1) ( |<var>a<sub>n</sub></var>|<sup>2</sup> + |<var>b<sub>n</sub></var>|<sup>2</sup> ),&ensp; <var>x</var> = <span class="frac"><span>2π <var>n</var><sub>m</sub> <var>r</var></span><span><var>λ</var></span></span>
         </div>
-        <p class="guide-note"><var>Q</var> is a cross-section divided by the sphere's shadow, <var>πr</var><sup>2</sup>. <var>Q</var><sub>sca</sub> = 8 means the sphere scatters the light falling on eight times its own shadow. <var>Q</var><sub>ext</sub> = <var>Q</var><sub>sca</sub> + <var>Q</var><sub>abs</sub>. <var>n</var><sub>m</sub> is the refractive index of the medium and <var>λ</var> the wavelength in vacuum (Bohren &amp; Huffman 1983, eqs. 4.61–4.62).</p>
+        <p class="guide-note"><var>Q</var> is a cross-section divided by the sphere's shadow, <var>πr</var><sup>2</sup>. <var>Q</var><sub>sca</sub> = 8 means the sphere scatters the light falling on eight times its own shadow. <var>Q</var><sub>ext</sub> = <var>Q</var><sub>sca</sub> + <var>Q</var><sub>abs</sub>. <var>n</var><sub>m</sub> is the refractive index of the medium and <var>λ</var> the wavelength in vacuum (Bohren &amp; Huffman 1983, eqs. 4.61–4.62). Atlas uses the time dependence e<sup>−i<var>ωt</var></sup>, as Bohren &amp; Huffman do; with the opposite convention, i becomes −i in formulas such as the anapole condition below.</p>
       </div>
 
       <ul class="modes" aria-label="The multipole channels in the spectrum">
         <li style="--c:#4aa3ff">
           <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="1" role="img" aria-label="Far field of an electric dipole in the plane of E and k: two lobes, along and against k, nothing along E"></svg>
           <div><h3><abbr title="electric dipole">ED</abbr> <span>electric dipole · <var>a</var><sub>1</sub></span></h3>
-          <p>Charges slosh back and forth along <var>E</var>, like a tiny antenna. It does not radiate along <var>E</var>. It dominates small particles. In a metal sphere it is the plasmon, which for a small sphere sits where Re <var>ε</var> = −2<var>ε</var><sub>m</sub>.</p></div>
+          <p>Charges slosh back and forth along <var>E</var>, like a tiny antenna. It does not radiate along <var>E</var> (Jackson 1999, §9.2). It dominates small particles. In a metal sphere it is the plasmon, which for a small sphere sits where Re <var>ε</var> = −2<var>ε</var><sub>m</sub>, the Fröhlich condition (Bohren &amp; Huffman 1983, ch. 12; Maier 2007, ch. 5).</p></div>
         </li>
         <li style="--c:#ff8a3d">
           <svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="1" role="img" aria-label="Far field of a magnetic dipole in the plane of E and k: the same in every direction"></svg>
@@ -106,7 +106,7 @@
         <li style="--c:#9aa7ad">
           <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="6" role="img" aria-label="Far field of a sixth-order electric multipole: many narrow lobes"></svg>
           <div><h3>n ≥ 4 <span>all higher orders, summed</span></h3>
-          <p>The number of orders that matter grows with the size parameter <var>x</var> (Atlas sums up to <var>x</var> + 4<var>x</var><sup>1/3</sup> + 2). A large n ≥ 4 share means the sphere is no longer small next to the wavelength in the medium. In the large-sphere limit <var>Q</var><sub>ext</sub> tends to 2, the extinction paradox.</p></div>
+          <p>The number of orders that matter grows with the size parameter <var>x</var> (Atlas sums up to <var>x</var> + 4<var>x</var><sup>1/3</sup> + 2, the stopping rule of Wiscombe 1980 in the simple form used by the BHMIE program, Bohren &amp; Huffman 1983, app. A). A large n ≥ 4 share means the sphere is no longer small next to the wavelength in the medium. In the large-sphere limit <var>Q</var><sub>ext</sub> tends to 2, the extinction paradox: a large sphere removes twice the light that falls on its shadow, half by absorption or reflection and half by diffraction round its edge (Bohren &amp; Huffman 1983, ch. 4).</p></div>
         </li>
       </ul>
       <p class="modes-cap">Drawings: the far field of each multipole alone, in the plane of <var>E</var> (vertical) and <var>k</var> (to the right), from <var>|τ<sub>n</sub>(θ)|</var><sup>2</sup> for <var>a<sub>n</sub></var> and <var>|π<sub>n</sub>(θ)|</var><sup>2</sup> for <var>b<sub>n</sub></var> (Bohren &amp; Huffman eq. 4.74). Colours match the spectrum.</p>
@@ -114,7 +114,9 @@
       <div class="features">
         <section>
           <h3><span class="ft-mark ft-a" aria-hidden="true">A</span> Anapole</h3>
-          <p>A dip, not a peak. Inside the sphere the Cartesian electric dipole <var>p</var> and the toroidal dipole <var>T</var> (currents running round a doughnut) send out the same field with opposite sign. When <var>p</var> = −(i<var>k</var>/<var>c</var>)<var>T</var> they cancel, and the electric-dipole term <var>a</var><sub>1</sub>, which contains both, nearly vanishes (Miroshnichenko 2015, Fig. 2; SI units). The field still circulates inside, but radiates almost nothing.</p>
+          <p>A dip, not a peak. Inside the sphere the Cartesian electric dipole <var>p</var> and the toroidal dipole <var>T</var> (currents running round a doughnut) send out the same field pattern. When <var>p</var> = −(i<var>k</var>/<var>c</var>)<var>T</var> their fields cancel, and the electric-dipole coefficient <var>a</var><sub>1</sub>, which contains both, is zero (Miroshnichenko 2015, Fig. 2; SI units). The field still circulates inside, but the electric dipole radiates nothing.</p>
+          <p>Three nearby points are easy to confuse. For a sphere of index 4 at 550 nm in air: <var>p</var> = 0 at diameter 196.7 nm, where the induced dipole alone vanishes but <var>T</var> still radiates; <var>a</var><sub>1</sub> = 0 at 204.0 nm, the anapole, where <var>p</var> and <var>T</var> cancel; and the dip in <var>Q</var><sub>sca</sub>, which is shifted from the anapole because the magnetic dipole <var>b</var><sub>1</sub> and higher orders still scatter (Miroshnichenko 2015 gives about 196 nm and 204 nm).</p>
+          <p>The A marker shows the anapole: the wavelength where |<var>a</var><sub>1</sub>| is smallest. In an absorbing material |<var>a</var><sub>1</sub>| no longer reaches zero: for silicon spheres of radius 115–185 nm it is 0.004–0.06 at the marker, and the <var>Q</var><sub>sca</sub> dip lies 4–7 nm away.</p>
         </section>
         <section>
           <h3><span class="ft-mark ft-k" aria-hidden="true">K</span> Kerker point</h3>
@@ -131,7 +133,10 @@
       <details class="guide-refs">
         <summary>Literature</summary>
         <ol>
-          <li>C. F. Bohren and D. R. Huffman, <cite>Absorption and Scattering of Light by Small Particles</cite> (Wiley, 1983), ch. 4.</li>
+          <li>C. F. Bohren and D. R. Huffman, <cite>Absorption and Scattering of Light by Small Particles</cite> (Wiley, 1983), ch. 4 (Mie theory), ch. 12 (surface modes in small particles) and app. A (the BHMIE program).</li>
+          <li>J. D. Jackson, <cite>Classical Electrodynamics</cite>, 3rd ed. (Wiley, 1999), §9.2.</li>
+          <li>S. A. Maier, <cite>Plasmonics: Fundamentals and Applications</cite> (Springer, 2007), ch. 5, <a href="https://doi.org/10.1007/0-387-37825-1" rel="noopener noreferrer">doi:10.1007/0-387-37825-1</a>.</li>
+          <li>W. J. Wiscombe, “Improved Mie scattering algorithms,” Appl. Opt. 19, 1505 (1980), <a href="https://doi.org/10.1364/AO.19.001505" rel="noopener noreferrer">doi:10.1364/AO.19.001505</a>.</li>
           <li>A. I. Kuznetsov et al., “Magnetic light,” Sci. Rep. 2, 492 (2012), <a href="https://doi.org/10.1038/srep00492" rel="noopener noreferrer">doi:10.1038/srep00492</a>.</li>
           <li>A. B. Evlyukhin et al., “Demonstration of magnetic dipole resonances of dielectric nanospheres in the visible region,” Nano Lett. 12, 3749–3755 (2012), <a href="https://doi.org/10.1021/nl301594s" rel="noopener noreferrer">doi:10.1021/nl301594s</a>.</li>
           <li>A. I. Kuznetsov et al., “Optically resonant dielectric nanostructures,” Science 354, aag2472 (2016), <a href="https://doi.org/10.1126/science.aag2472" rel="noopener noreferrer">doi:10.1126/science.aag2472</a>.</li>
@@ -389,7 +394,8 @@
               and its own Mie code then gives |a<sub>1</sub>| there. The Cartesian dipole p is the volume integral of the
               polarisation inside the sphere; for a sphere it is proportional to j<sub>1</sub>(mx), so p = 0 where
               mx = 4.4934, the first zero of j<sub>1</sub>. The Atlas's Python check, which integrates the internal field
-              numerically, finds the same diameter (196.75 nm on a 0.25 nm grid).</li>
+              numerically, finds the same p = 0 diameter (196.75 nm on a 0.25 nm grid). The two points are different: at
+              p = 0 the toroidal dipole T still radiates, and only at a<sub>1</sub> = 0, about 7 nm larger, do p and T cancel.</li>
             <li>These are simulations compared with published simulations, not measurements. The rules allow for inputs the
               papers do not state and for numbers they give only roughly (“~8”, “around 196 nm”).</li>
           </ul>
