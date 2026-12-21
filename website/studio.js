@@ -935,6 +935,13 @@
       make('box', 'sio2', { sx: 6000, sy: 3000, sz: 1000, z: -500 }),
       make('box', 'si', { sx: 6000, sy: 450, sz: 220, y: 325, z: 110 }),
       make('box', 'si', { sx: 6000, sy: 450, sz: 220, y: -325, z: 110 })],
+    /* Slot waveguide: two silicon rails 200 nm wide and 250 nm high with a 100 nm slot, on oxide.
+       Sizes from S. H. Badri, M. M. Gilarlue, H. Soofi, H. Rasooli Saghai, "3×3 slot waveguide crossing
+       based on Maxwell's fisheye lens", Opt. Eng. 58, 097102 (2019), https://doi.org/10.1117/1.OE.58.9.097102 */
+    slot: () => [
+      make('box', 'sio2', { sx: 6000, sy: 3000, sz: 1000, z: -500 }),
+      make('box', 'si', { sx: 6000, sy: 200, sz: 250, y: 150, z: 125 }),
+      make('box', 'si', { sx: 6000, sy: 200, sz: 250, y: -150, z: 125 })],
     adddrop: () => [
       make('box', 'sio2', { sx: 4600, sy: 5200, sz: 500, z: -250 }),
       make('ring', 'si', { radius: 1500, width: 450, height: 220, z: 110 }),
