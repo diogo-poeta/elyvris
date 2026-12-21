@@ -1288,31 +1288,17 @@ async function loadPrediction() {
 // The package guide works independently, even if Atlas data is unavailable.
 // The prediction link remembers the sphere, comparison and chart while away.
 let loading = false;
-let ringsModule;
 async function route() {
   const analysis = location.hash === "#multipoles";
-  const rings = location.hash === "#rings" || location.hash.startsWith("#d=rings1.");
   const guide = location.hash === "#resonances";
   for (const dialog of document.querySelectorAll(".atlas-dialog[open]")) dialog.close();
-  $("prediction").hidden = $("predict-tools").hidden = analysis || rings || guide;
+  $("prediction").hidden = $("predict-tools").hidden = analysis || guide;
   $("analysis").hidden = !analysis;
-  $("rings").hidden = !rings;
   $("resonances").hidden = !guide;
   $("guide-link").setAttribute("aria-current", guide ? "page" : "false");
-  $("rings-link").setAttribute("aria-current", rings ? "page" : "false");
-  $("predict-link").setAttribute("aria-current", analysis || rings || guide ? "false" : "page");
+  $("predict-link").setAttribute("aria-current", analysis || guide ? "false" : "page");
   $("multipoles").setAttribute("aria-current", analysis ? "page" : "false");
   if (guide) { drawModes($("resonances")); return; }
-  if (rings) {
-    try {
-      ringsModule ??= await import("./rings.js?v=1");
-      if (!$("rings").hidden) ringsModule.openRings(location.hash);
-    } catch (error) {
-      $("rings").textContent = "Could not open the ring designer. Reload this page to retry.";
-      console.error(error);
-    }
-    return;
-  }
   if (analysis || loading) return;
   if (!state.index) {
     loading = true;

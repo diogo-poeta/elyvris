@@ -1,3 +1,2 @@
 # The browser verifies the exact bytes with Subresource Integrity, including on Windows.
 website/vendor/supabase.js text eol=lf
-website/ring-data/*.bin binary
