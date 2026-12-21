@@ -205,6 +205,10 @@ async function projectFile() {
   $('tab-gds').click(); $('tab-meep').click();
   const own = 'import meep as mp\ngeometry = [mp.Block(size=mp.Vector3(1, 0.2, mp.inf), center=mp.Vector3(0.5, 0, 0), material=mp.Medium(index=3.48)),\n            mp.Wedge(radius=0.5, material=mp.Medium(index=2))]\n';
   await paste(own);
+  const swatch = $('shape-form').querySelector('input[type=color]');
+  swatch.value = '#e16437';
+  swatch.dispatchEvent(new win.Event('input', { bubbles: true }));
+  same([win.ElyvrisStudio.shapes()[0].tint, $('code-area').value], ['#e16437', own], 'colour leaves the pasted Meep script intact');
   const project = win.ElyvrisStudio.project(), text = JSON.stringify(project, null, 1);
   same([project.format, project.version, project.settings], ['elyvris-studio-project', 1, { wavelength_nm: 1550, meep_unit_um: 0.5, display_unit: 'um', language: 'meep' }], 'project: format, version and settings');
   same([project.code.text, /my first draft/.test(project.keptCode.text), project.shapes[0].sz, project.diagnostics.state], [own, true, 'inf', 'Partly drawn'], 'project: own code, kept code, endless size, diagnostics');
@@ -212,6 +216,11 @@ async function projectFile() {
   frame = await openStudio(); win = frame.contentWindow;            // a second browser: nothing saved
   same(win.ElyvrisStudio.openProjectText('test.elyvris.json', text), true, 'second Studio: the file opens');
   same(strip(win.ElyvrisStudio.project()), strip(project), 'second Studio: the same project (shapes, code, kept code, settings, diagnostics)');
+  same($('shape-form').querySelector('input[type=color]').value, '#e16437', 'colour survives reopening and reading code');
+  $('shape-form').querySelector('.display-color button').click();
+  same(win.ElyvrisStudio.shapes()[0].tint, undefined, 'reset uses the material colour');
+  $('undo').click();
+  same(win.ElyvrisStudio.shapes()[0].tint, '#e16437', 'undo restores colour');
   same([$('code-area').value, $('index-wavelength').value, $('meep-scale').value, $('unit').value, $('code-restore').hidden], [own, '1550', '0.5', 'um', false], 'second Studio: the page shows it all');
 
   // 12. Bad parts, newer formats and other text.
@@ -322,6 +331,33 @@ try {
   const nav = doc.querySelector('.studio-mast nav').getBoundingClientRect();
   same(Math.abs(nav.left + nav.width / 2 - doc.documentElement.clientWidth / 2) < 1, true, 'navigation centred');
   same(doc.getElementById('studio-preview').offsetWidth > win.innerWidth / 2, true, 'desktop view fills the wider column');
+  if (win.ElyvrisStudioView && !win.AccountClient.storedUser()) {
+    const points = win.ElyvrisStudioView.keyPoints(0);
+    doc.getElementById('finish-lustre').click();
+    await until(() => doc.getElementById('finish-preview').open, 'guest gets the comparison dialog');
+    const images = doc.querySelectorAll('#finish-images canvas');
+    same(images.length, 2, 'Classic and Lustre in the preview');
+    same(images[1].width <= 840 && images[1].height <= 600, true, 'capped preview');
+    same(images[0].toDataURL() !== images[1].toDataURL(), true, 'distinct renders');
+    same(doc.querySelector('#finish-preview footer').textContent.includes('€1.99'), true, 'planned price is visible');
+    same(doc.querySelector('a[href*="paypal.com"], [data-donate], #lustre-link'), null, 'payment actions are paused');
+    same(doc.getElementById('finish-lustre').getAttribute('aria-pressed'), 'false', 'preview does not enable Lustre');
+    doc.getElementById('finish-close').click();
+    same(doc.getElementById('finish-classic').getAttribute('aria-pressed'), 'true', 'guest stays in Classic');
+    same(win.ElyvrisStudioView.keyPoints(0), points, 'preview preserves ruler points');
+    const example = doc.getElementById('example'), view = win.ElyvrisStudioView;
+    example.value = 'phc'; example.dispatchEvent(new win.Event('change'));
+    view.view('top');
+    const shot = view.snapshot(720, { fit: true, key: false, background: 'none' });
+    const ctx = shot.canvas.getContext('2d');
+    const alpha = p => { const [x,y] = shot.project(p); return ctx.getImageData(x,y,1,1).data[3]; };
+    same([shot.labels.length, shot.nmPerPixel, alpha([0,0,110]), alpha([210,0,110])], [0,null,0,255], 'transparent cutout shows actual openings and solid silicon');
+    const scaled = view.snapshot(720, { fit: true, key: true, background: 'paper' });
+    const projected = scaled.project([420,0,110])[0] - scaled.project([0,0,110])[0];
+    same(Math.abs(projected * scaled.nmPerPixel - 420) < 1, true, 'fitted scale is calibrated');
+    same(scaled.labels.length, 3, 'all orientation axes shown');
+    doc.getElementById('undo').click();
+  }
   doc.querySelector('button[data-view="front"]').click();
   doc.getElementById('edit-code').click();
   same(doc.querySelector('button[data-view="front"]').getAttribute('aria-pressed'), 'true', 'editor switch preserves camera');

@@ -127,6 +127,77 @@
     }
     return { p: p, n: n, idx: idx };
   }
+  // Air cylinders flush with a slab represent through holes. Partition each
+  // face into non-overlapping rectangular cells, one per bore. More general
+  // intersections keep their material colours and original geometry.
+  function perforations(parts) {
+    parts.forEach(function (slab, index) {
+      if (slab.mesh !== 'box' || slab.air) return;
+      var rows = new Map(), cells = [];
+      parts.slice(index + 1).forEach(function (p) {
+        if (!p.air || p.mesh !== 'cylinder' || p.axis !== 'z' || p.bore) return;
+        if (p.at[2] !== slab.at[2] || p.size[2] !== slab.size[2]) return;
+        var x = p.at[0] - slab.at[0], y = p.at[1] - slab.at[1], r = p.size[0] / 2;
+        if (Math.abs(x) + r >= slab.half[0] || Math.abs(y) + r >= slab.half[1]) return;
+        if (!rows.has(y)) rows.set(y, []);
+        rows.get(y).push({ x, y, r, part: p });
+      });
+      if (!rows.size) return;
+      var sorted = Array.from(rows.keys()).sort((a,b) => a - b);
+      var low = -slab.half[1];
+      for (var y of sorted) {
+        var row = rows.get(y).sort((a,b) => a.x - b.x);
+        var radius = Math.max(...row.map(h => h.r)), left = -slab.half[0];
+        if (y - radius < low) return;
+        var high = y === sorted[sorted.length - 1] ? slab.half[1] : y + radius;
+        for (var h of row) {
+          if (h.x - h.r < left) return;
+          var right = h === row[row.length - 1] ? slab.half[0] : h.x + h.r;
+          cells.push([h.x, y, h.r, left, low, right, high]);
+          left = right;
+        }
+        low = high;
+      }
+      rows.forEach(row => row.forEach(h => { h.part.bore = true; }));
+      slab.holes = cells;
+      slab.holeKey = JSON.stringify([slab.size, cells]);
+    });
+  }
+  var BORE_SEGMENTS = 96;
+  function perforatedMesh(slab) {
+    var mesh = boxMesh();
+    mesh.idx.length = 24; // retain the four side walls
+    for (var sign of [-1, 1]) {
+      function point(x, y) {
+        mesh.p.push(x / slab.size[0], y / slab.size[1], sign * .5);
+        mesh.n.push(0, 0, sign);
+      }
+      function triangle(a, b, c) {
+        if (sign > 0) mesh.idx.push(a, b, c);
+        else mesh.idx.push(a, c, b);
+      }
+      for (var [x, y, r, left, low, right, high] of slab.holes) {
+        var start = mesh.p.length / 3;
+        point(right, high); point(left, high); point(left, low); point(right, low);
+        // Each corner fans out to a quadrant. The four cardinal points
+        // connect adjacent fans along the outside of the cell.
+        for (var i = 0; i < BORE_SEGMENTS; i++) {
+          var angle = i * 2 * Math.PI / BORE_SEGMENTS, corner = Math.floor(i * 4 / BORE_SEGMENTS);
+          point(x + r * Math.cos(angle), y + r * Math.sin(angle));
+          triangle(start + corner, start + 4 + (i + 1) % BORE_SEGMENTS, start + 4 + i);
+          if (i % (BORE_SEGMENTS / 4) === 0) triangle(start + (corner + 3) % 4, start + corner, start + 4 + i);
+        }
+      }
+    }
+    return mesh;
+  }
+  function boreMesh() {
+    var mesh = roundMesh(BORE_SEGMENTS, .5, .5);
+    mesh.idx.length = 6 * BORE_SEGMENTS;
+    mesh.n = mesh.n.map(n => -n);
+    mesh.idx.reverse();
+    return mesh;
+  }
   function gridMesh(divisions) {
     var p = [], n = [], idx = [];
     for (var i = 0; i <= divisions; i++) {
@@ -204,6 +275,8 @@
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
       gl.attachShader(program, shader);
     });
+    gl.bindAttribLocation(program, 0, 'aPos');
+    gl.bindAttribLocation(program, 1, 'aNor');
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
@@ -218,7 +291,7 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mesh.idx), gl.STATIC_DRAW);
       return buffers;
     }
-    var meshes = { sphere: upload(sphereMesh(28, 44)), cylinder: upload(roundMesh(56, 0.5, 0.5)), arrowhead: upload(roundMesh(24, 0.5, 0)), box: upload(boxMesh()), grid: upload(gridMesh(20)), edges: upload(edgesMesh()) };
+    var meshes = { sphere: upload(sphereMesh(48, 80)), cylinder: upload(roundMesh(112, 0.5, 0.5)), bore: upload(boreMesh()), arrowhead: upload(roundMesh(24, 0.5, 0)), box: upload(boxMesh()), grid: upload(gridMesh(20)), edges: upload(edgesMesh()) };
     // Shapes whose mesh depends on their numbers (cones, rings, prisms) are built on demand.
     var custom = {}, customCount = 0;
     function customMesh(key, build) {
@@ -233,20 +306,44 @@
     var labels = {}, frame = 0, mode = 'orbit', currentView = '3d';
     var ruler = { a: null, b: null, hover: null }, lastVP = null, rulerNodes = null;
 
-    function drawBuffers(buffers, options) {
+    function drawBuffers(buffers, options, pass) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers.p); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers.n); gl.vertexAttribPointer(aNor, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.i);
-      gl.uniformMatrix3fv(loc.uRot, false, options.rot || ROTATION.z);
-      gl.uniform3fv(loc.uScale, options.scale); gl.uniform3fv(loc.uTrans, options.at);
-      gl.uniform3fv(loc.uColor, options.color); gl.uniform1f(loc.uFlat, options.flat ? 1 : 0); gl.uniform1f(loc.uSelect, options.selected ? 1 : 0);
+      var uniforms = pass || loc;
+      gl.uniformMatrix3fv(uniforms.uRot, false, options.rot || ROTATION.z);
+      gl.uniform3fv(uniforms.uScale, options.scale); gl.uniform3fv(uniforms.uTrans, options.at);
+      if (!pass) {
+        gl.uniform3fv(loc.uColor, options.color); gl.uniform1f(loc.uFlat, options.flat ? 1 : 0); gl.uniform1f(loc.uSelect, options.selected ? 1 : 0);
+      }
+      if (buffers === meshes.bore) gl.enable(gl.CULL_FACE);
       gl.drawElements(buffers.lines ? gl.LINES : gl.TRIANGLES, buffers.count, gl.UNSIGNED_SHORT, 0);
+      if (buffers === meshes.bore) gl.disable(gl.CULL_FACE);
     }
     function buffersFor(part) {
-      if (part.mesh === 'cone') { var b = Math.round(part.bottom * 500) / 1000, t = Math.round(part.top * 500) / 1000; return customMesh('cone:' + b + ':' + t, function () { return roundMesh(56, b, t); }); }
-      if (part.mesh === 'ring') { var ratio = Math.round(part.inner * 1000) / 1000; return customMesh('ring:' + ratio, function () { return ringMesh(64, ratio); }); }
+      if (part.bore) return meshes.bore;
+      if (part.holes) return customMesh(part.holeKey, () => perforatedMesh(part));
+      if (part.mesh === 'cone') { var b = part.bottom / 2, t = part.top / 2; return customMesh('cone:' + b + ':' + t, function () { return roundMesh(112, b, t); }); }
+      if (part.mesh === 'ring') { var ratio = part.inner; return customMesh('ring:' + ratio, function () { return ringMesh(144, ratio); }); }
       if (part.mesh === 'prism') return customMesh('prism:' + part.points.map(function (q) { return Math.round(q[0] * 10) + ',' + Math.round(q[1] * 10); }).join(';'), function () { return prismMesh(part.points); });
       return meshes[part.mesh];
+    }
+    var lustre;
+    function prepareLustre() {
+      if (lustre) return true;
+      try {
+        lustre = root.StudioLustre.create(gl, {
+          lookAt, orthographic, multiply, along, normalize,
+          draw: function (part, pass) {
+            drawBuffers(buffersFor(part), { at: part.at, scale: part.size, rot: ROTATION[part.axis || 'z'] }, pass);
+          }
+        });
+        return true;
+      } catch (error) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        console.warn('Lustre unavailable', error);
+        return false;
+      }
     }
     function direction() { var ce = Math.cos(camera.elevation); return [ce * Math.cos(camera.azimuth), ce * Math.sin(camera.azimuth), Math.sin(camera.elevation)]; }
     function setCamera(view, projection) {
@@ -269,11 +366,41 @@
 
     function halfHeight() { return camera.distance * Math.tan(FOV / 2); }
 
+    // Fit in clip space so that the live camera, project and ruler stay intact.
+    // Include all eight corners, even for long or tilted structures.
+    function frameFigure(vp, shot) {
+      var left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
+      function include(center, half) {
+        for (var i = 0; i < 8; ++i) {
+          var x = center[0] + (i & 1 ? half[0] : -half[0]);
+          var y = center[1] + (i & 2 ? half[1] : -half[1]);
+          var z = center[2] + (i & 4 ? half[2] : -half[2]);
+          var w = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
+          if (w <= 0) continue;
+          var u = (vp[0]*x + vp[4]*y + vp[8]*z + vp[12]) / w;
+          var v = (vp[1]*x + vp[5]*y + vp[9]*z + vp[13]) / w;
+          left = Math.min(left,u); right = Math.max(right,u);
+          bottom = Math.min(bottom,v); top = Math.max(top,v);
+        }
+      }
+      scene.parts.forEach(p => include(p.at, p.half));
+      if (scene.setup) scene.setup.boxes.forEach(b => include(b.center, b.size.map(s => s / 2)));
+      var extent = Math.max(right - left, top - bottom);
+      if (!(extent > 0)) return vp;
+      var scale = 2 * (shot.labelled ? .72 : shot.key ? .82 : .89) / extent;
+      shot.height /= scale;
+      return multiply([scale,0,0,0, 0,scale,0,0, 0,0,1,0,
+        -scale*(left+right)/2, -scale*(bottom+top)/2,0,1], vp);
+    }
+
     function render(shot) {
       if (!shot) frame = 0;
       var width = canvas.clientWidth, height = canvas.clientHeight;
       if (!width || !height) return;
+      var enhanced = lustre && (shot && shot.preview ? shot.enhanced : handlers.useLustre && handlers.useLustre());
       var ratio = shot ? shot.ratio : Math.min(window.devicePixelRatio || 1, 2);
+      // Sample small specular edges more densely on standard-density screens.
+      if (enhanced && !shot) ratio = Math.max(ratio, Math.min(2, 1920 / Math.max(width, height)));
       if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) { canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); }
       gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -284,10 +411,19 @@
       else gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      var eye = along(camera.target, direction(), camera.distance), reach = scene.radius * 40;
-      var mainVP = setCamera(lookAt(eye, camera.target), camera.ortho
-        ? orthographic(halfHeight() * width / height, halfHeight(), -reach, camera.distance + reach)
-        : perspective(FOV, width / height, camera.distance * 0.02, camera.distance + reach));
+      var fitShot = shot && shot.fit;
+      var target = fitShot ? scene.center : camera.target;
+      var distance = fitShot ? scene.radius / Math.sin(FOV / 2) * FIT_MARGIN : camera.distance;
+      var eye = along(target, direction(), distance), reach = scene.radius * 40;
+      var half = distance * Math.tan(FOV / 2);
+      var mainVP = setCamera(lookAt(eye, target), camera.ortho
+        ? orthographic(half * width / height, half, -reach, distance + reach)
+        : perspective(FOV, width / height, distance * 0.02, distance + reach));
+      if (shot) shot.height = 2 * half;
+      if (fitShot) {
+        mainVP = frameFigure(mainVP, shot);
+        gl.uniformMatrix4fv(loc.uVP, false, mainVP);
+      }
       if (!shot) lastVP = mainVP;
       else shot.vp = mainVP;
       if (withGrid) {
@@ -300,9 +436,13 @@
         drawBuffers(meshes.box, { at: [0, 0, 0], scale: [scene.grid * 0.02, span, scene.grid * 0.02], color: GRID_AXIS, flat: true });
         gl.depthMask(true);
       }
-      scene.parts.forEach(function (part) {
+      if (enhanced) {
+        lustre(scene, mainVP, eye, direction(), camera.ortho, shot);
+        gl.useProgram(program);
+      } else scene.parts.forEach(function (part) {
         drawBuffers(buffersFor(part), { at: part.at, scale: part.size, rot: ROTATION[part.axis || 'z'], color: part.rgb, selected: !shot && part.selected });
       });
+      if (shot && shot.preview) return;
       // The simulation setup (cell, boundary layers) as thin outlines, so it never hides a shape. Its labels are on the page only.
       var setup = scene.setup || { boxes: [], labels: [] }, mainBox = { x: 0, y: 0, w: width, h: height };
       setup.boxes.forEach(function (box) { if (!box.front) drawBuffers(meshes.edges, { at: box.center, scale: box.size, color: box.rgb, flat: true }); });
@@ -324,6 +464,7 @@
       }
 
       // Orientation axes in the bottom-left corner.
+      if (shot && !shot.key) return;
       var corner = Math.round(Math.min(92, width * 0.22)), px = Math.round(corner * ratio);
       gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, px, px); gl.viewport(0, 0, px, px);
       gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -549,8 +690,27 @@
     canvas.addEventListener('webglcontextlost', function (event) { event.preventDefault(); });
 
     return {
+      prepareLustre: prepareLustre,
+      // Only a capped, labelled comparison is available outside the live finish.
+      preview: function () {
+        if (!scene.parts.length || !canvas.clientWidth || !canvas.clientHeight) return null;
+        var ratio = Math.min(840 / canvas.clientWidth, 600 / canvas.clientHeight);
+        var pair = [false, true].map(function (enhanced) {
+          render({ ratio: 2 * ratio, background: 'none', preview: true, enhanced: enhanced });
+          var image = document.createElement('canvas'), ctx = image.getContext('2d');
+          image.width = Math.round(canvas.width / 2); image.height = Math.round(canvas.height / 2);
+          ctx.drawImage(canvas, 0, 0, image.width, image.height);
+          ctx.font = '500 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(217,222,247,.58)';
+          ctx.fillText('ELYVRIS   /   PREVIEW', image.width / 2, image.height - 18);
+          return image;
+        });
+        render();
+        return pair;
+      },
       setScene: function (next, refit) {
         scene = next;
+        perforations(scene.parts);
         scene.parts.forEach(function (part) { part.rgb = hex(part.color); });
         if (scene.setup) [].concat(scene.setup.boxes, scene.setup.dots || [], scene.setup.arrows || []).forEach(function (item) { item.rgb = hex(item.color); });
         if (refit) fit(true);
@@ -572,12 +732,20 @@
         if (!width || !height) return null;
         var background = options && (options.background === 'screen' || options.background === 'none') ? options.background : 'paper';
         var limit = Math.min(MAX_FIGURE, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || MAX_FIGURE);
-        var shot = { ratio: Math.min(pixelWidth, limit, limit * width / height) / width, labels: [], background: background };
-        render(shot);
-        // Copy at once: the browser may clear the WebGL picture after this task.
-        var copy = document.createElement('canvas'); copy.width = canvas.width; copy.height = canvas.height;
-        copy.getContext('2d').drawImage(canvas, 0, 0);
-        render();                                              // back to the page size
+        var ratio = Math.min(pixelWidth, limit, limit * width / height) / width;
+        // Supersample the geometry only. Keep the final text and legend sharp.
+        var density = Math.min(2, limit / (ratio * Math.max(width,height)), Math.sqrt(9000000 / (width * height)) / ratio);
+        var shot = { ratio: ratio * Math.max(1, density), labels: [], background: background,
+          fit: options?.fit, labelled: options?.labelled, key: options?.key !== false };
+        var copy = document.createElement('canvas');
+        copy.width = Math.round(width * ratio); copy.height = Math.round(height * ratio);
+        try {
+          render(shot);
+          var ctx = copy.getContext('2d');
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
+          shot.labels.forEach(label => { label.x *= ratio / shot.ratio; label.y *= ratio / shot.ratio; });
+        } finally { render(); }
         var vp = shot.vp;
         function project(point) {
           var w = vp[3] * point[0] + vp[7] * point[1] + vp[11] * point[2] + vp[15];
@@ -585,7 +753,7 @@
           var x = (vp[0] * point[0] + vp[4] * point[1] + vp[8] * point[2] + vp[12]) / w, y = (vp[1] * point[0] + vp[5] * point[1] + vp[9] * point[2] + vp[13]) / w;
           return [(x + 1) / 2 * copy.width, (1 - y) / 2 * copy.height];
         }
-        return { canvas: copy, labels: shot.labels, nmPerPixel: camera.ortho ? 2 * halfHeight() / copy.height : null, background: background, project: project, ratio: shot.ratio };
+        return { canvas: copy, labels: shot.labels, nmPerPixel: camera.ortho && shot.key ? shot.height / copy.height : null, background: background, project: project, ratio: ratio };
       },
       zoom: function (factor) { camera.distance *= factor; clampCamera(); invalidate(); },
       setMode: function (next) {
