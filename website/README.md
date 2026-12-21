@@ -33,6 +33,18 @@ On localhost the pages talk to the mock: start it with `python website/scripts/a
 
 The floating Notes panel also has a focused browser check. With Python Playwright and its Chromium browser installed, run `python website/scripts/check-studio-notes.py` from the repository root. Use `--browser /path/to/chromium` for an existing browser. It uses an isolated browser profile and checks saved-note retention, moving and closing the panel, TXT/PNG downloads, mobile layout and offline access.
 
+## Studio finishes
+
+Classic and per-shape display colours are free. The optional `tint` field in a project is a six-digit hex colour. It changes the drawing and the PNG legend only. Lustre is an illustrative WebGL finish with soft shadows and a reflection on the widest box. It does not model optical propagation.
+
+The hosted interface starts in Classic. Guests and free accounts can compare two labelled stills of their current view, capped at 840 × 600. A verified paid account can apply Lustre and export the result. The finish is never saved as a project permission.
+
+To grant paid access after confirming payment, set the boolean `studio_lustre` to `true` in the user's **app_metadata** in the Elyvris accounts project using a trusted administrator. Preserve the existing metadata. Remove the flag or set it to `false` to revoke access. The next verification picks up the change. Studio checks when applying the finish, on figure export, when returning to an active view and at least every five minutes during use.
+
+The planned one-time price is €1.99. Checkout and donations are paused. The public browser renderer remains available in source form. The account check controls the hosted interface and cannot prevent screen capture or reuse of the renderer in a modified client.
+
+Paper and transparent figures can frame the whole structure independently of the editor camera. The export can omit orientation axes, material colours and scale for a clean cutout. Flush, vertical cylindrical air holes in non-overlapping rows inside a slab get open walls. Other intersections keep the original material representation.
+
 ## Pages
 
 | Page | Main files |
@@ -41,7 +53,7 @@ The floating Notes panel also has a focused browser check. With Python Playwrigh
 | [Home](index.html) | `home.css`, `home-scene.js`, `home-doors.js` |
 | [Research](research.html) | `research-reader.js`, `papers.css`, `documents/` |
 | [Atlas](atlas.html) | `atlas.js`, `atlas.css`, `atlas-mie.js`, `atlas-validation.js`, `atlas-guide.js` (resonance types), `atlas-data/` |
-| [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `materials-data.json` |
+| [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `studio-finish.js`, `studio-lustre.js`, `materials-data.json` |
 | [Coatings](coating.html) | `coating-engine.js` (optics, design, tolerance), `coating-chart.js`, `coating.js`, `coating-worker.js`, `coating.css`, `coating-materials.json` (built by `scripts/make_coating_materials.py`), `coating-processes.json` and `coating-processes.js` (fabrication records and interface matching) |
 | [Coating report](coating-report.html) | `coating-report.js`, `coating-report.css`; opened from the designer with the design in the link |
 | [Case study: UV-C coating](case-uvc-coating.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |

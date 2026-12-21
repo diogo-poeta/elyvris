@@ -27,22 +27,24 @@
   <script defer src="studio-py.js?v=5"></script>
   <script defer src="studio-code.js?v=12"></script>
   <script defer src="studio-gds.js?v=2"></script>
-  <script defer src="studio-view3d.js?v=10"></script>
-  <script defer src="studio-figure.js?v=3"></script>
+  <script defer src="studio-lustre.js?v=2"></script>
+  <script defer src="studio-finish.js?v=5"></script>
+  <script defer src="studio-view3d.js?v=11"></script>
+  <script defer src="studio-figure.js?v=4"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
   <script defer src="account-core.js?v=3"></script>
-  <script defer src="account-client.js?v=3"></script>
-  <script defer src="account-exports.js?v=2"></script>
+  <script defer src="account-client.js?v=4"></script>
+  <script defer src="account-exports.js?v=3"></script>
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="studio.js?v=24"></script>
+  <script defer src="studio.js?v=25"></script>
   <link rel="stylesheet" href="studio-companion.css?v=12">
   <script defer src="studio-companion.js?v=5"></script>
-  <link rel="stylesheet" href="studio-viewport.css?v=3">
-  <link rel="stylesheet" href="studio-inspector.css?v=3">
+  <link rel="stylesheet" href="studio-viewport.css?v=7">
+  <link rel="stylesheet" href="studio-inspector.css?v=4">
   <script defer src="studio-app.js?v=1"></script>
   <link rel="stylesheet" href="studio-notes.css?v=2">
   <script defer src="studio-notes.js?v=2"></script>
@@ -233,9 +235,36 @@
         <div class="stage" id="stage">
           <canvas id="view3d" tabindex="0" aria-label="3D view of the shapes. Drag or use the arrow keys to rotate, pinch or scroll to zoom, click a shape to select it, press Escape to clear the selection."></canvas>
           <div class="stage-labels" id="view-labels" aria-hidden="true"></div>
+          <div class="finish-switch" id="finish-switch" role="group" aria-label="Surface finish" hidden>
+            <button type="button" id="finish-classic" aria-pressed="true">Classic</button>
+            <button type="button" id="finish-lustre" aria-pressed="false" aria-describedby="finish-status">
+              <svg class="viewport-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9ZM19 2v6m-3-3h6"/></svg>
+              Lustre
+              <svg id="finish-lock" class="viewport-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+            </button>
+          </div>
+          <span id="finish-status" role="status" class="visually-hidden"></span>
           <p class="stage-scale" id="stage-scale"></p>
           <p class="stage-fallback" id="stage-fallback" hidden>The 3D view needs WebGL, which this browser does not provide. The shape list and code still work.</p>
         </div>
+        <dialog id="finish-preview" aria-labelledby="finish-title">
+          <header><h2 id="finish-title">Lustre preview</h2>
+            <button type="button" id="finish-close" aria-label="Close preview" autofocus>×</button>
+          </header>
+          <div class="finish-compare">
+            <div id="finish-images"></div>
+            <span>Classic</span><span>Lustre</span>
+            <input id="finish-split" type="range" min="0" max="100" value="40" aria-label="Show more Classic on the left or Lustre on the right">
+          </div>
+          <footer>
+            <div><strong>Lustre · Coming soon · €1.99 once</strong>
+              <p id="finish-info">Drag the slider to compare lighting, shadows and reflections. Live rendering and PNG exports require Lustre access. Purchases are paused.</p>
+            </div>
+            <div class="finish-actions">
+              <a id="finish-login">Sign in</a>
+            </div>
+          </footer>
+        </dialog>
         <p class="stage-measure" id="stage-measure" role="status" aria-live="polite" hidden></p>
         <div class="stage-bottom viewport-tools">
           <div class="viewport-modes" role="group" aria-label="Interaction mode">
@@ -275,6 +304,8 @@
                 <option value="screen">As on screen (dark, with grid)</option>
                 <option value="none">Transparent</option>
               </select>
+              <label class="figure-check"><input type="checkbox" id="figure-fit" checked> Fit the full structure</label>
+              <label class="figure-check"><input type="checkbox" id="figure-key" checked> Axes, scale and material key</label>
               <label class="figure-check"><input type="checkbox" id="figure-marks"> Names and sizes on the shapes</label>
               <button type="button" id="figure-save">Save figure</button>
             </div>
@@ -289,11 +320,12 @@
       <summary>How it works</summary>
       <ul>
         <li><strong>Build.</strong> Add shapes with the buttons or a sentence, then edit the numbers. Click a shape to select it.</li>
+        <li><strong>Appearance.</strong> Choose a display colour for each shape or reset it to the material colour. The project keeps your colours. Classic is free. Preview Lustre with the comparison slider. Paid access enables Lustre in the live view and PNG figures. Lighting and reflections are illustrative and do not change the simulation.</li>
         <li><strong>Code.</strong> Shapes and code follow each other both ways. The page reads a limited part of Python and lists the lines it could not use. If the Studio rewrites your code, “Bring back my code” restores it.</li>
         <li><strong>gdsfactory and .gds.</strong> Top view, one layer per material; heights are kept as comments. The .gds file opens in KLayout without Python (1 nm grid; round outlines have 144 corners).</li>
         <li><strong>Meep.</strong> The <code>geometry</code> list, with constant indices at the wavelength you choose. The cell, PML, sources and flux planes in your code are drawn as outlines and arrows.</li>
         <li><strong>Measure.</strong> Click two points. It is a distance in the drawing, not a simulated quantity. Esc clears it.</li>
-        <li><strong>Figure.</strong> “Export figure” saves a PNG for print at 300 dpi (1000 px = one journal column), with optional names and sizes. The scale bar appears only in the Top, Front and Side views.</li>
+        <li><strong>Figure.</strong> Export a 300 dpi PNG. Paper and transparent figures fit the structure by default. Turn off “Fit the full structure” to keep your zoom and pan. Hide the axes and material key for a clean image. The scale bar appears only in Top, Front and Side views.</li>
         <li><strong>Projects and offline use.</strong> Studio keeps your local draft and can work offline after the first visit. Sign in online to download a project, figure or code. “Open project” reads a local file. “Save to account” encrypts an optional copy for another device or your company.</li>
         <li><strong>No simulation here.</strong> This page only draws. Run the code on your own computer.</li>
         <li><strong>Start options.</strong> <button type="button" class="start-link" id="start-again">Show the start options again</button>.</li>

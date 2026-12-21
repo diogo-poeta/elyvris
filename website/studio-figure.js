@@ -41,7 +41,7 @@
   }
 
   /* Name and size labels. marks = [{ title, detail, anchors: [[x, y, z], ...], corners: [[8 corners of copy 1], ...] }] in nm.
-   * Each label tries 24 places around its shape and takes the cheapest:
+   * Each label tries several distances around its shape and takes the cheapest:
    * outside the picture > over another label > over the corner axes > over another shape > far away. */
   function drawMarks(ctx, shot, marks, theme, text, W, H) {
     var pad = Math.round(text * 0.45), lineGap = Math.round(text * 0.3), margin = Math.round(text * 0.6);
@@ -57,7 +57,7 @@
       }).filter(Boolean);
     });
     var outlines = rects.map(function (list) { return list[0] || null; });
-    var corner = Math.min(92 * shot.ratio, W * 0.22) * 1.1, axes = { x: 0, y: H - corner, w: corner, h: corner }, placed = [];
+    var corner = shot.labels.length ? Math.min(92 * shot.ratio, W * 0.22) * 1.1 : 0, axes = { x: 0, y: H - corner, w: corner, h: corner }, placed = [];
     var inside = function (p, box) { return box && p[0] >= box.x && p[0] <= box.x + box.w && p[1] >= box.y && p[1] <= box.y + box.h; };
     marks.forEach(function (mark, index) {
       // The first anchor point in the picture away from smaller shapes (those that sit on this one), else the first.
@@ -74,20 +74,29 @@
       ctx.font = text + 'px ' + FONT;
       if (mark.detail) width = Math.max(width, ctx.measureText(mark.detail).width);
       var bw = Math.ceil(width + 2 * pad), bh = Math.ceil(text * (mark.detail ? 2 : 1) + (mark.detail ? lineGap : 0) + 2 * pad), best = null;
-      [2.2, 4, 6.5].forEach(function (step) {
+      [2.2, 4, 6.5, 10, 14, 19, 25].forEach(function (step) {
         [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]].forEach(function (dir) {
           var cx = at[0] + dir[0] * step * text * 0.8, cy = at[1] + dir[1] * step * text * 0.6;
           var box = { x: dir[0] > 0 ? cx : dir[0] < 0 ? cx - bw : cx - bw / 2, y: dir[1] > 0 ? cy : dir[1] < 0 ? cy - bh : cy - bh / 2, w: bw, h: bh };
           var cost = step * text;
           if (box.x < margin || box.y < margin || box.x + bw > W - margin || box.y + bh > H - margin) cost += 1e9;
-          placed.forEach(function (other) { cost += 50 * overlap(box, { x: other.x - pad, y: other.y - pad, w: other.w + 2 * pad, h: other.h + 2 * pad }); });
+          var end = [Math.max(box.x, Math.min(at[0], box.x + bw)), Math.max(box.y, Math.min(at[1], box.y + bh))];
+          placed.forEach(function (other) {
+            cost += 50 * overlap(box, { x: other.x - pad, y: other.y - pad, w: other.w + 2 * pad, h: other.h + 2 * pad });
+            function side(a,b,p) { return (b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]); }
+            if (side(at,end,other.at)*side(at,end,other.end) < 0 && side(other.at,other.end,at)*side(other.at,other.end,end) < 0) cost += W * H;
+            if (inside(other.at, box) || inside(other.end,box) || inside(end,other)) cost += W * H;
+          });
           rects.forEach(function (list, j) { list.forEach(function (shape) { cost += (j === index ? 0.5 : 2) * overlap(box, shape); }); });
           cost += 20 * overlap(box, axes);
           if (!best || cost < best.cost) best = { box: box, cost: cost };
         });
       });
-      var b = best.box; placed.push(b);
+      var b = best.box;
+      b.x = Math.max(margin, Math.min(b.x, W - b.w - margin));
+      b.y = Math.max(margin, Math.min(b.y, H - b.h - margin));
       var ex = Math.max(b.x, Math.min(at[0], b.x + b.w)), ey = Math.max(b.y, Math.min(at[1], b.y + b.h));
+      placed.push({ x: b.x, y: b.y, w: b.w, h: b.h, at: at, end: [ex,ey] });
       ctx.strokeStyle = theme.ink; ctx.lineWidth = Math.max(1, Math.round(text * 0.08));
       ctx.beginPath(); ctx.moveTo(at[0], at[1]); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.fillStyle = theme.ink; ctx.beginPath(); ctx.arc(at[0], at[1], Math.max(2, text * 0.18), 0, 2 * Math.PI); ctx.fill();
@@ -136,7 +145,14 @@
 
     // x, y, z letters of the corner axes.
     ctx.fillStyle = theme.ink; ctx.font = '600 ' + text + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    shot.labels.forEach(function (item) { ctx.fillText(item.text, item.x, item.y); });
+    function caption(textValue, x, y) {
+      if (shot.background === 'none') {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, text * .16);
+        ctx.lineJoin = 'round'; ctx.strokeText(textValue, x, y);
+      }
+      ctx.fillStyle = theme.ink; ctx.fillText(textValue, x, y);
+    }
+    shot.labels.forEach(function (item) { caption(item.text, item.x, item.y); });
 
     if (options.marks && options.marks.length && shot.project) drawMarks(ctx, shot, options.marks, theme, text, W, H);
 
@@ -153,7 +169,7 @@
         ctx.strokeRect(cell.x, Math.round(middle - text / 2), text, text);
         textX = cell.x + text + gap;
       }
-      ctx.fillStyle = theme.ink; ctx.fillText(cell.label, textX, middle);
+      caption(cell.label, textX, middle);
     });
     return out;
   }

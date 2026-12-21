@@ -39,8 +39,9 @@
       if (!A?.storedUser()) { explain('guest'); return; }
       busy = true;
       button.setAttribute('aria-busy', 'true');
+      let access;
       try {
-        const access = await A.verifiedAccess();
+        access = await A.verifiedAccess();
         if (!access.id) { explain(access.reason); return; }
       } catch (_) {
         explain('offline'); return;
@@ -48,7 +49,7 @@
         busy = false;
         button.removeAttribute('aria-busy');
       }
-      await action();
+      await action(access);
     });
   }
   window.AccountExports = Object.freeze({ bind });
