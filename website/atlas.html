@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="atlas.css?v=17">
+  <link rel="stylesheet" href="atlas.css?v=18">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
@@ -130,6 +130,36 @@
         </section>
       </div>
 
+      <section class="glance" aria-labelledby="t-glance">
+        <h3 id="t-glance">All resonance types at a glance</h3>
+        <p>The cards above are what the Atlas sphere shows. This table adds the other main resonance types in nanophotonics and says what each one needs. Several need a different shape (a shell, a pair of particles, a flat film or an array), so a single sphere cannot show them.</p>
+        <p class="swipe-note">Swipe the table sideways to see all columns.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="t-glance">
+          <table class="glance-table">
+            <thead>
+              <tr><th scope="col">Resonance</th><th scope="col">What you need</th><th scope="col">What you see in a spectrum</th><th scope="col">In Atlas</th><th scope="col">Sources</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Localised surface plasmon</th><td>A metal (Re <var>ε</var> &lt; 0) with low loss (small Im <var>ε</var>). Small sphere: Re <var>ε</var> = −2<var>ε</var><sub>m</sub>.</td><td>One strong peak with large absorption. It moves to longer wavelengths for larger spheres and for a denser medium.</td><td>Yes: Au, Ag, Al</td><td>Bohren &amp; Huffman ch. 12; Maier 2007; Kelly 2003</td></tr>
+              <tr><th scope="row">Magnetic dipole (Mie)</th><td>A refractive index above about 2 and low loss; then all the main multipoles are well defined. Appears near <var>λ</var>/<var>n</var> ≈ 2<var>r</var>.</td><td>The longest-wavelength peak of a high-index sphere (Si, Ge, GaP).</td><td>Yes</td><td>Kuznetsov 2012; Evlyukhin 2012; Kuznetsov 2016</td></tr>
+              <tr><th scope="row">Higher multipoles</th><td>A larger size parameter <var>x</var>.</td><td>Narrower peaks at shorter wavelengths.</td><td>Yes</td><td>Bohren &amp; Huffman ch. 4</td></tr>
+              <tr><th scope="row">Anapole</th><td>The Cartesian dipole <var>p</var> and the toroidal dipole <var>T</var> cancel: a sphere size near a zero of <var>a</var><sub>1</sub>.</td><td>A dip in the electric-dipole scattering, with a strong field inside.</td><td>Yes: A marker</td><td>Miroshnichenko 2015; Baryshnikova 2019</td></tr>
+              <tr><th scope="row">Hybrid anapole</th><td>Both dipole terms zero at once, <var>a</var><sub>1</sub> = <var>b</var><sub>1</sub> = 0. In a lossless sphere only for special pairs: for <var>x</var> = 2.7437, <var>n</var> = 2.2294, 3.3956 or 4.5508.</td><td>Both dipoles go dark, but the quadrupoles and higher orders still scatter, so the total does not vanish.</td><td>Computed, not marked</td><td>Luk'yanchuk 2017</td></tr>
+              <tr><th scope="row">First Kerker condition</th><td>Electric and magnetic dipoles equal in size and phase, <var>a</var><sub>1</sub> = <var>b</var><sub>1</sub>.</td><td>Almost no back-scattering.</td><td>Yes: K marker</td><td>Kerker 1983; Fu 2013; Liu &amp; Kivshar 2018</td></tr>
+              <tr><th scope="row">Second Kerker condition</th><td>Opposite phase, <var>a</var><sub>1</sub> = −<var>b</var><sub>1</sub>. Kerker found it for small magnetic spheres.</td><td>Low forward scattering, never exactly zero in a particle without gain: the optical theorem ties forward scattering to extinction.</td><td>Computed, not marked</td><td>Alù &amp; Engheta 2010; Liu &amp; Kivshar 2018</td></tr>
+              <tr><th scope="row">Fano resonance</th><td>A broad channel and a narrow channel at the same frequency, coupled.</td><td>An asymmetric line: a peak next to a dip. Shape (<var>ε</var> + <var>q</var>)<sup>2</sup>/(1 + <var>ε</var><sup>2</sup>), with <var>ε</var> = 2(<var>ω</var> − <var>ω</var><sub>0</sub>)/<var>Γ</var>; <var>q</var> sets the asymmetry (Fano 1961, eqs. 19 and 21).</td><td>Partly: each Mie term has a Fano profile; not marked</td><td>Fano 1961; Miroshnichenko 2010; Rybin 2013; Limonov 2017; Luk'yanchuk 2017</td></tr>
+              <tr><th scope="row">Whispering-gallery mode</th><td>A large, low-loss sphere: light runs round just inside the surface, held by total internal reflection.</td><td>A series of very narrow peaks.</td><td>No: needs <var>x</var> of tens or more; Atlas reaches about 9</td><td>Vahala 2003</td></tr>
+              <tr><th scope="row">Plasmon hybridisation</th><td>Two coupled plasmonic parts, such as a metal shell or a pair of particles.</td><td>The plasmon splits into a lower-energy bonding mode and a higher-energy antibonding mode.</td><td>No: needs a shell or a pair</td><td>Prodan 2003</td></tr>
+              <tr><th scope="row">Plasmon-induced transparency</th><td>A bright mode and a dark mode at the same frequency, coupled in the near field.</td><td>A narrow window of low extinction inside a broad peak.</td><td>No: needs two coupled parts</td><td>Zhang 2008; Hao 2008</td></tr>
+              <tr><th scope="row">Surface plasmon polariton</th><td>A flat metal–dielectric interface, and a prism or grating to match the momentum of the light.</td><td>A dip in reflection at one angle for each wavelength.</td><td>No: needs a flat film</td><td>Raether 1988; Maier 2007</td></tr>
+              <tr><th scope="row">Surface lattice resonance</th><td>A periodic array of particles whose plasmon lies near the diffraction edge (at normal incidence, <var>λ</var> ≈ <var>n</var><sub>m</sub> × period).</td><td>A very narrow peak next to the diffraction edge.</td><td>No: needs an array</td><td>Zou 2004; Kravets 2018</td></tr>
+              <tr><th scope="row">Bound state in the continuum (BIC)</th><td>An extended periodic structure, or a symmetry, that forbids radiation. A small asymmetry <var>α</var> opens a weak leak (quasi-BIC).</td><td>An extremely narrow Fano line; <var>Q</var> grows as 1/<var>α</var><sup>2</sup>.</td><td>No: in most systems a true BIC is forbidden in a compact structure</td><td>Hsu 2016; Koshelev 2018</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="glance-note"><var>Q</var>, the quality factor, is the resonance frequency divided by the line width, <var>Q</var> = <var>ω</var><sub>0</sub>/Δ<var>ω</var>: a high <var>Q</var> means a narrow line and light that stays longer in the resonator (Lalanne 2018). The Atlas size parameter reaches about 9 (radius 300 nm, wavelength 300 nm, in silica).</p>
+      </section>
+
       <details class="guide-refs">
         <summary>Literature</summary>
         <ol>
@@ -143,6 +173,25 @@
           <li>M. Kerker, D.-S. Wang and C. L. Giles, “Electromagnetic scattering by magnetic spheres,” J. Opt. Soc. Am. 73, 765 (1983), <a href="https://doi.org/10.1364/JOSA.73.000765" rel="noopener noreferrer">doi:10.1364/JOSA.73.000765</a>.</li>
           <li>Y. H. Fu et al., “Directional visible light scattering by silicon nanoparticles,” Nat. Commun. 4, 1527 (2013), <a href="https://doi.org/10.1038/ncomms2538" rel="noopener noreferrer">doi:10.1038/ncomms2538</a>.</li>
           <li>A. E. Miroshnichenko et al., “Nonradiating anapole modes in dielectric nanoparticles,” Nat. Commun. 6, 8069 (2015), <a href="https://doi.org/10.1038/ncomms9069" rel="noopener noreferrer">doi:10.1038/ncomms9069</a>.</li>
+          <li>U. Fano, “Effects of configuration interaction on intensities and phase shifts,” Phys. Rev. 124, 1866–1878 (1961), <a href="https://doi.org/10.1103/PhysRev.124.1866" rel="noopener noreferrer">doi:10.1103/PhysRev.124.1866</a>.</li>
+          <li>A. E. Miroshnichenko, S. Flach and Y. S. Kivshar, “Fano resonances in nanoscale structures,” Rev. Mod. Phys. 82, 2257–2298 (2010), <a href="https://doi.org/10.1103/RevModPhys.82.2257" rel="noopener noreferrer">doi:10.1103/RevModPhys.82.2257</a>.</li>
+          <li>M. V. Rybin et al., “Mie scattering as a cascade of Fano resonances,” Opt. Express 21, 30107 (2013), <a href="https://doi.org/10.1364/OE.21.030107" rel="noopener noreferrer">doi:10.1364/OE.21.030107</a>.</li>
+          <li>M. F. Limonov, M. V. Rybin, A. N. Poddubny and Y. S. Kivshar, “Fano resonances in photonics,” Nat. Photonics 11, 543–554 (2017), <a href="https://doi.org/10.1038/nphoton.2017.142" rel="noopener noreferrer">doi:10.1038/nphoton.2017.142</a>.</li>
+          <li>K. V. Baryshnikova, D. A. Smirnova, B. S. Luk'yanchuk and Y. S. Kivshar, “Optical anapoles: concepts and applications,” Adv. Opt. Mater. 7, 1801350 (2019), <a href="https://doi.org/10.1002/adom.201801350" rel="noopener noreferrer">doi:10.1002/adom.201801350</a>.</li>
+          <li>B. Luk'yanchuk, R. Paniagua-Domínguez, A. I. Kuznetsov, A. E. Miroshnichenko and Y. S. Kivshar, “Hybrid anapole modes of high-index dielectric nanoparticles,” Phys. Rev. A 95, 063820 (2017), <a href="https://doi.org/10.1103/PhysRevA.95.063820" rel="noopener noreferrer">doi:10.1103/PhysRevA.95.063820</a>.</li>
+          <li>W. Liu and Y. S. Kivshar, “Generalized Kerker effects in nanophotonics and meta-optics,” Opt. Express 26, 13085 (2018), <a href="https://doi.org/10.1364/OE.26.013085" rel="noopener noreferrer">doi:10.1364/OE.26.013085</a>.</li>
+          <li>A. Alù and N. Engheta, “How does zero forward-scattering in magnetodielectric nanoparticles comply with the optical theorem?,” J. Nanophotonics 4, 041590 (2010), <a href="https://doi.org/10.1117/1.3449103" rel="noopener noreferrer">doi:10.1117/1.3449103</a>.</li>
+          <li>K. L. Kelly, E. Coronado, L. L. Zhao and G. C. Schatz, “The optical properties of metal nanoparticles: the influence of size, shape, and dielectric environment,” J. Phys. Chem. B 107, 668–677 (2003), <a href="https://doi.org/10.1021/jp026731y" rel="noopener noreferrer">doi:10.1021/jp026731y</a>.</li>
+          <li>K. J. Vahala, “Optical microcavities,” Nature 424, 839–846 (2003), <a href="https://doi.org/10.1038/nature01939" rel="noopener noreferrer">doi:10.1038/nature01939</a>.</li>
+          <li>E. Prodan, C. Radloff, N. J. Halas and P. Nordlander, “A hybridization model for the plasmon response of complex nanostructures,” Science 302, 419–422 (2003), <a href="https://doi.org/10.1126/science.1089171" rel="noopener noreferrer">doi:10.1126/science.1089171</a>.</li>
+          <li>S. Zhang et al., “Plasmon-induced transparency in metamaterials,” Phys. Rev. Lett. 101, 047401 (2008), <a href="https://doi.org/10.1103/PhysRevLett.101.047401" rel="noopener noreferrer">doi:10.1103/PhysRevLett.101.047401</a>.</li>
+          <li>F. Hao et al., “Symmetry breaking in plasmonic nanocavities: subradiant LSPR sensing and a tunable Fano resonance,” Nano Lett. 8, 3983–3988 (2008), <a href="https://doi.org/10.1021/nl802509r" rel="noopener noreferrer">doi:10.1021/nl802509r</a>.</li>
+          <li>H. Raether, <cite>Surface Plasmons on Smooth and Rough Surfaces and on Gratings</cite> (Springer, 1988), <a href="https://doi.org/10.1007/BFb0048317" rel="noopener noreferrer">doi:10.1007/BFb0048317</a>.</li>
+          <li>S. Zou, N. Janel and G. C. Schatz, “Silver nanoparticle array structures that produce remarkably narrow plasmon lineshapes,” J. Chem. Phys. 120, 10871–10875 (2004), <a href="https://doi.org/10.1063/1.1760740" rel="noopener noreferrer">doi:10.1063/1.1760740</a>.</li>
+          <li>V. G. Kravets, A. V. Kabashin, W. L. Barnes and A. N. Grigorenko, “Plasmonic surface lattice resonances: a review of properties and applications,” Chem. Rev. 118, 5912–5951 (2018), <a href="https://doi.org/10.1021/acs.chemrev.8b00243" rel="noopener noreferrer">doi:10.1021/acs.chemrev.8b00243</a>.</li>
+          <li>C. W. Hsu et al., “Bound states in the continuum,” Nat. Rev. Mater. 1, 16048 (2016), <a href="https://doi.org/10.1038/natrevmats.2016.48" rel="noopener noreferrer">doi:10.1038/natrevmats.2016.48</a>.</li>
+          <li>K. Koshelev et al., “Asymmetric metasurfaces with high-Q resonances governed by bound states in the continuum,” Phys. Rev. Lett. 121, 193903 (2018), <a href="https://doi.org/10.1103/PhysRevLett.121.193903" rel="noopener noreferrer">doi:10.1103/PhysRevLett.121.193903</a>.</li>
+          <li>P. Lalanne et al., “Light interaction with photonic and plasmonic resonances,” Laser Photonics Rev. 12, 1700113 (2018), <a href="https://doi.org/10.1002/lpor.201700113" rel="noopener noreferrer">doi:10.1002/lpor.201700113</a>.</li>
         </ol>
         <p>The silicon wavelengths above come from this page's own Mie code with the Green (2008) optical constants used in Atlas.</p>
       </details>
