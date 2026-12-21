@@ -50,7 +50,7 @@ Paper and transparent figures can frame the whole structure independently of the
 | Page | Main files |
 | --- | --- |
 | All pages | `theme.css`, `theme.js` (shared design system, see `docs/DESIGN.md`) |
-| [Home](index.html) | `home.css`, `home-scene.js`, `home-doors.js` |
+| [Home](index.html) | `home.css`, static tool previews in `assets/home/` |
 | [Research](research.html) | `research-reader.js`, `papers.css`, `documents/` |
 | [Atlas](atlas.html) | `atlas.js`, `atlas.css`, `atlas-mie.js`, `atlas-validation.js`, `atlas-guide.js` (resonance types), `atlas-data/` |
 | [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `studio-finish.js`, `studio-lustre.js`, `materials-data.json` |
