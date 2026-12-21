@@ -39,8 +39,6 @@
     </div>
   </header>
 
-  <!-- Images and results only. The images are drawn by steps 31 and 32 of the owner's thesis_meep project.
-       Every number is calculated; nothing here is measured. -->
   <main id="main" class="cs mf wrap">
     <article>
       <header class="cs-head">
@@ -60,7 +58,7 @@
           <img src="assets/research/transparent-metal-wide.svg" width="760" height="350"
                alt="Transmission from 500 to 1200 nm. The 2021 curve peaks at 0.76 near 1095 nm. The 2026 curve for the field across the lines peaks at 0.975 at 1072 nm, where the curve for the field along the lines is 0.02. The curve along the lines has its own peak of 0.98 near 914 nm.">
         </picture>
-        <figcaption>At 1072&nbsp;nm, light polarized across the lines passes (0.975) and light polarized along them is almost blocked (0.02). Near 914&nbsp;nm the roles change: 0.34 across, 0.98 along. Period 580&nbsp;nm, lines 174&nbsp;nm wide and 150&nbsp;nm thick, in air, normal incidence. The 2026 curves are RCWA with measured optical tables; the dashed curve is read from my thesis and is lower, most likely because of the fitted formula used for MoSe₂.</figcaption>
+        <figcaption>At 1072&nbsp;nm, light polarized across the lines passes (0.975) and light polarized along them is almost blocked (0.02). Near 914&nbsp;nm the roles change: 0.34 across, 0.98 along. Period 580&nbsp;nm, lines 174&nbsp;nm wide and 150&nbsp;nm thick, in air, normal incidence. The 2026 RCWA curves use measured optical constants. The dashed curve comes from my thesis. Its lower peak may reflect the MoSe₂ dispersion fit used in that calculation.</figcaption>
       </figure>
 
       <div class="mf-grid">
@@ -90,9 +88,10 @@
             <h2>Transmission maps</h2>
             <a href="assets/research/showcase-maps.webp"><img src="assets/research/showcase-maps.webp" width="1120" height="1120" loading="lazy"
                alt="Two maps of transmission against wavelength, 800 to 1160 nm, and period, 400 to 700 nm. Across the lines the bright bands move to longer wavelength as the period grows. Along the lines one band stays near 920 nm."></a>
-            <figcaption>Transmission for every period and wavelength, for both polarizations. Across the lines, the period sets the wavelength that passes. Along the lines, the band hardly moves. The lines fill 30&nbsp;% of the period. These maps are part of a run of 432,750 cases that took under 7 minutes on a laptop, sharing the work between its processor and its RTX&nbsp;5070 graphics card.</figcaption>
+            <figcaption>Transmission for every period and wavelength, for both polarizations. Across the lines, the period sets the wavelength that passes. Along the lines, the band hardly moves. The lines fill 30&nbsp;% of the period.</figcaption>
           </figure>
       </div>
+      <p>The sweep covered 432,750 simulated cases in under seven minutes on a laptop using the CPU and an RTX 5070 GPU.</p>
       <p class="cs-small">All images are calculations, not measurements. RCWA: rigorous coupled-wave analysis. Select an image to open it at full size.</p>
     </article>
   </main>
@@ -114,11 +113,7 @@
     </div>
     <div class="wrap foot-small">
       <span>© 2026 Diogo Poeta · Elyvris</span>
-      <details class="credits letters">
-        <summary>E · L · Y · ν · R · I · S</summary>
-        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
-      </details>
-      <p class="credits">Free and open. <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a> · <a href="https://github.com/diogo-poeta/elyvris" rel="noopener noreferrer">Star it on GitHub</a></p>
+      <p class="credits"><a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a></p>
       <p class="credits">This project is made with the assistance of artificial intelligence.</p>
     </div>
   </footer>

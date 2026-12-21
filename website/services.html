@@ -42,8 +42,8 @@
     <div class="svc-hero">
       <div>
         <p class="eyebrow">Work with me · Diogo Poeta</p>
-        <h1>Why doesn’t your spectrum match the model?</h1>
-        <p class="svc-lede">I help coating teams and individual researchers decide what to change before the next deposition. I compare your thin-film measurements with simulations and recommend a specific test or adjustment.</p>
+        <h1>Thin-film spectrum review</h1>
+        <p class="svc-lede">I compare your measured spectrum with a model of the stack, then recommend a measurement or deposition change that can explain the difference.</p>
         <p class="svc-actions">
           <a class="btn" href="#contact-me">Request a review</a>
           <a class="btn btn-quiet" href="#proof">See a sample report</a>
@@ -85,8 +85,24 @@
       </figure>
     </div>
 
+    <section class="svc-section svc-report" id="proof" aria-labelledby="sample-title">
+      <div>
+        <p class="svc-label">Sample report excerpt · TiO₂ on silicon</p>
+        <h2 id="sample-title">Is the TiO₂ film absorbing the missing UV light?</h2>
+        <p>In my PhD study, an ozone-grown TiO₂ film on silicon showed a dip in reflectance near 380 nm.</p>
+        <p class="svc-verdict">Keep the recipe fixed for a control run. Deposit a second film on a UV-transparent substrate alongside the silicon sample.</p>
+      </div>
+      <div class="svc-evidence">
+        <h3>What the measurements tell us</h3>
+        <p>At 380 nm, the ellipsometry fit for this roughly 98 nm film gave <i>n</i> ≈ 2.975 and <i>k</i> ≈ 0.019. The film absorbs some light, but silicon absorbs too. Specular reflectance alone can’t tell us how much light the film absorbed.</p>
+        <h3>How to test it</h3>
+        <p>Check that the two films have comparable thickness and optical properties. Measure total reflection and transmission on the transparent sample and a bare substrate. Compare both with the model before attributing the loss to the film.</p>
+        <p class="svc-links"><a href="documents/tio2-optical-constants.csv" download>Download the n, k data (CSV)</a> <a href="research.html#ome-2026">Paper, Table 1</a></p>
+      </div>
+    </section>
+
     <section class="svc-section" id="how" aria-labelledby="review-title">
-      <h2 id="review-title">What you get from a thin-film review</h2>
+      <h2 id="review-title">Scope of the review</h2>
       <p class="svc-intro">A short technical report and CSV files for one agreed question about your film or stack.</p>
       <ol class="svc-outputs">
         <li class="reveal">
@@ -104,22 +120,6 @@
       </ol>
     </section>
 
-    <section class="svc-section svc-report" id="proof" aria-labelledby="sample-title">
-      <div>
-        <p class="svc-label">Sample report excerpt · TiO₂ on silicon</p>
-        <h2 id="sample-title">Is the TiO₂ film absorbing the missing UV light?</h2>
-        <p>In my PhD study, an ozone-grown TiO₂ film on silicon showed a dip in reflectance near 380 nm. Should we change the deposition recipe?</p>
-        <p class="svc-verdict">Keep the recipe fixed for a control run. Deposit a second film on a UV-transparent substrate alongside the silicon sample.</p>
-      </div>
-      <div class="svc-evidence">
-        <h3>What the measurements tell us</h3>
-        <p>At 380 nm, the ellipsometry fit for this roughly 98 nm film gave <i>n</i> ≈ 2.975 and <i>k</i> ≈ 0.019. The film absorbs some light, but silicon absorbs too. Specular reflectance alone can’t tell us how much light the film absorbed.</p>
-        <h3>How to test it</h3>
-        <p>Check that the two films have comparable thickness and optical properties. Measure total reflection and transmission on the transparent sample and a bare substrate. Compare both with the model before attributing the loss to the film.</p>
-        <p class="svc-links"><a href="documents/tio2-optical-constants.csv" download>Download the n, k data (CSV)</a> <a href="research.html#ome-2026">Paper, Table 1</a></p>
-      </div>
-    </section>
-
     <section class="svc-section svc-split" aria-labelledby="background-title">
       <h2 id="background-title">My work in the lab</h2>
       <div>
@@ -132,7 +132,7 @@
     <section class="svc-section svc-split svc-contact" id="contact-me" aria-labelledby="contact-title">
       <div>
         <p class="eyebrow">Request a review</p>
-        <h2 id="contact-title">What are you trying to decide?</h2>
+      <h2 id="contact-title">Request a review</h2>
       </div>
       <div>
         <p>Start with a short, non-confidential message. Tell me the film and substrate, the deposition method, your wavelength range and what you expected to see. Mention which measurements you have.</p>
@@ -159,11 +159,7 @@
     </div>
     <div class="wrap foot-small">
       <span>© 2026 Diogo Poeta · Elyvris</span>
-      <details class="credits letters">
-        <summary>E · L · Y · ν · R · I · S</summary>
-        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
-      </details>
-      <p class="credits">Free and open. <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a> · <a href="https://github.com/diogo-poeta/elyvris" rel="noopener noreferrer">Star it on GitHub</a></p>
+      <p class="credits"><a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a></p>
       <p class="credits">This project is made with the assistance of artificial intelligence.</p>
     </div>
   </footer>

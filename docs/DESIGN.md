@@ -1,12 +1,8 @@
 # Elyvris design
 
-Three words: **immersive, clean, simple.**
+Amber marks the primary action and the beam in optical drawings. Violet indicates selection and the layers of a structure. Preserve data colours when a spectrum, field map or material legend depends on them.
 
-## Idea
-
-The site is a dark optical bench. Every page is the same night stage (`--void`), and one beam of amber light (`--beam`) runs through it, as it runs through the mark. Violet (`--violet`) is the colour of the layers the light passes through. Nothing else competes: no third accent, no neon, no gradients as decoration.
-
-Immersion comes from the stage and from motion that means something (light moving, layers settling), not from ornaments. Clean comes from fewer boxes, fewer borders, more space. Simple comes from one header, one footer, one button style, one type system on every page.
+Use the shared type, spacing and motion rules below. A moving beam should follow the optical path it depicts.
 
 ## Rules
 
