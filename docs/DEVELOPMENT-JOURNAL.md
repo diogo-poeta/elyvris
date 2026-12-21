@@ -1,5 +1,18 @@
 # Development journal
 
+## 2026-12-21: Atlas link fixes
+
+### Request and decisions
+
+- The owner asked to port two fixes from an earlier version of the Atlas links onto main.
+- Double-click on the map: the first click of a double-click wrote its radius into the link, and the double-click put the earlier radius back on screen but not in the link, so a copied link opened the wrong radius (seen: radius 102 on screen, 206 in the link). The link is now written again after the radius is restored.
+- The address is now written 250 ms after the controls rest, not on every slider step. Browsers limit how often a page may rewrite its address (Safari refuses writes that come too fast), which could leave the link one value behind after a long drag. The "prediction" link in the Atlas menu still updates at once, and a delayed write is skipped if another section (#multipoles, #resonances) is open by then.
+- Cache key raised: `atlas.js` 19.
+
+### Validation
+
+- Site structure and links, private-data scan, grid optics, coating engine, fabrication records, accounts (client and SQL), Studio browser checks: passed. In Chromium: Atlas Mie (120 cases), validation (14) and sound checks pass; after a double-click the link holds the restored radius; after 300 fast slider steps it holds the last value; a change made just before opening Multipoles leaves `#multipoles` in the address; copied links and the TiO₂ case study button reopen the right sphere. No console errors. Safari, where the write limit applies, was not tested.
+
 ## 2026-12-16 — Account exports and encrypted project storage
 
 - Combined the company account changes with the feedback links and sitemap on main.
