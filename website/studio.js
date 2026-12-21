@@ -1063,7 +1063,7 @@
       tab = start.tab;
     }
   } catch (error) { shapes = []; restored = false; }
-  if (!restored) { shapes = EXAMPLES.disk(); selected = 1; }
+  if (!restored) { shapes = EXAMPLES.anapole(); selected = shapes.length - 1; }
   window.ElyvrisStudioView = view;   // for the checks in scripts/
   window.ElyvrisStudio = { shapes: () => JSON.parse(freeze()).shapes, project: projectData, openProjectText, addFromSentence, load: next => { shapes = next.map(clean).filter(Boolean); selected = shapes.length - 1; refresh('structure'); } };
   setTab(tab);

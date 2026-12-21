@@ -1,5 +1,5 @@
 // Atlas explorer: a drawing of the chosen sphere and the light it scatters.
-// Sphere and wavelength are drawn to the same scale (0.2 px per nm). The lobe around the sphere is the
+// Sphere and wavelength in the medium are drawn to the same scale (0.2 px per nm). The lobe around the sphere is the
 // exact far-field pattern in the plane of E and k: |S2(theta)|^2 from the Mie coefficients
 // (Bohren & Huffman eq. 4.74, with pi_n and tau_n from eq. 4.47), the same calculation as the spectrum.
 // The light comes from the left, polarised vertically; theta = 0 is the forward direction (to the right).
@@ -73,7 +73,8 @@ export function render(svg, spec) {
   make("text", { x: W - 14 - bar / 2, y: H - 22, class: "as-cap", "text-anchor": "middle" }, svg).textContent = "100 nm";
 
   // Incoming plane wave, polarised vertically, moving to the right by one wavelength per cycle.
-  const lam = spec.wl * PX, col = wavelengthColour(spec.wl);
+  // Drawn at its wavelength in the medium, lambda / n_medium, to the same scale as the sphere.
+  const lam = spec.wl / spec.nMed * PX, col = wavelengthColour(spec.wl);
   const amp = 16, x0 = -lam * 2;
   let d = `M${x0} ${CY}`;
   for (let x = x0; x <= CX; x += 2) d += ` L${x.toFixed(1)} ${(CY - amp * Math.sin(2 * Math.PI * (x - x0) / lam)).toFixed(2)}`;
@@ -111,6 +112,6 @@ export function render(svg, spec) {
 
   // Captions
   make("text", { x: 8, y: 16, class: "as-lab" }, svg).textContent = `λ ${Math.round(spec.wl)} nm`;
-  make("text", { x: 8, y: 30, class: "as-cap" }, svg).textContent = col.band;
+  make("text", { x: 8, y: 30, class: "as-cap" }, svg).textContent = spec.nMed > 1.001 ? `${col.band} · ${Math.round(spec.wl / spec.nMed)} nm in medium` : col.band;
   make("text", { x: W - 8, y: 16, class: "as-lab", "text-anchor": "end" }, svg).textContent = `r ${spec.r} nm`;
 }

@@ -65,7 +65,7 @@ async function until(test, label, ms = 5000) {
 }
 
 async function settings() {
-  const radius = text => Number(/radius=([\d.eE+-]+)/.exec(text)[1]);
+  const radius = text => Number(/size=mp\.Vector3\(([\d.eE+-]+)/.exec(text)[1]);   // the first size in the default structure
   let frame = await openStudio(), win = frame.contentWindow, $ = id => win.document.getElementById(id);
   $('tab-meep').click();
   same($('scale-label').hidden, false, 'the Meep tab shows the length unit field');

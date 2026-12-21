@@ -286,7 +286,6 @@
 .tool-image { display: block; width: 100%; height: auto; pointer-events: none; }
 .tool-image + .door-art { opacity: 0; pointer-events: none; }
 .door-top { position: relative; z-index: 1; }
-.door-num { color: var(--text-2); }
 .door-go { color: var(--text-2); }
 @media (min-width: 861px) {
   .door-list > li:nth-child(-n+3) .door {
@@ -311,18 +310,17 @@
 }
 
 /* ---------- The name ---------- */
-.name { padding-top: 60px; }
+.name { padding-top: 44px; }
 .name-fig {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 56px;
-  max-width: 920px; margin: 0 auto;
+  display: grid; grid-template-columns: auto minmax(0, max-content); justify-content: center; align-items: center; gap: 18px;
+  margin: 0 auto;
 }
-.name-fig img { width: 132px; height: auto; }
+.name-fig img { width: 40px; height: auto; }
 .name-fig figcaption {
-  font: 400 clamp(20px, 2.1vw, 26px)/1.5 var(--display);
+  font: 400 clamp(14px, 1.15vw, 16px)/1.5 var(--display);
   color: var(--text-2);
   text-wrap: pretty;
 }
-.name-fig .eyebrow { display: block; }
 .name-fig strong { color: var(--text); font-weight: 500; }
 .name-fig em { color: var(--text); }
 
@@ -332,7 +330,6 @@
 @media (min-width: 861px) {
   .door-list > li:nth-child(n+4) .door { grid-template-columns: 90px 1fr auto; grid-template-rows: auto auto; column-gap: 18px; padding: 18px 22px; }
   .door-list > li:nth-child(n+4) .door-top { grid-column: 3; grid-row: 1 / 3; }
-  .door-list > li:nth-child(n+4) .door-num { display: none; }
   .door-list > li:nth-child(n+4) .door-art { grid-column: 1; grid-row: 1 / 3; margin: 0; width: 100%; }
   .door-list > li:nth-child(n+4) .door-title { font-size: 23px; }
 }
@@ -359,13 +356,13 @@
   .door-list > li:nth-child(n) { grid-column: auto; transition-delay: 0s; }
   .door { grid-template-columns: minmax(72px, 25%) 1fr auto; grid-template-rows: auto auto; column-gap: 14px; padding: 16px; }
   .door-top { grid-column: 3; grid-row: 1 / 3; }
-  .door-num, .door-tag { display: none; }
+  .door-tag { display: none; }
   .door-art { grid-column: 1; grid-row: 1 / 3; width: 100%; margin: 0; }
   .door-title { font-size: 23px; align-self: end; }
   .door-text { margin-top: 4px; min-height: 0; font-size: 14px; line-height: 1.4; }
   .name-fig { gap: 20px; }
-  .name-fig img { width: 70px; }
-  .name-fig figcaption { font-size: 18px; }
+  .name-fig img { width: 36px; }
+  .name-fig figcaption { font-size: 15px; }
 }
 @media (max-width: 495px) {
   .home .brand-name { display: none; }
@@ -375,7 +372,6 @@
   .door { padding: 14px 12px; column-gap: 10px; }
   .door-top { display: none; }
   .door { grid-template-columns: 23% 1fr; }
-  .name-fig { grid-template-columns: 1fr; }
   .instrument { font-size: 11px; gap: 8px; }
   .wavelength { font-size: 12px; }
   .sweep:not([hidden]) { gap: 8px; }

@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="atlas.css?v=15">
+  <link rel="stylesheet" href="atlas.css?v=16">
   <link rel="stylesheet" href="rings.css?v=1">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account.css?v=2">
@@ -24,7 +24,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script type="module" src="atlas.js?v=16"></script>
+  <script type="module" src="atlas.js?v=17"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
 </head>
 <body>
@@ -47,6 +47,10 @@
     <header class="atlas-head">
       <h1>Atlas</h1>
       <nav class="tool-picker" aria-label="Atlas tools">
+        <a id="guide-link" href="#resonances">
+          <svg class="line-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C9 4 6 2.5 4.5 4S6 9.5 9.8 12M14.2 12c3.8 2.5 6.8 6.5 5.3 8S15 18 12 14.2M9.8 12C6 14.5 3 18.5 4.5 20S9 18 12 14.2M14.2 12C18 9.5 21 5.5 19.5 4S15 6 12 9.8"/></svg>
+          <span>Resonance types<small>ED, MD, Kerker · Guide</small></span>
+        </a>
         <a id="predict-link" href="atlas.html" aria-current="page">
           <svg class="line-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 19h2c3 0 3-14 6-14s2 14 5 14 2-8 5-8c1.5 0 1.5 6 2 7"/><circle cx="10" cy="5" r="2"/></svg>
           <span>Predict resonances<small>Sphere · Browser</small></span>
@@ -71,6 +75,79 @@
         </button>
       </div>
     </header>
+
+    <section class="guide" id="resonances" aria-labelledby="t-guide" hidden>
+      <div class="guide-intro">
+        <p class="eyebrow">Before you read a spectrum</p>
+        <h2 id="t-guide">Resonance types</h2>
+        <p>Light makes the charges in a small sphere oscillate, and the oscillating charges send light out again: that is scattering. For a sphere, Mie theory gives the exact answer as a sum of <em>multipoles</em>. Each one has a coefficient: <var>a<sub>n</sub></var> for an electric multipole, <var>b<sub>n</sub></var> for a magnetic one, with <var>n</var> the order (1 dipole, 2 quadrupole, 3 octupole). The spectrum in Predict resonances plots each term separately, so a peak tells you which one is ringing.</p>
+        <div class="eq" role="math" aria-label="Q sca equals sigma sca over pi r squared equals 2 over x squared times the sum over n of 2n plus 1 times the squared magnitudes of a n and b n, with x equal to 2 pi n medium r over lambda">
+          <var>Q</var><sub>sca</sub> = <span class="frac"><span><var>σ</var><sub>sca</sub></span><span><var>π r</var><sup>2</sup></span></span> = <span class="frac"><span>2</span><span><var>x</var><sup>2</sup></span></span> <span class="sum">∑<sub><var>n</var></sub></span> (2<var>n</var> + 1) ( |<var>a<sub>n</sub></var>|<sup>2</sup> + |<var>b<sub>n</sub></var>|<sup>2</sup> ),&ensp; <var>x</var> = <span class="frac"><span>2π <var>n</var><sub>m</sub> <var>r</var></span><span><var>λ</var></span></span>
+        </div>
+        <p class="guide-note"><var>Q</var> is a cross-section divided by the sphere's shadow, <var>πr</var><sup>2</sup>. <var>Q</var><sub>sca</sub> = 8 means the sphere scatters the light falling on eight times its own shadow. <var>Q</var><sub>ext</sub> = <var>Q</var><sub>sca</sub> + <var>Q</var><sub>abs</sub>. <var>n</var><sub>m</sub> is the refractive index of the medium and <var>λ</var> the wavelength in vacuum (Bohren &amp; Huffman 1983, eqs. 4.61–4.62).</p>
+      </div>
+
+      <ul class="modes" aria-label="The multipole channels in the spectrum">
+        <li style="--c:#4aa3ff">
+          <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="1" role="img" aria-label="Far field of an electric dipole in the plane of E and k: two lobes, along and against k, nothing along E"></svg>
+          <div><h3><abbr title="electric dipole">ED</abbr> <span>electric dipole · <var>a</var><sub>1</sub></span></h3>
+          <p>Charges slosh back and forth along <var>E</var>, like a tiny antenna. It does not radiate along <var>E</var>. It dominates small particles. In a metal sphere it is the plasmon, which for a small sphere sits where Re <var>ε</var> = −2<var>ε</var><sub>m</sub>.</p></div>
+        </li>
+        <li style="--c:#ff8a3d">
+          <svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="1" role="img" aria-label="Far field of a magnetic dipole in the plane of E and k: the same in every direction"></svg>
+          <div><h3><abbr title="magnetic dipole">MD</abbr> <span>magnetic dipole · <var>b</var><sub>1</sub></span></h3>
+          <p>In a high-index sphere the electric field inside closes into a loop. A circulating current is a magnetic dipole, so a non-magnetic material gives a magnetic response. It appears roughly when the wavelength inside the sphere fits its diameter, <var>λ</var>/<var>n</var> ≈ 2<var>r</var>. Silicon, <var>r</var> = 100 nm, in air: MD at 771 nm, where <var>n</var> = 3.70 and <var>λ</var>/<var>n</var> = 208 nm. In silicon it is the longest-wavelength resonance.</p></div>
+        </li>
+        <li style="--c:#3ee07f">
+          <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="2" role="img" aria-label="Far field of an electric quadrupole in the plane of E and k: four lobes"></svg>
+          <div><h3><abbr title="electric quadrupole">EQ</abbr> · <abbr title="magnetic quadrupole">MQ</abbr> <span>quadrupoles · <var>a</var><sub>2</sub>, <var>b</var><sub>2</sub></span></h3>
+          <p>Two opposite dipoles side by side: the field has one more node, so it needs a shorter wavelength than the dipoles in the same sphere, and the peak is narrower. Silicon, <var>r</var> = 100 nm: ED at 610 nm, MQ at 574 nm, EQ at 492 nm.</p></div>
+        </li>
+        <li style="--c:#ff6fd8">
+          <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="3" role="img" aria-label="Far field of an electric octupole in the plane of E and k: six lobes"></svg>
+          <div><h3><abbr title="electric octupole">EO</abbr> · <abbr title="magnetic octupole">MO</abbr> <span>octupoles · <var>a</var><sub>3</sub>, <var>b</var><sub>3</sub></span></h3>
+          <p>The next order, at shorter wavelengths again. Each order adds lobes to the radiation pattern.</p></div>
+        </li>
+        <li style="--c:#9aa7ad">
+          <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="6" role="img" aria-label="Far field of a sixth-order electric multipole: many narrow lobes"></svg>
+          <div><h3>n ≥ 4 <span>all higher orders, summed</span></h3>
+          <p>The number of orders that matter grows with the size parameter <var>x</var> (Atlas sums up to <var>x</var> + 4<var>x</var><sup>1/3</sup> + 2). A large n ≥ 4 share means the sphere is no longer small next to the wavelength in the medium. In the large-sphere limit <var>Q</var><sub>ext</sub> tends to 2, the extinction paradox.</p></div>
+        </li>
+      </ul>
+      <p class="modes-cap">Drawings: the far field of each multipole alone, in the plane of <var>E</var> (vertical) and <var>k</var> (to the right), from <var>|τ<sub>n</sub>(θ)|</var><sup>2</sup> for <var>a<sub>n</sub></var> and <var>|π<sub>n</sub>(θ)|</var><sup>2</sup> for <var>b<sub>n</sub></var> (Bohren &amp; Huffman eq. 4.74). Colours match the spectrum.</p>
+
+      <div class="features">
+        <section>
+          <h3><span class="ft-mark ft-a" aria-hidden="true">A</span> Anapole</h3>
+          <p>A dip, not a peak. Inside the sphere the Cartesian electric dipole <var>p</var> and the toroidal dipole <var>T</var> (currents running round a doughnut) send out the same field with opposite sign. When <var>p</var> = −i<var>k</var><var>T</var> they cancel, and the electric-dipole term <var>a</var><sub>1</sub>, which contains both, nearly vanishes (Miroshnichenko 2015; Gaussian units). The field still circulates inside, but radiates almost nothing.</p>
+        </section>
+        <section>
+          <h3><span class="ft-mark ft-k" aria-hidden="true">K</span> Kerker point</h3>
+          <p>When the electric and magnetic dipoles are equal in strength and phase, <var>a</var><sub>1</sub> = <var>b</var><sub>1</sub>, their backward waves cancel and the sphere scatters only forwards (Kerker 1983, Fu 2013). Atlas marks it where <var>Q</var><sub>back</sub>/<var>Q</var><sub>sca</sub> ≤ 0.01, with</p>
+          <div class="eq" role="math" aria-label="Q back equals 1 over x squared times the squared magnitude of the sum over n of 2n plus 1 times minus 1 to the n times a n minus b n"><var>Q</var><sub>back</sub> = <span class="frac"><span>1</span><span><var>x</var><sup>2</sup></span></span> | <span class="sum">∑<sub><var>n</var></sub></span> (2<var>n</var> + 1)(−1)<sup><var>n</var></sup> (<var>a<sub>n</sub></var> − <var>b<sub>n</sub></var>) |<sup>2</sup></div>
+          <p>Silicon, <var>r</var> = 100 nm, in air: 838 nm, on the long-wavelength side of the MD peak.</p>
+        </section>
+        <section>
+          <h3>Metal or dielectric?</h3>
+          <p>Gold and silver: one strong ED plasmon, and much of the light is absorbed (<var>Q</var><sub>abs</sub> large). Silicon and TiO₂: MD first at long wavelengths, then ED, then the quadrupoles, with little absorption in the red and near infrared. That pattern is what makes high-index spheres useful as low-loss nanoantennas (Kuznetsov 2016).</p>
+        </section>
+      </div>
+
+      <details class="guide-refs">
+        <summary>Literature</summary>
+        <ol>
+          <li>C. F. Bohren and D. R. Huffman, <cite>Absorption and Scattering of Light by Small Particles</cite> (Wiley, 1983), ch. 4.</li>
+          <li>A. I. Kuznetsov et al., “Magnetic light,” Sci. Rep. 2, 492 (2012), <a href="https://doi.org/10.1038/srep00492" rel="noopener noreferrer">doi:10.1038/srep00492</a>.</li>
+          <li>A. B. Evlyukhin et al., “Demonstration of magnetic dipole resonances of dielectric nanospheres in the visible region,” Nano Lett. 12, 3749–3755 (2012), <a href="https://doi.org/10.1021/nl301594s" rel="noopener noreferrer">doi:10.1021/nl301594s</a>.</li>
+          <li>A. I. Kuznetsov et al., “Optically resonant dielectric nanostructures,” Science 354, aag2472 (2016), <a href="https://doi.org/10.1126/science.aag2472" rel="noopener noreferrer">doi:10.1126/science.aag2472</a>.</li>
+          <li>M. Kerker, D.-S. Wang and C. L. Giles, “Electromagnetic scattering by magnetic spheres,” J. Opt. Soc. Am. 73, 765 (1983), <a href="https://doi.org/10.1364/JOSA.73.000765" rel="noopener noreferrer">doi:10.1364/JOSA.73.000765</a>.</li>
+          <li>Y. H. Fu et al., “Directional visible light scattering by silicon nanoparticles,” Nat. Commun. 4, 1527 (2013), <a href="https://doi.org/10.1038/ncomms2538" rel="noopener noreferrer">doi:10.1038/ncomms2538</a>.</li>
+          <li>A. E. Miroshnichenko et al., “Nonradiating anapole modes in dielectric nanoparticles,” Nat. Commun. 6, 8069 (2015), <a href="https://doi.org/10.1038/ncomms9069" rel="noopener noreferrer">doi:10.1038/ncomms9069</a>.</li>
+        </ol>
+        <p>The silicon wavelengths above come from this page's own Mie code with the Green (2008) optical constants used in Atlas.</p>
+      </details>
+      <p class="guide-go"><a class="btn" href="atlas.html">Open Predict resonances <span aria-hidden="true">→</span></a></p>
+    </section>
 
     <div id="rings" aria-labelledby="rings-link" hidden>
       <p class="hint" role="status">Opening the microring designer…</p>

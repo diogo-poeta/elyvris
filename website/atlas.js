@@ -13,6 +13,7 @@ import { sphere } from "./atlas-mie.js";
 import { sfx, decode, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
 import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
 import { render as renderSphere, wavelengthColour } from "./atlas-sphere.js";
+import { drawModes } from "./atlas-guide.js";
 
 const HC = 1239.841984;   // h c in eV nm: photon energy E (eV) = HC / wavelength (nm)
 const DATASET_NAMES = {
@@ -1291,13 +1292,17 @@ let ringsModule;
 async function route() {
   const analysis = location.hash === "#multipoles";
   const rings = location.hash === "#rings" || location.hash.startsWith("#d=rings1.");
+  const guide = location.hash === "#resonances";
   for (const dialog of document.querySelectorAll(".atlas-dialog[open]")) dialog.close();
-  $("prediction").hidden = $("predict-tools").hidden = analysis || rings;
+  $("prediction").hidden = $("predict-tools").hidden = analysis || rings || guide;
   $("analysis").hidden = !analysis;
   $("rings").hidden = !rings;
+  $("resonances").hidden = !guide;
+  $("guide-link").setAttribute("aria-current", guide ? "page" : "false");
   $("rings-link").setAttribute("aria-current", rings ? "page" : "false");
-  $("predict-link").setAttribute("aria-current", analysis || rings ? "false" : "page");
+  $("predict-link").setAttribute("aria-current", analysis || rings || guide ? "false" : "page");
   $("multipoles").setAttribute("aria-current", analysis ? "page" : "false");
+  if (guide) { drawModes($("resonances")); return; }
   if (rings) {
     try {
       ringsModule ??= await import("./rings.js?v=1");
