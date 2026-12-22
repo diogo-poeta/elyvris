@@ -192,7 +192,7 @@
   };
 
   const mouse = { x: -999, y: -999, seen: false, movedAt: 0, busyAt: 0 };
-  const speech = { text: '', shown: 0, until: 0, last: -99, used: {}, options: [], ring: null };
+  const speech = { text: '', shown: 0, until: 0, last: -99, used: {}, options: [], ring: null, side: '', sideFor: '', sideAt: 0 };
   let ball = null, grab = null, hidden = false, frame = 0, last = 0, now = 0, tick = 0, scale = 1;
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -237,21 +237,28 @@
   }
   const perches = () => (PERCHES ? [...document.querySelectorAll(PERCHES)].filter(canStand) : []);
 
+  // The box around every line of text on the page, and how much of that text a
+  // rectangle would hide, in square pixels.
+  function textLines() {
+    return [...document.querySelectorAll(TEXT)].flatMap((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()];
+    });
+  }
+  function textUnder(lines, x, y, w, h) {
+    return lines.reduce((sum, r) => sum + Math.max(0, Math.min(r.right, x + w) - Math.max(r.left, x)) * Math.max(0, Math.min(r.bottom, y + h) - Math.max(r.top, y)), 0);
+  }
+
   // Try a few spots around x and keep the one that hides the least text.
   // "hides" is the hidden area in square pixels: 0 means every word stays readable.
   function clearSpot(perch, x, spread) {
     const [a, b] = rangeOf(perch), y = topOf(perch), half = 38 * scale, tall = 92 * scale;
-    const lines = [];
-    for (const el of document.querySelectorAll(TEXT)) {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      for (const r of range.getClientRects()) if (r.bottom > y - tall && r.top < y) lines.push(r);
-    }
+    const lines = textLines();
     let best = null;
     for (let i = 0; i < 30; i++) {
       const spot = clamp(x + rand(-spread, spread), a, b);
-      let hides = 0;
-      for (const r of lines) hides += Math.max(0, Math.min(r.right, spot + half) - Math.max(r.left, spot - half)) * (Math.min(r.bottom, y) - Math.max(r.top, y - tall));
+      const hides = textUnder(lines, spot - half, y - tall, half * 2, tall);
       if (!best || hides < best.hides) best = { x: spot, hides };
       if (!hides) break;
     }
@@ -391,11 +398,21 @@
     enter(); start();
   }
 
+  // Nu always starts on the right, away from the page title: on the perch that is
+  // furthest right, or on the floor when no perch reaches that side (phones).
+  function startPlace() {
+    const right = perches().map((el) => {
+      const [a, b] = rangeOf(el);
+      return { perch: el, ...clearSpot(el, a + (b - a) * 0.68, (b - a) * 0.12) };
+    }).filter((p) => !p.hides && p.x > width() * 0.65).sort((p, q) => topOf(p.perch) - topOf(q.perch));
+    return right[0] || { perch: null, x: clearSpot(null, width() * 0.84, width() * 0.08).x };
+  }
+
   // Nu drops in from the top, or simply stands there if motion is reduced.
   function enter() {
     scale = window.innerWidth < 640 ? 0.72 : 0.86;
     nu.perch = null; nu.vx = nu.vy = 0;
-    const goal = clearPerch() || { perch: null, x: clearSpot(null, width() * 0.8, width() * 0.2).x };
+    const goal = startPlace();
     nu.x = goal.x; nu.facing = nu.x > width() / 2 ? -1 : 1;
     mouse.busyAt = now;
     if (calm.matches) { nu.perch = goal.perch; nu.hop = null; nu.y = topOf(goal.perch); rest(2); } else {
@@ -818,12 +835,26 @@
     const w = ui.bubble.offsetWidth, h = ui.bubble.offsetHeight;
     const steady = speech.options.length > 0; // buttons must not wobble with the breathing
     const tall = (BODY_H + (steady || nu.state === 'drag' ? 4 : 24 * Math.max(0, springs.unfold.v)) + (ball?.carried ? 12 : 0)) * scale;
-    let x = clamp(nu.x - w / 2, 10, width() - w - 10), y = nu.y - tall - h - 6;
-    if (y < roof() + 8) { // no room above: sit beside the head instead
-      const gap = 50 * scale;
-      x = nu.x + gap + w < width() - 10 ? nu.x + gap : Math.max(10, nu.x - gap - w);
-      y = Math.max(roof() + 8, nu.y - 96 * scale);
+    const gap = 50 * scale, inView = (top) => clamp(top, roof() + 8, Math.max(roof() + 8, window.innerHeight - h - 8));
+    const beside = inView(nu.y - 96 * scale), lower = inView(nu.y - 24 * scale);
+    const spots = {
+      above: [clamp(nu.x - w / 2, 10, width() - w - 10), nu.y - tall - h - 6],
+      right: [nu.x + gap, beside],
+      left: [nu.x - gap - w, beside],
+      lowRight: [nu.x + gap, lower],     // over the picture Nu stands on
+      lowLeft: [nu.x - gap - w, lower],
+    };
+    const fits = Object.keys(spots).filter((k) => spots[k][0] >= 10 && spots[k][0] + w <= width() - 10 && spots[k][1] >= roof() + 8);
+    // Twice a second, look which side hides the least text. Stay on the same side
+    // unless it hides words and another one is clearly better.
+    if (!fits.length) speech.side = '';
+    else if (!fits.includes(speech.side) || speech.sideFor !== speech.text || now > speech.sideAt + 0.5) {
+      const lines = textLines(), hides = (k) => textUnder(lines, ...spots[k], w, h);
+      const best = fits.reduce((m, k) => (m && hides(m) <= hides(k) ? m : k), '');
+      if (!fits.includes(speech.side) || speech.sideFor !== speech.text || hides(best) < hides(speech.side) * 0.6) speech.side = best;
+      speech.sideFor = speech.text; speech.sideAt = now;
     }
+    const [x, y] = spots[speech.side] || [Math.max(10, Math.min(nu.x + gap, width() - w - 10)), beside];
     ui.bubble.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   }
 
