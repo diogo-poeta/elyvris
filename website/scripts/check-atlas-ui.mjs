@@ -39,6 +39,27 @@ try {
   await click('.wl[data-wl="666"]');
   assert.equal(await page.textContent("#scan-r"), "130 nm");
   assert.equal(await page.locator(".sc-badge.mark-a").count(), 1);
+  const guideSize = page.viewportSize();
+  for (const width of [320, 375, 414, 768, 1366]) {   // the A and K badges must stay clear of the channel labels
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForFunction(() => {
+      const svg = document.getElementById("scan-spec").getBoundingClientRect(), box = document.getElementById("scan").getBoundingClientRect();
+      return svg.right <= box.right && box.right <= innerWidth;
+    });
+    for (const [wl, radius] of [[574, "100 nm"], [666, "130 nm"]]) {
+      const button = page.locator(`.wl[data-wl="${wl}"]`);
+      await button.evaluate(e => e.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(300);   // the figure follows the scroll first, then the button
+      await button.evaluate(e => e.click());
+      await page.waitForFunction(([w, r]) => document.getElementById("scan-wl").textContent === w && document.getElementById("scan-r").textContent === r && document.querySelector(".sc-badge"), [`${wl} nm`, radius]);
+      assert.equal(await page.evaluate(() => {
+        const boxes = selector => [...document.querySelectorAll(selector)].map(e => e.getBoundingClientRect());
+        const badges = boxes(".sc-badge"), tags = boxes(".sc-tag");
+        return badges.flatMap(a => tags.filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+      }), 0, `a badge covers a label at ${width} px, radius ${radius}`);
+    }
+  }
+  await page.setViewportSize(guideSize);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await click("#multipoles");
   await page.locator("#analysis img").evaluateAll(images => Promise.all(images.map(img => img.decode())));

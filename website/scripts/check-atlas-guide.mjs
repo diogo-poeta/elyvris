@@ -5,7 +5,7 @@
 //   const g = await import('./scripts/check-atlas-guide.mjs'); await g.run()
 // It returns { pass, checks, failures }.
 
-import { numbersAt, fano } from "../atlas-guide.js?v=3";
+import { numbersAt, fano } from "../atlas-guide.js?v=4";
 
 export async function run() {
   const d = await (await fetch(new URL("../atlas-data/Si_Green2008__air.json", import.meta.url))).json();

@@ -194,7 +194,12 @@ function drawSpectrum() {
   if (!Number.isInteger(r)) return;   // the Atlas stores labels at whole radii
   for (const [kind, list] of [["a", d.anapole], ["k", d.kerker]]) for (const m of list) {
     if (m[1] !== r || m[0] < W0 + 12 || m[0] > W1 - 12) continue;
-    const x = X(m[0]), y = scan.g.t + 34, q = pointAt(d, m[0], r).sca;
+    const x = X(m[0]), q = pointAt(d, m[0], r).sca;
+    let y = scan.g.t + 34;
+    for (const k in LABELS) {   // on narrow screens a badge can meet a channel label: move it just clear, up or down
+      const tx = +scan.tags[k].getAttribute("x"), ty = +scan.tags[k].getAttribute("y");
+      if (Math.abs(x - tx) < 21 && Math.abs(y - (ty - 4)) < 18) y = y < ty - 4 ? ty - 23 : ty + 15;
+    }
     make("path", { d: `M${x} ${y + 10}V${Y(q) - 5}`, class: `sc-stem mark-${kind}` }, scan.marks);
     if (kind === "a") make("circle", { cx: x, cy: y, r: 9, class: "sc-badge mark-a" }, scan.marks);
     else make("path", { d: `M${x} ${y - 11}l11 11l-11 11l-11-11z`, class: "sc-badge mark-k" }, scan.marks);
