@@ -1,5 +1,17 @@
 # Development journal
 
+## 2026-12-22 — Resonance types, redesigned
+
+- The guide (`atlas.html#resonances`) is now built around one figure: the spectrum of a silicon sphere in air, calculated in the page. It stays in view while the text scrolls, and each section (magnetic dipole, electric dipole, quadrupoles, anapole, Kerker point) moves the wavelength. The far-field pattern and the share of each channel follow. The wavelength can also be dragged, stepped with the arrow keys or set from the wavelengths in the text.
+- The anapole section uses a radius of 130 nm, because the stored labels place no anapole on the 100 nm sphere. The A and K marks are read from those labels.
+- Channel colours now match the Atlas plots everywhere on the page. The Fano line shape has a control for q. The long table is split into resonances of a single sphere and those that need another structure, and reads as a list on phones. Citations link to their DOI.
+- Corrected: |a1| at A for silicon radii of 115 to 185 nm is between 0.004 and 0.03 at the longest-wavelength A. The earlier text said 0.06 without that restriction; over all A marks in that range the largest value is 0.11.
+- The guide now loads one data file, silicon in air. Cache keys: `atlas.js` 22, `atlas.css` 21, `atlas-guide.js` 3.
+
+**Validation**
+
+- `check-atlas-guide.mjs` (new) compares the numbers in the text with the calculation and the stored labels: 171 checks pass. The Mie and validation checks pass. Viewed in Chromium from 320 to 1440 px wide. Safari and Firefox not tested.
+
 ## 2026-12-22 — Atlas without interface sounds
 
 - Removed the optional interface sounds from the Atlas page: the speaker button, the sound code in `website/atlas-fx.js` and its check (`website/scripts/check-atlas-sound.mjs`). The page no longer reads or writes the saved sound choice. The calculations and plots are unchanged.

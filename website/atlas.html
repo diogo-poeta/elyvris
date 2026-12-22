@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="atlas.css?v=20">
+  <link rel="stylesheet" href="atlas.css?v=21">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
@@ -23,7 +23,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script type="module" src="atlas.js?v=21"></script>
+  <script type="module" src="atlas.js?v=22"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/atlas.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/atlas.html">
   <meta property="og:title" content="Elyvris Atlas">
@@ -72,99 +72,148 @@
     </header>
 
     <section class="guide" id="resonances" aria-labelledby="t-guide" hidden>
-      <div class="guide-intro">
-        <div>
-          <h2 id="t-guide">Resonance types</h2>
-          <p>For a silicon sphere of radius 100 nm in air, the strongest scattering peak is near 770 nm. The largest contribution comes from the magnetic dipole. The oscillating electric field in the silicon drives a loop of displacement current inside the sphere.</p>
-          <table class="guide-peaks">
-            <caption>Silicon in air · 100 nm radius</caption>
-            <thead><tr><th scope="col">Channel</th><th scope="col">Peak</th></tr></thead>
-            <tbody>
-              <tr><th scope="row"><b>EQ</b> Electric quadrupole</th><td>492 nm</td></tr>
-              <tr><th scope="row"><b>MQ</b> Magnetic quadrupole</th><td>574 nm</td></tr>
-              <tr><th scope="row"><b>ED</b> Electric dipole</th><td>610 nm</td></tr>
-              <tr><th scope="row"><b>MD</b> Magnetic dipole</th><td>771 nm</td></tr>
-            </tbody>
-          </table>
-          <p>At 771 nm the refractive index is 3.70. The wavelength inside the silicon is about 208 nm, close to the sphere’s diameter (Kuznetsov 2012, Evlyukhin 2012).</p>
-          <a class="guide-example" href="atlas.html#d=%7B%22p%22%3A%22Si_Green2008%22%2C%22m%22%3A%22air%22%2C%22r%22%3A100%7D">Open this silicon spectrum <span aria-hidden="true">→</span></a>
+      <div class="scan">
+        <div class="scan-text">
+          <header class="scan-lead">
+            <h2 id="t-guide">Resonance types</h2>
+            <p>The figure shows the light scattered by a silicon sphere in air, calculated with Mie theory. Each peak and dip has its own cause. Scroll, or drag along the wavelength axis, to see which multipole dominates and where the light goes.</p>
+          </header>
+
+          <section class="stop" data-wl="771" data-r="100">
+            <h3><b class="tag tag-md">MD</b> Magnetic dipole</h3>
+            <p>For a sphere of radius 100 nm, the strongest scattering peak is near 770 nm. The magnetic dipole supplies 86% of it, with its own peak at <button type="button" class="wl" data-wl="771">771 nm</button>. The oscillating electric field in the silicon drives a loop of displacement current inside the sphere.</p>
+            <p>At this wavelength the refractive index is 3.70. The wavelength inside the silicon is about 208 nm, close to the sphere’s diameter (<a class="cite" href="https://doi.org/10.1038/srep00492" rel="noopener noreferrer">Kuznetsov 2012</a>, <a class="cite" href="https://doi.org/10.1021/nl301594s" rel="noopener noreferrer">Evlyukhin 2012</a>).</p>
+          </section>
+
+          <section class="stop" data-wl="610" data-r="100">
+            <h3><b class="tag tag-ed">ED</b> Electric dipole</h3>
+            <p>The electric dipole peaks at <button type="button" class="wl" data-wl="610">610 nm</button> and carries 91% of the scattered power there. It sends no light along its own axis, <var>E</var>, so the pattern narrows at the top and bottom. The light that remains there comes mainly from the magnetic dipole.</p>
+            <p>This peak is about twice as wide as the magnetic one: 107 nm against 54 nm at half height.</p>
+          </section>
+
+          <section class="stop" data-wl="574" data-r="100">
+            <h3><b class="tag tag-mq">MQ</b> <b class="tag tag-eq">EQ</b> Quadrupoles</h3>
+            <p>The quadrupoles appear at shorter wavelengths. The magnetic quadrupole peaks at <button type="button" class="wl" data-wl="574">574 nm</button> and the electric quadrupole at <button type="button" class="wl" data-wl="492">492 nm</button>. Both peaks are only about 11 nm wide.</p>
+            <p>A channel can peak without being the largest one. At 492 nm the electric dipole still carries 55% of the scattered power, against 39% for the electric quadrupole.</p>
+          </section>
+
+          <section class="stop" data-wl="666" data-r="130">
+            <h3><span class="ft-mark ft-a" aria-hidden="true">A</span> Anapole</h3>
+            <p>The sphere now has a radius of 130 nm, which moves every peak to longer wavelengths. At <button type="button" class="wl" data-wl="666" data-r="130">666 nm</button> the electric dipole almost stops radiating. |<var>a</var><sub>1</sub>| falls to 0.02 and the channel carries 0.3% of the scattered power. Most of what is left comes from the magnetic dipole.</p>
+            <p>Atlas places A at a local minimum of |<var>a</var><sub>1</sub>|, the electric-dipole coefficient, where the electric and toroidal terms nearly cancel (<a class="cite" href="https://doi.org/10.1038/ncomms9069" rel="noopener noreferrer">Miroshnichenko 2015</a>). For silicon in air it does so from a radius of 115 nm upwards.</p>
+            <p>Other channels can still scatter strongly at A. In the <a href="case-tio2-anapole.html">TiO₂ sphere at 365.5 nm</a>, the electric quadrupole accounts for about two thirds of the scattered power.</p>
+            <details>
+              <summary>Where exactly is the zero?</summary>
+              <p>For a lossless sphere of index 4 in air at 550 nm, the Cartesian dipole <var>p</var> vanishes at a diameter of 196.7 nm. The full electric-dipole coefficient reaches zero at 204.0 nm. The electric and toroidal terms explain the cancellation to leading order (<a class="cite" href="https://doi.org/10.1038/ncomms9069" rel="noopener noreferrer">Miroshnichenko 2015</a>, Fig. 2).</p>
+              <p>In silicon, absorption keeps |<var>a</var><sub>1</sub>| above zero. For radii from 115 to 185 nm it lies between 0.004 and 0.03 at the longest-wavelength A. The minimum in total scattering is 4–7 nm away.</p>
+            </details>
+          </section>
+
+          <section class="stop" data-wl="838" data-r="100">
+            <h3><span class="ft-mark ft-k" aria-hidden="true">K</span> Kerker point</h3>
+            <p>Back to the 100 nm sphere. At <button type="button" class="wl" data-wl="838">838 nm</button> it scatters very little light directly backwards. When <var>a</var><sub>1</sub> and <var>b</var><sub>1</sub> match in amplitude and phase, their contributions cancel in that direction. Higher orders can leave a residual signal (<a class="cite" href="https://doi.org/10.1364/JOSA.73.000765" rel="noopener noreferrer">Kerker 1983</a>, <a class="cite" href="https://doi.org/10.1038/ncomms2538" rel="noopener noreferrer">Fu 2013</a>).</p>
+            <p>Atlas uses the threshold <var>Q</var><sub>back</sub>/<var>Q</var><sub>sca</sub> ≤ 0.01. This tests the backward direction, not the integrated power in the rear hemisphere. The same sphere has another K at <button type="button" class="wl" data-wl="547">547 nm</button>, where the pattern looks quite different.</p>
+          </section>
         </div>
-        <figure>
-          <table class="modes" aria-label="Normalised far-field intensity in the E–k plane">
-            <thead><tr><th scope="col">Order</th><th scope="col">Electric</th><th scope="col">Magnetic</th></tr></thead>
-            <tbody>
-            <tr>
-              <th scope="row">Dipole<small>n = 1</small></th>
-              <td>
-                <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="1" role="img" aria-label="Electric dipole in the E–k plane, two lobes along the propagation axis"></svg>
-                <span>ED &nbsp;<var>a</var><sub>1</sub></span>
-              </td>
-              <td>
-                <svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="1" role="img" aria-label="Magnetic dipole in the E–k plane, constant intensity in this plane"></svg>
-                <span>MD &nbsp;<var>b</var><sub>1</sub></span>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Quadrupole<small>n = 2</small></th>
-              <td>
-                <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="2" role="img" aria-label="Electric quadrupole in the E–k plane, four lobes along the two axes"></svg>
-                <span>EQ &nbsp;<var>a</var><sub>2</sub></span>
-              </td>
-              <td>
-                <svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="2" role="img" aria-label="Magnetic quadrupole in the E–k plane, two lobes along the propagation axis"></svg>
-                <span>MQ &nbsp;<var>b</var><sub>2</sub></span>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">Octupole<small>n = 3</small></th>
-              <td>
-                <svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="3" role="img" aria-label="Electric octupole in the E–k plane, six lobes"></svg>
-                <span>EO &nbsp;<var>a</var><sub>3</sub></span>
-              </td>
-              <td>
-                <svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="3" role="img" aria-label="Magnetic octupole in the E–k plane, two strong axial lobes and two weak transverse lobes"></svg>
-                <span>MO &nbsp;<var>b</var><sub>3</sub></span>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-          <figcaption>Each outline shows one channel’s far-field intensity, scaled to its own maximum. Light travels to the right (<var>k</var>), with the electric field (<var>E</var>) vertical. The electric dipole has a null along <var>E</var>. The magnetic dipole looks circular in this plane (Jackson 1999, §9.2).</figcaption>
+
+        <figure class="scan-fig" id="scan" aria-label="Scattering spectrum and far-field pattern of a silicon sphere">
+          <dl class="scan-read">
+            <div><dt>Wavelength</dt><dd id="scan-wl">771 nm</dd></div>
+            <div><dt>Radius</dt><dd id="scan-r">100 nm</dd></div>
+            <div><dt><var>Q</var><sub>sca</sub></dt><dd id="scan-q">–</dd></div>
+            <div><dt>|<var>a</var><sub>1</sub>|</dt><dd id="scan-a1">–</dd></div>
+            <div><dt><var>Q</var><sub>back</sub>/<var>Q</var><sub>sca</sub></dt><dd id="scan-back">–</dd></div>
+          </dl>
+          <div class="scan-plot">
+            <svg id="scan-spec" role="img" aria-label="Scattering efficiency against vacuum wavelength from 400 to 1000 nm, in total and for each multipole"></svg>
+            <input type="range" id="scan-range" min="400" max="1000" step="1" value="771" aria-label="Wavelength">
+          </div>
+          <div class="scan-low">
+            <svg id="scan-dial" viewBox="0 0 220 190" role="img" aria-label="Far-field intensity in the E–k plane"></svg>
+            <ul class="scan-share" id="scan-share" aria-label="Share of the scattered power in each channel">
+              <li class="c-ed"><b>ED</b><span>Electric dipole</span><em>–</em><i></i></li>
+              <li class="c-md"><b>MD</b><span>Magnetic dipole</span><em>–</em><i></i></li>
+              <li class="c-eq"><b>EQ</b><span>Electric quadrupole</span><em>–</em><i></i></li>
+              <li class="c-mq"><b>MQ</b><span>Magnetic quadrupole</span><em>–</em><i></i></li>
+              <li class="c-hi"><b><var>n</var> ≥ 3</b><span>Higher orders</span><em>–</em><i></i></li>
+            </ul>
+          </div>
+          <figcaption>Scattering efficiency of a silicon sphere in air. White is the total, colours are the channels. Below: far-field intensity in the <var>E</var>–<var>k</var> plane, scaled to its own maximum, and each channel’s share of the power. <a id="scan-open" href="atlas.html#d=%7B%22p%22%3A%22Si_Green2008%22%2C%22m%22%3A%22air%22%2C%22r%22%3A100%7D">Open this spectrum in Atlas <span aria-hidden="true">→</span></a></figcaption>
+          <p class="scan-error" id="scan-error" role="status" hidden>The silicon data could not be loaded, so the figure is empty. Reload the page to try again.</p>
         </figure>
       </div>
 
-      <div class="features">
-        <section>
-          <h3><span class="ft-mark ft-a" aria-hidden="true">A</span> Anapole</h3>
-          <div>
-            <p>Atlas places A at a local minimum of |<var>a</var><sub>1</sub>|, the electric-dipole coefficient. Other channels can still scatter strongly there. In the <a href="case-tio2-anapole.html">TiO₂ sphere at 365.5 nm</a>, the electric quadrupole accounts for about two thirds of the scattered power.</p>
-            <p>For a lossless sphere of index 4 in air at 550 nm, the Cartesian dipole <var>p</var> vanishes at a diameter of 196.7 nm. The full electric-dipole coefficient reaches zero at 204.0 nm. The electric and toroidal terms explain the cancellation to leading order (Miroshnichenko 2015, Fig. 2).</p>
-            <p>In the silicon examples with radii from 115 to 185 nm, absorption leaves |<var>a</var><sub>1</sub>| between 0.004 and 0.06 at A. The minimum in total scattering lies 4–7 nm away.</p>
-          </div>
-        </section>
-        <section>
-          <h3><span class="ft-mark ft-k" aria-hidden="true">K</span> Kerker point</h3>
-          <div>
-            <p>At 838 nm the silicon sphere above scatters very little light directly backwards. When <var>a</var><sub>1</sub> and <var>b</var><sub>1</sub> match in amplitude and phase, their contributions cancel in that direction. Higher orders can leave a residual signal (Kerker 1983, Fu 2013).</p>
-            <p>Atlas uses the threshold <var>Q</var><sub>back</sub>/<var>Q</var><sub>sca</sub> ≤ 0.01. This tests the backward direction, not the integrated power in the rear hemisphere.</p>
-          </div>
-        </section>
-        <section>
-          <h3>Fano resonance</h3>
-          <div>
-            <p>When a narrow resonance interferes with a broad background, the spectrum can show a peak beside a dip. The phase changes rapidly across the resonance, so the two contributions reinforce each other on one side and partially cancel on the other (Fano 1961).</p>
-            <p>For the angle-integrated scattering of a sphere, different multipoles add in power. A Fano profile can arise within a single Mie coefficient (Rybin 2013). In directional scattering, different multipoles can also interfere. Atlas does not assign a Fano marker.</p>
-            <details>
-              <summary>Fano line shape</summary>
+      <section class="part" aria-labelledby="t-modes">
+        <h3 id="t-modes">One channel at a time</h3>
+        <p>A measured pattern mixes several channels. These are the patterns each one would give alone. The electric dipole has a null along <var>E</var>. The magnetic dipole looks circular in this plane (Jackson 1999, §9.2).</p>
+        <ul class="modes">
+          <li class="c-ed"><svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="1" role="img" aria-label="Electric dipole in the E–k plane, two lobes along the propagation axis"></svg><b>ED <var>a</var><sub>1</sub></b><span>Electric dipole</span></li>
+          <li class="c-md"><svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="1" role="img" aria-label="Magnetic dipole in the E–k plane, constant intensity in this plane"></svg><b>MD <var>b</var><sub>1</sub></b><span>Magnetic dipole</span></li>
+          <li class="c-eq"><svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="2" role="img" aria-label="Electric quadrupole in the E–k plane, four lobes along the two axes"></svg><b>EQ <var>a</var><sub>2</sub></b><span>Electric quadrupole</span></li>
+          <li class="c-mq"><svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="2" role="img" aria-label="Magnetic quadrupole in the E–k plane, two lobes along the propagation axis"></svg><b>MQ <var>b</var><sub>2</sub></b><span>Magnetic quadrupole</span></li>
+          <li class="c-eo"><svg class="mode-art" viewBox="0 0 120 120" data-kind="a" data-order="3" role="img" aria-label="Electric octupole in the E–k plane, six lobes"></svg><b>EO <var>a</var><sub>3</sub></b><span>Electric octupole</span></li>
+          <li class="c-mo"><svg class="mode-art" viewBox="0 0 120 120" data-kind="b" data-order="3" role="img" aria-label="Magnetic octupole in the E–k plane, two strong axial lobes and two weak transverse lobes"></svg><b>MO <var>b</var><sub>3</sub></b><span>Magnetic octupole</span></li>
+        </ul>
+        <p class="note">Each outline shows one channel’s far-field intensity, scaled to its own maximum. Light travels to the right (<var>k</var>), with the electric field (<var>E</var>) vertical.</p>
+      </section>
+
+      <section class="part fano" aria-labelledby="t-fano">
+        <div>
+          <h3 id="t-fano">Fano resonance</h3>
+          <p>When a narrow resonance interferes with a broad background, the spectrum can show a peak beside a dip. The phase changes rapidly across the resonance, so the two contributions reinforce each other on one side and partially cancel on the other (<a class="cite" href="https://doi.org/10.1103/PhysRev.124.1866" rel="noopener noreferrer">Fano 1961</a>).</p>
+          <p>For the angle-integrated scattering of a sphere, different multipoles add in power. A Fano profile can arise within a single Mie coefficient (<a class="cite" href="https://doi.org/10.1364/OE.21.030107" rel="noopener noreferrer">Rybin 2013</a>). In directional scattering, different multipoles can also interfere. Atlas does not assign a Fano marker.</p>
           <div class="eq" role="math" aria-label="sigma is proportional to q plus epsilon squared over 1 plus epsilon squared, with epsilon equal to 2 times omega minus omega 0 over Gamma"><var>σ</var> ∝ <span class="frac"><span>(<var>q</var> + <var>ε</var>)<sup>2</sup></span><span>1 + <var>ε</var><sup>2</sup></span></span>,&ensp; <var>ε</var> = <span class="frac"><span>2(<var>ω</var> − <var>ω</var><sub>0</sub>)</span><span><var>Γ</var></span></span></div>
-              <p>Here <var>Γ</var> is the linewidth and <var>ε</var> measures detuning in half-widths. For real, nonzero <var>q</var>, the minimum lies at −<var>q</var> and the maximum at 1/<var>q</var>. At <var>q</var> = 0 the profile is a symmetric dip (Fano 1961, Eqs. 19 and 21).</p>
-            </details>
-          </div>
-        </section>
-      </div>
+          <p>Here <var>Γ</var> is the linewidth and <var>ε</var> measures detuning in half-widths. For real, nonzero <var>q</var>, the minimum lies at −<var>q</var> and the maximum at 1/<var>q</var>. At <var>q</var> = 0 the profile is a symmetric dip (<a class="cite" href="https://doi.org/10.1103/PhysRev.124.1866" rel="noopener noreferrer">Fano 1961</a>, Eqs. 19 and 21).</p>
+        </div>
+        <figure>
+          <svg id="fano-plot" viewBox="0 0 520 300" role="img" aria-label="Fano line shape for the chosen q"></svg>
+          <label class="fano-q"><span>Asymmetry <var>q</var></span><input type="range" id="fano-q" min="0" max="5" step="0.1" value="1"><output id="fano-out" for="fano-q">1.0</output></label>
+          <figcaption>The formula on the left, divided by its maximum 1 + <var>q</var><sup>2</sup>. As <var>q</var> grows, the line approaches a symmetric Lorentzian peak.</figcaption>
+        </figure>
+      </section>
+
+      <section class="part glance" aria-labelledby="t-glance">
+        <h3 id="t-glance">Resonances of a single sphere</h3>
+        <p>The Atlas model covers one homogeneous sphere in a uniform medium. The coloured marks are the ones used on its spectrum and map.</p>
+        <table class="glance-table">
+          <thead>
+            <tr><th scope="col">Resonance</th><th scope="col">Conditions</th><th scope="col">In Atlas</th><th scope="col">Spectral signature</th><th scope="col">Sources</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Localised surface plasmon</th><td>Small metal sphere near Re ε = −2εₘ</td><td>Au, Ag, Al</td><td>Extinction peak sensitive to the surrounding index</td><td>Bohren &amp; Huffman ch. 12; <a class="cite" href="https://doi.org/10.1007/0-387-37825-1" rel="noopener noreferrer">Maier 2007</a>; <a class="cite" href="https://doi.org/10.1021/jp026731y" rel="noopener noreferrer">Kelly 2003</a></td></tr>
+            <tr><th scope="row">Magnetic dipole (Mie)</th><td>Low-loss, high-index sphere</td><td><b class="tag tag-md">MD</b></td><td>Often near λ/n ≈ 2r</td><td><a class="cite" href="https://doi.org/10.1038/srep00492" rel="noopener noreferrer">Kuznetsov 2012</a>; <a class="cite" href="https://doi.org/10.1021/nl301594s" rel="noopener noreferrer">Evlyukhin 2012</a>; <a class="cite" href="https://doi.org/10.1126/science.aag2472" rel="noopener noreferrer">Kuznetsov 2016</a></td></tr>
+            <tr><th scope="row">Higher multipoles</th><td>Increasing size parameter x</td><td><b class="tag tag-eq">EQ</b> <b class="tag tag-mq">MQ</b> <b class="tag tag-eo">EO</b> <b class="tag tag-mo">MO</b> and n&nbsp;≥&nbsp;4</td><td>Additional peaks, often narrower</td><td>Bohren &amp; Huffman ch. 4</td></tr>
+            <tr><th scope="row">Anapole</th><td>Suppression of the electric dipole</td><td><span class="ft-mark ft-a">A</span></td><td>Minimum in |a₁| with internal excitation</td><td><a class="cite" href="https://doi.org/10.1038/ncomms9069" rel="noopener noreferrer">Miroshnichenko 2015</a>; <a class="cite" href="https://doi.org/10.1002/adom.201801350" rel="noopener noreferrer">Baryshnikova 2019</a></td></tr>
+            <tr><th scope="row">Hybrid anapole</th><td>Coincident zeros of a₁ and b₁. For x = 2.7437, examples include n = 2.2294, 3.3956 and 4.5508.</td><td class="none">No marker</td><td>Both dipoles vanish. Higher orders can still scatter.</td><td><a class="cite" href="https://doi.org/10.1103/PhysRevA.95.063820" rel="noopener noreferrer">Luk'yanchuk 2017</a></td></tr>
+            <tr><th scope="row">First Kerker condition</th><td>a₁ = b₁</td><td><span class="ft-mark ft-k">K</span></td><td>Suppressed backscattering</td><td><a class="cite" href="https://doi.org/10.1364/JOSA.73.000765" rel="noopener noreferrer">Kerker 1983</a>; <a class="cite" href="https://doi.org/10.1038/ncomms2538" rel="noopener noreferrer">Fu 2013</a>; <a class="cite" href="https://doi.org/10.1364/OE.26.013085" rel="noopener noreferrer">Liu &amp; Kivshar 2018</a></td></tr>
+            <tr><th scope="row">Second Kerker condition</th><td>Dipoles close to opposite phase</td><td class="none">No marker</td><td>Reduced forward scattering. The optical theorem precludes a perfect null for a passive particle with nonzero extinction.</td><td><a class="cite" href="https://doi.org/10.1117/1.3449103" rel="noopener noreferrer">Alù &amp; Engheta 2010</a>; <a class="cite" href="https://doi.org/10.1364/OE.26.013085" rel="noopener noreferrer">Liu &amp; Kivshar 2018</a></td></tr>
+            <tr><th scope="row">Fano resonance</th><td>Interference with a broad background</td><td class="none">No marker</td><td>Asymmetric peak and dip for finite, nonzero q</td><td><a class="cite" href="https://doi.org/10.1103/PhysRev.124.1866" rel="noopener noreferrer">Fano 1961</a>; <a class="cite" href="https://doi.org/10.1103/RevModPhys.82.2257" rel="noopener noreferrer">Miroshnichenko 2010</a>; <a class="cite" href="https://doi.org/10.1364/OE.21.030107" rel="noopener noreferrer">Rybin 2013</a>; <a class="cite" href="https://doi.org/10.1038/nphoton.2017.142" rel="noopener noreferrer">Limonov 2017</a>; <a class="cite" href="https://doi.org/10.1103/PhysRevA.95.063820" rel="noopener noreferrer">Luk'yanchuk 2017</a></td></tr>
+            <tr><th scope="row">Whispering-gallery mode</th><td>Low-loss cavity with light confined near the surface</td><td class="none">Needs larger spheres than the map covers</td><td>Closely spaced, narrow lines</td><td><a class="cite" href="https://doi.org/10.1038/nature01939" rel="noopener noreferrer">Vahala 2003</a></td></tr>
+          </tbody>
+        </table>
+        <p class="note"><var>Q</var>, the quality factor, is the resonance frequency divided by the line width, <var>Q</var> = <var>ω</var><sub>0</sub>/Δ<var>ω</var>: a high <var>Q</var> means a narrow line and light that stays longer in the resonator (<a class="cite" href="https://doi.org/10.1002/lpor.201700113" rel="noopener noreferrer">Lalanne 2018</a>). The Atlas size parameter reaches about 9 (radius 300 nm, wavelength 300 nm, in silica).</p>
+      </section>
+
+      <section class="part glance" aria-labelledby="t-beyond">
+        <h3 id="t-beyond">Resonances that need another structure</h3>
+        <p>Atlas does not calculate these. They need a second surface, a neighbour or a lattice.</p>
+        <table class="glance-table beyond">
+          <thead>
+            <tr><th scope="col">Resonance</th><th scope="col">Conditions</th><th scope="col">Structure</th><th scope="col">Spectral signature</th><th scope="col">Sources</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Plasmon hybridisation</th><td>Coupled metal surfaces or particles</td><td><svg viewBox="0 0 96 48" aria-hidden="true"><circle class="m" cx="17" cy="24" r="16"/><circle class="v" cx="17" cy="24" r="10"/><circle class="m" cx="57" cy="24" r="10"/><circle class="m" cx="80" cy="24" r="10"/></svg>Shell or pair</td><td>Bonding and antibonding plasmon modes</td><td><a class="cite" href="https://doi.org/10.1126/science.1089171" rel="noopener noreferrer">Prodan 2003</a></td></tr>
+            <tr><th scope="row">Plasmon-induced transparency</th><td>Near-field coupling of bright and dark modes</td><td><svg viewBox="0 0 96 48" aria-hidden="true"><rect class="m" x="1" y="5" width="9" height="38" rx="2"/><rect class="m" x="20" y="10" width="38" height="8" rx="2"/><rect class="m" x="20" y="30" width="38" height="8" rx="2"/></svg>Coupled resonators</td><td>Narrow transmission window</td><td><a class="cite" href="https://doi.org/10.1103/PhysRevLett.101.047401" rel="noopener noreferrer">Zhang 2008</a>; <a class="cite" href="https://doi.org/10.1021/nl802509r" rel="noopener noreferrer">Hao 2008</a></td></tr>
+            <tr><th scope="row">Surface plasmon polariton</th><td>Metal–dielectric interface with momentum matching</td><td><svg viewBox="0 0 96 48" aria-hidden="true"><rect class="m" x="1" y="27" width="90" height="17"/><path class="w" d="M1 16q5.5-13 11 0t11 0 11 0 11 0 11 0 11 0 11 0 11 0"/></svg>Interface</td><td>Angle-dependent reflectance dip</td><td><a class="cite" href="https://doi.org/10.1007/BFb0048317" rel="noopener noreferrer">Raether 1988</a>; <a class="cite" href="https://doi.org/10.1007/0-387-37825-1" rel="noopener noreferrer">Maier 2007</a></td></tr>
+            <tr><th scope="row">Surface lattice resonance</th><td>Periodic array near a diffraction threshold</td><td><svg viewBox="0 0 96 48" aria-hidden="true"><path class="g" d="M1 34H92"/><circle class="m" cx="8" cy="27" r="6"/><circle class="m" cx="33" cy="27" r="6"/><circle class="m" cx="58" cy="27" r="6"/><circle class="m" cx="83" cy="27" r="6"/><path class="w" d="M8 12H33M8 9v6M33 9v6"/></svg>Array</td><td>Narrow line near λ ≈ nₘ × period at normal incidence</td><td><a class="cite" href="https://doi.org/10.1063/1.1760740" rel="noopener noreferrer">Zou 2004</a>; <a class="cite" href="https://doi.org/10.1021/acs.chemrev.8b00243" rel="noopener noreferrer">Kravets 2018</a></td></tr>
+            <tr><th scope="row">Bound state in the continuum (BIC)</th><td>Radiation forbidden by symmetry or destructive interference</td><td><svg viewBox="0 0 96 48" aria-hidden="true"><path class="g" d="M1 40H92"/><rect class="d" x="4" y="16" width="14" height="24"/><rect class="d" x="24" y="16" width="9" height="24"/><rect class="d" x="50" y="16" width="14" height="24"/><rect class="d" x="70" y="16" width="9" height="24"/></svg>For example, a metasurface</td><td>A small asymmetry α can produce a quasi-BIC with radiative Q ∝ 1/α².</td><td><a class="cite" href="https://doi.org/10.1038/natrevmats.2016.48" rel="noopener noreferrer">Hsu 2016</a>; <a class="cite" href="https://doi.org/10.1103/PhysRevLett.121.193903" rel="noopener noreferrer">Koshelev 2018</a></td></tr>
+          </tbody>
+        </table>
+      </section>
 
       <details class="guide-refs">
         <summary>Mie coefficients and normalisation</summary>
-        <p>For a plane wave incident on a homogeneous sphere, <var>a<sub>n</sub></var> and <var>b<sub>n</sub></var> are the electric and magnetic coefficients of order <var>n</var>. The polar plots above trace |<var>τ<sub>n</sub></var>|² and |<var>π<sub>n</sub></var>|² respectively in the scattering plane (Bohren &amp; Huffman, Eq. 4.74).</p>
+        <p>For a plane wave incident on a homogeneous sphere, <var>a<sub>n</sub></var> and <var>b<sub>n</sub></var> are the electric and magnetic coefficients of order <var>n</var>. The single-channel patterns above trace |<var>τ<sub>n</sub></var>|² and |<var>π<sub>n</sub></var>|² respectively in the scattering plane (Bohren &amp; Huffman, Eq. 4.74).</p>
         <div class="eq" role="math" aria-label="Q sca equals sigma sca over pi r squared equals 2 over x squared times the sum over n of 2n plus 1 times the squared magnitudes of a n and b n, with x equal to 2 pi n medium r over lambda">
           <var>Q</var><sub>sca</sub> = <span class="frac"><span><var>σ</var><sub>sca</sub></span><span><var>π r</var><sup>2</sup></span></span> = <span class="frac"><span>2</span><span><var>x</var><sup>2</sup></span></span> <span class="sum">∑<sub><var>n</var></sub></span> (2<var>n</var> + 1) ( |<var>a<sub>n</sub></var>|<sup>2</sup> + |<var>b<sub>n</sub></var>|<sup>2</sup> ),&ensp; <var>x</var> = <span class="frac"><span>2π <var>n</var><sub>m</sub> <var>r</var></span><span><var>λ</var></span></span>
         </div>
@@ -173,37 +222,6 @@
         <p>With the exp(−i<var>ωt</var>) convention, the leading cancellation condition in the SI convention of Miroshnichenko et al. (2015) is <var>p</var> ≈ −(i<var>k</var>/<var>c</var>)<var>T</var>. Atlas evaluates the full coefficient.</p>
         <p>The spectrum groups orders <var>n</var> ≥ 4. The truncation follows the BHMIE estimate <var>x</var> + 4<var>x</var><sup>1/3</sup> + 2 (Wiscombe 1980, Bohren &amp; Huffman, App. A). In the large-sphere limit, diffraction contributes to the extinction efficiency approaching 2 (Ch. 4).</p>
       </details>
-
-      <section class="glance" aria-labelledby="t-glance">
-        <h3 id="t-glance">Resonances in spheres and other structures</h3>
-        <p>The Atlas model covers one homogeneous sphere in a uniform medium. The last column gives sources for each geometry.</p>
-        <p class="swipe-note">Swipe the table sideways to see all columns.</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="t-glance">
-          <table class="glance-table">
-            <thead>
-              <tr><th scope="col">Resonance</th><th scope="col">Conditions</th><th scope="col">Spectral signature</th><th scope="col">Atlas coverage</th><th scope="col">Sources</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Localised surface plasmon</th><td>Small metal sphere near Re ε = −2εₘ</td><td>Extinction peak sensitive to the surrounding index</td><td>Au, Ag, Al</td><td>Bohren &amp; Huffman ch. 12; Maier 2007; Kelly 2003</td></tr>
-              <tr><th scope="row">Magnetic dipole (Mie)</th><td>Low-loss, high-index sphere</td><td>Often near λ/n ≈ 2r</td><td>MD</td><td>Kuznetsov 2012; Evlyukhin 2012; Kuznetsov 2016</td></tr>
-              <tr><th scope="row">Higher multipoles</th><td>Increasing size parameter x</td><td>Additional peaks, often narrower</td><td>EQ, MQ, EO, MO and n ≥ 4</td><td>Bohren &amp; Huffman ch. 4</td></tr>
-              <tr><th scope="row">Anapole</th><td>Suppression of the electric dipole</td><td>Minimum in |a₁| with internal excitation</td><td>A marker</td><td>Miroshnichenko 2015; Baryshnikova 2019</td></tr>
-              <tr><th scope="row">Hybrid anapole</th><td>Coincident zeros of a₁ and b₁. For x = 2.7437, examples include n = 2.2294, 3.3956 and 4.5508.</td><td>Both dipoles vanish. Higher orders can still scatter.</td><td>No dedicated marker</td><td>Luk'yanchuk 2017</td></tr>
-              <tr><th scope="row">First Kerker condition</th><td>a₁ = b₁</td><td>Suppressed backscattering</td><td>K marker</td><td>Kerker 1983; Fu 2013; Liu &amp; Kivshar 2018</td></tr>
-              <tr><th scope="row">Second Kerker condition</th><td>Dipoles close to opposite phase</td><td>Reduced forward scattering. The optical theorem precludes a perfect null for a passive particle with nonzero extinction.</td><td>No dedicated marker</td><td>Alù &amp; Engheta 2010; Liu &amp; Kivshar 2018</td></tr>
-              <tr><th scope="row">Fano resonance</th><td>Interference with a broad background</td><td>Asymmetric peak and dip for finite, nonzero q</td><td>No dedicated marker</td><td>Fano 1961; Miroshnichenko 2010; Rybin 2013; Limonov 2017; Luk'yanchuk 2017</td></tr>
-              <tr><th scope="row">Whispering-gallery mode</th><td>Low-loss cavity with light confined near the surface</td><td>Closely spaced, narrow lines</td><td>Large spheres outside the map range</td><td>Vahala 2003</td></tr>
-              <tr><th scope="row">Plasmon hybridisation</th><td>Coupled metal surfaces or particles</td><td>Bonding and antibonding plasmon modes</td><td>Requires a shell or pair</td><td>Prodan 2003</td></tr>
-              <tr><th scope="row">Plasmon-induced transparency</th><td>Near-field coupling of bright and dark modes</td><td>Narrow transmission window</td><td>Requires coupled modes beyond this model</td><td>Zhang 2008; Hao 2008</td></tr>
-              <tr><th scope="row">Surface plasmon polariton</th><td>Metal–dielectric interface with momentum matching</td><td>Angle-dependent reflectance dip</td><td>Requires an interface</td><td>Raether 1988; Maier 2007</td></tr>
-              <tr><th scope="row">Surface lattice resonance</th><td>Periodic array near a diffraction threshold</td><td>Narrow line near λ ≈ nₘ × period at normal incidence</td><td>Requires an array</td><td>Zou 2004; Kravets 2018</td></tr>
-              <tr><th scope="row">Bound state in the continuum (BIC)</th><td>Radiation forbidden by symmetry or destructive interference</td><td>A small asymmetry α can produce a quasi-BIC with radiative Q ∝ 1/α².</td><td>Outside the sphere model</td><td>Hsu 2016; Koshelev 2018</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="glance-note"><var>Q</var>, the quality factor, is the resonance frequency divided by the line width, <var>Q</var> = <var>ω</var><sub>0</sub>/Δ<var>ω</var>: a high <var>Q</var> means a narrow line and light that stays longer in the resonator (Lalanne 2018). The Atlas size parameter reaches about 9 (radius 300 nm, wavelength 300 nm, in silica).</p>
-      </section>
-
       <details class="guide-refs">
         <summary>Literature</summary>
         <ol>

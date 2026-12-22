@@ -51,9 +51,9 @@ Studio, Coatings and Atlas run in your browser. You can try all three without an
 <details>
 <summary>Atlas example · Silicon spheres in air</summary>
 
-The [resonance guide](https://diogo-poeta.github.io/elyvris/atlas.html#resonances) compares the electric and magnetic channels for a 100 nm radius sphere.
+The [resonance guide](https://diogo-poeta.github.io/elyvris/atlas.html#resonances) moves through the spectrum of a silicon sphere, from the magnetic dipole to the anapole and the Kerker point.
 
-![Four silicon resonance wavelengths and the far-field patterns of electric and magnetic dipoles, quadrupoles and octupoles](docs/atlas-resonances.png)
+![Resonance guide: the scattering spectrum of a 100 nm radius silicon sphere split into multipoles, with the far-field pattern and the share of each channel at 771 nm](docs/atlas-resonances.png)
 
 Increasing the radius from 75 to 80 nm shifts the peak in total scattering efficiency from **610 to 642 nm** with Green’s 2008 optical constants. For the 75 nm sphere, more power scatters backwards at 565 nm. At 659 nm, the forward hemisphere receives about 7.5 times as much power as the rear hemisphere.
 

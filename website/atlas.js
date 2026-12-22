@@ -13,7 +13,7 @@ import { sphere } from "./atlas-mie.js";
 import { decode, reducedMotion } from "./atlas-fx.js";
 import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
 import { render as renderSphere, wavelengthColour } from "./atlas-sphere.js";
-import { drawModes } from "./atlas-guide.js?v=2";
+import { startGuide } from "./atlas-guide.js?v=3";
 
 const HC = 1239.841984;   // h c in eV nm: photon energy E (eV) = HC / wavelength (nm)
 const DATASET_NAMES = {
@@ -1276,7 +1276,7 @@ async function route() {
   $("guide-link").setAttribute("aria-current", guide ? "page" : "false");
   $("predict-link").setAttribute("aria-current", analysis || guide ? "false" : "page");
   $("multipoles").setAttribute("aria-current", analysis ? "page" : "false");
-  if (guide) { drawModes($("resonances")); return; }
+  if (guide) { startGuide($("resonances")); return; }
   if (analysis || loading) return;
   if (!state.index) {
     loading = true;
