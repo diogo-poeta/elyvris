@@ -13,7 +13,7 @@ import { sphere } from "./atlas-mie.js";
 import { decode, reducedMotion } from "./atlas-fx.js";
 import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
 import { render as renderSphere, wavelengthColour } from "./atlas-sphere.js";
-import { startGuide } from "./atlas-guide.js?v=3";
+import { startGuide } from "./atlas-guide.js?v=4";
 
 const HC = 1239.841984;   // h c in eV nm: photon energy E (eV) = HC / wavelength (nm)
 const DATASET_NAMES = {
