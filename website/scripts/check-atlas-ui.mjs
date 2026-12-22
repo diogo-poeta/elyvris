@@ -34,9 +34,15 @@ try {
   await page.waitForSelector(".mode-lobe");
   assert.equal(await page.locator(".mode-lobe").count(), 6);
   assert.equal(await page.locator(".glance-table tbody tr").count(), 14);
+  await page.waitForFunction(() => document.getElementById("scan-q").textContent === "9.62");
+  assert.equal(await page.textContent("#scan-wl"), "771 nm");
+  await click('.wl[data-wl="666"]');
+  assert.equal(await page.textContent("#scan-r"), "130 nm");
+  assert.equal(await page.locator(".sc-badge.mark-a").count(), 1);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await click("#multipoles");
   await page.locator("#analysis img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
-  assert.deepEqual(datasets, []);
+  assert.deepEqual(datasets.map(file => path.basename(file)), ["Si_Green2008__air.json"]);
   assert.ok(await page.isHidden("#prediction"));
   await click('[aria-controls="sphere-example"]');
   assert.ok(await page.isVisible("#sphere-example"));
@@ -75,6 +81,7 @@ try {
   await page.waitForSelector("#spec-readout > span:nth-child(6)");
   await click("#chart-nk");
   await checkView("nk");
+  await page.waitForFunction(() => decodeURIComponent(location.hash).includes('"v":"nk"'));   // written 250 ms after the last change
   const shared = page.url();
   await click("#multipoles");
   await page.waitForSelector("#analysis");
