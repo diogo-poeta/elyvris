@@ -1,5 +1,11 @@
 # Development journal
 
+## 2026-12-22 — Link previews and README screenshots
+
+- The link preview image (`website/assets/brand/elyvris-social.png`) still showed the earlier hero drawing. It now shows the three tool images from the current home page. `docs/elyvris-social-preview.png` is the same file, for the repository's social preview, which can only be set in the repository settings.
+- The home page's preview text no longer says that Atlas is in development. Studio, Coatings and Atlas now have a preview image when shared.
+- Retook the README screenshots of Studio, Coatings, Atlas and Research from the live site.
+
 ## 2026-12-22 — Atlas link fixes
 
 - A double-click on the map restored the earlier radius on screen but left the first click's radius in the link, so a copied link opened the wrong radius (seen: 102 nm on screen, 206 nm in the link). The link is now written again after the radius is restored.
