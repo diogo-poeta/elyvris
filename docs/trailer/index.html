@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><style>
+@font-face{font-family:Pal;src:url(/pal.otf)}html,body{margin:0;background:#000;width:1920px;height:1080px;overflow:hidden}canvas{position:absolute;inset:0;width:1920px;height:1080px}
+</style><canvas id=c width=1920 height=1080></canvas><script type=module>
+import {renderFrame,FPS,R} from './engine.js';import {LIST} from './shots.js';
+await Promise.all(['20px Pal','500 20px Inter','20px Inter','20px "JetBrains Mono"','500 20px "JetBrains Mono"'].map(f=>document.fonts.load(f)));
+const cache=new Map();window.__f=async(f,N,sh)=>{const t=f/FPS,d=LIST.find(l=>t<l[1]-1e-6)||LIST.at(-1);if(!cache.has(d))cache.set(d,await d[2]());const s=cache.get(d);if(s.prepare)await s.prepare(f);const t0=performance.now();renderFrame(s,f,N,sh);const g=R.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));return Math.round(performance.now()-t0)};window.__ready=1;
+</script>

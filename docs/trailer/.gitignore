@@ -1,0 +1,9 @@
+fr/
+cap/
+data/
+ui
+node_modules/
+pal.otf
+*.wav
+*.mp4
+*.npy
