@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:Pal;src:url(/pal.otf);font-weight:400 700}
+html,body{margin:0;background:#0A0D12;width:1920px;height:1080px;overflow:hidden}
+#bg{position:absolute;inset:0;background:radial-gradient(900px 620px at 50% 46%,rgba(163,140,217,.13),rgba(10,13,18,0) 70%)}
+svg{position:absolute;inset:0}
+.w{position:absolute;color:#ECE7DC;white-space:nowrap}
+#name{font:500 168px Pal,serif;letter-spacing:-.02em}
+#url{font:500 40px "JetBrains Mono",monospace;color:#EFB653;left:0;right:0;text-align:center;top:716px;letter-spacing:.01em}
+#tag{font:400 44px "Inter";color:#B4B8BF;left:0;right:0;text-align:center;top:634px}
+</style><div id=bg></div>
+<svg id=s viewBox="0 0 1920 1080" width=1920 height=1080><defs>
+<filter id=glow x="-300%" y="-50%" width="700%" height="200%" filterUnits="objectBoundingBox"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id=soft x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="16"/></filter>
+<mask id=cut maskUnits="userSpaceOnUse" x="-200" y="-400" width="800" height="1200"><rect x="-200" y="-400" width="800" height="1200" fill="#fff"/><path id=cutp stroke="#000" stroke-width="23" stroke-linejoin="round" fill="none"/></mask>
+<clipPath id=c0><circle/></clipPath><clipPath id=c1><circle/></clipPath><clipPath id=c2><circle/></clipPath></defs>
+<g id=g><g id=dust></g><g mask="url(#cut)">
+<g id=ghost fill="#ECE7DC" fill-opacity=".035" stroke="#ECE7DC" stroke-opacity=".16" stroke-width=".7"></g>
+<g id=lay></g></g>
+<path id=b2 fill="none" stroke="#EFB653" stroke-width="16" stroke-linejoin="round" filter="url(#glow)" opacity=".55"/>
+<path id=b1 fill="none" stroke="#EFB653" stroke-width="7" stroke-linejoin="round" stroke-linecap="square"/>
+<circle id=tip r="11" fill="#FFE9BE" filter="url(#soft)"/><g id=fl></g></g></svg>
+<div class=w id=name>Elyvris</div><div class=w id=tag>Photonics in your browser</div><div class=w id=url>diogo-poeta.github.io/elyvris</div>
+<script>
+const L=["M32 103L176 34L289 91L145 161Z","M57 151L145 195L267 136V176L145 235L57 191Z","M83 235L145 266L242 219V256L145 303L83 272Z"],F=["#F2EEE5","#A38CD9","#F2EEE5"];
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),E=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,O=x=>1-Math.pow(1-x,3),mix=(a,b,t)=>a+(b-a)*t;
+$('ghost').innerHTML=L.map(d=>`<path d="${d}"/>`).join('');
+$('lay').innerHTML=L.map((d,i)=>`<path d="${d}" fill="${F[i]}" clip-path="url(#c${i})"/>`).join('');
+$('fl').innerHTML=L.map(()=>'<circle r="9" fill="none" stroke="#FFE2A6" stroke-width="2"/>').join('');
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+$('dust').innerHTML=Array.from({length:150},()=>{const y=-300+rnd()*420,x=214+(12-y)*.375+(rnd()-.5)*330,r=.35+rnd()*rnd()*1.5;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${rnd()<.3?'#A38CD9':'#ECE7DC'}" opacity="${(.12+rnd()*.4).toFixed(2)}"/>`}).join('');
+// path of light, extended back above the mark. Hits land on beats.
+const k=3.2,P=[[214+33*k,12-88*k],[214,12],[181,100],[181,155],[157,214],[157,250],[135,310]];
+const HIT=[[189,79],[178,163],[157,239]];
+const seg=P.slice(1).map((p,i)=>Math.hypot(p[0]-P[i][0],p[1]-P[i][1])),TOT=seg.reduce((a,b)=>a+b);
+const upto=(a,b)=>{let o=[],d=0;for(let i=0;i<seg.length;i++){const s=d,e=d+seg[i];if(e>=a&&s<=b){const f=x=>[mix(P[i][0],P[i+1][0],(x-s)/seg[i]),mix(P[i][1],P[i+1][1],(x-s)/seg[i])];const p=f(Math.max(a,s)),q=f(Math.min(b,e));if(!o.length)o.push(p);o.push(q)}d=e}return o};
+const hitLen=[seg[0]+Math.hypot(25,67),seg[0]+seg[1]+seg[2]+9,seg[0]+seg[1]+seg[2]+seg[3]+25];
+const B=.625,KEY=[[-.75,0],[B*2,hitLen[0]],[B*3,hitLen[1]],[B*4-.0,hitLen[2]],[B*4+.32,TOT]];
+const len=t=>{if(t<=KEY[0][0])return 0;for(let i=1;i<KEY.length;i++)if(t<KEY[i][0]){const f=(t-KEY[i-1][0])/(KEY[i][0]-KEY[i-1][0]);return mix(KEY[i-1][1],KEY[i][1],f)}return TOT};
+const pt=l=>upto(0,l).at(-1);
+let mode;
+function draw(t){const end=mode==='end';
+ const l=end?TOT:len(t),tail=end?0:Math.max(0,O(cl((t-B*4)/.9))*(seg[0]));
+ const a=upto(tail,Math.max(l,.01)),d='M'+a.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L');
+ $('b1').setAttribute('d',d);$('b2').setAttribute('d',d);$('cutp').setAttribute('d',d);
+ const p=pt(Math.max(l,.01));$('tip').setAttribute('cx',p[0]);$('tip').setAttribute('cy',p[1]);$('tip').setAttribute('opacity',end?0:(1-O(cl((t-B*4-.2)/.5))));
+ [0,1,2].forEach(i=>{const th=end?-1:B*(i+2),q=cl((t-th)/.55),c=document.querySelector('#c'+i+' circle');c.setAttribute('cx',HIT[i][0]);c.setAttribute('cy',HIT[i][1]);c.setAttribute('r',end?400:t<th?0:O(q)*280);
+  const f=$('fl').children[i],u=(t-th)/.6;f.setAttribute('cx',HIT[i][0]);f.setAttribute('cy',HIT[i][1]);f.setAttribute('r',4+O(cl(u))*60);f.setAttribute('opacity',end||u<0||u>1?0:(1-u)*.8)});
+ $('ghost').setAttribute('opacity',end?0:1-O(cl((t-B*4)/.6)));
+ $('dust').setAttribute('opacity',end?0:1-cl((t-1.0)/.9));
+ // camera
+ let z,cx,cy,sx,sy;
+ if(end){z=.92+.03*cl(t/5);cx=160;cy=165;sx=960;sy=278}
+ else{const e=E(cl((t-.5)/(B*4+.55-.5)));z=mix(6.2,1.5,1-Math.pow(1-e,1.6));const f=pt(Math.min(Math.max(l,1),TOT));cx=mix(f[0]-14,160,e);cy=mix(f[1]+16,168,e);
+  const s=E(cl((t-B*4-.1)/.95));sx=mix(960,655,s);sy=mix(500,480,s);z*=1+.03*cl((t-3)/2)}
+ $('g').setAttribute('transform',`translate(${sx-cx*z} ${sy-cy*z}) scale(${z})`);
+ const nm=$('name');
+ if(end){nm.style.left='0';nm.style.right='0';nm.style.textAlign='center';nm.style.top='432px';nm.style.fontSize='150px';const o=O(cl((t+.1)/.6));nm.style.opacity=o;
+  $('tag').style.opacity=O(cl((t-.35)/.7));$('url').style.opacity=O(cl((t-1.0)/.7));$('url').style.transform=`translateY(${(1-O(cl((t-1.0)/.7)))*14}px)`;$('tag').style.transform=`translateY(${(1-O(cl((t-.35)/.7)))*14}px)`}
+ else{const o=O(cl((t-B*4-.45)/.8));nm.style.left=885+(1-o)*46+'px';nm.style.top='374px';nm.style.opacity=o;$('tag').style.opacity=$('url').style.opacity=0}
+ $('bg').style.opacity=end?1:O(cl((t-B*2)/1.5));
+}
+</script>
