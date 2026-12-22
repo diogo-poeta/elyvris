@@ -453,9 +453,11 @@ function resetZoom() {
 
 function onMapDoubleClick() {
   const lc = state.lastClick;
-  if (lc && performance.now() - lc.t < 600) { state.radius = lc.prev; $("radius").value = lc.prev; $("radius-num").value = lc.prev; }
+  const restored = lc && performance.now() - lc.t < 600;
+  if (restored) { state.radius = lc.prev; $("radius").value = lc.prev; $("radius-num").value = lc.prev; }
   state.lastClick = null;
   if (state.view) resetZoom(); else redrawAll();
+  if (restored) writeLink();   // the first click wrote its radius into the link: put the restored one back
 }
 
 // ---------------------------------------------------------------- optical constants panel
@@ -945,11 +947,17 @@ function linkState() {
   return s;
 }
 
+// The address is written once the controls rest: a slider drag would otherwise write it many times a
+// second, and browsers ignore (Chrome) or refuse (Safari) writes that come too fast, which could leave
+// the link one value behind. It is read again when written, so it is always the latest state.
 function writeLink() {
-  const hash = "#d=" + encodeURIComponent(JSON.stringify(linkState()));
-  $("predict-link").hash = hash;
-  if ($("prediction").hidden) return;
-  try { history.replaceState(null, "", hash); } catch (_) { /* the page works without it */ }
+  $("predict-link").hash = "#d=" + encodeURIComponent(JSON.stringify(linkState()));
+  clearTimeout(state.linkTimer);
+  state.linkTimer = setTimeout(() => {
+    if ($("prediction").hidden) return;   // another section is open: its own address stays
+    const hash = "#d=" + encodeURIComponent(JSON.stringify(linkState()));
+    try { history.replaceState(null, "", hash); } catch (_) { /* the page works without it */ }
+  }, 250);
 }
 
 async function selectA() {

@@ -1,5 +1,15 @@
 # Development journal
 
+## 2026-12-22 — Atlas link fixes
+
+- A double-click on the map restored the earlier radius on screen but left the first click's radius in the link, so a copied link opened the wrong radius (seen: 102 nm on screen, 206 nm in the link). The link is now written again after the radius is restored.
+- The address is written 250 ms after the controls rest, not on every slider step: browsers limit how often a page may rewrite its address (Safari refuses writes that come too fast), which could leave the link one value behind after a long drag. The Prediction link updates at once; a delayed write is skipped if Multipoles or Resonances is open by then.
+- Raised the `atlas.js` cache key to 20.
+
+**Validation**
+
+- Site structure and links, private-data scan, Node checks, Studio browser checks: passed. In Chromium: Atlas Mie, validation and sound checks pass; the link holds the restored radius after a double-click and the last value after 300 fast slider steps; `#multipoles` stays in the address; copied links and the TiO₂ case study button reopen the right sphere; no console errors. Safari not tested.
+
 ## 2026-12-21 — PyPI link for the Python package
 
 - Linked the elyvris-multipoles 0.1.0 release on PyPI from the [Atlas analysis panel](https://diogo-poeta.github.io/elyvris/atlas.html#multipoles).
