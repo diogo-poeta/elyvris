@@ -1,0 +1,6 @@
+// node shoot.js outdir N f1,f2,... | a-b
+const {chromium}=require('playwright'),srv=require('./server'),fs=require('fs');(async()=>{const[,,out,N,spec]=process.argv;fs.mkdirSync(out,{recursive:true});const s=await srv.start(0);
+let F=spec.includes('-')?(([a,b])=>Array.from({length:b-a},(_,i)=>a+i))(spec.split('-').map(Number)):spec.split(',').map(x=>Math.round(+x*24));
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1920,height:1080}});let bad=0;p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(/error|warn/.test(m.type())&&bad++<4)console.log(m.text().slice(0,700))});
+await p.goto(`http://localhost:${s.address().port}/index.html`);await p.waitForFunction(()=>window.__ready,null,{timeout:60000});const ms=[];
+for(const f of F){const o=`${out}/${String(f).padStart(4,'0')}.jpg`;if(fs.existsSync(o)&&process.env.SKIP)continue;ms.push(await p.evaluate(([f,N,s])=>__f(f,N,s),[f,+N,+(process.env.SH||.5)]));await p.screenshot({path:o,type:'jpeg',quality:97})}console.log('render ms',ms.length>12?(ms.reduce((a,b)=>a+b)/ms.length).toFixed(0):ms.join(' '));await b.close();s.close()})()

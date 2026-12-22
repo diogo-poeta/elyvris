@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Renders the Elyvris trailer. See README.md.",
+  "dependencies": { "three": "0.188.0" }
+}

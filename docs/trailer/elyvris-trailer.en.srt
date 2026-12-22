@@ -1,0 +1,76 @@
+1
+00:00:00,900 --> 00:00:03,000
+Light has a size.
+
+2
+00:00:03,200 --> 00:00:05,500
+This wave is 590 nanometres long.
+
+3
+00:00:05,700 --> 00:00:07,400
+Build something that small,
+
+4
+00:00:08,000 --> 00:00:10,100
+and you decide what light does next.
+
+5
+00:00:10,600 --> 00:00:13,000
+Draw nanostructures in 3D.
+
+6
+00:00:13,500 --> 00:00:17,100
+Take the layout to GDS, gdsfactory or Meep.
+
+7
+00:00:17,900 --> 00:00:19,800
+Glass reflects light you wanted to keep.
+
+8
+00:00:20,000 --> 00:00:23,400
+Stack six layers, each thinner than a wavelength,
+
+9
+00:00:25,100 --> 00:00:27,200
+and the reflection almost disappears.
+
+10
+00:00:27,800 --> 00:00:29,800
+A silicon sphere, 100 nanometres wide.
+
+11
+00:00:30,000 --> 00:00:32,200
+Make it a little larger,
+
+12
+00:00:32,500 --> 00:00:34,600
+and it resonates.
+
+13
+00:00:35,500 --> 00:00:38,300
+Atlas maps the resonances, size by size.
+
+14
+00:00:38,700 --> 00:00:41,900
+20 of 20 checks against published results pass.
+
+15
+00:00:42,800 --> 00:00:44,600
+Studio.
+
+16
+00:00:45,000 --> 00:00:46,500
+Coatings.
+
+17
+00:00:46,900 --> 00:00:48,200
+Atlas.
+
+18
+00:00:48,500 --> 00:00:49,800
+Nothing to install. Open source.
+
+19
+00:00:54,000 --> 00:00:59,000
+Elyvris. Photonics in your browser.
+diogo-poeta.github.io/elyvris
