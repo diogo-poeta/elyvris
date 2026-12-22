@@ -1,5 +1,10 @@
 # Development journal
 
+## 2026-12-22 — Atlas without interface sounds
+
+- Removed the optional interface sounds from the Atlas page: the speaker button, the sound code in `website/atlas-fx.js` and its check (`website/scripts/check-atlas-sound.mjs`). The page no longer reads or writes the saved sound choice. The calculations and plots are unchanged.
+- Raised the cache keys to `atlas.js` 21 and `atlas.css` 20.
+
 ## 2026-12-22 — Nu, a mascot on the home page
 
 - Added Nu (`website/nu.js`), an animated character made from the three layers and the amber path of the Elyvris mark. The name is the Greek letter ν, the frequency of light. It walks along the tool images and the page lines, can be petted, dragged and thrown, and fetches a ball of light after a double-tap.
