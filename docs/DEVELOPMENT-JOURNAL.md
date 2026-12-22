@@ -11,6 +11,7 @@
 - It rests only where it hides no main text when such a place is free, stays below the header, and can be hidden (the browser remembers this; the privacy page says so). With `prefers-reduced-motion` it stands still.
 - It greets by the clock of the visitor's own device (late, early, weekend), remembers past visits in the browser, offers a guided tour once, helps to choose a tool and makes a few remarks about what happens on the page. These are fixed rules, not a language model. All its lines and the page guide are in `website/nu-words.js`.
 - Home page only. No library, no network requests. The movement is decorative, not a physical simulation.
+- After the first release: Nu always starts on the right, and its speech bubble takes the side that hides the least text, so neither covers the page title.
 
 ## 2026-12-22 — Link previews and README screenshots
 
