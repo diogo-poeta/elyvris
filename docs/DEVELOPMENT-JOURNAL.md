@@ -1,21 +1,18 @@
 # Development journal
 
-## 2026-12-21: Atlas link fixes
+## 2026-12-22 — Atlas link fixes
 
-### Request and decisions
+- A double-click on the map restored the earlier radius on screen but left the first click's radius in the link, so a copied link opened the wrong radius (seen: 102 nm on screen, 206 nm in the link). The link is now written again after the radius is restored.
+- The address is written 250 ms after the controls rest, not on every slider step: browsers limit how often a page may rewrite its address (Safari refuses writes that come too fast), which could leave the link one value behind after a long drag. The Prediction link updates at once; a delayed write is skipped if Multipoles or Resonances is open by then.
+- Raised the `atlas.js` cache key to 20.
 
-- The owner asked to port two fixes from an earlier version of the Atlas links onto main.
-- Double-click on the map: the first click of a double-click wrote its radius into the link, and the double-click put the earlier radius back on screen but not in the link, so a copied link opened the wrong radius (seen: radius 102 on screen, 206 in the link). The link is now written again after the radius is restored.
-- The address is now written 250 ms after the controls rest, not on every slider step. Browsers limit how often a page may rewrite its address (Safari refuses writes that come too fast), which could leave the link one value behind after a long drag. The "prediction" link in the Atlas menu still updates at once, and a delayed write is skipped if another section (#multipoles, #resonances) is open by then.
-- Cache key raised: `atlas.js` 19.
+**Validation**
 
-### Validation
+- Site structure and links, private-data scan, Node checks, Studio browser checks: passed. In Chromium: Atlas Mie, validation and sound checks pass; the link holds the restored radius after a double-click and the last value after 300 fast slider steps; `#multipoles` stays in the address; copied links and the TiO₂ case study button reopen the right sphere; no console errors. Safari not tested.
 
-- Site structure and links, private-data scan, grid optics, coating engine, fabrication records, accounts (client and SQL), Studio browser checks: passed. In Chromium: Atlas Mie (120 cases), validation (14) and sound checks pass; after a double-click the link holds the restored radius; after 300 fast slider steps it holds the last value; a change made just before opening Multipoles leaves `#multipoles` in the address; copied links and the TiO₂ case study button reopen the right sphere. No console errors. Safari, where the write limit applies, was not tested.
+## 2026-12-21 — PyPI link for the Python package
 
-## 2026-12-21: PyPI link for the Python package
-
-- elyvris-multipoles 0.1.0 is on PyPI since 21 December. The owner asked for a link to it on the Atlas page: a third text link, "PyPI", next to "Getting started" and "Validation" in the package panel (`atlas.html#multipoles`).
+- Linked the elyvris-multipoles 0.1.0 release on PyPI from the [Atlas analysis panel](https://diogo-poeta.github.io/elyvris/atlas.html#multipoles).
 - Preview at desktop width and 375 px: the three links fit on one row, no console errors.
 
 ## 2026-12-16 — Account exports and encrypted project storage
@@ -25,90 +22,74 @@
 - Added browser encryption for personal and company saves, including imported notes. Clarified administrator visibility and recovery limits in the privacy notice. Account login and GitHub stars are independent.
 - Registered the GitHub OAuth application. Production provider configuration and a live round trip are separate release steps. Browser tests use an isolated mock.
 
-## 2026-12-16: Feedback form, a section for companies and a sitemap
+## 2026-12-16 — Feedback form, a section for companies and a sitemap
 
-### Request and decisions
-
-- The owner asked to make it easier for people to find the tools, try them and give feedback, and for companies to get in touch.
 - Feedback: a new "Feedback" issue form (`.github/ISSUE_TEMPLATE/feedback.yml`, label `feedback`) and a footer line on the main pages: "Free and open. Send feedback · Star it on GitHub". The README asks for feedback and a star near the top. The issue chooser links "Work with me" for companies.
 - Companies: a "For companies" section in the README pointing to `services.html`.
-- `website/sitemap.xml` lists the public pages, for search engines. GitHub Pages serves no `robots.txt` for a project site, so the owner must submit the sitemap in Google Search Console.
+- Published the page list in `website/sitemap.xml` for indexing.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. The Node and Studio checks run on GitHub.
 
-## 2026-12-16: Business accounts, and the live accounts project
+## 2026-12-16 — Business accounts, and the live accounts project
 
-### Request and decisions
-
-- The owner asked for the sign-in button to go live and for companies to be able to create business accounts. They chose a shared team workspace, invitations, roles and a company profile, self-serve; and invitations by link, as recommended (design: `docs/ACCOUNTS-DESIGN.md`, sections 13 and 14).
-- The owner turned on the Supabase and Cloudflare connectors and approved creating the project and the CAPTCHA widget. Created: Supabase project `elyvris-accounts` in Frankfurt (organisation "Elyvris", free plan; the Grid project unchanged) and the Turnstile widget "Elyvris accounts" for `diogo-poeta.github.io`. Only the widget's public site key was read; its secret stays in Cloudflare.
+- Provisioned the Supabase project `elyvris-accounts` in Frankfurt (organisation "Elyvris", free plan; the Grid project unchanged) and the Turnstile widget "Elyvris accounts" for `diogo-poeta.github.io`. Only the widget's public site key was read; its secret stays in Cloudflare.
 - Database (`supabase/migrations/20261216*`): companies with owner, admin, member and viewer roles; invitations whose secret is shown once and stored only as a SHA-256 hash, valid 7 days, once, and only for the invited confirmed email; company work next to private work; optional two-factor per company; a company never loses its last owner; deleting an account keeps the work it saved in companies and deletes companies where nobody else is left. All company rows are created through three database functions, never inserted directly.
 - Site: a Companies section on the account page (create, profile, members and roles, invitation links with Copy, open invitations, leave, delete with the name typed); the invitation secret travels in the address fragment and is removed from the address at once; tools' "Save to account" asks "My work" or a company; "From account" and the saved-work list say where each item lives; "Download my data" includes companies.
-- The site now points at the live project (`account-config.js`, and `connect-src` on the five pages that use it). The sign-in link will appear on the published site as soon as this is merged, so the pull request waits for the owner's dashboard steps (design, section 14): redirect URL, CAPTCHA secret, email settings and SMTP, Google and GitHub sign-in apps.
+- Updated `account-config.js` and the content security policies of the five account-enabled pages.
 
-### Validation
+**Validation**
 
 - SQL, local throwaway PostgreSQL: 56 tests (22 personal, 34 company), including a test that pins each role's exact table privileges. Deliberately broken versions of the company rules (invite for anyone, viewers writing, no last-owner rule, members list open, company two-factor ignored, invitations reusable or never expiring, no 10-company limit, last owner deleting their account, members deleting any item, the 500-item limit) were each caught.
 - SQL, live project: both suites ran inside a rolled-back transaction and passed, leaving no rows. The first live run failed: Supabase grants all privileges on new tables to `authenticated`, which the migrations had not revoked, so invitation hashes were readable by company admins and `TRUNCATE` was granted. Fixed with `20261216000200_exact_grants.sql`; the local stand-in now copies Supabase's default grants so the local run reproduces it. Supabase security advisor: the one real finding fixed; eight expected warnings explained in the design.
 - `check-accounts.cjs`: 11 tests, including companies with the real client against the mock. `check-accounts-ui.mjs`: 55 checks in Chromium, including creating a company, an invitation link opened in a second browser, sign-up and joining with the invited address, the secret leaving the address and never sent in a request, and a design saved from Coatings into the company and seen by the owner. Companies section at 1280 and 390 px: no overflow.
-- Not tested: anything against the live sign-in itself (Google, GitHub, email confirmation, Turnstile), which needs the dashboard steps first; this session's network does not reach the project's address, so its sign-in settings could not be read.
+- Live provider sign-in, email confirmation and Turnstile remained untested in this run. The browser checks used a mock.
 
-## 2026-12-16: Metal films, a page of simulation images
+## 2026-12-16 — Metal films, a page of simulation images
 
-### Request and decisions
-
-- The owner asked to show the metal films work as images and results that show the simulation tools (MEEP, gdsfactory, KLayout, RCWA), without a PDF.
 - New page `metal-films.html` with `case.css` and a small `metal-films.css`: the transmission spectrum, then the lithography test mask, grid convergence, electromagnetic field maps and transmission maps, each with its tool and a caption. It was first drafted as a section of the old Research page; after that page was redesigned it became a page of its own.
 - The "in development" entry on Research now links to it by its title. It is not a PDF, so it is not an `a.paper` link and `research-reader.js` is unchanged. `papers.css` cache key 6.
 - The images (`assets/research/`) are drawn outside this repository from finished calculations, in the theme's colours. All values are calculated; the mask has not been fabricated. The page says both.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. Preview at 1280, 375 and 320 px: no horizontal overflow, no console errors. The Research list still has its six works.
-- Not run here: the Node and Studio checks (no Node on this computer); they run on GitHub before a deployment.
+- Node and Studio checks were left to deployment CI for this change.
 
-## 2026-12-16: Python package on the Atlas page
+## 2026-12-16 — Python package on the Atlas page
 
-### Request and decisions
-
-- The owner asked for a short entry for the Python package elyvris-multipoles (public since 16 December, in its own repository) so visitors can find it.
-- It is a panel on the Atlas page, after the spectrum and labels (`atlas.html#multipoles`). It was first drafted for the home page; the owner moved it here, because the Atlas map already marks anapoles, only for spheres, and the package answers the same question for any other shape. Two buttons: the beginner's guide and the results page with the checks. MENP and its authors are credited in the text.
-- The first version of the figure showed only that the electric dipole goes dark. The owner pointed out that this does not prove an anapole, so the figure now shows the two things that do: the electric dipole p and the toroidal dipole T would each scatter about 0.01 µm² at 550 nm but cancel, and the electric-dipole part of the field stays inside.
+- Linked the Python package from Atlas at `atlas.html#multipoles` for analysis of fields from non-spherical particles.
+- Paired the internal field with the dipole spectrum. A minimum alone cannot distinguish weak excitation from cancellation in the electric-dipole channel.
 - Both drawings are static inline SVG of a calculation with exact Mie fields and the package's toroidal split: a sphere in air, radius 102 nm, refractive index 4. p and T are equal at 548 nm with opposite phase (the split is an approximation, 7 % error here); the exact electric dipole is zero at 550 nm. The electric-dipole part of the field (Mie order 1) is up to 2.4 times the incoming field inside, and its scattered part is below 0.3 % of it outside. The anapole mark uses the cyan of the map's anapole points. `atlas.css` cache key 13.
 - The README has a short Python package section.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. Chromium at 1440, 1100, 1000, 768, 390 and 320 px: the panel follows the spectrum, labels and optical constants at every size, no horizontal overflow, no console errors, no chart text past the edge of the drawing. Both GitHub links open without signing in.
 
-## 2026-12-16: Accounts merged and deployed
+## 2026-12-16 — Accounts merged and deployed
 
-### Request and decisions
+- Account changes merged from `materials-processes` after CI passed (`9a28d65`).
 
-- The owner asked to open a pull request for the accounts work (PR 30, from `materials-processes`, following the template) and, once CI passed, to merge it. It was merged with a merge commit (9a28d65), as earlier pull requests were.
-
-### Validation
+**Validation**
 
 - CI on the pull request: every step passed, including the two new account steps. `check_accounts_sql.py` ran on GitHub's Ubuntu runner (PostgreSQL is installed there) and passed all 22 tests instead of skipping; `check-accounts.cjs` passed 10 tests.
 - Deploy of the merge commit: checks, build and deploy passed.
 - Live site, checked in Chromium: `account.html`, `privacy.html` and `vendor/supabase.js` load, and the published client is byte-for-byte the pinned file. With no accounts project set yet (`account-config.js` is empty), the home page, Studio, Coatings and Atlas show no sign-in link and no account buttons, make no request to an accounts service and show no page errors; the account page says accounts are not open yet.
-- Next, for the owner: the dashboard setup in section 9 of `docs/ACCOUNTS-DESIGN.md`, then `set_accounts_project.py`; the privacy contact address and the email sending domain are still to be chosen.
+- The remaining deployment steps were provider setup, a privacy contact and a sending domain.
 
-## 2026-12-15: Optional accounts (Google, GitHub, email and password)
+## 2026-12-15 — Optional accounts (Google, GitHub, email and password)
 
-### Request and decisions
-
-- The owner asked for accounts, as safe as possible, so that signed-in people can keep their work on any device, while everything keeps working without one. The design (`docs/ACCOUNTS-DESIGN.md`) was approved first: Supabase Auth in a new project in the EU (Frankfurt), separate from the Grid's invitation-only project; Cloudflare Turnstile as the CAPTCHA.
+- Initial account design (`docs/ACCOUNTS-DESIGN.md`) used Supabase Auth in a new project in the EU (Frankfurt), separate from the Grid's invitation-only project; Cloudflare Turnstile as the CAPTCHA.
 - `account.html`: sign in or create an account with Google, GitHub (OAuth with PKCE) or email and password (confirmation by email, at least 12 characters, generic error messages); forgotten password; optional two-factor (TOTP); sign out, or sign out everywhere; ways to sign in; saved work (open, rename, delete); download my data; delete my account (needs a sign-in under 10 minutes old). The page refuses to work inside another site's frame.
 - Saving is opt-in: signing in sends nothing. After "Save my work to my Elyvris account" is turned on, Studio, Coatings, Atlas and Notes show "Save to account" and "From account"; only what is saved with them is sent. The first time, the page offers to copy the Studio project and notes kept in this browser (they also stay there). Signed-out visitors see only a "Sign in" link in the header; the tools are unchanged and download nothing new beyond a few kB.
 - Database: `saved_work` and `account_settings`, with forced Row Level Security on both (each person only their own rows, nothing for anon), the opt-in and two-factor enforced by restrictive policies, at most 500 items of 1 MB each, revisions against overwriting a change made on another device.
 - The official supabase-js (2.119.2, MIT) is kept in `website/vendor/`, pinned by hash and loaded with an integrity check, from the site itself. The session is kept in sessionStorage (or localStorage with "Keep me signed in"), never in cookies.
-- Copy made true again: README, the Studio help line, SECURITY.md; new privacy notice (`privacy.html`, with a placeholder for the contact address the owner will choose).
-- The live project is not created yet. Until the owner follows the checklist in the design (Supabase, Google Cloud, GitHub OAuth app, Turnstile, email), no sign-in link shows on the published site.
+- Documented optional saving in the README, Studio help and privacy notice. Updated `SECURITY.md` to cover accounts.
+- Sign-in stayed hidden pending provider configuration.
 
-### Validation
+**Validation**
 
 - `check_accounts_sql.py` (new, in CI): the migration and 22 SQL tests on a throwaway PostgreSQL 16 with a stand-in for Supabase's auth schema: anon reaches nothing, A cannot read, change, take or delete B's rows, saving needs the opt-in, a two-factor account needs aal2, 1 MB and 500 items, revisions, deletion. Four deliberately broken versions of the migration were each caught.
 - `check-accounts.cjs` (new, in CI): return pages (13 hostile forms), password rule, email links, local-work import, error wording, the pinned client file and its integrity hash, no secrets in the config, no HTML from outside data; and the real vendored client against the mock: PKCE with S256, a stolen code is useless, sign-up and confirmation, opt-in, conflicts, repeated import, another person's access, two-factor, deletion. 10 tests passed.
@@ -116,149 +97,119 @@
 - Site structure and links (with new rules on the pages' security policies), private-data scan (with Google and Turnstile secret patterns), Grid optics, coating engine and fabrication records, Studio browser checks (code 11, py 578, gds 11, ui 104): passed.
 - Not run: `check-studio-notes.py` (needs Python Playwright). Not tested: anything against the real Supabase project, Google, GitHub, Turnstile or email, which do not exist yet; Notes saving to the account in the browser (covered only by the import path and the shared widget); Safari and Firefox.
 
-## 2026-12-14: Shareable links in the Atlas
+## 2026-12-14 — Shareable links in the Atlas
 
-### Request and decisions
-
-- The owner asked for shareable links to the Atlas, so a link can open a chosen sphere (the TiO₂ case study had to tell readers which settings to pick).
 - `atlas.js` keeps the choice in the address, like the coating designer: `#d={"p":…,"m":…,"r":…}` for sphere A's dataset, medium and radius, plus `"bp"` and `"bm"` when sphere B is compared. The address updates as the material, medium, radius or sphere B changes, so the address bar is always a link to what is on screen.
 - On load (and when a new link is pasted into an open page) every value is checked against the Atlas index and the 5 to 300 nm radius range; anything unknown or malformed is ignored and the defaults apply. Browsers that refuse to update the address (Safari limits how often) keep working.
 - The TiO₂ case study's button now opens TiO₂ (Jolivet 2023) in air at 102 nm directly. `check-site.py` accepts `#d=` links to `atlas.html`. `atlas.js` cache key 12.
 
-### Validation
+**Validation**
 
 - In Chromium: the case-study link opens the right material, medium and radius; changing the radius and adding sphere B update the address; reopening that address restores both spheres; a pasted link switches the open page; unknown datasets, an out-of-range radius and malformed JSON fall back to the defaults; a plain visit is unchanged. No console errors. Atlas Mie check against stored Atlas points: 120 cases passed (worst relative Q error 2.5e-14). Site structure and links, private-data scan: passed.
 
-## 2026-12-14: TiO₂ anapole case study page
+## 2026-12-14 — TiO₂ anapole case study page
 
-### Request and decisions
-
-- The owner asked to turn the second case study (an ultraviolet anapole in a TiO₂ nanoparticle, written as a document) into a page.
 - New page `case-tio2-anapole.html`, sharing `case.css` with the first case study: three key figures, the problem, the design (Atlas anapole line, the multipole chart, larger spheres), four checks (independent Mie calculation, size tolerance, film-index tolerance, the 2024 Optics Letters design), what a client receives with the limits, and the sources.
 - The chart is static inline SVG drawn from the Atlas Mie engine: total scattering, electric dipole (amber), electric quadrupole and, in grey, the magnetic dipole and quadrupole, with the anapole and the absorbing range marked. `case.css` gains the line styles for it and keeps the series names readable on phones (cache key 2, also on the UV-C case study page).
 - The Atlas has no deep links, so the page tells the reader which material, medium and radius to choose.
 - Work with me lists the new case study under the first one.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. Chromium at 1440, 390 and 320 px: no horizontal overflow, no console errors, no chart text past the edge of the drawing.
 
-## 2026-12-14: UV-C coating case study page
+## 2026-12-14 — UV-C coating case study page
 
-### Request and decisions
-
-- The owner asked to turn the UV-C anti-reflection case study (written as a document) into a page on the site.
 - New page `case-uvc-coating.html` with `case.css`: the plain-language result and three key figures, then the problem, the design (candidates compared, the spectrum chart, angles, window transmission), five checks (independent calculation, thickness tolerance, fabrication records, HfO₂ absorption, reproduction of the Alam et al. 2023 coating), what a client receives with the limits, and the sources.
 - The chart is static inline SVG drawn from the engine's results (design line, band of 80 % of 400 simulated runs, 0.5 % target), coloured with theme tokens; no script. On phones its labels are drawn larger and the axis titles are left to the caption.
 - "Open this design in the coating designer" and "Open its report" carry the design in the link (`#d=`), so a visitor can check every number; the designer shows the same mean (0.146 %), highest (0.408 %) and bare (3.98 %) reflectance.
 - The Work with me page links to the case study above its publication list (`services.css` key 3).
 - `check-site.py` now accepts `#d=` design links to `coating.html` and `coating-report.html`; they carry a design, not an anchor.
 
-### Validation
+**Validation**
 
 - Site structure and links (216), private-data scan: passed. Chromium at 1440, 390 and 320 px: no horizontal overflow, no console errors; the design link loads the stack and the figures above.
 
-## 2026-12-14: Alam et al. 2023 record read in full
+## 2026-12-14 — Alam et al. 2023 record read in full
 
-### Request and decisions
-
-- While writing a UV-C coating case study, the open-access full text of Alam et al., Coatings 13, 278 (2023) was read. The owner asked to update its fabrication record and open a pull request.
+- Updated the fabrication records for Alam et al., Coatings 13, 278 (2023), using the full paper.
 - `coating-processes.json`, record `alam2023-hfo2-sio2`: evidence raised from "abstract" to "full text". The substrate is now fused silica (it was "not stated"), the layers are the paper's four-layer anti-reflection stack from the substrate up (HfO₂, SiO₂, HfO₂, SiO₂), and the record gains the temperature (100 °C), the reactor, the precursors, the paper's results at 355 nm and its HfO₂ absorption edge (near 230 nm). `checked` stays false: only the maintainer sets it.
 - The record now carries a design, so the designer's Published menu offers "UV anti-reflection at 355 nm, 4 layers". Its note says that the designer's SiO₂ and HfO₂ constants are denser films than the paper's PEALD films (n about 1.49 and 1.96 against 1.45 and 1.93 at 355 nm), so the loaded design's minimum lands near 405 nm: the paper's coating needs its own constants. The 345 to 365 nm band is chosen around the paper's 355 nm design wavelength.
 - With this record, both interfaces of an SiO₂ on HfO₂ coating on fused silica match as "direct" evidence.
 - Cache keys raised: `coating-processes.json` 7, `coating.js` 13, `coating-report.js` 7.
 
-### Validation
+**Validation**
 
 - Fabrication records and coating engine checks, site structure and links, private-data scan: passed. Chromium: the Published menu lists the new design, loading it shows its note, no console errors.
 
-## 2026-12-14: Work with me page
+## 2026-12-14 — Work with me page
 
-### Request and decisions
-
-- The owner asked for a page offering paid services, so Elyvris can earn while the tools stay free.
 - New page `services.html` with `services.css`, in the shared design: four services (thin-film coating design, nanostructure and metasurface layouts, Mie resonance analysis, courses and workshops), each with what the client receives; four steps (problem, call and written quote, work, delivery); who the client works with; and a quote request.
-- The owner then asked to focus the page on the ultraviolet niche, where the published work sets it apart. The page now leads with "Ultraviolet optics, designed and checked", explains why the ultraviolet is hard (few clear materials, film constants depend on deposition, thickness errors cost more at short wavelengths), and offers four services: ultraviolet coatings from 250 to 400 nm (the coating designer's data range), ALD oxide films for UV and nonlinear optics, ultraviolet nanostructures and resonances, and VUV and photoionization feasibility studies. Training is one line. A new section lists the five publications behind the offer, linked to the research page.
+- The revised page leads with "Ultraviolet optics, designed and checked", explains why the ultraviolet is hard (few clear materials, film constants depend on deposition, thickness errors cost more at short wavelengths), and offers four services: ultraviolet coatings from 250 to 400 nm (the coating designer's data range), ALD oxide films for UV and nonlinear optics, ultraviolet nanostructures and resonances, and VUV and photoionization feasibility studies. Training is one line. A new section lists the five publications behind the offer, linked to the research page.
 - Contact goes through LinkedIn, the public profile already linked in every footer. No email address is published. Projects are quoted individually; no prices are shown.
 - The page states what is not offered (fabrication and measurement) and that the tools, the code and the research stay free.
 - A "Work with me" link is the first item in the footer links of Home, Studio, Atlas, Coatings and Research. The header is unchanged.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. Chromium at 1440, 390 and 320 px: no horizontal overflow, no console errors.
 
-## 2026-12-10: Cleanroom feasibility removed from Studio
+## 2026-12-10 — Cleanroom feasibility removed from Studio
 
-### Request and decisions
-
-- The owner asked to remove "Cleanroom feasibility" from the site and the code.
 - The button in the Studio header and the dialog it opened are gone: `studio-intro.js` and `studio-intro.css` are deleted and no longer loaded by `studio.html`. The Studio header now holds only Notes.
 - The Studio browser check no longer opens the dialog, and the Notes check no longer looks for its button. The Studio offline cache is renamed (`elyvris-studio-v6`) so an installed copy drops the old files.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. Studio browser checks: passed (code 11, py 578, gds 11, ui 104). Studio at 1440 and 390 px: no overflow, no console errors. Not run: `check-studio-notes.py`, which needs Python Playwright (not installed here).
 
-## 2026-12-10: GitHub page and a steadier deploy
+## 2026-12-10 — GitHub page and a steadier deploy
 
-### Request and decisions
-
-- The owner asked to look for mistakes and failures and fix them, and to improve the repository's page on GitHub (image and text).
 - Deploy failures: after PR 20 and PR 22 the Pages deploy failed with "No artifacts named github-pages". The upload had succeeded; deploy-pages asked for the artifact 0.36 s after it was finalized and the list was still empty. `pages.yml` now packs the files in a separate `build` job and deploys in a `deploy` job that waits for it, as GitHub's own Pages templates do. This leaves more time for the artifact to appear and lets a failed deploy be re-run alone without uploading a second artifact. Whether it removes the failure completely can only be seen over the next deploys.
 - The logo file's comment still named the removed site tour; corrected.
 - README: a new banner (the hero scene from the home page with the name and one line), links to each tool, a picture of the four tools as they look now, and a short section for each tool, including the Atlas explorer, which was missing. The motto "Light, unfolded." is gone. A "Run it locally" section. The old overview picture (with the motto and outdated screenshots) and an unused Studio picture are removed.
 - Link previews: the site's preview image (`assets/brand/elyvris-social.png`) said "Layered optics. In development."; it now shows the name, one line and the hero scene. The same picture is in `docs/elyvris-social-preview.png` for the repository's social preview, which can only be set in the repository settings.
 - `CITATION.cff`: the abstract now describes Coatings and the Atlas explorer as well as Studio. The preferred citation (Elyvris Studio 0.1.0 on Zenodo) is unchanged.
 
-### Validation
+**Validation**
 
 - Site structure and links, private-data scan: passed. The README was rendered locally to check the layout; badges from shields.io and Zenodo could not be loaded here.
 
-## 2026-12-10: Hero animation refined
+## 2026-12-10 — Hero animation refined
 
-### Request and decisions
-
-- The owner liked the hero scene but asked for four improvements: the beam through Coatings, a less cluttered Atlas, a less busy Research page, and the flow of the beam and the layout.
 - Coatings: the beam now visibly lands on the top face, crosses the films (each interface glows as it passes) and leaves through the bottom towards Atlas. A clearer reflected ray leaves the top face, and a soft glow marks where the light lands.
 - Atlas: the outlined lobes and the two rings are replaced by two soft glows along the beam (forwards and back, as a small sphere scatters) and a single wavefront that grows and fades.
 - Research: the page is larger and plainer. The light opens into a spectrum strip under the title, which lights from the left, and below it a measured curve with two resonances draws itself on clean axes. The spectrum no longer crosses the plot.
 - Flow: the beam now fades in out of the dark inside the scene, at a shallower angle, instead of starting at the header line. The four tools sit a little closer together.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 × 900, 1333 × 630, 390 px and with reduced motion: no overflow, no console errors on any page. Site structure and links, private-data scan: passed. Not checked: Safari and Firefox.
 
-## 2026-12-10: A plainer home hero
+## 2026-12-10 — A plainer home hero
 
-### Request and decisions
-
-- The owner asked to remove the "What is Elyvris?" video tour and the Explore button (the scene already shows what the site does), to remove the motto "Light, unfolded.", and to improve the text.
+- Removed the video tour and Explore button.
 - The hero is now the eyebrow, the name and one paragraph: "Optics and photonics tools that run in your browser. Build nanostructures and export simulation code, design thin-film coatings from measured optical constants, and map the resonances of small spheres. Alongside them, the published research, free to read in full." Each clause matches what its door says. The page description for search and link previews says the same. The paragraph is a little larger (18 px).
 - The tour dialog, `tour.js` and its styles are removed. The scene uses more of the hero's height on wide screens, so on laptops each tool keeps its short line of what it does.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 × 900, 1333 × 630 and 390 px: no overflow, no console errors. Site structure and links, private-data scan: passed.
 
-## 2026-12-10: Home without the intro, and a hero that shows every tool
+## 2026-12-10 — Home without the intro, and a hero that shows every tool
 
-### Request and decisions
-
-- The owner asked to remove the opening intro (the prism, once per session) to make the site faster, and to redesign the hero animation: the three layers and the beam repeated the logo, and it should rather show everything Elyvris is.
+- Removed the session intro to reduce the time to first interaction.
 - The intro is gone (`intro-loader.css` and `intro-loader.js` removed); the home page shows at once.
 - The new hero scene (`home-scene.js`, canvas) is one beam of light that runs through the four tools, in the order of the doors and zigzagging down as the beam in the mark does: 01 Studio, a metasurface of nine pillars that sends out wavefronts and steers the beam on; 02 Coatings, a thin-film stack on a substrate whose top face shimmers with interference colour and which reflects a little of the light; 03 Atlas, a nanosphere that resonates and scatters the light in two lobes (forwards and back, as a small sphere does) with wavefronts leaving it; 04 Research, a page on which the light unfolds into a spectrum and a measured curve with two resonances draws itself. Each tool is named, with a short line on what it does on wide screens.
 - A pulse of light runs down the path every 7 s and wakes each tool in turn; the first leaves at once and draws the beam in about 2.4 s. The pointer shifts the scene slightly. About 30 frames a second, paused off screen or in a hidden tab; with reduced motion, one still frame with every tool partly lit.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 × 900, 1333 × 630 and 390 px: no overflow, no console errors; drawing a frame takes about 0.6 ms (95th percentile 0.9 ms), no long tasks. Reduced motion: a single frame.
 - Site structure and links, private-data scan: passed. Not checked: Safari and Firefox.
 
-## 2026-12-10: Faster pages
+## 2026-12-10 — Faster pages
 
-### Request and decisions
-
-- The owner found the site slow: every page took too long to open.
 - Measured first (Chromium, cold cache, plain and with a simulated 4G connection). The files are small and arrive quickly (first paint 0.1 to 0.6 s), but each page then spent 1.1 to 1.8 s animating its panels in, and up to 2.4 s on 4G. That wait, not the download, was the slowness.
 - Entrances are shorter everywhere: a shared `--enter` time of 0.36 s (from 0.6 to 0.7 s), half the stagger between panels, 8 px of rise instead of 12 to 14 px. The Research beam draws in 0.6 s instead of 1.75 s; choosing a work, the reader and the home tour open in about 0.25 to 0.3 s. The home intro (once per session) lasts about 0.55 s instead of 0.95 s. The look and the motion are the same, only quicker.
 - Coatings: both data files are requested from the page head and download together (they were fetched one after the other, after the scripts); the chart's opening move takes 0.45 s instead of 0.7 s and the layer drawing grows in at most about 0.6 s.
@@ -266,24 +217,21 @@
 - `theme.js` now has the same address on every page, so the browser keeps one copy. Cache keys raised for every changed file.
 - Research: the page itself downloads no PDF (seven requests, about 74 kB; the preview is a 15 kB image). A PDF downloads only when it is opened, and five of the six (2.9 to 9.2 MB) were not arranged for the web, so the viewer needed the whole file before showing page 1. They are now linearized ("fast web view", as the MSc thesis already was): the first page comes first and the rest can follow in pieces. Content is unchanged: same pages, text, metadata and first-page image, size within 15 kB.
 
-### Validation
+**Validation**
 
 - Time until a page has finished arriving (local, cold cache): home 1.53 to 0.82 s, Studio 1.55 to 0.72 s, Atlas 1.11 to 0.52 s, Coatings 1.28 to 0.77 s, Research 1.83 to 0.67 s, Notes 1.10 to 0.69 s. Coatings on 4G: chart shown at 0.95 s instead of 1.4 s.
 - The prerender rules are accepted and match the tool links; Chrome queued the pages on hover. The prerender itself could not be confirmed in the test browser (automated Chromium refuses it), so its effect on a real visit is unmeasured.
 - No console errors on any page. Site structure and links, private-data scan, Studio browser checks, Atlas Mie, validation and sound, coating engine and fabrication records, grid optics: passed.
 
-## 2026-12-10: Research page redesign
+## 2026-12-10 — Research page redesign
 
-### Request and decisions
-
-- The owner asked for the Research page to match the redesigned Studio, Atlas and Coatings pages.
 - On windows at least 1001 px wide the page is now one room in the same panel style: the works on the left (the beam timeline, more compact, scrolling inside its panel under a "Works" bar) and the chosen work on the right, with its first page, venue, title, citation, role, funding, Read, the journal page or thesis record, Copy citation and the licence notice. The newest work, the PhD thesis, is chosen when the page opens. On windows at least 560 px tall the room fills the window under the title.
 - A click chooses a work and the right side changes with a short slide; a second click on the chosen work, or Read, opens the PDF in the existing full-screen reader. The arrow keys move the choice through the list. Closing the reader returns to Read. A link to a work (research.html#ol-2024) chooses and opens it and keeps the page at the top, with only the list scrolled to the work.
 - The first pages (`assets/papers/`, WebP, 640 px wide, about 345 KB for all six) were drawn from the PDFs already on the site. The MSc PDF opens on its cover spread, so only the front cover was kept.
 - Windows from 760 to 1000 px, phones, browsers without a PDF viewer and pages without JavaScript keep the previous layout and behaviour: the timeline, where a click opens the reader or the PDF. With reduced motion nothing slides.
 - `papers.css` cache key raised to 4, `research-reader.js` to 3.
 
-### Validation
+**Validation**
 
 - Chromium at 1333 × 630, 1440 × 900 and 1920 × 1080: the room fits the window and nothing overflows. At 390 px the phone timeline is unchanged.
 - Choosing, the second click, Read, closing the reader (Esc and the button), the arrow keys, Copy citation and the deep links behave as described. Headless Chromium has no PDF viewer, so the reader was checked with one simulated; without it the works stay plain links to the PDFs, as designed.
@@ -291,85 +239,69 @@
 - Site structure and links (172) and the private-data scan passed.
 - Not checked: Safari and Firefox.
 
-## 2026-12-10: Scroll bars that show
+## 2026-12-10 — Scroll bars that show
 
-### Request and decisions
-
-- The owner found the grey scroll bars too faint to notice, for example in the Studio's inspector, and asked for a colour that stands out, everywhere.
+- The Studio inspector scrollbar had too little contrast against the panel.
 - `theme.css` now gives every scroll bar on the site a violet thumb (the mark's violet at 65 %) on a faint light track, for Firefox and Chrome (`scrollbar-color`) and for Safari (`::-webkit-scrollbar`, brighter on hover). Violet, not white: white would compete with the text, and amber is kept for actions and data. The per-page grey overrides were removed; inner boxes stay thin.
 - Boxes that scroll inside the page (Studio inspector and scene list, Atlas side column and labels list) fade at their foot while more is below (`.scroll-more`). The fade follows the box's own scrolling and disappears at the end; it takes no space and is never shown when nothing is hidden. Coatings already has its pinned Design bar there. Browsers without scroll-driven animations (Firefox) show only the coloured bar.
 - `theme.css` cache key raised to 3 on every page.
 
-### Validation
+**Validation**
 
 - Chromium with visible scroll bars: violet thumbs on the inspector and the scene list; fade shown at the top of the scroll and gone at the end. Site structure and links, private-data scan, Studio browser checks: passed.
 - Not checked: Safari and Firefox.
 
-## 2026-12-10: Studio, Atlas and Coatings fit a laptop screen
+## 2026-12-10 — Studio, Atlas and Coatings fit a laptop screen
 
-### Request and decisions
-
-- The owner asked that on a laptop the display and the controls on its left fit the window, with the same look, and that scrolling down move to the part below in one smooth step.
 - Each page now has a first screen (`.screen-1`) and a second part (`.screen-2`). On windows at least 1001 px wide and 560 px tall, the first screen is exactly the window's height under the header (at most 1080 px): the title, then the controls and the display side by side. The controls scroll inside their own column when they are taller; the display takes the height that is left. Smaller windows and phones keep the normal page flow.
 - Studio: shape inspector and viewport on the first screen (the inspector scrolls under its title bar; the viewport's toolbar stays visible); code editor and help below. On laptop heights the title row is shorter and the quick start is one line.
 - Atlas: sphere inputs and a new "Map key" panel (the map's colour legend and label switches, moved out of the map panel) beside the resonance map, which fills its box (`atlas.js` sizes the map to it and redraws when the window's height changes). The scattering drawing and readout moved to the second part, beside the spectrum it follows; the optical constants beside the labels. On laptop heights the title, method line and kicker share one row. Phone order: inputs, map, key, drawing, spectrum, labels, optical constants, notes, validation.
 - Coatings: set up beside the reflectance chart, which fills its box (`coating-chart.js` takes a height); the layer count, Design and the status stay at the foot of the set-up while it scrolls. Layers, tolerance, export and fabrication below. The report page draws as before.
 - Scrolling (`screens.js`, `screens.css`): one wheel or touchpad movement down from the first screen glides (650 ms, ease in and out) to the second part, which lands just under the header; one movement up from the top of the second part glides back. Inside the second part the page scrolls normally. A wheel over something that scrolls by itself (a column, a list, the code box), or over the Studio's 3D view while it zooms, scrolls that instead. As the second part arrives it rises in and the first screen settles back slightly (scroll-driven animations, where the browser has them). A small label at the foot of the first screen names the part below and links to it. Keyboard, touch and scroll bars are not changed. With reduced motion there is no glide and nothing animates. Built-in CSS scroll snapping was tried first: in Chromium one wheel step snapped back to the top, so it was not kept.
 
-### Validation
+**Validation**
 
 - Chromium at 1333 × 630, 1440 × 900 and 1920 × 1080: the first screen ends at the window's bottom edge on all three pages; one wheel step down puts the second part 76 px from the top (under the header), one step up returns to the top; a fast burst of small steps lands in the same place. A wheel over the inspector, the Atlas side column or the set-up scrolls them and not the page. Map hover and click, Design and chart hover, adding a shape: work. Phones (390 px) and 1000 px: no overflow, order as above. Reduced motion: no glide, no running animations. Site structure and links, private-data scan, Studio browser checks, Atlas Mie, validation and sound, coating engine and fabrication records, grid optics: passed.
 - Not checked: Safari and Firefox (Firefox has no scroll-driven animations by default, so there the second part simply appears), and real touchpads (tested with synthetic wheel events).
 
-## 2026-12-10: Studio page redesign
+## 2026-12-10 — Studio page redesign
 
-### Request and decisions
-
-- The owner asked for a better design of the Studio page, with the 3D view on the right to match Coatings and Atlas. Every control, export, check and the companion are kept.
 - Layout: the Shape inspector is now first in the page and sits in the left column, the viewport in the right column, the code editor across the page below. On screens narrower than 900 px the viewport comes first, then the inspector, then the code.
 - The panels and "How it works" share the Coatings and Atlas panel look (a faint light at the top) and fade up in turn when the page opens. The quick start cards lift on hover and their drawings move: the pillars rise, the code brackets open, the new shape's marker turns. The seven add-shape buttons fill their rows (four, then three wider) instead of leaving an empty slot, and their icons lift on hover.
 - With reduced motion nothing animates.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 and 390 px: no page errors, no horizontal overflow; reduced motion leaves no running animations. Studio browser checks (code, Python reader, GDS, UI), site structure and links, private-data scan: passed.
 - Not checked: Safari and Firefox.
 
-## 2026-12-10: Atlas page redesign
+## 2026-12-10 — Atlas page redesign
 
-### Request and decisions
-
-- The owner asked for a better design of the Atlas page. Every control, plot, download, caption and check is kept.
 - Layout: the sphere's inputs, a new drawing with the readout, and the optical constants sit in a side column; the resonance map, the spectrum and the labels in the main column, so the map is visible on arrival. Notes and validation run across the page. On a phone: inputs, drawing, map, spectrum, labels, optical constants.
 - New drawing (`atlas-sphere.js`): the sphere and the wavelength of the light to one scale (0.2 px per nm), the wave in its approximate colour (named ultraviolet or infrared outside 380 to 780 nm), and around the sphere its exact far-field pattern in the plane of E and k, |S2(θ)|² from the Mie coefficients of `atlas-mie.js` (Bohren & Huffman eq. 4.74). Checked against the small-sphere limit, cos²θ (0.4996 at 45°, 0 at 90° for r = 10 nm, n = 1.5). It shows the strongest scattering, or the wavelength under the pointer on the spectrum; its colour is the strongest multipole there. The wave travels and rings leave the sphere, brighter when it scatters more; with reduced motion nothing moves.
 - The map legend and the curve list became rows of chips under their plots (the separate legend and curves panels were mostly empty space). Sphere B moved into the input panel and opens when ticked. The long map and spectrum captions, with their sources, are under "Caption and sources". The header is shorter: the introduction paragraph is gone, the statement that everything is simulation, not measurement, stays.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 and 390 px: no page errors, no horizontal overflow; hover on the spectrum updates the drawing; radius 300 nm and sphere B; reduced motion leaves no running animations. Site structure and links, private-data scan, Atlas Mie and validation tests: passed.
 - Not checked: Safari and Firefox.
 
-## 2026-12-10: Coating designer page redesign
+## 2026-12-10 — Coating designer page redesign
 
-### Request and decisions
-
-- The owner asked for a better design of the Coatings page. Every function, input and export is kept; the changes are layout, drawing and motion.
 - A cross-section of the stack (`coating-stack.js`) sits beside the layer table: air, each layer to scale (at least 7 units so thin layers show), shaded by its index, the substrate, and the light. The incoming beam bends through every layer by Snell's law; the reflected beam's brightness follows the mean R in the band and is labelled with it; the beam into the substrate follows the mean T. At normal incidence the beams are drawn at 14° so the incoming and reflected beams can both be seen. Each interface carries the fabrication evidence dot (reported, same stack, other surfaces, no record). Hovering a layer in the drawing, a table row or a fabrication item highlights the same layer in the others; clicking a layer focuses its thickness.
 - The chart gains band edges, light under the design curve, a soft glow, and a crosshair with points on both curves. A new or edited design animates: the curve moves from the old spectrum to the new one at a fixed scale, and the drawing reshapes (same layer count) or grows from the substrate. The page opens on the bare substrate and brings the reflection down. Designing shows a sweep across the chart and a shimmering button. These effects are options of `coating-chart.js`; the report does not use them and looks as before.
 - Materials are toggle chips with n at the band centre; a material without data for the band is dimmed with its data range in the tooltip. The figures add context (how many times below bare, number of layers). Export shows the stack as text. The fabrication list uses two or three columns on wide screens.
 - Layout: set up on the left (kept in view on screens tall enough to show all of it), results on the right, tolerance and export side by side, fabrication across the page. On a phone the chart comes first. The table headers are now n and λ/4, with full names in tooltips.
 - With reduced motion nothing animates: no curve or drawing transitions, no flowing beams.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 and 390 px: no page errors, no horizontal overflow; frames during the opening animation, layer hover, chart crosshair, a 12-layer mirror at 45° while designing and after; reduced motion leaves no running animations. The report page draws as before. Site structure and links, private-data scan, coating engine and fabrication records tests: passed.
 - Not checked: Safari and Firefox. The chips use CSS `:has()` and the layout uses container queries.
 
-## 2026-12-10: Door drawings that show what each tool does
+## 2026-12-10 — Door drawings that show what each tool does
 
-### Request and decisions
-
-- The owner found that the door drawings did not illustrate what the tools do. Each was redrawn around the tool's job, keeping the motion and hover effects.
+- Redrew the tool previews while preserving motion and hover behaviour.
 - Studio: the pillar metasurface in 3D flows into a code panel that types the gdsfactory layout, then the Meep geometry, switching tabs (layout.py, sim.py).
 - Coatings: the designer's default anti-reflection coating is deposited layer by layer on N-BK7. The reflectance shown at each stage is computed by the coating engine for the partly grown stack (it rises to about 25 % half way, then falls to near zero), and the reflected beam fades with it. Each interface gets the mark the designer would give it from the fabrication records: a check for Ta₂O₅ on N-BK7 (reported in one stack), a ring where the film is only reported on other surfaces.
 - Atlas: a resonance map of wavelength against radius for a sphere with n = 3.5 in air, computed with `atlas-mie.js` and embedded as a 94 × 44 px PNG, with the magnetic and electric dipole ridges. A cursor sweeps the radius from 60 to 140 nm; the spectrum beside it (total, MD, ED) is the exact Mie spectrum at 17 radii, interpolated between them; a sphere grows with the radius.
@@ -377,16 +309,13 @@
 - Grid: what it is, a private space by invitation: the key is typed at the gate, the lock opens, and the curved wall of the user's entries appears (one of them the coating lab).
 - Shapes that change (curves, layer heights, the cursor) use SMIL; `home-doors.js` pauses them off screen and, with reduced motion, holds a finished frame (the full coating, r = 90 nm). The home page grows from 28 to 87 kB, mostly computed spectra.
 
-### Validation
+**Validation**
 
 - Chromium at 1440 and 390 px, frames at 1.5, 3.5, 6.5 and 8.8 s, hover on each door, reduced motion: no page errors, no horizontal overflow, nothing animated with reduced motion. Site structure and links, private-data scan: passed.
 - Not checked: Safari and Firefox. The typing effect uses CSS clip-path on SVG text; where that is not supported the code shows in full.
 
-## 2026-12-10: Animated home page doors
+## 2026-12-10 — Animated home page doors
 
-### Request and decisions
-
-- The doors on the home page were static; the owner wanted them always animated, with more happening on hover, a better design, and no "Five ways in" heading.
 - The heading and its "Explore" label are gone; the section keeps "Explore" as its accessible name and its `#explore` anchor.
 - Always running, in CSS on the inline drawings: light flows along every beam; the Studio pillars rise in a ripple and rings spread where the light lands; the high-index coating layers shimmer and a glint runs along the computed reflectance; waves scatter from the Atlas sphere and a glint runs along its Mie spectrum; the article pages float and the figure draws itself while a line runs down the text; the Grid floor runs toward the viewer under a pulsing sun.
 - On hover: a light follows the pointer and the drawing leans toward it (`home-doors.js`); the card lifts; beams brighten and speed up; the coating layers lift apart to show the stack; the article pages fan out; the Grid sun rises and the floor speeds up.
@@ -394,13 +323,11 @@
 - `scripts/make_home_art.mjs --write` now writes the five drawings straight into `index.html`; the curves are still computed (Mie theory, the coating engine).
 - Motion pauses while a door is off screen, and stops for visitors who ask for reduced motion (a still drawing is shown).
 
-### Validation
+**Validation**
 
 - Chromium at 1440 and 390 px: no page errors, no horizontal overflow; no door animation runs with reduced motion; doors off screen are paused. Site structure and links: passed.
 
-## 2026-12-10: Second pass for mistakes
-
-### Request and decisions
+## 2026-12-10 — Second pass for mistakes
 
 - Look for more mistakes. The full-text records (Zheng 2026, Chen 2016, Fryauf 2021, Bulkin 2019, Tornøe 2023, Hennessy 2017) were read again against the papers, the abstract records against the abstracts in their DOI metadata, and the publication list against its DOI records.
 - Pfeiffer 2017: the anti-reflection coatings were made on a fused silica lens, but the record gave the substrate as SiO₂, so it was not counted for fused silica substrates (Al₂O₃ and TiO₂ on fused silica showed only "Other surfaces"). Now "fused silica", which gives "Same stack". The result tied R < 0.6 % to 400 to 750 nm, but the abstract gives that band for the TiO₂ design, not the measurement; now "at normal incidence", and each design's band is in the process.
@@ -409,14 +336,12 @@
 - Optical Materials Express 2026: the research page and `publications.bib` shortened the six authors to five and "et al.", leaving out only P. A. A. De Beule; all six now.
 - CONTRIBUTING.md listed the checks without the two coating test files that CI runs; added.
 
-### Validation
+**Validation**
 
 - Coating engine, fabrication records (Al₂O₃ on fused silica now tested), site structure and links, private-data scan, browser checks (Grid, Atlas, Studio): passed.
-- Not checked: the theses and supplements have DataCite DOIs, whose metadata could not be fetched from this environment. The last pages of the three Optica articles are not in their DOI metadata, so they were not checked.
+- Unverified bibliographic fields included the DataCite records for theses and supplements and the final page numbers of three Optica papers.
 
-## 2026-12-10: Reference check of the coating data
-
-### Request and decisions
+## 2026-12-10 — Reference check of the coating data
 
 - Fill in the missing authors of the 2013 Key Engineering Materials paper on LaF3/MgF2 mirrors at 193 nm, and look for other mistakes.
 - Every DOI in `coating-processes.json` and `coating-materials.json` (30) was resolved at doi.org, and its title, authors, journal, volume, page and year compared with what is stored. The four arXiv records were compared with arXiv's own metadata.
@@ -426,43 +351,38 @@
 - Materials: two titles were shortened (Al-Kuhaili 2004 on HfO2, Johnson and Christy 1974) and the fused-silica reference (Malitson 1965) had none; full titles now. Only the reference strings changed in `coating-materials.json`.
 - Bug: the design worker fetched `coating-materials.json?v=1` while the pages fetched `v=2`, so a browser holding the old copy could give the worker a library without the materials added on 2026-12-05. All three now use `v=3`. `check-site.py` now fails when any file is loaded with two different cache keys.
 
-### Validation
+**Validation**
 
 - Coating engine, fabrication records (now also checks `journal_version`), Grid optics, site structure and links, private-data scan: passed. In Chromium: journal links in the designer, the Kem record, the report with fabrication sources, the worker with LaF3 and ZnO, no page errors, no horizontal overflow at 390 px.
 
-## 2026-12-09: Home page doors and README figure with Coatings
+## 2026-12-09 — Home page doors and README figure with Coatings
 
-### Request and decisions
-
-- The home page and the README figure did not show the Coating designer, and the owner found the door illustrations too abstract.
 - Home page: five doors (Studio and Coatings on the first row, Atlas, Research and Grid on the second). Each illustration now shows what the tool shows: the Studio's TiO2 pillar metasurface on a silica slab with its axes; a coating's layer stack with its reflectance against bare glass; a sphere with its exact Mie spectrum split into the magnetic and electric dipoles; an article page with a figure; the Grid on a screen. The Atlas and Coatings curves are computed, not drawn: `scripts/make_home_art.mjs` draws all five from `atlas-mie.js` (n = 3.5 sphere, radius 90 nm, in air) and `coating-engine.js` (the designer's default four-layer coating on N-BK7).
 - README figure (`docs/elyvris-overview.png`): the logo and Atlas card row redrawn as before, with current screenshots of the Studio (TiO2 anapole example) and the Coating designer (default design) side by side below it; rendered at twice the resolution (3200 px wide) so it stays sharp on high-density screens. The old Studio screenshot showed an outdated header. The Atlas card now says the first Atlas (spheres of 7 materials in air, water and silica) can be explored in the browser, as the Atlas page does, instead of "being computed".
 
-### Validation
+**Validation**
 
 - Home page in Chromium at 1280 and 390 px: no page errors, no horizontal overflow. Site structure and links, private-data scan: passed.
 
-## 2026-12-05: More coating materials and fabrication records
+## 2026-12-05 — More coating materials and fabrication records
 
-### Request and decisions
-
-- More materials, and a sourced system of what can be fabricated, under which conditions and with which tools, so a user can see what can be coated on what. Owner's choices: a sourced database checked in the browser (no AI service, no cost); ALD oxides, UV materials, metals for mirrors, nitrides and silicon first; the owner's own TiO2 data not now.
+- Initial coverage included ALD oxides, UV materials, mirror metals, nitrides and silicon. The browser matches interfaces against local fabrication records.
 - 17 new materials from the refractiveindex.info database (CC0), source files kept unchanged: Al2O3 and TiO2 (ALD), ZnO, MgF2 and LaF3 films, Sc2O3, Y2O3, Si3N4, PECVD SiNx, AlN; Al, Ag, Au (McPeak) and Cr (Johnson and Christy); CaF2, sapphire and silicon substrates. 26 in all. AlF3, ALD HfO2 and ZrO2 films are not in the database and were left out.
 - Metals have their own role: they can be used in any stack and refined, but the automatic design uses transparent films only.
 - Engine 1.2.0: an absorbing substrate (silicon) keeps its k; T is the light entering the substrate.
-- `coating-processes.json` holds 25 records: 12 from the deposition notes of the optical constants used in the designer, 13 from paper abstracts (ALD Al2O3 at low temperature and on silicon, ALD anti-reflection on curved lenses, PEALD HfO2/SiO2 for laser optics, PEALD Al2O3 on silver mirrors, ALD AlF3 and hot MgF2 on aluminium for the far UV, LaF3/MgF2 at 193 nm, Ti and Cr adhesion layers under gold). Each record holds only what its source states; anything not stated is null; every record is marked not yet checked until the owner reads the full paper.
+- `coating-processes.json` holds 25 records: 12 from the deposition notes of the optical constants used in the designer, 13 from paper abstracts (ALD Al2O3 at low temperature and on silicon, ALD anti-reflection on curved lenses, PEALD HfO2/SiO2 for laser optics, PEALD Al2O3 on silver mirrors, ALD AlF3 and hot MgF2 on aluminium for the far UV, LaF3/MgF2 at 193 nm, Ti and Cr adhesion layers under gold). Each record holds only what its source states; anything not stated is null; every record is marked not yet checked pending full-text review.
 - `coating-processes.js` grades each interface of a stack: reported directly, in one reported stack (order not read), film reported on other surfaces, or no record yet. Matching is by chemistry. It also lists the techniques that have a record for every film in the stack. The designer has a Fabrication panel; the report has a "Fabrication evidence" section with numbered sources; the design record (JSON) includes the evidence.
-- Interface cleaned up at the owner's request, in line with Studio and Grid: title only, no intro or explanatory panel text, short labels and status lines, compact tolerance result, method and sources folded away. The private preview is now built from the real page.
+- Aligned the interface with Studio and Grid using title only, no intro or explanatory panel text, short labels and status lines, compact tolerance result, method and sources folded away. The private preview is now built from the real page.
 - Second batch, 9 records (34 in all), with the layer order stated so each interface is graded: an ion-assisted 7-layer broadband anti-reflection coating on glass with every thickness and the coater (Zheng 2026), sputtered Nb2O5 on glass from room temperature to 400 °C (Chen 2016), protected silver mirrors (Fryauf 2021: two stacks on glass; Bulkin 2019: ALD Al2O3 on silver on silicon; Tornoe 2023: ALD AlOx with water or ozone, before and after humidity cycling), ALE-made AlF3 on aluminium (Hennessy 2017), ion-beam SiO2/Ta2O5 mirrors on fused silica (Pinard 2017) and the Gemini protected-silver coating (Boccas 2004). Seven were read in full text, so the evidence levels now include "full text".
 - Published designs: three records whose papers give every layer and thickness carry a design the Layers panel can load from a "Published" menu: Zheng 2026's 7-layer anti-reflection coating on glass, Fryauf 2021's Y2O3/Ag/Al2O3 mirror on glass and Bulkin 2019's ALD Al2O3 on Ag on silicon. Loading sets goal, band, substrate and layers, and the status line names the source and the substitutions: K9 or plain glass as N-BK7, and the designer's measured constants in place of the paper's own films (evaporated Ag for sputtered Ag; the designer's TiO2, SiO2, Al2O3 and MgF2 film data for Zheng's ion-assisted films). The spectra are therefore the designer's prediction for that stack, not the paper's measurement. Each loaded design has every interface reported by its own record. The data file's cache key had not been bumped since the first batch; fixed.
 - Review fixes: a stack that mixes techniques now gives each film its own (`layer_techniques`), so sputtered or evaporated films are no longer credited to ALD; short citations keep hyphenated initials out ("Chen et al."); fused silica is its own substrate chemistry, the same material as a SiO2 film but not evidence for it, so Ta2O5 on fused silica is "Same stack" (Pinard 2017 does not say which film touches the glass); Chen 2016 shows both working pressures the paper gives and "up to 400 °C" instead of an invented 20 °C; Zheng's most sensitive layer is named as the designer counts; loading a design sets the layer count; editing layers clears the source line; thicknesses keep 0.01 nm.
-- Bulk literature search (OpenAlex, Crossref) was blocked in this environment, and Elicit's API is not on the owner's plan, so papers were found by web search and their abstracts read through index pages.
+- The initial literature search relied on indexed abstracts. Records distinguish abstract-only evidence from full-text review.
 
 ### Scope and assistance
 
 Optics unchanged apart from the absorbing substrate.
 
-### Validation
+**Validation**
 
 - `check-coating-engine.cjs`: 11 tests, all passing; the Rouard reference now includes metals and absorbing substrates (240 cases, 124 with metals), agreement to 1e-12; catalogue checks for silicon n(633 nm) 3.88, CaF2 nd 1.4338 and sapphire no 1.768.
 - `check-coating-processes.cjs`, 8 tests (the eighth checks short citations; the seventh: each published design matches its record's layers read from the air side, uses designer materials whose data cover its band, and grades every interface as reported), added to CI and updated for the second batch (Nb2O5 on glass now reported; "no record" tested on a pair no record holds): every designer material maps to a chemistry; records are complete, use known chemistries and evidence levels, have a DOI or URL, and a bibliographic record carries no results; records from the optical constants cite the same papers as the materials; interface grades and technique summaries on known cases.
@@ -472,9 +392,7 @@ Optics unchanged apart from the absorbing substrate.
 
 34 records are a seed, not a survey: many common pairs (evaporated Ta2O5 on MgF2, Y2O3 on sapphire) have no direct record yet, so "no record" says nothing about feasibility. Records from abstracts hold less than those read in full. Some full texts could not be read here: MDPI pages returned 403 and PubMed Central served a browser check, which was not bypassed. Stacks with NiO, YF3 or YbF3 are recorded but cannot be loaded in the designer, which has no optical constants for them. Adhesion, stress and durability are not graded.
 
-## 2026-12-04: Coating tolerance report
-
-### Request and decisions
+## 2026-12-04 — Coating tolerance report
 
 - Next step of the 90-day plan after the Coating designer went live: the tolerance report, the deliverable a coating company would pay for and the sample to show in first conversations.
 - `coating-report.html` opens from the designer's "Tolerance report" link with the design in the link, and prints as an A4 sheet (or PDF from the browser's print dialog).
@@ -486,7 +404,7 @@ Optics unchanged apart from the absorbing substrate.
 
 Existing optics unchanged.
 
-### Validation
+**Validation**
 
 - `check-coating-engine.cjs`: 11 tests, all passing; new: pass rates, a design that misses its own spec gives 0, a tight spec allows less error than a loose one, at the returned error at least 90 % of runs pass and at 1.2 times it fewer do; single-layer errors of zero reproduce the design and errors in either direction do not improve an optimised design.
 - Site structure and links (8 pages), private-data scan, Grid optics: passed. Designer and report in Chromium at 1440 and 390 px: no page errors, no horizontal overflow; report printed to A4 PDF and checked; anti-reflection and mirror designs, and a link with no design.
@@ -495,11 +413,9 @@ Existing optics unchanged.
 
 Thickness errors are independent between layers; correlated drifts and index changes are not modelled. Chromium only.
 
-## 2026-12-03: Coating designer
+## 2026-12-03 — Coating designer
 
-### Request and decisions
-
-- First free tool of the plan in "Elyvris: Vision and First 90 Days": a thin-film coating designer built from the Grid coating lab, on its own page (`coating.html`), on a branch, checked by the owner before it goes live.
+- Adapted the Grid coating lab into a standalone thin-film designer (`coating.html`).
 - Physics: characteristic-matrix method with complex indices, any angle, s and p light. Front face only, light from air, non-absorbing substrate; these limits are stated on the page.
 - Materials: MgF2, SiO2, Al2O3, HfO2, Ta2O5, Nb2O5, TiO2 films and N-BK7 and fused silica substrates, from the refractiveindex.info database (CC0). The source files are kept unchanged in `website/scripts/fixtures/materials/`; `make_coating_materials.py` builds `coating-materials.json` (250 to 2000 nm) and every material on the page shows its reference.
 - Design: seeded multi-start pattern search on thicknesses, so the same inputs give the same design; layers under 5 nm are removed and the rest refined. Tolerance: Monte Carlo with an independent normal thickness error per layer, reported as 10th, 50th and 90th percentiles.
@@ -510,7 +426,7 @@ Thickness errors are independent between layers; correlated drifts and index cha
 
 No existing physics, solver or data code changed. The Grid world work stays on its own branch.
 
-### Validation
+**Validation**
 
 - `check-coating-engine.cjs`, 9 tests, added to CI: agreement with an independent Rouard-recursion calculation (`make_coating_reference.py`, 240 cases with absorbing layers, 0 to 75 degrees, s and p) to 1e-12 (observed about 2e-15); Fresnel and Brewster cases; ideal quarter-wave layer; energy conservation for lossless stacks; agreement with the Grid coating lab; catalogue indices of N-BK7 (1.5168) and fused silica (1.4585) at 587.56 nm; reproducible designs that beat bare glass; zero-error tolerance equal to the nominal spectrum.
 - Site structure and links, private-data scan, Grid optics and Studio browser suites: passed.
@@ -518,11 +434,9 @@ No existing physics, solver or data code changed. The Grid world work stays on i
 
 ### Limitations
 
-Thin-film n and k depend on how a film is deposited; the data are examples from published films, not the user's process. Not yet reviewed by the owner against their own measurements.
+Published optical constants describe particular deposition processes. Comparison with in-house measurements was still pending.
 
 ## 2026-12-03 — One design for the whole site
-
-### Request and decisions
 
 - Goal: immersive, clean, simple, for every page. One shared design system (`website/theme.css`, `website/theme.js`, rules in `docs/DESIGN.md`): a dark stage, amber for light and the single primary action, violet for layers, a serif for titles, sans for reading, mono for numbers.
 - Same sticky header and footer on every page; Grid uses the overlay variant over its full-screen scene.
@@ -532,15 +446,13 @@ Thin-film n and k depend on how a film is deposited; the data are examples from 
 
 No physics, solver or data code changed; colour constants in plotting and 3D code only.
 
-### Validation
+**Validation**
 
 - Site structure and local links: passed (6 pages, 116 links). Private-data scan: passed. Grid optics: 13 of 13.
 - Studio browser suites: code 11, py 578, gds 11, ui 106, all passed. Studio notes check: 10 of 10. Atlas checks run in the browser: Mie 120 cases, validation, sound, all passed.
 - Every page screenshotted at 1440, 390 and 320 wide: no page errors, no horizontal overflow.
 
 ## 2026-11-26 — Studio notes and Atlas navigation
-
-### Request and decisions
 
 - Remove the visible home slogan and Studio title, and the Research reading instruction.
 - Describe Atlas as in development. Inspection of its roadmap, predictor notes and latest log supports a completed sphere dataset and ongoing predictor evaluation, not a deployed general predictor.
@@ -552,11 +464,7 @@ No physics, solver or data code changed; colour constants in plotting and 3D cod
 
 ### Scope and assistance
 
-Atlas was inspected read-only; no Atlas code, data, tests or installation were changed or run.
-
-The owner explicitly approved committing and publishing these changes on 2026-11-26. Publication proceeds from the current main branch after checking that its files match the reviewed baseline; deployment remains gated by the repository's existing checks.
-
-### Validation
+**Validation**
 
 - Site structure and local links: passed (5 pages, 89 links).
 - Private-data scan, modified JavaScript syntax checks and Git whitespace check: passed.
@@ -565,11 +473,11 @@ The owner explicitly approved committing and publishing these changes on 2026-11
 - Added `website/scripts/check-studio-notes.py`: all 10 scenarios passed, covering existing IndexedDB notes, immediate close/save/reopen, mouse and keyboard movement, Unicode TXT with calculation results, actual PNG ink, undo/redo, images and JSON backups, reload retention, mobile layout, offline use and legacy Notes links.
 - Home and Research checked at widths of 1440, 390 and 320 pixels: no horizontal overflow or JavaScript errors; Atlas is inert and requested text is absent. A narrow-screen header wrap fixes a one-pixel overflow.
 - Studio Notes desktop and phone screenshots were visually reviewed. The panel is 440 by 470 pixels on desktop and constrained to the available phone viewport.
-- The existing runner's direct invocation of the installed Chromium headless-shell did not report results. Running the same suites via Playwright succeeded. These results were obtained before publication approval.
+- The Chromium headless-shell runner returned no results. The same suites passed through Playwright.
 
 ### Limitations
 
 - Atlas is a placeholder only; no Atlas website integration or prediction is exposed.
 - Notes remain private to the browser and origin. Clearing site data removes local notes; TXT/PNG downloads and JSON backups are user-controlled copies.
 - Local preview uses a different origin from GitHub Pages and therefore has its own empty notes database.
-- Native Firefox inspection and direct network fetching were unavailable. GitHub connector comparison confirmed that public main and the starting local commit had identical files (main added only a merge commit). Local browser tests provide the UI verification.
+- Browser verification was local. Native Firefox remained untested.

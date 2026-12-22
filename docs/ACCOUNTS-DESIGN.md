@@ -1,8 +1,8 @@
 # User accounts: design
 
-## Release candidate, 16 December 2026
+## Account behaviour on 16 December 2026
 
-The latest behaviour is described here. Sections 1–13 preserve the earlier proposal and implementation history. Section 14 records the original setup. The SQL migrations are authoritative for database access.
+This section describes the release configuration. Sections 1–11 record the original design, including alternatives and tests proposed before deployment. Sections 12–14 document implementation changes and rollout. For database permissions, see the [SQL migrations](../supabase/migrations/).
 
 - The public tools retain their local drafts. The hosted download, copy and print controls check the user's session with Supabase and require the second factor when enrolled. This is a product restriction. Public client code, browser printing, taking screenshots, copying text and using the MIT code independently remain possible. Research publications and the separate Grid have no new restrictions.
 - The GitHub OAuth app is registered for the exact Supabase callback. The account page reads the enabled providers from the public Auth settings. GitHub is enabled in Supabase. The site URL and the only allowed redirect both point to `https://diogo-poeta.github.io/elyvris/account.html`. The production authorization request was checked up to GitHub and asks only for `user:email` by default. Verify a complete sign-in and export once the release is available there. Only GitHub is shown on the site. The email endpoint was enabled in Supabase at the time of this check, with email confirmation required. Hiding the password form does not disable that endpoint.
@@ -19,29 +19,29 @@ The JSON export can be read independently using the same module's `decrypt(row.d
 
 References include [Web Crypto AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams), [OWASP password-based key derivation](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [GitHub sign-in with Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-github), [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) and [GitHub acceptable use](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies#4-spam-and-inauthentic-activity-on-github).
 
-## 1. What this adds
+## 1. Original proposal
 
 Anyone can create an Elyvris account with Google, with GitHub, or with an email address and a password. A signed-in person can choose to save their work to the account (Studio projects, coating designs, Atlas views and Notes) and open it on any device.
 
-Everything keeps working without an account, exactly as today. Work stays in the browser (Studio in `localStorage`, Notes in IndexedDB, Coatings and Atlas in the page address) and nothing is sent anywhere. Signing in alone sends no work either: saving to the account is a separate, explicit choice, worded on the page, and it can be withdrawn.
+Local drafts remain available without signing in. The release added a separate sign-in requirement for hosted exports. Uploading work requires an explicit save.
 
 The Grid (`play.html`) is not part of this. It keeps its own invitation-only accounts in its own Supabase project, unchanged.
 
 ## 2. Decisions
 
-### 2.1 Supabase Auth, not our own authentication
+### 2.1 Supabase Auth
 
-Supabase Auth (GoTrue) already provides everything asked for: OAuth with PKCE for Google and GitHub, email confirmation, password length rules and a leaked-password check, TOTP two-factor, CAPTCHA on sign-up and sign-in, rate limits, refresh-token rotation with reuse detection, and sign-out of all sessions. Writing any of this ourselves would add risk for no gain, and the site has no server of its own to run it on (GitHub Pages serves only static files). The site already uses Supabase for the Grid, so the owner knows the dashboard.
+GitHub Pages serves static files. Supabase Auth handles OAuth with PKCE, confirmation emails, TOTP, rate limits and session rotation. Provider availability depends on the project configuration.
 
 ### 2.2 A new Supabase project in the EU, separate from the Grid
 
-Fact: the Grid project (`soyrjjixmdwwtffqpccn`) is invitation-only. Its sign-up is gated by an invite code and its users have made-up addresses under `grid.elyvris.invalid` (`grid-config.js`, `grid-api.js`). Its SQL is not in this repository, so I cannot see its policies.
+The Grid uses invite codes and account identifiers under `grid.elyvris.invalid` (`grid-config.js`, `grid-api.js`). Its database policies live outside this repository.
 
 Recommendation: create a second project, "elyvris-accounts", in an EU region (Frankfurt, `eu-central-1`). Reasons:
 
 1. Open sign-up in the Grid project would turn every member of the public into an `authenticated` user of the Grid database. Any Grid policy or function that checks only "is signed in" (rather than "is this row's owner" or "is an invited member") would then be open to them. I cannot rule that out without the Grid SQL.
 2. The Grid's sign-up hook that requires an invite would block public sign-ups, or would have to be weakened.
-3. The region of a Supabase project is fixed when it is created. Speculation: the Grid project may not be in the EU; the owner can see this under Project Settings, General. A new project can be put in Frankfurt from the start.
+3. Creating the account project in Frankfurt allowed the data region to be selected independently of the Grid.
 4. Separate projects keep separate keys, rate limits, logs and a separate blast radius.
 
 Cost of this choice: two projects to look after, and a person who is both a Grid member and an Elyvris account holder has two separate logins. On the free plan Supabase allows two active projects per organisation (fact as of my knowledge; the owner should confirm on the billing page), so the Grid and the accounts project together use that allowance.
@@ -52,11 +52,11 @@ The site has no build step and its security policy allows scripts only from its 
 
 People who never sign in never download it: the header loads only a small `account-menu.js` (a few kB, no network calls). The Supabase client is loaded by `account.html`, and on tool pages only when a session already exists in this browser.
 
-Alternative considered: extending the hand-written `grid-api.js`. Rejected because PKCE, MFA, CAPTCHA tokens and refresh-token rotation are exactly the parts worth not writing ourselves. Uncertain: the exact size of the vendored file (I expect roughly 100 to 200 kB unminified-plus-minified; it will be measured at stage 2).
+Extending `grid-api.js` would require maintaining separate implementations of PKCE, MFA and token rotation.
 
 ### 2.4 Cloudflare Turnstile as the CAPTCHA
 
-Supabase supports hCaptcha and Cloudflare Turnstile. Turnstile is proposed: it usually needs no puzzle, sets no tracking cookies according to Cloudflare, and its widget can be limited to `account.html`. The script must come from `https://challenges.cloudflare.com`, so that one page allows that origin in its policy. Either provider means a third party (US company) sees the visitor's IP address and browser on the sign-in page; this goes in the privacy notice. hCaptcha would work the same way if the owner prefers it.
+The account page allows the Turnstile script from `https://challenges.cloudflare.com`. The privacy notice describes the third-party request when the widget loads.
 
 ## 3. Architecture
 
@@ -191,7 +191,7 @@ revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 ```
 
-Uncertain: that the `amr` claim carries a `timestamp` per method in every sign-in path (password, OAuth, TOTP). I believe it does in current GoTrue, but this must be confirmed against the live project at stage 2; the SQL test in `supabase/tests/` will check it. If it does not hold, the fallback is the session's `iat`, which a refresh would renew, so the client would also ask for a fresh sign-in before calling the function.
+Test the `amr` timestamp for password, OAuth and TOTP sessions against the live provider. A refreshed `iat` cannot establish when someone last entered a credential.
 
 Data export needs no special code: the signed-in page reads the person's own rows (RLS allows only those) and their account details from `/auth/v1/user`, and downloads one JSON file.
 
@@ -224,7 +224,7 @@ All flows live on one page, `account.html`. Tool pages link to it with `?next=<p
 | OAuth with PKCE | `flowType: 'pkce'`; implicit flow off | Browser check: the redirect URL carries `code_challenge` and `code_challenge_method=s256`; no tokens ever appear in the address |
 | Confirmed emails | "Confirm email" on | Manual test on the live project (stage 2 checklist) |
 | Strong passwords | Minimum 12 characters (dashboard), no forced character classes (follows NIST SP 800-63B); page shows the rule and refuses shorter passwords | Unit test of the page rule; live test that an 11-character password is refused by the server |
-| Leaked passwords | "Prevent use of leaked passwords" (Have I Been Pwned, k-anonymity) | Live test with a known leaked password. Uncertain: Supabase lists this on the Pro plan and above; on the free plan it is not available |
+| Leaked passwords | Provider-side password screening where available | Check plan support before testing. Record unsupported configurations separately. |
 | Two-factor | TOTP, optional; RLS requires aal2 once enrolled | SQL test (aal1 session of an enrolled user reads nothing); browser check of the enrol screen |
 | CAPTCHA | Turnstile on sign-up, sign-in and password reset; enforced by Supabase, secret only in the dashboard | Live test that a request without a token is refused |
 | Rate limits | Supabase Auth limits (section 8) | Values read back from the dashboard into the checklist |
@@ -251,7 +251,7 @@ img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-
 base-uri 'none'; form-action 'none'; upgrade-insecure-requests
 ```
 
-Studio, Coatings, Atlas (and Notes): `connect-src 'self' https://<new-project>.supabase.co`, nothing else added. No `'unsafe-inline'` or `'unsafe-eval'` for scripts anywhere. The TOTP QR code is an SVG `data:` image made by Supabase, which `img-src data:` already allows. Uncertain: whether the Turnstile widget also needs a `style-src` or `worker-src` entry; it will be tested at stage 2 and only the minimum added.
+Studio, Coatings, Atlas (and Notes): `connect-src 'self' https://<new-project>.supabase.co`, nothing else added. No `'unsafe-inline'` or `'unsafe-eval'` for scripts anywhere. The TOTP QR code is an SVG `data:` image made by Supabase, which `img-src data:` already allows. Pending verification — whether the Turnstile widget also needs a `style-src` or `worker-src` entry; it will be tested at stage 2 and only the minimum added.
 
 ## 7. Privacy
 
@@ -261,7 +261,7 @@ What is not stored: nothing about people without an account; no analytics; no tr
 
 Third parties: Supabase (database and auth; AWS in the chosen region; Supabase offers a data processing agreement with standard contractual clauses), Google or GitHub (only if the person chooses them), Cloudflare Turnstile (only on the account page), and the email provider used for SMTP. Speculation: hosting in Frankfurt keeps the data at rest in the EU, but Supabase support and some subprocessors may be outside the EU; the owner should read Supabase's subprocessor list before publishing the notice.
 
-A new page, `privacy.html`, says all of this in plain words, with the legal basis (contract, to provide the account; consent, for saving work), retention (until the person deletes the account; the owner may also decide to delete accounts unused for, say, 24 months), and how to export or delete. It needs a contact for privacy requests. The owner's personal contact details are private, so the page will hold a placeholder until the owner chooses an address to publish. I am not a lawyer; the owner may want the notice reviewed.
+The [privacy notice](../website/privacy.html) describes retention, export, deletion and the contact for privacy requests.
 
 ## 8. What changes on each page
 
@@ -281,17 +281,15 @@ A new page, `privacy.html`, says all of this in plain words, with the legal basi
 
 **Grid.** Unchanged. Its separate accounts are mentioned in the privacy notice.
 
-**README.md, `website/README.md`, SECURITY.md.** README: "It runs in the browser; nothing is uploaded." becomes "It runs in the browser. Nothing is uploaded unless you sign in and choose to save your work to your account." for Studio and Coatings, and a short "Accounts" section. SECURITY.md: accounts in scope, the publishable key of the new project named as public by design.
-
 ### 8.1 First sign-in: bringing local work into the account
 
 Nothing moves without a click. After the first sign-in, if the person turns on saving, the page looks for local work in this browser (the Studio project in `localStorage`, notes in IndexedDB, and the current Coatings or Atlas link if the person came from one) and lists it with checkboxes: "Copy these to your account? They also stay in this browser." Each item carries a `client_id` derived from its local id, and the table's `unique (user_id, tool, client_id)` makes a repeated import update instead of duplicating. `imported_at` records that the offer was made, so it is not shown again on that device unless asked from Account settings.
 
 Signing out never deletes local work. A checkbox at sign-out, off by default, "Also remove this browser's copies of my saved work", is offered for shared computers.
 
-## 9. Owner setup checklist (dashboards only the owner can reach)
+## 9. Administrator setup checklist
 
-I will not do any of these; they need the owner's logins. Order matters where noted.
+The following steps require administrative access to the relevant provider dashboards. They describe the original rollout.
 
 **A. Supabase project**
 
@@ -301,7 +299,7 @@ I will not do any of these; they need the owner's logins. Order matters where no
 4. Authentication, Sign In / Providers, Email: enable; "Confirm email" on; "Secure email change" on; "Secure password change" on (asks for a recent sign-in); minimum password length 12; "Prevent use of leaked passwords" on (needs the Pro plan; if staying on the free plan, say so and the remaining-risks list keeps it).
 5. Authentication, Sign In / Providers: turn off "Allow anonymous sign-ins", phone and magic-link sign-in. Keep "Allow new users to sign up" on.
 6. Authentication, URL Configuration: Site URL `https://diogo-poeta.github.io/elyvris/account.html`. Redirect URLs: exactly `https://diogo-poeta.github.io/elyvris/account.html`. For local testing use a separate development project with `http://localhost:8000/account.html`, rather than adding localhost to production.
-7. Authentication, Sessions: refresh-token rotation on (default), reuse interval 10 s (default). JWT expiry (Project Settings, JWT or Auth settings): 900 s. Uncertain: inactivity timeout and "single session per user" are Pro features.
+7. Authentication, Sessions: refresh-token rotation on (default), reuse interval 10 s (default). JWT expiry (Project Settings, JWT or Auth settings): 900 s. Pending verification — inactivity timeout and "single session per user" are Pro features.
 8. Authentication, Multi-Factor: TOTP enabled (on by default).
 9. Authentication, Attack Protection: CAPTCHA on, provider Cloudflare Turnstile, paste the Turnstile secret key (step D2).
 10. Authentication, Rate Limits: proposed values, emails sent 30 per hour (needs custom SMTP, step E), sign-ups and sign-ins 30 per 5 minutes per IP, token refreshes 150 per 5 minutes per IP, token verifications 30 per 5 minutes per IP. Write down the values actually set.
@@ -309,7 +307,7 @@ I will not do any of these; they need the owner's logins. Order matters where no
 
 **B. Google Cloud OAuth client**
 
-1. Google Cloud Console, new project "Elyvris accounts". OAuth consent screen: external, app name "Elyvris", support email (an address the owner is happy to show), authorised domain `supabase.co` and `github.io`, scopes `openid`, `email`, `profile` only. Privacy policy URL `https://diogo-poeta.github.io/elyvris/privacy.html`.
+1. Google Cloud Console, new project "Elyvris accounts". OAuth consent screen: external, app name "Elyvris", support email (public contact address), authorised domain `supabase.co` and `github.io`, scopes `openid`, `email`, `profile` only. Privacy policy URL `https://diogo-poeta.github.io/elyvris/privacy.html`.
 2. Credentials, OAuth client ID, type Web application. Authorised JavaScript origins: `https://diogo-poeta.github.io`. Authorised redirect URI: `https://<new-project>.supabase.co/auth/v1/callback`.
 3. Paste the client ID and secret in Supabase, Authentication, Providers, Google. The secret goes only there.
 4. Publish the consent screen (from "Testing" to "In production"), otherwise only test users can sign in. With only these scopes, Google usually does not require verification; uncertain, Google decides.
@@ -326,7 +324,7 @@ I will not do any of these; they need the owner's logins. Order matters where no
 
 **E. Email (SMTP)**
 
-Supabase's built-in email is for testing only and sends very few messages per hour (fact as of my knowledge: a handful per hour, only to team members on newer projects). Set up a transactional email provider with EU data handling, verify a sending domain or address with SPF, DKIM and DMARC, and enter the SMTP settings in Supabase, Authentication, Emails, SMTP. Uncertain: which sending domain the owner can use; a `github.io` address cannot send mail, so this needs a domain the owner controls.
+For production email, configure a transactional provider and a verified sending domain. Set SPF, DKIM and DMARC, then enter the SMTP settings under Authentication → Emails. The GitHub Pages hostname cannot serve as the sending domain.
 
 **F. Email templates**
 
@@ -346,7 +344,7 @@ Nothing new: no secrets are needed in GitHub Actions. Optional and recommended: 
 6. Privacy page; README, `website/README.md`, SECURITY.md and journal.
 7. Checks: `check-site.py` (CSP per page, header link, privacy page), `check-private-data.py` (new secret patterns), `check-accounts.mjs` (redirect validation, import mapping, serialisation round trips, vendored file hash) and a browser check of the account page against a local mock of the Auth and REST endpoints, run by `run_browser_checks.py`.
 
-What I can and cannot verify here: I can run all repository checks and browser checks against a local mock. I cannot test against the real Supabase project, Google, GitHub or Turnstile until the owner has done section 9; those live tests are listed in the checklist and will be reported as not run until then.
+Repository and browser tests used a local mock. Provider sign-in, confirmation email delivery and Turnstile each require a separate live test after configuration.
 
 ## 11. Risks that remain
 
@@ -354,13 +352,13 @@ What I can and cannot verify here: I can run all repository checks and browser c
 2. **Clickjacking.** `frame-ancestors` and `X-Frame-Options` do not work from a `<meta>` tag, and GitHub Pages cannot send headers. The account page hides its forms when framed, which helps but a determined attacker with scripts disabled in a sandboxed frame could still show the page. Removing this fully needs headers, for example by putting the site behind Cloudflare or another host that can send them.
 3. **Supply chain.** The vendored Supabase client and the Turnstile script run with full access to the account page. The vendored file is pinned and hash-checked; the Turnstile script cannot be pinned (Cloudflare serves it live).
 4. **Leaked-password check needs a paid plan.** On the free plan, only the length rule applies.
-5. **No TOTP recovery codes.** Losing the authenticator means asking the owner, who must verify identity by email; this is a manual, social-engineering-prone step.
+5. **No TOTP recovery codes.** Losing the authenticator means contacting the administrator, who must verify identity by email; this is a manual, social-engineering-prone step.
 6. **Account linking by email.** Automatic linking trusts that Google and GitHub verified the email. If a provider ever returned an unverified address as verified, an attacker could join someone's account. Supabase only links verified emails, but this rests on the providers.
 7. **Email delivery and spoofing.** Without a domain with SPF, DKIM and DMARC, confirmation mails may land in spam, and lookalike phishing mails are easier.
 8. **Third parties see visitors of the account page.** Cloudflare (Turnstile) and, if chosen, Google or GitHub. Disclosed in the privacy notice.
 9. **Abuse of storage.** 500 items of up to 1 MB each per account, and CAPTCHA on sign-up, limit but do not stop someone creating many accounts to use space. The owner can watch database size in the dashboard; Supabase stops writes when the free plan's database limit is reached.
 10. **Data in transit to the US.** Supabase, Cloudflare, Google and GitHub are US companies; the EU region covers data at rest in the database, not every subprocessor.
-11. **Owner account security.** Whoever holds the owner's Supabase, Google Cloud, GitHub or Cloudflare logins controls the accounts. Two-factor on all four is strongly recommended.
+11. **Owner account security.** Whoever holds the project’s Supabase, Google Cloud, GitHub or Cloudflare logins controls the accounts. Two-factor on all four is strongly recommended.
 12. **Things only a live test can confirm**: the `amr` timestamps used by account deletion, the exact CSP needed by Turnstile, and the dashboard names, which Supabase renames from time to time.
 
 ## 12. As built (stage 2)
@@ -369,7 +367,7 @@ Files: `website/account.html`, `account.js`, `account.css` (the page); `account-
 
 Differences from the draft above:
 
-1. Referrer policy `strict-origin` instead of `no-referrer`. Speculation, not tested: Turnstile may need the origin to check the hostname. The path and the code are never sent either way.
+1. The referrer policy is `strict-origin`. Cross-origin HTTPS requests can carry the origin without the path or query string.
 2. The opt-in and two-factor rules in the SQL call two small security-definer functions (`account_mfa_ok`, `account_saving_on`) instead of reading `auth.mfa_factors` inside the policy, so the policies do not depend on the `authenticated` role being allowed to read that table. The opt-in also applies to updates, not only inserts.
 3. `delete_my_account` also refuses an aal1 session of a person with two-factor on.
 4. Notes keep images as Blobs; in the account (and in the import from the account page) they travel as `data:` URLs, the same form as Notes' own "Save a copy". A note over 1 MB (usually because of images) is refused with a message instead of being cut.
@@ -381,9 +379,9 @@ Differences from the draft above:
 After section 9: run `python website/scripts/set_accounts_project.py --url https://<ref>.supabase.co --key sb_publishable_... --turnstile 0x4...`; it writes `account-config.js` and adds the project to the pages' `connect-src`, refusing anything that looks like a secret.
 
 
-## 13. Business accounts (design for review)
+## 13. Company workspaces
 
-Status: approved and built (2026-12-16). The owner chose: a shared team workspace, inviting colleagues, roles, and a company profile; anyone signed in may create one (self-serve). Section 14 records how it was built and what is still needed to go live.
+The initial implementation (16 December 2026) included self-service creation, roles, invitations and shared files.
 
 ### 13.1 What it is
 
@@ -450,7 +448,7 @@ SQL tests in the style of `supabase/tests/accounts.sql`: a non-member reads noth
 
 The admin types the colleague's email and role. The page shows a one-time link, `account.html#invite=<secret>`, to copy and send by any channel (email, chat). The secret is in the fragment, so it is never sent to GitHub Pages or appears in server logs.
 
-Speculation on the alternative: sending the invitation email from Elyvris would need a Supabase Edge Function holding SMTP credentials, plus abuse protection, so that anyone creating a free company cannot use Elyvris to send mail to arbitrary addresses. I recommend the copy-a-link approach first and adding sent emails later if the owner wants them.
+Sending the invitation email from Elyvris would need a Supabase Edge Function holding SMTP credentials, plus abuse protection, so that anyone creating a free company cannot use Elyvris to send mail to arbitrary addresses. I recommend the copy-a-link approach first and adding sent emails later if the owner wants them.
 
 ### 13.5 Pages
 
@@ -465,33 +463,32 @@ Speculation on the alternative: sending the invitation email from Elyvris would 
 2. The VAT number is checked for format only. Checking it against the EU VIES service would need a server-side call; not planned.
 3. Members' emails become visible to colleagues; this is expected but goes in the privacy notice.
 4. Roles are enforced by the database, but the first version has no audit log of who changed what.
-5. Billing is out of scope (the owner chose free, self-serve).
+5. The initial release did not include billing.
 
-### 13.7 Owner setup still needed first
+### 13.7 Deployment dependencies
 
-None of this can go live before section 9 is done: the Supabase project, the Google and GitHub sign-in apps, Turnstile, and an email provider. Those need the owner's own logins, and this session has no access to Supabase, Google Cloud, GitHub developer settings or Cloudflare. Business accounts add nothing to that checklist: the SQL above runs in the same project.
+Company and personal accounts share the same Supabase project and provider configuration. Section 9 covers the original setup.
 
 ## 14. Live project and go-live (2026-12-16)
 
-### Done through the Supabase and Cloudflare connectors
+### Infrastructure
 
 - Supabase project `elyvris-accounts`, ref `oiufprvpeutcknlrcjpe`, organisation "Elyvris" (free plan), region Frankfurt (`eu-central-1`). The Grid project is unchanged.
 - Migrations applied, in order: `20261215000000_accounts`, `20261216000000_business_accounts`, `20261216000100_revoke_trigger_execute`, `20261216000200_exact_grants`.
 - Both SQL test suites (`supabase/tests/accounts.sql`, `business.sql`) ran on the live database inside a rolled-back transaction and passed; nothing was left behind.
 - The live run found a real problem the local run had missed: Supabase grants `anon` and `authenticated` all privileges on every new table, and the first migrations revoked them from `anon` only. `authenticated` could therefore read invitation hashes (only for companies where it is an admin, because Row Level Security still applied) and held `TRUNCATE`, which the API cannot send. `20261216000200_exact_grants` grants exactly what the design needs; the local test database now copies Supabase's default grants, and a test pins every role's privileges, so this cannot come back unnoticed. No real account existed at the time.
 - Supabase security advisor: one finding fixed (trigger functions callable through the API, `20261216000100`). Eight warnings remain by design: signed-in users may call `create_organization`, `create_invite`, `accept_invite` and `delete_my_account` (the page's own actions), and `org_role`, `org_mfa_ok`, `account_mfa_ok` and `account_saving_on`, which the policies need and which only tell the caller about themselves.
-- Cloudflare Turnstile widget "Elyvris accounts", hostname `diogo-poeta.github.io`, Managed mode. Its site key is in `website/account-config.js`; its secret key was never read through the connector and stays in Cloudflare.
+- Cloudflare Turnstile widget "Elyvris accounts", hostname `diogo-poeta.github.io`, Managed mode. Its site key is in `website/account-config.js`; the secret key is excluded from the site.
 - `website/account-config.js` holds the project URL, the publishable key and the Turnstile site key (all public), set with `set_accounts_project.py`.
 
 ### Original dashboard checklist (see the release candidate above for current provider availability)
 
-Merging the pull request publishes the sign-in link, so these come first. None of them can be done through the connectors available: the Supabase connector has no tool for Authentication settings, and Google and GitHub sign-in apps have no API.
+The following dashboard tasks were tracked separately from the code deployment.
 
 1. Supabase, Authentication, URL Configuration: Site URL `https://diogo-poeta.github.io/elyvris/account.html`; Redirect URLs exactly that address.
 2. Supabase, Authentication, Attack Protection: turn on CAPTCHA, provider Cloudflare Turnstile, and paste the secret key of the "Elyvris accounts" widget (Cloudflare dashboard, Turnstile, the widget, Settings). Without this the page shows the widget but the server does not check it.
 3. Supabase, Authentication, Sign In / Providers: Email on with "Confirm email"; minimum password length 12; "Manual linking" on; anonymous, phone and magic-link sign-in off. The leaked-password check needs the Pro plan; the project is on the free plan, so it stays off (risk 4 in section 11).
-4. Supabase, Authentication, Emails: an SMTP provider and a sending domain the owner controls (Supabase's built-in email reaches only the project's team members), and the templates in section 9 F.
+4. Supabase, Authentication, Emails: an SMTP provider and a sending domain controlled by the project (Supabase's built-in email reaches only the project's team members), and the templates in section 9 F.
 5. Google Cloud: OAuth client with redirect URI `https://oiufprvpeutcknlrcjpe.supabase.co/auth/v1/callback`; paste its ID and secret into Supabase, Providers, Google. GitHub: OAuth app with the same callback; paste into Supabase, Providers, GitHub.
 6. Supabase, JWT expiry 900 s (section 9 A7).
 7. Then, on the live site: create an account with email, confirm it, sign in with Google and with GitHub, turn on two-factor, create a company, invite a second address, accept, save a design to the company, export, delete. Until these pass, report the live sign-in as untested.
-

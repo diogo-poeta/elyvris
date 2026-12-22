@@ -19,9 +19,10 @@ export function drawModes(root) {
       return `${(60 + rho * Math.cos(th)).toFixed(1)} ${(60 - rho * Math.sin(th)).toFixed(1)}`;
     });
     const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.append(e); };
+    for (const r of [R / 2, R]) add("circle", { cx: 60, cy: 60, r, class: "mode-ring" });
     add("path", { d: "M8 60H112M60 8V112", class: "mode-axis" });
     add("path", { d: "M" + pts.join("L") + "Z", class: "mode-lobe" });
-    add("circle", { cx: 60, cy: 60, r: 4, class: "mode-ball" });
+    add("circle", { cx: 60, cy: 60, r: 1, class: "mode-ball" });
     svg.dataset.drawn = "";
   }
 }

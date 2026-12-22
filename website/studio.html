@@ -156,9 +156,9 @@
         <button type="button" class="start-hide" id="tour-close">Close</button>
       </div>
       <ol class="tour-steps">
-        <li><strong>Select a pillar.</strong> Click one in the 3D view or in the shape list (the first one is already selected).</li>
+        <li><strong>Select a pillar.</strong> Click one in the 3D view or in the shape list (the first pillar is selected by default).</li>
         <li><strong>Change its radius</strong> in Shapes (the Radius field), for example to 120 nm.</li>
-        <li><strong>Open Code.</strong> The Studio changed only the number in <code>r = …</code><span id="tour-r"></span>, so all three pillars changed. Click in the code box when you have seen it.</li>
+        <li><strong>Open Code.</strong> All three pillars share one radius, <code>r</code><span id="tour-r"></span>. Click the code box to inspect the change.</li>
         <li><strong>Sign in and save the project</strong> with “Save project” at the top. “Open project” reads the file back, in this or another browser.</li>
       </ol>
       <p class="tour-now" id="tour-now" role="status" aria-live="polite"></p>
@@ -320,14 +320,14 @@
       <summary>How it works</summary>
       <ul>
         <li><strong>Build.</strong> Add shapes with the buttons or a sentence, then edit the numbers. Click a shape to select it.</li>
-        <li><strong>Appearance.</strong> Choose a display colour for each shape or reset it to the material colour. The project keeps your colours. Classic is free. Preview Lustre with the comparison slider. Paid access enables Lustre in the live view and PNG figures. Lighting and reflections are illustrative and do not change the simulation.</li>
+        <li><strong>Appearance.</strong> Choose a display colour for each shape or reset it to the material colour. The project keeps your colours. Classic is free. Preview Lustre with the comparison slider. Paid access enables Lustre in the live view and PNG figures. Lighting and reflections affect only the preview.</li>
         <li><strong>Code.</strong> Shapes and code follow each other both ways. The page reads a limited part of Python and lists the lines it could not use. If the Studio rewrites your code, “Bring back my code” restores it.</li>
         <li><strong>gdsfactory and .gds.</strong> Top view, one layer per material; heights are kept as comments. The .gds file opens in KLayout without Python (1 nm grid; round outlines have 144 corners).</li>
         <li><strong>Meep.</strong> The <code>geometry</code> list, with constant indices at the wavelength you choose. The cell, PML, sources and flux planes in your code are drawn as outlines and arrows.</li>
         <li><strong>Measure.</strong> Click two points. It is a distance in the drawing, not a simulated quantity. Esc clears it.</li>
         <li><strong>Figure.</strong> Export a 300 dpi PNG. Paper and transparent figures fit the structure by default. Turn off “Fit the full structure” to keep your zoom and pan. Hide the axes and material key for a clean image. The scale bar appears only in Top, Front and Side views.</li>
         <li><strong>Projects and offline use.</strong> Studio keeps your local draft and can work offline after the first visit. Sign in online to download a project, figure or code. “Open project” reads a local file. “Save to account” encrypts an optional copy for another device or your company.</li>
-        <li><strong>No simulation here.</strong> This page only draws. Run the code on your own computer.</li>
+        <li><strong>Simulation.</strong> Studio exports the geometry. Run the solver on your own computer.</li>
         <li><strong>Start options.</strong> <button type="button" class="start-link" id="start-again">Show the start options again</button>.</li>
       </ul>
       <p class="help-commands">Read in code. Meep: <code>Sphere</code>, <code>Cylinder</code>, <code>Block</code>, <code>Cone</code>, <code>Ellipsoid</code>, <code>Prism</code>, <code>Medium(index=…)</code>, variables, <code>for</code>, <code>if</code>, lists, simple <code>def</code> functions, basic <code>math</code>/<code>numpy</code>. gdsfactory: <code>circle</code>, <code>rectangle</code>, <code>ellipse</code>, <code>ring</code>, <code>straight</code>, <code>add_ref</code>, <code>move</code>, <code>add_polygon</code>.</p>
@@ -351,11 +351,7 @@
     </div>
     <div class="wrap foot-small">
       <span>© 2026 Diogo Poeta · Elyvris</span>
-      <details class="credits letters">
-        <summary>E · L · Y · ν · R · I · S</summary>
-        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
-      </details>
-      <p class="credits">Free and open. <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a> · <a href="https://github.com/diogo-poeta/elyvris" rel="noopener noreferrer">Star it on GitHub</a></p>
+      <p class="credits"><a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a></p>
       <p class="credits">This project is made with the assistance of artificial intelligence.</p>
     </div>
   </footer>

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="coating.css?v=12">
   <link rel="stylesheet" href="screens.css?v=2">
   <link rel="preload" href="coating-materials.json?v=3" as="fetch" crossorigin>
-  <link rel="preload" href="coating-processes.json?v=7" as="fetch" crossorigin>
+  <link rel="preload" href="coating-processes.json?v=8" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=3"></script>
   <script defer src="coating-engine.js?v=3"></script>
@@ -31,7 +31,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=16"></script>
+  <script defer src="coating.js?v=17"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
 </head>
 <body>
@@ -178,7 +178,7 @@
         <div class="about-grid">
           <div>
             <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum. Tolerance: independent normal thickness error per layer.</p>
-            <p>Fabrication records hold only what each source states, matched by chemistry. No record means none here yet. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
+            <p>Interfaces are matched by chemistry. A missing entry means the database has no matching deposition record. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
           </div>
           <div>
             <ul class="refs" id="refs"></ul>
@@ -205,11 +205,7 @@
     </div>
     <div class="wrap foot-small">
       <span>© 2026 Diogo Poeta · Elyvris</span>
-      <details class="credits letters">
-        <summary>E · L · Y · ν · R · I · S</summary>
-        <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
-      </details>
-      <p class="credits">Free and open. <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a> · <a href="https://github.com/diogo-poeta/elyvris" rel="noopener noreferrer">Star it on GitHub</a></p>
+      <p class="credits"><a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a></p>
       <p class="credits">This project is made with the assistance of artificial intelligence.</p>
     </div>
   </footer>

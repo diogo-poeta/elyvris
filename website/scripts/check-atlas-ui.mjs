@@ -30,8 +30,12 @@ try {
     }, id);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
-  await page.goto(base + "#multipoles");
-  await page.locator("#analysis img").evaluate(img => img.decode());
+  await page.goto(base + "#resonances");
+  await page.waitForSelector(".mode-lobe");
+  assert.equal(await page.locator(".mode-lobe").count(), 6);
+  assert.equal(await page.locator(".glance-table tbody tr").count(), 14);
+  await click("#multipoles");
+  await page.locator("#analysis img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
   assert.deepEqual(datasets, []);
   assert.ok(await page.isHidden("#prediction"));
   await click('[aria-controls="sphere-example"]');
