@@ -7,10 +7,10 @@
 // a second sphere B to compare, CSV of the spectrum, PNG of each figure (with title and legend),
 // and a validation table: published reference spheres recalculated live (atlas-validation.js).
 // Effects: plots sweep in from left to right after a big change (a thin line of light), linked
-// cursors on the plots, optional interface sounds (atlas-fx.js). No effect changes a value.
+// cursors on the plots, changed values fade in (atlas-fx.js). No effect changes a value.
 
 import { sphere } from "./atlas-mie.js";
-import { sfx, decode, soundOn, setSound, reducedMotion } from "./atlas-fx.js";
+import { decode, reducedMotion } from "./atlas-fx.js";
 import { runCases, runTier2, significantDigits } from "./atlas-validation.js";
 import { render as renderSphere, wavelengthColour } from "./atlas-sphere.js";
 import { drawModes } from "./atlas-guide.js?v=2";
@@ -62,7 +62,6 @@ function particleName(id) {
 function setStatus(text, isError = false) {
   $("status").textContent = text;
   $("status-line").classList.toggle("error", isError);
-  if (isError) sfx.error();
 }
 
 async function loadJSON(url) {
@@ -189,10 +188,9 @@ function drawScanEdge(ctx, box) {
 }
 
 // Sweep the active plot in from left to right (after a new material, axis or zoom).
-function sweepIn(sound = true) {
+function sweepIn() {
   cancelAnimationFrame(state.sweepRaf || 0);
   if (reducedMotion()) { state.reveal = 1; drawPlots(); return; }
-  if (sound) sfx.sweep();
   const start = performance.now(), ms = 650;
   const step = (now) => {
     const p = Math.min(1, (now - start) / ms);
@@ -433,7 +431,7 @@ function onMapUp() {
     if (r1 - r0 < 6) { const c = (r0 + r1) / 2; r0 = c - 3; r1 = c + 3; }
     state.view = { w0, w1, r0, r1 };
     $("zoom-reset").disabled = false;
-    redrawAll(true, false);   // sweep, but no sound: the map stays silent
+    redrawAll(true);
   } else {
     // Remember the radius before a click, so that a double-click (reset zoom) can put it back.
     const now = performance.now();
@@ -448,7 +446,7 @@ function resetZoom() {
   if (!state.view) return;
   state.view = null;
   $("zoom-reset").disabled = true;
-  redrawAll(true, false);
+  redrawAll(true);
 }
 
 function onMapDoubleClick() {
@@ -770,8 +768,7 @@ function captions() {
 
 // ---------------------------------------------------------------- downloads
 
-function save(name, blob, sound = true) {
-  if (sound) sfx.transfer();
+function save(name, blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = name;
@@ -812,7 +809,7 @@ function downloadCSV() {
 }
 
 // PNG: the figure as shown, with a title band above and a legend band below (legend outside the data).
-function downloadPNG(canvas, title, items, name, sound = true) {
+function downloadPNG(canvas, title, items, name) {
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.width / dpr, h = canvas.height / dpr;
   const tmp = document.createElement("canvas").getContext("2d");
@@ -850,7 +847,7 @@ function downloadPNG(canvas, title, items, name, sound = true) {
     "Elyvris Resonance Atlas · D. Poeta · CC BY 4.0 · simulation", "Elyvris Resonance Atlas · D. Poeta · CC BY 4.0"]
     .find((t, i, all) => ctx.measureText(t).width <= w - 24 || i === all.length - 1);
   ctx.fillText(credit, 12, top + h + bottom - 10);
-  out.toBlob((b) => save(name, b, sound), "image/png");
+  out.toBlob((b) => save(name, b), "image/png");
 }
 
 function drawMark(ctx, kind, x, y) {
@@ -869,7 +866,7 @@ function mapPNG() {
   if ($("show-ana").checked) items.push({ text: "electric anapole", mark: "ana" });
   if ($("show-ker").checked) items.push({ text: "first Kerker point", mark: "ker" });
   items.push({ text: `chosen radius ${state.radius} nm`, mark: "sel" });
-  downloadPNG($("map"), `Resonance map · ${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · labels v${d.label_version}`, items, `elyvris-atlas-map_${d.block}.png`, false);
+  downloadPNG($("map"), `Resonance map · ${particleName(d.particle)} in ${MEDIUM_NAMES[d.medium]} · labels v${d.label_version}`, items, `elyvris-atlas-map_${d.block}.png`);
 }
 
 function specPNG() {
@@ -888,9 +885,8 @@ function drawPlots() {
   else drawSpectrum();
 }
 
-// Recalculate and redraw everything; sweep = true plays the left-to-right sweep
-// (with its sound unless sound = false).
-function redrawAll(sweep = false, sound = true) {
+// Recalculate and redraw everything; sweep = true plays the left-to-right sweep.
+function redrawAll(sweep = false) {
   if (!state.A) return;
   state.specA = computeSpectrum(state.A, state.radius);
   state.specB = state.B ? computeSpectrum(state.B, state.radius) : null;
@@ -905,7 +901,7 @@ function redrawAll(sweep = false, sound = true) {
   nkLegend();
   updateStats();
   captions();
-  if (sweep) sweepIn(sound); else drawPlots();
+  if (sweep) sweepIn(); else drawPlots();
 }
 
 // Before saving a figure, finish any sweep so the PNG shows the whole plot.
@@ -983,7 +979,6 @@ async function selectA() {
   buildLegends();
   redrawAll(true);
   setStatus("");
-  sfx.ready();
   writeLink();
 }
 
@@ -1100,7 +1095,7 @@ function summary(prefix, text, fail) {
 }
 
 let validBusy = false;
-async function runValidation(withSound = false) {
+async function runValidation() {
   if (validBusy) return;
   validBusy = true;
   $("valid-run").disabled = true;
@@ -1129,7 +1124,6 @@ async function runValidation(withSound = false) {
   }
   const passed2 = t2 ? t2.rows.filter((r) => r.ok).length : 0;
   const total = rows.length + (t2 ? t2.rows.length : 6);
-  const allOk = passed === rows.length && t2 !== null && t2.ok;
 
   const finish = () => {
     summary("valid", text1, passed < rows.length);
@@ -1137,7 +1131,6 @@ async function runValidation(withSound = false) {
     $("valid-tag").textContent = `${passed + passed2}/${total} pass`;
     validBusy = false;
     $("valid-run").disabled = false;
-    if (withSound) (allOk ? sfx.ready : sfx.error)();
   };
   const trs = [...$("valid-rows").children, ...$("valid2-rows").children];
   if (reducedMotion()) { trs.forEach((tr) => tr.classList.remove("wait")); finish(); return; }
@@ -1194,32 +1187,10 @@ function wireTools() {
     dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   }
-  $("valid-run").addEventListener("click", () => runValidation(true));
+  $("valid-run").addEventListener("click", () => runValidation());
   $("validation").addEventListener("toggle", () => {
     if ($("validation").open && !$("valid-rows").children.length) runValidation();
   });
-}
-
-// Interface sounds for every control (atlas-fx.js); sounds never change what is calculated.
-function wireSounds() {
-  const page = $("main");
-  // Silent by Diogo's choice (29 Nov 2026): the resonance-map panel and the radius controls.
-  const silent = (el) => el.closest(".p-map, .radius-row, #markers, #zoom-reset");
-  page.addEventListener("click", (e) => {
-    const b = e.target.closest("button:not(:disabled)");
-    if (b && !silent(b) && !["spec-png", "spec-csv", "sfx-toggle"].includes(b.id)) sfx.click();
-  });
-  page.addEventListener("change", (e) => {
-    const t = e.target;
-    if (silent(t)) return;
-    if (t.matches('input[type="checkbox"]')) sfx.toggle(t.checked);
-    // Material and medium of sphere A answer with the "ready" chime once loaded, so no note here.
-    else if (t.matches('select, input[type="radio"]') && !["particle", "medium"].includes(t.id)) sfx.select();
-  });
-  const btn = $("sfx-toggle");
-  const show = () => { btn.setAttribute("aria-pressed", String(soundOn())); btn.querySelector(".sfx-state").textContent = soundOn() ? "on" : "off"; };
-  btn.addEventListener("click", () => { setSound(!soundOn()); show(); sfx.toggle(true); });
-  show();
 }
 
 async function initPrediction() {
@@ -1270,7 +1241,6 @@ async function initPrediction() {
   map.addEventListener("dblclick", onMapDoubleClick);
   $("spectrum").addEventListener("pointermove", onSpecMove);
   $("spectrum").addEventListener("pointerleave", onLeave);
-  wireSounds();
   const resize = new ResizeObserver(drawPlots);
   for (const plot of document.querySelectorAll(".plot")) resize.observe(plot);
   // Signed in with saving turned on: "Save to account" and "From account" (account-work.js).

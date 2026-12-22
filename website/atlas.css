@@ -24,9 +24,6 @@
 .atlas button[aria-pressed="true"] { color: var(--text); background: var(--violet-soft); border-color: var(--violet); }
 .atlas button:disabled { opacity: .5; cursor: default; }
 .atlas .icon-btn { width: 34px; height: 34px; padding: 0; font-size: 21px; }
-.icon-btn .ico-on, .icon-btn[aria-pressed="true"] .ico-off { display: none; }
-.icon-btn[aria-pressed="true"] .ico-on { display: block; }
-.icon-btn .sfx-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .atlas .text-btn { border-color: transparent; }
 .line-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hint, .incidence, .nk-help, .map-bar p { font-size: 14px; line-height: 1.5; color: var(--text-2); }
