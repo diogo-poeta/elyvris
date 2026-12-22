@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-22 — Nu, a mascot on the home page
+
+- Added Nu (`website/nu.js`), an animated character made from the three layers and the amber path of the Elyvris mark. The name is the Greek letter ν, the frequency of light. It walks along the tool images and the page lines, can be petted, dragged and thrown, and fetches a ball of light after a double-tap.
+- It rests only where it hides no main text when such a place is free, stays below the header, and can be hidden (the browser remembers this; the privacy page says so). With `prefers-reduced-motion` it stands still.
+- It greets by the clock of the visitor's own device (late, early, weekend), remembers past visits in the browser, offers a guided tour once, helps to choose a tool and makes a few remarks about what happens on the page. These are fixed rules, not a language model. All its lines and the page guide are in `website/nu-words.js`.
+- Home page only. No library, no network requests. The movement is decorative, not a physical simulation.
+
 ## 2026-12-22 — Link previews and README screenshots
 
 - The link preview image (`website/assets/brand/elyvris-social.png`) still showed the earlier hero drawing. It now shows the three tool images from the current home page. `docs/elyvris-social-preview.png` is the same file, for the repository's social preview, which can only be set in the repository settings.
