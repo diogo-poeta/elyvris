@@ -1,0 +1,63 @@
+1
+00:00:00,400 --> 00:00:02,350
+Design optics before you make them.
+
+2
+00:00:02,650 --> 00:00:04,800
+This is Elyvris: photonics in your browser.
+
+3
+00:00:05,200 --> 00:00:07,350
+Build a nanostructure in 3D.
+
+4
+00:00:07,600 --> 00:00:09,850
+Paste your Meep code and see it drawn.
+
+5
+00:00:10,050 --> 00:00:12,350
+Change a number. The structure follows.
+
+6
+00:00:12,600 --> 00:00:14,800
+Export to GDS, gdsfactory or Meep.
+
+7
+00:00:15,200 --> 00:00:17,400
+A bare glass surface reflects about 4% of visible light.
+
+8
+00:00:17,600 --> 00:00:19,850
+Six thin layers make that 14 times lower.
+
+9
+00:00:20,050 --> 00:00:22,350
+Test the design against thickness errors.
+
+10
+00:00:22,600 --> 00:00:24,800
+Check each interface against published growth records.
+
+11
+00:00:25,200 --> 00:00:27,450
+Increase a silicon sphere’s radius by 5 nm
+
+12
+00:00:27,550 --> 00:00:29,850
+and its scattering peak moves from 610 to 642 nm.
+
+13
+00:00:30,050 --> 00:00:32,350
+See every radius up to 300 nm on one map.
+
+14
+00:00:32,600 --> 00:00:34,800
+20 of 20 checks against published results pass.
+
+15
+00:00:35,400 --> 00:00:37,450
+Free and open source.
+
+16
+00:00:37,600 --> 00:00:39,400
+Start without an account.
