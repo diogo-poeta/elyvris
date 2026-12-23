@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-23 — Header on phones
+
+- On phones around 375 px wide, the name "Elyvris" ran over "Studio" in the header: the five links and the account icon left too little room for it. Up to 420 px the shared header now shows the logo alone, as Atlas and Studio already did. The home page has fewer links there and keeps the name.
+- The logo and name no longer shrink, and the compact link spacing starts at 480 px instead of 420 px. Cache key: `theme.css` 5.
+- Measured in Chromium, signed out, on 13 pages from 320 to 760 px in steps of 5 px: no overlap in the shared header. On the smallest phones the link row in Studio scrolls sideways, as before. Safari and Firefox not tested.
+- Nu starts closed on phones, on every visit, as the small ν button in the corner. It opens only when the button is tapped. The button is 44 px on touch screens, and the × that closes Nu moves to its left side when the window edge would cut it. On larger screens Nu still starts open. Cache key: `nu.js` 3.
+
 ## 2026-12-23 — Coatings: fabrication errors and design for yield
 
 - Tolerance now tests a specification with two limits, the mean R and the highest R in the band (lowest R for a mirror), and reports the share of simulated runs that meet both. The second limit can be left empty.
