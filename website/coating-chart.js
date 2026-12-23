@@ -20,7 +20,7 @@
     if (o.mirror) return 1;
     const inBand = p => p.nm >= o.band.from && p.nm <= o.band.to;
     const ref = o.scale === 'band' ? [] : o.bare.map(p => p.R);
-    const top = Math.max(...ref, ...o.design.filter(inBand).map(p => p.R), o.tol ? Math.max(...o.tol.map(p => p.p90)) : 0) * 1.15;
+    const top = Math.max(...ref, ...o.design.filter(inBand).map(p => p.R), o.tol ? Math.max(...o.tol.map(p => p.p90)) : 0, o.limit || 0) * 1.15;
     return AR_SCALE.find(s => s >= top) || 1;
   }
 
@@ -86,6 +86,12 @@
       g.shadowBlur = 0;
     }
     g.restore();
+
+    // The limit on the worst R in the band (o.limit), drawn across the band only.
+    if (o.limit != null && o.limit <= ymax) {
+      g.strokeStyle = c.limit || c.ink; g.lineWidth = 1.5; g.setLineDash([7, 4]);
+      g.beginPath(); g.moveTo(bx0, Y(o.limit)); g.lineTo(bx1, Y(o.limit)); g.stroke(); g.setLineDash([]);
+    }
 
     // Crosshair: a guide at the pointer's wavelength and a point on each curve.
     if (o.cursor != null && o.cursor >= v.from && o.cursor <= v.to) {

@@ -125,3 +125,73 @@ test('single-layer errors: no error reproduces the design; the result moves away
   for (const x of E.layerImpact(d, goal, { delta: 0 })) { close(x.thinner, nominal, 1e-15, 'thinner'); close(x.thicker, nominal, 1e-15, 'thicker'); }
   for (const x of E.layerImpact(d, goal, { delta: 0.02 })) assert.ok(Math.max(x.thinner, x.thicker) >= nominal - 1e-9);
 });
+
+// ---------- fabrication errors and design for yield ----------
+const AR4 = () => stackOf([['MgF2', 94.6], ['Ta2O5', 127.8], ['MgF2', 33.1], ['Ta2O5', 14.3]], lib.NBK7);
+const VIS = { kind: 'ar', from: 420, to: 680, angle: 0, pol: 'avg' };
+
+test('links made before version 1.3 keep their numbers: layer errors alone give the values of version 1.2', () => {
+  const t = E.tolerance(AR4(), VIS, { spread: 0.02, samples: 300 });
+  close(t.p10, 0.001044782442492459, 1e-14, 'p10'); close(t.p50, 0.001246608078759929, 1e-14, 'p50'); close(t.p90, 0.001835040964805646, 1e-14, 'p90');
+  close(E.maxSpread(AR4(), VIS, 0.002, { samples: 100 }), 0.022160833592392976, 1e-14, 'largest error');
+});
+
+test('fabrication errors match the independent NumPy simulation within the statistics of the runs', () => {
+  const ref = require('./fixtures/coating-tolerance-reference.json'), samples = 2000;
+  assert.equal(ref.cases.length, 5);
+  for (const c of ref.cases) {
+    const goal = { kind: c.kind, from: c.from, to: c.to, angle: c.angle, pol: 'avg' }, name = `${c.kind} ${c.spread} ${c.run} ${c.index}`;
+    const t = E.tolerance(stackOf(c.layers, lib[c.substrate]), goal, { spread: c.spread, run: c.run, index: c.index, samples, step: ref.step_nm });
+    const p = c.result.pass, se = Math.sqrt(p * (1 - p) * (1 / samples + 1 / ref.runs));
+    close(E.yieldOf(t, c.spec, c.kind), p, 4 * se, `${name}: share in specification`);
+    // Percentiles: compare ranks, which do not depend on the shape of the distribution.
+    [0.1, 0.5, 0.9].forEach((q, i) => {
+      const tol = 4 * Math.sqrt(q * (1 - q) * (1 / samples + 1 / ref.runs));
+      close(t.means.filter(x => x <= c.result.mean[i]).length / samples, q, tol, `${name}: mean R, rank ${q}`);
+      close(t.worsts.filter(x => x <= c.result.worst[i]).length / samples, q, tol, `${name}: worst R, rank ${q}`);
+    });
+  }
+});
+
+test('an error of the whole run shifts the spectrum: layers f times thicker at f times the wavelength reflect the same', () => {
+  const make = f => ({ layers: [[1.38, 95], [2.1, 128], [1.38, 33], [2.1, 14]].map(([n, d]) => ({ material: E.constant(n), thickness: d * f })), substrate: E.constant(1.52) });
+  for (const f of [0.95, 1.02, 1.1]) for (const nm of [430, 550, 670]) close(E.at(make(f), nm * f, 30, 'p').R, E.at(make(1), nm, 30, 'p').R, 1e-13, `f = ${f}, ${nm} nm`);
+});
+
+test('an index error changes n of the films it is given to, and never of metals', () => {
+  const a = { layers: [{ material: E.constant(1.38), thickness: 95, dn: 0.02 }], substrate: lib.NBK7 }, b = { layers: [{ material: E.constant(1.40), thickness: 95 }], substrate: lib.NBK7 };
+  close(E.at(a, 550, 20, 's').R, E.at(b, 550, 20, 's').R, 1e-15, 'R');
+  const metal = stackOf([['Ag', 30]], lib.NBK7), t = E.tolerance(metal, VIS, { spread: 0, index: 0.05, samples: 20 });
+  close(t.p10, t.p90, 1e-15, 'silver alone does not change');
+});
+
+test('a run passes only when it meets both limits', () => {
+  const t = { means: [0.001, 0.001, 0.009, 0.001], worsts: [0.005, 0.02, 0.005, 0.01] };
+  assert.equal(E.yieldOf(t, { mean: 0.005, worst: 0.01 }, 'ar'), 0.5);
+  assert.equal(E.yieldOf(t, { mean: 0.005, worst: null }, 'ar'), 0.75);
+  assert.equal(E.yieldOf({ means: [0.99, 0.99], worsts: [0.98, 0.9] }, { mean: 0.985, worst: 0.95 }, 'hr'), 0.5);
+});
+
+test('design for yield keeps more runs in specification, measured with random errors the search has not seen', () => {
+  const spec = { mean: 0.005, worst: 0.01 }, errors = { spread: 0.02, run: 0.02, index: 0.02 };
+  const share = s => E.yieldOf(E.tolerance(s, VIS, { ...errors, samples: 2000, seed: 4242 }), spec, 'ar');
+  const made = E.designForYield(AR4(), VIS, spec, errors), before = share(AR4()), after = share(made);
+  assert.ok(after > before + 0.2, `before ${before}, after ${after}`); // the GPU study found 53 % before and 82 % after
+  assert.deepEqual(made.layers.map(l => l.material.id), ['MgF2', 'Ta2O5', 'MgF2', 'Ta2O5']);
+  assert.ok(made.layers.every(l => l.thickness >= 5));
+  assert.deepEqual(made.layers.map(l => l.thickness), E.designForYield(AR4(), VIS, spec, errors).layers.map(l => l.thickness), 'reproducible');
+});
+
+test('design for yield respects the thinnest layer and leaves metal films as they are', () => {
+  const s = stackOf([['SiO2', 90], ['Ta2O5', 60], ['Ag', 40]], lib.NBK7), goal = { kind: 'hr', from: 500, to: 600, angle: 0, pol: 'avg' };
+  const made = E.designForYield(s, goal, { mean: 0.95, worst: 0.94 }, { spread: 0.02, minLayer: 20, starts: 3, samples: 32 });
+  assert.equal(made.layers[2].thickness, 40);
+  assert.ok(made.layers.slice(0, 2).every(l => l.thickness >= 20));
+});
+
+test('the thinnest layer is respected when designing, without giving up more reflectance than needed', () => {
+  const run = minLayer => E.design({ layers: [], substrate: lib.NBK7 }, VIS, { materials: [lib.MgF2, lib.Ta2O5], layers: 4, starts: 10, seed: 1, minLayer }).stack;
+  const thick = run(15);
+  assert.ok(thick.layers.every(l => l.thickness >= 15));
+  assert.ok(E.meanR(thick, VIS) < 0.00105, 'the GPU search found 0.101 % with every layer at least 15 nm');
+});

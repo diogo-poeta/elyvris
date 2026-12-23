@@ -94,3 +94,9 @@
   .table-wrap { overflow: visible; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.lg-limit::before { border-top: 1.5px dashed #B3372E; }
+.lg[hidden] { display: none; }
+#r-alone-box { margin-top: 18px; }
+.rep-tools input { width: 118px; }
+.keys dd { white-space: pre-line; }
+.key.two dd { font-size: 15.5px; line-height: 1.45; }
