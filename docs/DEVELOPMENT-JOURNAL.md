@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-23 — Support section and Sponsor button
+
+- Home has a section (`index.html#support`) that says what the goal is, where the money goes and that supporting is optional. Its button opens GitHub Sponsors. A link beside the title and the footer link on the other pages lead to this section.
+- When the section comes into view (`website/support.js`), the layers of the mark open and light follows the drawn path twice. Pointing at the button opens them further. With `prefers-reduced-motion` nothing moves. The drawing is decorative, not a calculation.
+- `.github/FUNDING.yml` adds the Sponsor button to the repository page.
+- The sponsor page is still under review at GitHub, so the section says that the button leads to the GitHub profile for now. Remove `#support-pending` in `index.html` when the page opens.
+
 ## 2026-12-23 — Talking to Nu
 
 - Nu can now be spoken to on Home, Studio, Coatings, Atlas and Research (`website/nu-chat.js`). Nu stands on the lower edge of the page, speaks in the same bubble as on Home, and the page stays visible.
