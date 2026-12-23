@@ -42,6 +42,8 @@
   const SLEEP_AFTER = 75;    // seconds without any mouse or touch activity
   const QUIET = 28;          // least seconds between lines nobody asked for
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // A phone, upright or on its side. There Nu waits behind the ν button until it is tapped.
+  const phone = matchMedia('(max-width: 640px), (pointer: coarse) and (max-height: 500px)');
 
   // Notes kept in this browser: { hidden, visits, last, tour }. Nothing is sent.
   const notes = (() => {
@@ -102,6 +104,7 @@
           border: 1px solid rgba(163,140,217,.6); background: #131B23; color: #EFB653; cursor: pointer; pointer-events: auto;
           font: italic 19px/1 Georgia, serif; opacity: .75; }
   .back:hover { opacity: 1; }
+  @media (pointer: coarse) { .back { width: 44px; height: 44px; font-size: 22px; opacity: 1; } }
   .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <div class="ring" hidden></div>
@@ -154,7 +157,7 @@
 <div class="ball" hidden></div>
 <div class="bubble"><div aria-hidden="true"><span class="said"></span><span class="rest"></span></div><div class="choices" role="group"></div></div>
 <div class="live" aria-live="polite"></div>
-<button class="back" type="button" aria-label="Bring back Nu, the Elyvris mascot" title="Bring back Nu" hidden>ν</button>`;
+<button class="back" type="button" aria-label="Show Nu, the Elyvris mascot" title="Show Nu" hidden>ν</button>`;
 
   const $ = (q) => root.querySelector(q);
   const ui = {
@@ -764,6 +767,8 @@
     const lift = 24 * unfold, bob = s === 'walk' ? Math.abs(Math.sin(nu.stride)) * 2.6 : 0;
 
     ui.nu.style.transform = `translate(${nu.x.toFixed(1)}px, ${nu.y.toFixed(1)}px)`;
+    // The × sits on Nu's right, or on the left when the window ends there.
+    ui.close.style.left = `${nu.x + 30 * scale + 30 > width() ? -30 * scale - 26 : 30 * scale}px`;
     const pivot = -52 * sp.hang.v; // held: swing from the head. standing: from the feet
     art.body.setAttribute('transform', `scale(${scale}) translate(0 ${(sp.hang.v * lift - bob).toFixed(2)}) rotate(${sp.tilt.v.toFixed(2)} 0 ${pivot.toFixed(1)}) scale(${(1 - squash * 0.75).toFixed(3)} ${(1 + squash).toFixed(3)})`);
     art.mid.setAttribute('transform', `translate(${(sp.lag.v * 0.45).toFixed(2)} ${(-lift * 0.45).toFixed(2)})`);
@@ -992,5 +997,5 @@
 
   document.body.append(host);
   enter(); sizeHit();
-  if (notes.hidden) hide(false); else start();
+  if (notes.hidden || phone.matches) hide(false); else start();
 })();

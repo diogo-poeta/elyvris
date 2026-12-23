@@ -285,7 +285,7 @@
   .trio { gap: 6px; }
 }
 @media (max-width: 480px) {
-  /* Room for the two tools: the mark alone stands for the name, as the shared header does below 360px. */
+  /* Room for the two tools: the mark alone stands for the name, as the shared header does up to 420px. */
   .studio-mast .brand-name { display: none; }
 }
 @media (max-width: 420px) {
