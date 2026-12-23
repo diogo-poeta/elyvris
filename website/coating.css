@@ -262,3 +262,19 @@ tr.is-hot .sw { box-shadow: inset 0 0 0 1.5px var(--beam); }
   .coat .controls { gap: 10px; }
   .coat { padding-top: 16px; }
 }
+
+/* Tolerance: specification, errors, and what the simulated runs show */
+.tol-controls fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.tol-controls legend { padding: 0; margin-bottom: 8px; font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tol-controls .hint { margin: 0; line-height: 1.5; }
+.tol-controls .actions .btn { flex: 1 1 auto; }
+.tol-pass { margin: 0 0 10px; font: 14px/1.45 var(--sans); color: var(--text-2); }
+.tol-pass b { display: block; font: 500 28px/1.15 var(--mono); color: var(--beam); font-variant-numeric: tabular-nums; }
+.tol-facts { width: 100%; border-collapse: collapse; font: 12.5px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.tol-facts caption { padding: 10px 0 4px; font: 13px/1.4 var(--sans); color: var(--text-2); text-align: left; }
+.tol-facts th { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); font-weight: 400; color: var(--text-2); text-align: left; }
+.tol-facts td { padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: right; white-space: nowrap; }
+.tol-note { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--beam); border-radius: var(--radius-sm); background: var(--beam-soft); font: 13.5px/1.5 var(--sans); color: var(--text); }
+.tol-note button { margin-top: 8px; }
+.lg-limit::before { border-top: 1.5px dashed var(--danger); }
+.tol-controls legend span { text-transform: none; }

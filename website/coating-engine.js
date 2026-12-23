@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -67,7 +67,8 @@
   const constant = (n, k = 0) => Object.freeze({ id: 'n=' + n, label: String(n), nk: () => ({ n, k }), covers: () => true, range: [0, Infinity] });
 
   // ---------- one wavelength ----------
-  // stack: { layers: [{ material, thickness /* nm */ }], substrate, ambient? }, materials resolved to objects.
+  // stack: { layers: [{ material, thickness /* nm */, dn? }], substrate, ambient? }, materials resolved to objects.
+  // dn is an optional change of the layer's refractive index n, used for fabrication errors.
   // layers[0] faces the incoming light (air side); the last layer sits on the substrate.
   // Returns { R, T, A } for polarisation 's' or 'p' at angle (degrees, in the ambient medium).
   function solve(stack, nm, angle, pol) {
@@ -86,7 +87,7 @@
     const etaS = admittance([sub_.n, -(sub_.k || 0)]).eta; // absorbing substrates (silicon) keep their k; T is the light entering the substrate
     let m11 = [1, 0], m12 = [0, 0], m21 = [0, 0], m22 = [1, 0];
     for (const layer of stack.layers) {
-      const q = layer.material.nk(nm), N = [q.n, -q.k];
+      const q = layer.material.nk(nm), N = [q.n + (layer.dn || 0), -q.k];
       const { cos, eta } = admittance(N);
       const delta = mul([2 * Math.PI * layer.thickness / nm, 0], mul(N, cos));
       const c = ccos(delta), s = csin(delta), is = [-s[1], s[0]]; // i sin
@@ -103,6 +104,7 @@
     return { R, T, A: Math.max(0, 1 - R - T) };
   }
   function at(stack, nm, angle = 0, pol = 'avg') {
+    if (pol === 'avg' && angle === 0) return solve(stack, nm, 0, 's'); // s and p are the same at normal incidence
     if (pol === 'avg') {
       const s = solve(stack, nm, angle, 's'), p = solve(stack, nm, angle, 'p');
       return { R: (s.R + p.R) / 2, T: (s.T + p.T) / 2, A: (s.A + p.A) / 2 };
@@ -131,9 +133,14 @@
     return sum / nms.length;
   }
   function meanR(stack, goal, step = 1) {
-    const s = spectrum(stack, { ...goal, step });
-    return s.reduce((a, p) => a + p.R, 0) / s.length;
+    return bandR(stack, goal, step).mean;
   }
+  // Mean R in the band, and the worst R in it: the highest for an anti-reflection coating, the lowest for a mirror.
+  function bandR(stack, goal, step = 1) {
+    const R = spectrum(stack, { ...goal, step }).map(p => p.R);
+    return { mean: R.reduce((a, r) => a + r, 0) / R.length, worst: worstOf(R, goal.kind) };
+  }
+  const worstOf = (R, kind) => kind === 'hr' ? Math.min(...R) : Math.max(...R);
 
   // ---------- design ----------
   // Seeded random numbers, so the same inputs give the same design.
@@ -142,24 +149,29 @@
     return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
   }
   // Pattern search on the thicknesses: try each layer up and down, shrink the step when nothing improves.
-  // Layers thinner than minLayer (nm) are removed at the end: real deposition cannot control them well.
-  function refine(stack, goal, nms, { maxThickness = 600, minThickness = 0, budget = 3000, minLayer = 0.5 } = {}) {
-    const layers = stack.layers.map(l => ({ ...l }));
-    const s = { ...stack, layers };
-    let best = cost(s, goal, nms), step = 16, evals = 0;
-    while (step > 0.05 && evals < budget) {
+  // Changes the layers in place; f() gives the cost of their current thicknesses.
+  function descend(layers, f, { step = 16, stop = 0.05, budget = 3000, min = 0, max = 600 } = {}) {
+    let best = f(), evals = 0;
+    while (step > stop && evals < budget) {
       let improved = false;
       for (const layer of layers) {
         for (const dir of [1, -1]) {
           const old = layer.thickness;
-          layer.thickness = Math.min(maxThickness, Math.max(minThickness, old + dir * step));
+          layer.thickness = Math.min(max, Math.max(min, old + dir * step));
           if (layer.thickness === old) continue;
-          const c = cost(s, goal, nms); evals++;
+          const c = f(); evals++;
           if (c < best - 1e-14) { best = c; improved = true; } else layer.thickness = old;
         }
       }
       if (!improved) step /= 2;
     }
+    return { cost: best, evals };
+  }
+  // Layers thinner than minLayer (nm) are removed at the end: real deposition cannot control them well.
+  function refine(stack, goal, nms, { maxThickness = 600, minThickness = 0, budget = 3000, minLayer = 0.5 } = {}) {
+    const layers = stack.layers.map(l => ({ ...l }));
+    const s = { ...stack, layers };
+    const { evals } = descend(layers, () => cost(s, goal, nms), { budget, min: minThickness, max: maxThickness });
     // Layers that went to zero are removed; equal neighbours are merged.
     const out = [];
     for (const l of layers) {
@@ -179,42 +191,63 @@
     const random = rng(seed);
     const sorted = [...materials].sort((a, b) => b.nk(centre).n - a.nk(centre).n);
     const hi = sorted[0], lo = sorted[sorted.length - 1];
-    let best = null;
-    for (let i = 0; i < starts; i++) {
-      // layers[0] is next to the air and is the low-index one; the list runs down to the substrate.
-      const ls = [];
-      for (let j = 0; j < layers; j++) {
-        const m = j % 2 === 0 ? lo : (sorted.length > 2 && random() < 0.3 ? sorted[1] : hi);
-        const qw = centre / (4 * m.nk(centre).n);
-        ls.push({ material: m, thickness: qw * (0.2 + 1.6 * random()) });
+    const search = minThickness => {
+      let best = null;
+      for (let i = 0; i < starts; i++) {
+        // layers[0] is next to the air and is the low-index one; the list runs down to the substrate.
+        const ls = [];
+        for (let j = 0; j < layers; j++) {
+          const m = j % 2 === 0 ? lo : (sorted.length > 2 && random() < 0.3 ? sorted[1] : hi);
+          const qw = centre / (4 * m.nk(centre).n);
+          ls.push({ material: m, thickness: Math.max(minThickness, qw * (0.2 + 1.6 * random())) });
+        }
+        const r = refine({ ...base, layers: ls }, goal, nms, { minThickness });
+        if (!best || r.cost < best.cost) best = r;
       }
-      const r = refine({ ...base, layers: ls }, goal, nms);
-      if (!best || r.cost < best.cost) best = r;
-    }
-    // Drop layers thinner than minLayer and refine what is left, so every layer can be deposited.
+      return best;
+    };
+    let best = search(0);
+    // Every layer must be thick enough to deposit. Two ways to get there: drop the layers thinner than minLayer and refine
+    // the rest, or search again with minLayer as a floor. Keep the better one.
     if (best.stack.layers.some(l => l.thickness < minLayer)) {
-      best = refine({ ...base, layers: best.stack.layers.filter(l => l.thickness >= minLayer) }, goal, nms, { minLayer });
+      const fewer = refine({ ...base, layers: best.stack.layers.filter(l => l.thickness >= minLayer) }, goal, nms, { minThickness: minLayer, minLayer });
+      const held = search(minLayer);
+      best = held.cost < fewer.cost ? held : fewer;
     }
     return best;
   }
 
   // ---------- tolerance ----------
-  // Each layer's thickness gets an independent relative error, Gaussian with sigma = spread (e.g. 0.02 = 2 %).
-  // Returns the spread of the spectrum (10th, 50th, 90th percentile of R per wavelength) and of the mean R.
-  function tolerance(stack, goal, { spread = 0.02, samples = 200, seed = 7, step = 2 } = {}) {
-    const random = rng(seed);
-    const gauss = () => Math.sqrt(-2 * Math.log(Math.max(random(), 1e-12))) * Math.cos(2 * Math.PI * random());
+  // Three kinds of fabrication error, each normal with the given 1 sigma:
+  //   spread  relative thickness error of each layer on its own (0.02 = 2 %)
+  //   run     relative thickness error shared by all layers of one coating run, such as a calibration (tooling) error
+  //   index   change of n, the same for every layer of one material in a run (0.01); metals keep their n
+  const normal = random => () => Math.sqrt(-2 * Math.log(Math.max(random(), 1e-12))) * Math.cos(2 * Math.PI * random());
+  // The random numbers for a set of simulated runs. The layer errors have their own sequence, so adding the other two leaves them unchanged.
+  function errorDraws(stack, samples, seed) {
+    const own = normal(rng(seed)), shared = normal(rng(Math.imul(seed, 0x9E3779B1) ^ 0x5BD1E995));
+    const mats = [...new Set(stack.layers.map(l => l.material))];
+    const which = stack.layers.map(l => l.material.role === 'metal' ? -1 : mats.indexOf(l.material));
+    return Array.from({ length: samples }, () => {
+      const layer = stack.layers.map(() => own()), run = shared(), n = mats.map(() => shared());
+      return { layer, run, index: which.map(i => i < 0 ? 0 : n[i]) };
+    });
+  }
+  const withErrors = (stack, d, { spread, run, index }) => ({ ...stack, layers: stack.layers.map((l, i) => (
+    { material: l.material, thickness: Math.max(0, l.thickness * (1 + spread * d.layer[i] + run * d.run)), dn: index * d.index[i] })) });
+  // Returns the spread of the spectrum (10th, 50th, 90th percentile of R per wavelength), of the mean R and of the worst R in the band.
+  function tolerance(stack, goal, { spread = 0.02, run = 0, index = 0, samples = 200, seed = 7, step = 2 } = {}) {
     const nms = grid(goal.from, goal.to, step);
-    const curves = [], means = [];
-    for (let i = 0; i < samples; i++) {
-      const layers = stack.layers.map(l => ({ ...l, thickness: Math.max(0, l.thickness * (1 + spread * gauss())) }));
-      const s = { ...stack, layers };
+    const curves = [], means = [], worsts = [];
+    for (const d of errorDraws(stack, samples, seed)) {
+      const s = withErrors(stack, d, { spread, run, index });
       const R = nms.map(nm => at(s, nm, goal.angle || 0, goal.pol || 'avg').R);
-      curves.push(R); means.push(R.reduce((a, b) => a + b, 0) / R.length);
+      curves.push(R); means.push(R.reduce((a, b) => a + b, 0) / R.length); worsts.push(worstOf(R, goal.kind));
     }
     const pct = (arr, p) => { const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
-    const band = nms.map((nm, j) => { const col = curves.map(c => c[j]); return { nm, p10: pct(col, 0.1), p50: pct(col, 0.5), p90: pct(col, 0.9) }; });
-    return { band, means, p10: pct(means, 0.1), p50: pct(means, 0.5), p90: pct(means, 0.9), spread, samples };
+    const three = arr => ({ p10: pct(arr, 0.1), p50: pct(arr, 0.5), p90: pct(arr, 0.9) });
+    const band = nms.map((nm, j) => ({ nm, ...three(curves.map(c => c[j])) }));
+    return { band, means, worsts, ...three(means), worst: three(worsts), spread, run, index, samples };
   }
 
   // How often a simulated run meets a spec on the mean reflectance in the band.
@@ -223,11 +256,19 @@
     return means.filter(m => kind === 'hr' ? m >= spec : m <= spec).length / means.length;
   }
 
+  // The same for a specification with two limits, spec = { mean, worst }: a run passes when it meets both. A limit left out is not tested.
+  function yieldOf(t, spec, kind) {
+    const ok = (x, limit) => limit == null || (kind === 'hr' ? x >= limit : x <= limit);
+    return t.means.filter((m, i) => ok(m, spec.mean) && ok(t.worsts[i], spec.worst)).length / t.means.length;
+  }
+
   // The largest thickness error (1 sigma, relative) at which a share `yieldTarget` of runs still meets the spec.
   // Bisection on the spread with the same random draws each time, so the answer is reproducible.
-  // Returns 0 when even the design itself fails the spec, and `hi` when the spec holds even at `hi`.
-  function maxSpread(stack, goal, spec, { yieldTarget = 0.9, samples = 200, seed = 7, step = 2, lo = 0.0005, hi = 0.2, iterations = 9 } = {}) {
-    const ok = spread => passRate(tolerance(stack, goal, { spread, samples, seed, step }).means, spec, goal.kind) >= yieldTarget;
+  // Returns 0 when the spec is missed even with perfect layers, and `hi` when it holds even at `hi`.
+  // spec: a limit on the mean R, or { mean, worst }. run and index are errors that stay fixed while the layer error grows.
+  function maxSpread(stack, goal, spec, { yieldTarget = 0.9, run = 0, index = 0, samples = 200, seed = 7, step = 2, lo = 0.0005, hi = 0.2, iterations = 9 } = {}) {
+    const limits = typeof spec === 'number' ? { mean: spec } : spec;
+    const ok = spread => yieldOf(tolerance(stack, goal, { spread, run, index, samples, seed, step }), limits, goal.kind) >= yieldTarget;
     if (!ok(0)) return 0;
     if (ok(hi)) return hi;
     if (!ok(lo)) return lo / 2;
@@ -245,6 +286,54 @@
     });
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, constant, AIR, at, solve, spectrum, grid, cost, meanR, refine, design, tolerance, passRate, maxSpread, layerImpact, rng,
+  // ---------- design for yield ----------
+  // Change the thicknesses so that as many simulated runs as possible meet spec = { mean, worst } with the given errors.
+  // Materials, their order and the number of layers stay as they are. Several starting points (the design itself, and random
+  // ones brought to a low mean R) are ranked by their yield, and the best few are improved with a pattern search.
+  // Yield itself moves in steps, so the search lowers a smooth stand-in: how close each run comes to its limits, averaged over
+  // the runs. The search uses its own random errors (seed); measure the result with others, as tolerance() does by default.
+  function designForYield(stack, goal, spec, { spread = 0.02, run = 0, index = 0, minLayer = 5, maxLayer = 600, starts = 8, keep = 3, samples = 64, seed = 1001 } = {}) {
+    const memo = new Map(); // indices are looked up many times at the same few wavelengths
+    const cached = m => { if (!memo.has(m)) { const seen = new Map(); memo.set(m, { ...m, nk: nm => { let q = seen.get(nm); if (!q) seen.set(nm, q = m.nk(nm)); return q; } }); } return memo.get(m); };
+    const films = stack.layers.map(l => l.material), base = { ...stack, substrate: cached(stack.substrate) };
+    const floor = stack.layers.map(l => l.material.role === 'metal' ? 0 : minLayer);
+    const make = ts => ts.map((t, i) => ({ material: cached(films[i]), thickness: Math.max(floor[i], t) }));
+    const nms = grid(goal.from, goal.to, Math.max(1, (goal.to - goal.from) / 40)), errors = { spread, run, index };
+    const draws = errorDraws(stack, samples, seed), hr = goal.kind === 'hr';
+    const used = (x, limit) => limit == null ? 0 : hr ? (1 - x) / Math.max(1e-9, 1 - limit) : x / Math.max(1e-9, limit); // 1 = exactly at the limit
+    const miss = layers => {
+      let sum = 0;
+      for (const d of draws) {
+        const s = withErrors({ ...base, layers }, d, errors);
+        let total = 0, worst = hr ? 1 : 0;
+        for (const nm of nms) { const { R } = at(s, nm, goal.angle || 0, goal.pol || 'avg'); total += R; if (hr ? R < worst : R > worst) worst = R; }
+        const y = 12 * (Math.max(used(total / nms.length, spec.mean), used(worst, spec.worst)) - 1);
+        sum += y > 30 ? y : Math.log1p(Math.exp(y));
+      }
+      return sum / draws.length;
+    };
+    const random = rng(seed), centre = (goal.from + goal.to) / 2, coarse = grid(goal.from, goal.to, Math.max(5, (goal.to - goal.from) / 40));
+    const metal = i => films[i].role === 'metal'; // metal films keep their thickness: a thicker one absorbs, it does not tune the interference
+    const tune = (layers, f, opt) => descend(layers.filter((_, i) => !metal(i)), f, { min: minLayer, max: maxLayer, ...opt });
+    const tries = [make(stack.layers.map(l => l.thickness))];
+    for (let i = 1; i < starts; i++) {
+      const layers = make(stack.layers.map((l, j) => metal(j) ? l.thickness : centre / (4 * films[j].nk(centre).n) * (0.2 + 1.6 * random())));
+      tune(layers, () => cost({ ...base, layers }, goal, coarse), { stop: 0.5, budget: 1500 });
+      tries.push(layers);
+    }
+    const ranked = tries.map(layers => ({ layers, miss: miss(layers) })).sort((a, b) => a.miss - b.miss);
+    const chosen = [];
+    for (const c of ranked) if (chosen.length < keep && !chosen.some(o => o.layers.every((l, i) => Math.abs(l.thickness - c.layers[i].thickness) < 3))) chosen.push(c);
+    let best = null;
+    for (const c of chosen) {
+      const left = tune(c.layers, () => miss(c.layers), { step: 8, stop: 0.2, budget: 600 }).cost;
+      const s = { ...stack, layers: c.layers.map((l, i) => ({ material: films[i], thickness: metal(i) ? stack.layers[i].thickness : Math.round(l.thickness * 10) / 10 })) };
+      const pass = yieldOf(tolerance(s, goal, { ...errors, samples: 600, seed: seed + 1, step: 4 }), spec, goal.kind); // fresh errors choose between the finalists
+      if (!best || pass > best.pass || (pass === best.pass && left < best.left)) best = { pass, left, stack: s };
+    }
+    return best.stack;
+  }
+
+  return Object.freeze({ VERSION, library, makeMaterial, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

@@ -8,18 +8,18 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coating designer · Elyvris</title>
-  <meta name="description" content="Design anti-reflection and mirror coatings with measured optical constants, and check how they hold up to layer thickness errors. Exact thin-film optics, free, in the browser.">
+  <meta name="description" content="Design anti-reflection and mirror coatings with measured optical constants, simulate fabrication errors against your specification, and design for the highest yield. Free, in the browser.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="coating.css?v=12">
+  <link rel="stylesheet" href="coating.css?v=13">
   <link rel="stylesheet" href="screens.css?v=2">
   <link rel="preload" href="coating-materials.json?v=3" as="fetch" crossorigin>
   <link rel="preload" href="coating-processes.json?v=8" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=3"></script>
-  <script defer src="coating-engine.js?v=3"></script>
-  <script defer src="coating-chart.js?v=3"></script>
+  <script defer src="coating-engine.js?v=4"></script>
+  <script defer src="coating-chart.js?v=4"></script>
   <script defer src="coating-stack.js?v=2"></script>
   <script defer src="coating-processes.js?v=4"></script>
   <link rel="stylesheet" href="account.css?v=2">
@@ -31,11 +31,11 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=17"></script>
+  <script defer src="coating.js?v=18"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:title" content="Elyvris Coatings">
-  <meta property="og:description" content="Design anti-reflection and mirror coatings, and test them against layer thickness errors.">
+  <meta property="og:description" content="Design anti-reflection and mirror coatings, test them against fabrication errors, and design for yield.">
   <meta property="og:image" content="https://diogo-poeta.github.io/elyvris/assets/brand/elyvris-social.png">
   <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -94,7 +94,10 @@
                 </select>
               </label>
             </div>
-            <label>Substrate <select id="substrate"></select></label>
+            <div class="pair">
+              <label>Substrate <select id="substrate"></select></label>
+              <label>Thinnest layer (nm) <input id="thinnest" type="number" min="1" max="50" step="1" value="5" inputmode="numeric"></label>
+            </div>
             <details class="mats">
               <summary>Materials <span id="mat-count"></span></summary>
               <p class="hint">Refractive index at the centre wavelength</p>
@@ -129,13 +132,29 @@
         <section data-pane="tolerance" id="tol-pane" hidden class="panel c-tol" aria-labelledby="t-tol">
           <header class="panel-bar"><h2 id="t-tol">Tolerance</h2></header>
           <div class="controls tol-controls">
-            <div class="pair">
-              <label>Error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
-              <label>Runs <input id="samples" type="number" min="20" max="2000" step="10" value="300" inputmode="numeric"></label>
+            <fieldset>
+              <legend>Specification, in the band</legend>
+              <div class="pair">
+                <label><span id="spec-mean-name">Mean R, at most (%)</span> <input id="spec-mean" type="number" min="0" max="100" step="0.05" value="0.5" inputmode="decimal"></label>
+                <label><span id="spec-worst-name">Highest R, at most (%)</span> <input id="spec-worst" type="number" min="0" max="100" step="0.05" value="1" placeholder="no limit" inputmode="decimal"></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Fabrication errors, <span>1σ</span></legend>
+              <div class="pair">
+                <label>Each layer (%) <input id="spread" type="number" min="0" max="20" step="0.1" value="2" inputmode="decimal" aria-describedby="err-note"></label>
+                <label>Whole run (%) <input id="run-error" type="number" min="0" max="20" step="0.1" value="1" inputmode="decimal" aria-describedby="err-note"></label>
+                <label>Index, n <input id="index-error" type="number" min="0" max="0.2" step="0.005" value="0.01" inputmode="decimal" aria-describedby="err-note"></label>
+                <label>Runs <input id="samples" type="number" min="50" max="2000" step="50" value="300" inputmode="numeric"></label>
+              </div>
+              <p class="hint" id="err-note">Each layer: thickness, independent. Whole run: thickness, shared by all layers. Index: shared by all layers of one material. Enter the values of your own process.</p>
+            </fieldset>
+            <div class="actions">
+              <button type="button" class="btn btn-quiet" id="tolerance">Run</button>
+              <button type="button" class="btn" id="yield">Design for yield</button>
             </div>
-            <div class="actions"><button type="button" class="btn btn-quiet" id="tolerance">Run</button></div>
           </div>
-          <p class="tol-result" id="tol-result"></p>
+          <div class="tol-result" id="tol-result" role="status" aria-live="polite"></div>
         </section>
         <section data-pane="fabrication" id="fab-pane" hidden class="panel c-fab" aria-labelledby="t-fab">
         <header class="panel-bar"><h2 id="t-fab">Fabrication</h2></header>
@@ -163,7 +182,7 @@
           <header class="panel-bar">
             <h2 id="t-result">Reflectance</h2>
             <div class="legend" aria-hidden="true">
-              <span class="lg lg-design">Design</span><span class="lg lg-bare">Bare substrate</span><span class="lg lg-tol" id="lg-tol" hidden>Errors, 10–90 %</span>
+              <span class="lg lg-design">Design</span><span class="lg lg-bare">Bare substrate</span><span class="lg lg-tol" id="lg-tol" hidden>Errors, 10–90 %</span><span class="lg lg-limit" id="lg-limit" hidden>Limit</span>
             </div>
           </header>
           <div class="chart-wrap">
@@ -182,7 +201,8 @@
         <summary><h2 id="t-about">Method and sources</h2></summary>
         <div class="about-grid">
           <div>
-            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum. Tolerance: independent normal thickness error per layer.</p>
+            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum.</p>
+            <p>Tolerance: every simulated run draws normal errors for each layer's thickness, for the thickness of the whole run and for the index of each material (metals keep theirs). A run passes when it meets both limits. Design for yield changes only the thicknesses; it searches with one set of random errors and is measured with another. The starting error values are examples, not measurements of a process.</p>
             <p>Interfaces are matched by chemistry. A missing entry means the database has no matching deposition record. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
           </div>
           <div>

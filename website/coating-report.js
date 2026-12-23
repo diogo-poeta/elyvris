@@ -1,5 +1,6 @@
 // Coating tolerance report: reads a design from the link (#d=..., as the designer writes it), runs the tolerance
-// analysis in coating-worker.js and lays it out as a printable sheet. Settings: &s= spec (R, 0..1), &e= error, &n= runs.
+// analysis in coating-worker.js and lays it out as a printable sheet. Settings: &s= limit on the mean R, &k= limit on the worst R (0..1),
+// &e= error of each layer, &c= error of the whole run, &i= index error, &n= runs. Without them, the ones in the design link (q, e, n) apply.
 (() => {
   'use strict';
   const E = window.CoatingEngine;
@@ -12,7 +13,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=4');
+      worker = new Worker('coating-worker.js?v=5');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
       worker.onerror = e => { for (const p of pending.values()) p.reject(new Error(e.message || 'The calculation stopped.')); pending.clear(); };
     }
@@ -40,8 +41,10 @@
         layers: (s.l || []).filter(([id, t]) => okId(id, stackIds) && Number.isFinite(+t) && +t >= 0).slice(0, 40).map(([id, t]) => ({ material: id, thickness: +t })),
       };
       if (!(d.to - d.from >= 10) || !d.layers.length) return null;
-      const extra = new URLSearchParams(m[2].replace(/^&/, ''));
-      return { design: d, raw: m[1], spec: +extra.get('s'), spread: +extra.get('e'), samples: +extra.get('n') };
+      const extra = new URLSearchParams(m[2].replace(/^&/, '')), own = extra.has('s'); // settings changed on this page win over the designer's
+      const q = Array.isArray(s.q) && !own ? s.q : [], e = Array.isArray(s.e) && !own ? s.e : [];
+      const pick = (key, other, lo, hi) => { const v = extra.has(key) ? Number(extra.get(key)) : other; return typeof v === 'number' && v >= lo && v <= hi ? v : null; };
+      return { design: d, raw: m[1], spec: pick('s', q[0], 0, 1), worst: pick('k', q[1], 0, 1), spread: pick('e', e[0], 0.0005, 0.2), run: pick('c', e[1], 0, 0.2), index: pick('i', e[2], 0, 0.2), samples: pick('n', own ? null : s.n, 50, 2000) };
     } catch (_) { return null; }
   }
   const goalOf = () => ({ kind: design.goal, from: design.from, to: design.to, angle: design.angle, pol: design.pol });
@@ -63,7 +66,8 @@
     return nice.find(x => x >= 2 * nominal) || 0.5;
   }
   function writeLink() {
-    const q = `&s=${+settings.spec.toPrecision(6)}&e=${+settings.spread.toPrecision(4)}&n=${settings.samples}`;
+    const n = x => +x.toPrecision(6), s = settings;
+    const q = `&s=${n(s.spec)}${s.worst == null ? '' : `&k=${n(s.worst)}`}&e=${n(s.spread)}${s.run ? `&c=${n(s.run)}` : ''}${s.index ? `&i=${n(s.index)}` : ''}&n=${s.samples}`;
     try { history.replaceState(null, '', '#d=' + settings.raw + q); } catch (_) {}
     $('back').href = 'coating.html#d=' + settings.raw;
   }
@@ -72,8 +76,9 @@
   function readTools() {
     const num = (id, lo, hi) => { const v = Number($(id).value); return Number.isFinite(v) && v >= lo && v <= hi ? v : NaN; };
     const spec = num('spec', 0, 100) / 100, spread = num('spread', 0.1, 20) / 100, samples = Math.round(num('samples', 50, 2000));
-    if ([spec, spread, samples].some(Number.isNaN)) { status('Check the settings: specification 0 to 100 %, error 0.1 to 20 %, 50 to 2000 runs.', 'error'); return false; }
-    Object.assign(settings, { spec, spread, samples });
+    const worst = $('worst').value.trim() === '' && !$('worst').validity.badInput ? null : num('worst', 0, 100) / 100, run = num('run-error', 0, 20) / 100, index = num('index-error', 0, 0.2);
+    if ([spec, worst, spread, run, index, samples].some(Number.isNaN)) { status('Check the settings: specification 0 to 100 %, layer error 0.1 to 20 %, run error 0 to 20 %, index error 0 to 0.2, 50 to 2000 runs.', 'error'); return false; }
+    Object.assign(settings, { spec, worst, spread, run, index, samples });
     return true;
   }
   async function run() {
@@ -81,7 +86,7 @@
     status('Simulating coating runs…');
     const t0 = performance.now();
     try {
-      const r = await ask({ type: 'report', goal: goalOf(), stack: { layers: design.layers, substrate: design.substrate }, spec: settings.spec, spread: settings.spread, samples: settings.samples, yieldTarget: 0.9 });
+      const r = await ask({ type: 'report', goal: goalOf(), stack: { layers: design.layers, substrate: design.substrate }, spec: { mean: settings.spec, worst: settings.worst }, spread: settings.spread, run: settings.run, index: settings.index, samples: settings.samples, yieldTarget: 0.9 });
       result = r.report;
       writeLink();
       render();
@@ -98,7 +103,11 @@
     const sub = lib[design.substrate], used = [...new Set(design.layers.map(l => l.material))];
     const total = design.layers.reduce((a, l) => a + l.thickness, 0);
     const lightText = { avg: 'unpolarised light', s: 's-polarised light', p: 'p-polarised light' }[design.pol];
-    const specText = (hr ? 'mean R at least ' : 'mean R at most ') + fmtR(s.spec);
+    const worstName = hr ? 'lowest R' : 'highest R', Worst = worstName[0].toUpperCase() + worstName.slice(1);
+    const specText = (hr ? 'mean R at least ' : 'mean R at most ') + fmtR(s.spec) + (s.worst == null ? '' : `, ${worstName} ${hr ? 'at least' : 'at most'} ${fmtR(s.worst)}`);
+    // The errors besides the one of each layer, in words; empty when there are none.
+    const others = [s.run ? `a ${fmtErr(s.run)} error of the whole run` : '', s.index ? `an index error of ${+s.index.toPrecision(3)}` : ''].filter(Boolean).join(' and ');
+    const nominalMeets = hr ? r.nominal >= s.spec && (s.worst == null || r.worst >= s.worst) : r.nominal <= s.spec && (s.worst == null || r.worst <= s.worst);
 
     $('r-id').textContent = `Design ${designId()} · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
     $('r-title').textContent = `${hr ? 'Mirror' : 'Anti-reflection coating'}, ${design.from} to ${design.to} nm, on ${sub.label}`;
@@ -106,18 +115,19 @@
 
     // Summary figures
     const keys = [
-      ['Design, mean R in band', fmtR(r.nominal)],
-      ['Specification', specText],
-      [`Runs meeting it at ${fmtErr(s.spread)} error`, pct(r.main.pass, 0) + ` of ${s.samples}`],
-      ['Largest error for 90 % of runs to pass', r.limit === 0 ? 'none' : r.limit >= 0.2 ? 'over 20 %' : fmtErr(r.limit) + ' (1σ)'],
+      [`Design, mean and ${worstName} in band`, `${fmtR(r.nominal)}\n${fmtR(r.worst)}`],
+      ['Specification', s.worst == null ? specText : `mean ${hr ? '≥' : '≤'} ${fmtR(s.spec)}\n${worstName.split(' ')[0]} ${hr ? '≥' : '≤'} ${fmtR(s.worst)}`],
+      [others ? 'Runs meeting it, all errors' : `Runs meeting it at ${fmtErr(s.spread)} error`, pct(r.main.pass, 0) + ` of ${s.samples}`],
+      [others ? 'Largest layer error for 90 % of runs to pass' : 'Largest error for 90 % of runs to pass', r.limit === 0 ? 'none' : r.limit >= 0.2 ? 'over 20 %' : fmtErr(r.limit) + ' (1σ)'],
     ];
     const dl = $('r-keys'); dl.innerHTML = '';
-    keys.forEach(([k, v], i) => { const d = el('div', i === 3 ? 'key main' : 'key'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); });
+    keys.forEach(([k, v], i) => { const d = el('div', (i === 3 ? 'key main' : 'key') + (v.includes('\n') ? ' two' : '')); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); });
 
     let verdict;
-    if (r.limit === 0) verdict = 'The design itself does not meet the specification. Loosen the specification or improve the design before a coating run.';
+    if (!nominalMeets) verdict = 'The design itself does not meet the specification. Loosen the specification or improve the design before a coating run.';
+    else if (r.limit === 0) verdict = `With ${fmtErr(s.spread)} thickness errors in each layer, ${others}, ${pct(r.main.pass, 0)} of simulated runs meet the specification. Better control of the single layers is not enough: even with perfect single layers, fewer than 90 % of runs pass. Reduce the other errors first, or use “Design for yield” in the designer.`;
     else if (r.limit >= 0.2) verdict = 'The design meets the specification in 90 % of runs even with 20 % thickness errors: thickness control is not the limit here.';
-    else verdict = `With ${fmtErr(s.spread)} thickness errors (1σ), ${pct(r.main.pass, 0)} of simulated runs meet the specification; 80 % of runs have a mean reflectance between ${fmtR(r.main.p10)} and ${fmtR(r.main.p90)}. For 90 % of runs to pass, each layer's thickness needs to be controlled to ${fmtErr(r.limit)} (1σ) or better` +
+    else verdict = `With ${fmtErr(s.spread)} thickness errors (1σ)${others ? ' in each layer, ' + others : ''}, ${pct(r.main.pass, 0)} of simulated runs meet the specification; 80 % of runs have a mean reflectance between ${fmtR(r.main.p10)} and ${fmtR(r.main.p90)}. For 90 % of runs to pass, each layer's thickness needs to be controlled to ${fmtErr(r.limit)} (1σ) or better` +
       (r.limit >= s.spread ? `, which the assumed ${fmtErr(s.spread)} meets.` : `; the assumed ${fmtErr(s.spread)} is looser than that, so expect more failed runs, or tighten the thickness control.`);
     $('r-verdict').textContent = verdict;
 
@@ -130,10 +140,11 @@
       view, band: goal, mirror: hr, minDpr: 3, ratio: 0.46, scale: 'band', width: printing ? 680 : ($('r-chart').clientWidth >= 560 ? $('r-chart').clientWidth : undefined),
       design: E.spectrum(stack, { from: view.from, to: view.to, step, angle: goal.angle, pol: goal.pol }),
       bare: E.spectrum({ layers: [], substrate: sub }, { from: view.from, to: view.to, step, angle: goal.angle, pol: goal.pol }),
-      tol: r.band,
-      colours: { ink: css('--paper-ink-2') || '#4A525C', grid: css('--paper-line') || '#E3E0D8', beam: css('--paper-beam') || '#C27C0E', bandFill: 'rgba(194, 124, 14, .06)', tolFill: 'rgba(110, 86, 170, .28)' },
+      tol: r.band, limit: s.worst,
+      colours: { limit: '#B3372E', ink: css('--paper-ink-2') || '#4A525C', grid: css('--paper-line') || '#E3E0D8', beam: css('--paper-beam') || '#C27C0E', bandFill: 'rgba(194, 124, 14, .06)', tolFill: 'rgba(110, 86, 170, .28)' },
     });
-    $('r-lg-tol').textContent = `${fmtErr(s.spread)} thickness errors, 10 to 90 % of runs`;
+    $('r-lg-tol').textContent = others ? 'All errors, 10 to 90 % of runs' : `${fmtErr(s.spread)} thickness errors, 10 to 90 % of runs`;
+    $('r-lg-limit').hidden = s.worst == null || s.worst > plot.ymax; $('r-lg-limit').textContent = `Limit on the ${worstName}, ${s.worst == null ? '' : fmtR(s.worst)}`;
     const bareMean = E.meanR({ layers: [], substrate: sub }, goal, 2);
     $('r-lg-bare').textContent = 'Bare substrate' + (!hr && bareMean > plot.ymax ? `, ${fmtR(bareMean)}: above the chart` : '');
 
@@ -161,6 +172,7 @@
 
     // Error budget
     const b = $('r-budget'); b.innerHTML = '';
+    $('r-budget-note').textContent = 'Mean reflectance in the band over all simulated runs, for growing thickness errors. Every layer gets its own random error, drawn from a normal distribution.' + (others ? ` Every row also has ${others}.` : '') + (s.worst == null ? '' : ` A run passes when it meets both limits.`);
     const bh = el('thead'), br = el('tr');
     for (const h of ['Thickness error, 1σ', 'Mean R, 10 % of runs below', 'Median', '90 % of runs below', 'Runs meeting the specification']) { const th = el('th', '', h); th.scope = 'col'; br.append(th); }
     bh.append(br); b.append(bh);
@@ -172,13 +184,29 @@
     }
     b.append(bb);
 
+    // A small table from a list of rows
+    const table = (id, heads, rows, here) => {
+      const t = $(id), h = el('tr'), th = el('thead'), tb = el('tbody'); t.innerHTML = '';
+      for (const x of heads) { const c = el('th', '', x); c.scope = 'col'; h.append(c); }
+      rows.forEach((cells, i) => { const tr = el('tr', here === i ? 'here' : ''); cells.forEach(v => tr.append(el('td', '', v))); tb.append(tr); });
+      th.append(h); t.append(th, tb);
+    };
+    // Which error costs the most
+    $('r-alone-box').hidden = r.alone.length < 2;
+    $('r-alone-note').textContent = 'The same runs with one kind of error only. The kind with the lowest share costs the most runs.';
+    const kinds = { spread: 'Thickness of each layer', run: 'Thickness of the whole run', index: 'Refractive index of each material' };
+    table('r-alone', ['Error', 'Size, 1σ', 'Runs meeting the specification'], [...r.alone.map(x => [kinds[x.kind], x.kind === 'index' ? String(+x.size.toPrecision(3)) : fmtErr(x.size), pct(x.pass, 0)]), ['All together', '', pct(r.main.pass, 0)]]);
+    // Angles
+    $('r-angle-note').textContent = `Reflectance in the band without errors, ${lightText}. The coating is designed for ${design.angle}°.`;
+    table('r-angle', ['Angle', 'Mean R', Worst], r.angles.map(a => [a.angle + '°', fmtR(a.mean), fmtR(a.worst)]), r.angles.findIndex(a => a.angle === design.angle));
+
     fabrication();
 
     // Conditions
     const conds = [
       ['Incident medium', 'Air, n = 1'], ['Angle of incidence', design.angle + '°'], ['Light', lightText[0].toUpperCase() + lightText.slice(1)],
       ['Band', `${design.from} to ${design.to} nm, every 2 nm`], ['Substrate', `${sub.label} (front face only)`], ['Band centre', `${c} nm`],
-      ['Thickness errors', `Independent per layer, normal distribution, 1σ = ${fmtErr(s.spread)}`], ['Runs simulated', `${s.samples} per error level, random seed 7`],
+      ['Thickness errors', `Independent per layer, normal distribution, 1σ = ${fmtErr(s.spread)}` + (s.run ? `; shared by the whole run, 1σ = ${fmtErr(s.run)}` : '')], ['Index errors', s.index ? `Shared by all layers of a material, normal distribution, 1σ = ${+s.index.toPrecision(3)}; metals unchanged` : 'None'], ['Runs simulated', `${s.samples} per error level, random seed 7`],
       ['Specification', specText], ['Engine', 'coating-engine.js ' + E.VERSION],
     ];
     const cd = $('r-conds'); cd.innerHTML = '';
@@ -241,11 +269,13 @@
     const nominal = E.meanR(stackOf(), goalOf(), 2);
     settings = {
       raw: p.raw,
-      spec: p.spec >= 0 && p.spec <= 1 && Number.isFinite(p.spec) && location.hash.includes('&s=') ? p.spec : defaultSpec(nominal),
-      spread: p.spread > 0 && p.spread <= 0.2 ? p.spread : 0.02,
-      samples: p.samples >= 50 && p.samples <= 2000 ? Math.round(p.samples) : 400,
+      spec: p.spec ?? defaultSpec(nominal), worst: p.worst,
+      spread: p.spread ?? 0.02, run: p.run ?? 0, index: p.index ?? 0,
+      samples: Math.round(p.samples ?? 400),
     };
     $('spec').value = +(settings.spec * 100).toPrecision(6); $('spread').value = +(settings.spread * 100).toPrecision(4); $('samples').value = settings.samples;
+    $('worst').value = settings.worst == null ? '' : +(settings.worst * 100).toPrecision(6); $('worst-name').textContent = design.goal === 'hr' ? 'Lowest R (%)' : 'Highest R (%)';
+    $('run-error').value = +(settings.run * 100).toPrecision(4); $('index-error').value = settings.index;
     $('tools').addEventListener('submit', e => { e.preventDefault(); if (readTools()) run(); });
     window.AccountExports.bind($('print'), () => window.print());
     if (window.matchMedia) matchMedia('print').addEventListener('change', () => result && render());

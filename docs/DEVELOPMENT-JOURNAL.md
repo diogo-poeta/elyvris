@@ -1,5 +1,21 @@
 # Development journal
 
+## 2026-12-23 — Coatings: fabrication errors and design for yield
+
+- Tolerance now tests a specification with two limits, the mean R and the highest R in the band (lowest R for a mirror), and reports the share of simulated runs that meet both. The second limit can be left empty.
+- Three kinds of error, each normal: thickness of each layer, thickness of the whole run (for example a calibration error) and refractive index of each material. The panel also shows the share for each kind alone, so the one that costs the most is visible. The starting values (2 %, 1 %, 0.01) are examples, not measurements of a process.
+- New "Design for yield": keeps the materials, their order and the number of layers, and changes the thicknesses so that more simulated runs meet the specification. It searches with one set of random errors and is measured with another. "Back to the earlier design" undoes it.
+- New "Thinnest layer" in the set-up. When a design needs a layer below it, the designer compares leaving that layer out with holding it at the limit, and keeps the better one.
+- The report gains the second limit, the two new errors, a table of each error alone and a table of angles from 0 to 60°.
+- Example, the four-layer MgF₂/Ta₂O₅ coating on N-BK7 that the page opens with (420 to 680 nm, mean R at most 0.5 %, highest R at most 1 %, starting errors): 67.0 % of runs meet the specification. Designed for yield (114.3, 26.8, 43.4, 20.5 nm): 96.6 %. The price is a mean R of 0.284 % instead of 0.098 % with perfect layers. Shares from 200,000 runs of the independent calculation.
+- Links made earlier open the same reports with the same numbers. New design links also carry the thinnest layer, the specification, the errors and the number of runs. `coating-engine.js` is version 1.3.0. Cache keys: `coating.js` 18, `coating.css` 13, `coating-engine.js` 4, `coating-chart.js` 4, `coating-worker.js` 5, `coating-report.js` 10, `coating-report.css` 3.
+
+**Validation**
+
+- `check-coating-engine.cjs`: 19 tests pass, 8 of them new. The error simulation agrees with a separate NumPy calculation (Rouard's recursion, its own random numbers, 40,000 runs, five cases; `make_coating_tolerance_reference.py`) within the statistics of the runs. Values from version 1.2 are pinned.
+- An old report link gives the same summary, error budget and layer table as the live site. Fabrication records, Grid optics, account tests (14) and account browser checks (94), site structure and private-data scan: passed.
+- Viewed in Chromium at 1366 and 375 px: no horizontal overflow, no console errors. Safari and Firefox not tested. The simulation is not compared with measured coatings.
+
 ## 2026-12-22 — Resonance types, redesigned
 
 - The guide (`atlas.html#resonances`) is now built around one figure: the spectrum of a silicon sphere in air, calculated in the page. It stays in view while the text scrolls, and each section (magnetic dipole, electric dipole, quadrupoles, anapole, Kerker point) moves the wavelength. The far-field pattern and the share of each channel follow. The wavelength can also be dragged, stepped with the arrow keys or set from the wavelengths in the text.

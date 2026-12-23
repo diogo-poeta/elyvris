@@ -6,11 +6,11 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coating tolerance report · Elyvris</title>
-  <meta name="description" content="A printable tolerance report for a thin-film coating design: yield against a specification, the thickness error the design can take, and its most critical layers.">
+  <meta name="description" content="A printable tolerance report for a thin-film coating design: yield against a specification, the errors that cost the most, the thickness error the design can take, and its most critical layers.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="coating-report.css?v=2">
+  <link rel="stylesheet" href="coating-report.css?v=3">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
@@ -19,10 +19,10 @@
   <script defer src="account-client.js?v=4"></script>
   <script defer src="account-exports.js?v=3"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating-engine.js?v=3"></script>
-  <script defer src="coating-chart.js?v=3"></script>
+  <script defer src="coating-engine.js?v=4"></script>
+  <script defer src="coating-chart.js?v=4"></script>
   <script defer src="coating-processes.js?v=4"></script>
-  <script defer src="coating-report.js?v=9"></script>
+  <script defer src="coating-report.js?v=10"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating-report.html">
 </head>
 <body>
@@ -45,7 +45,10 @@
       <form class="rep-tools screen-only" id="tools" novalidate aria-label="Report settings">
         <a class="back" id="back" href="coating.html">← Designer</a>
         <label>Specification, mean R (%) <input id="spec" type="number" min="0" max="100" step="0.01" inputmode="decimal"></label>
-        <label>Thickness error, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
+        <label><span id="worst-name">Highest R (%)</span> <input id="worst" type="number" min="0" max="100" step="0.01" placeholder="no limit" inputmode="decimal"></label>
+        <label>Each layer, 1σ (%) <input id="spread" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label>
+        <label>Whole run, 1σ (%) <input id="run-error" type="number" min="0" max="20" step="0.1" value="0" inputmode="decimal"></label>
+        <label>Index n, 1σ <input id="index-error" type="number" min="0" max="0.2" step="0.005" value="0" inputmode="decimal"></label>
         <label>Runs simulated <input id="samples" type="number" min="50" max="2000" step="50" value="400" inputmode="numeric"></label>
         <div class="rep-actions">
           <button type="submit" class="btn btn-quiet" id="update">Update</button>
@@ -71,7 +74,7 @@
         <section aria-labelledby="h-spectrum" class="keep">
           <h2 id="h-spectrum">Reflectance</h2>
           <canvas id="r-chart" width="720" height="360" role="img" aria-label="Reflectance against wavelength, with the spread from thickness errors"></canvas>
-          <p class="legend"><span class="lg lg-design">Design</span><span class="lg lg-tol" id="r-lg-tol">Thickness errors, 10 to 90 % of runs</span><span class="lg lg-bare" id="r-lg-bare">Bare substrate</span></p>
+          <p class="legend"><span class="lg lg-design">Design</span><span class="lg lg-tol" id="r-lg-tol">Thickness errors, 10 to 90 % of runs</span><span class="lg lg-bare" id="r-lg-bare">Bare substrate</span><span class="lg lg-limit" id="r-lg-limit" hidden>Limit</span></p>
         </section>
 
         <section aria-labelledby="h-layers" class="keep">
@@ -83,8 +86,18 @@
 
         <section aria-labelledby="h-budget" class="keep">
           <h2 id="h-budget">Error budget</h2>
-          <p class="note">Mean reflectance in the band over all simulated runs, for growing thickness errors. Every layer gets its own random error, drawn from a normal distribution.</p>
+          <p class="note" id="r-budget-note">Mean reflectance in the band over all simulated runs, for growing thickness errors. Every layer gets its own random error, drawn from a normal distribution.</p>
           <div class="table-wrap"><table class="t" id="r-budget"></table></div>
+          <div id="r-alone-box" hidden>
+            <p class="note" id="r-alone-note"></p>
+            <div class="table-wrap"><table class="t" id="r-alone"></table></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-angle" class="keep">
+          <h2 id="h-angle">Angle of incidence</h2>
+          <p class="note" id="r-angle-note"></p>
+          <div class="table-wrap"><table class="t" id="r-angle"></table></div>
         </section>
 
         <section aria-labelledby="h-fab">
@@ -97,7 +110,7 @@
         <section aria-labelledby="h-conditions" class="keep">
           <h2 id="h-conditions">Conditions and method</h2>
           <dl class="conds" id="r-conds"></dl>
-          <p class="note">Characteristic-matrix method for homogeneous, isotropic films with complex indices (H. A. Macleod, <i>Thin-Film Optical Filters</i>), checked against an independent calculation to machine precision. Light comes from air; only the coated front face counts; an absorbing substrate such as silicon keeps its k; films are uniform with sharp interfaces. Thickness errors are independent between layers; real runs can also drift together or change a film's index, which this report does not include.</p>
+          <p class="note">Characteristic-matrix method for homogeneous, isotropic films with complex indices (H. A. Macleod, <i>Thin-Film Optical Filters</i>), checked against an independent calculation to machine precision. Light comes from air; only the coated front face counts; an absorbing substrate such as silicon keeps its k; films are uniform with sharp interfaces. Errors are drawn at random for each run; steady drifts during a run, roughness, interdiffusion and changes of k are not included.</p>
         </section>
 
         <section aria-labelledby="h-materials" class="keep">
