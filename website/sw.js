@@ -1,4 +1,4 @@
-const CACHE = 'elyvris-studio-v15';
+const CACHE = 'elyvris-studio-v20';
 const PAGE = 'studio.html';
 // Files the page loads later, which are not written in studio.html itself.
 const EXTRA = ['materials-data.json', 'favicon.svg', 'studio.webmanifest', 'assets/brand/elyvris-mark.svg', 'assets/app/icon-192.png', 'assets/app/icon-512.png', 'notes.html', 'theme.css', 'theme.js', 'notes.css', 'notes.js'];
@@ -40,7 +40,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE), key = plain(request.url);
     try {
-      const response = await fetch(request);
+      // The page itself is always checked with the server, so an update is seen at once.
+      const response = await (request.mode === 'navigate' ? fetch(request, { cache: 'no-cache' }) : fetch(request));
       if (response.ok && await cache.match(key)) await cache.put(key, response.clone());   // refresh only what the Studio keeps
       return response;
     } catch (error) {

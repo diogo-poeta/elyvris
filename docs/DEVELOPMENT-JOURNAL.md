@@ -1,5 +1,18 @@
 # Development journal
 
+## 2026-12-23 — Talking to Nu
+
+- Nu can now be spoken to on Home, Studio, Coatings, Atlas and Research (`website/nu-chat.js`). Nu stands on the lower edge of the page, speaks in the same bubble as on Home, and the page stays visible.
+- It is the same Nu everywhere. The drawing is shared (`website/nu-figure.js`); each page has a pose: a wave on Home, a helmet in the Studio, layers that drift apart in Coatings, a glowing sphere in the Atlas, glasses and a book in Research.
+- Nu can add, change, move, copy, stack, scale, name and remove shapes in the Studio, build arrays, small sculptures and words (`website/nu-build.js`), load the examples and change the view. In Coatings it runs the design, refinement and tolerance of the page itself; in the Atlas it shows and compares spheres. It can also undo, open pages and papers, do several jobs from one sentence, and set a timer. This is a fixed list in `website/nu-tools.js`: every value is checked, each change can be undone, and the line with a tick or a cross reports what the page did. Nu cannot export, sign in, delete saved work or run code.
+- Nu asks when something important is missing: radius or diameter, or the period of an array.
+- Physics answers and small calculations are written by hand in `website/nu-knowledge.js`. Sums are read letter by letter, never run as code. Refractive indices come from the measured tables of the Studio (`website/materials-data.json`), and only inside their range. Outside all this Nu says that it does not know.
+- Small talk has its own file, `website/nu-smalltalk.js`: short, dry answers in street style. Letters decode from noise while Nu types; with reduced motion they appear at once. Serious subjects (a crisis, an accident, abuse, lasers and eyes, acids) are recognised first and answered in plain words, without jokes or effects.
+- A message that looks like a password or a card number is hidden and not kept.
+- Checked with about 350 sentences: right subject, nothing built or deleted by accident.
+- Optional: desktop Chrome has a small language model that runs on the visitor's computer (`website/nu-mind.js`). Nu asks before Chrome downloads it. Its answers carry a warning, and it cannot clear a design. Tested with a stand-in, not yet with the real model.
+- No server and no cost: nothing is sent anywhere.
+
 ## 2026-12-23 — Header on phones
 
 - On phones around 375 px wide, the name "Elyvris" ran over "Studio" in the header: the five links and the account icon left too little room for it. Up to 420 px the shared header now shows the logo alone, as Atlas and Studio already did. The home page has fewer links there and keeps the name.
