@@ -21,10 +21,10 @@ window.NU_CHAT_WORDS = {
   // Things to try, shown under the greeting. The first one is the best one.
   ideas: {
     home: ['Make a sphere with a 100 nm radius in the Studio', 'Design a mirror from 500 to 600 nm with 8 layers', 'What can you do?'],
-    studio: ['Make a sphere with a 100 nm radius', 'Surprise me', 'Write NU', '4 x 4 array of TiO2 pillars, radius 100 nm, height 300 nm, period 400 nm'],
+    studio: ['Make an orange sphere, radius 80 nm', 'Surprise me', 'What do you see?', '4 x 4 array of TiO2 pillars, radius 100 nm, height 300 nm, period 400 nm'],
     coating: ['Design a mirror from 500 to 600 nm with 8 layers', 'Anti-reflection for the visible, 6 layers', 'How does an anti-reflection coating work?'],
     atlas: ['Resonances of a silicon sphere, radius 90 nm', 'Compare with gold', 'What is an anapole?'],
-    research: ['Open the anapole paper', 'What is the Kerker effect?', 'Tell me a joke'],
+    research: ['The PhD thesis, simply', 'What did Diogo find about anapoles?', 'What is SIPS?', 'Which papers are there?'],
   },
 
   answers: {
@@ -34,6 +34,8 @@ window.NU_CHAT_WORDS = {
     stacked: ['on top. like a cherry. a very small cherry.', 'stacked.'],
     several: ['k, one by one.', 'multitaskin’. watch me.'],
     changed: ['done.', 'makeover complete.', 'changed. it was fine before. now it’s better.'],
+    painted: ['painted.', 'fresh coat.'],
+    seen: ['k, lookin’.'],      // a comment from nu-eyes.js takes its place
     moved: ['moved.', 'scooted.'],
     copied: ['twins.', 'copied. nobody’ll know which came first. i do.'],
     named: ['{word}. suits it.', 'hi, {word}.'],
@@ -69,7 +71,7 @@ window.NU_CHAT_WORDS = {
     notDoing: ['k. not doin’ it. easiest job today.'],
     failed: ["that didn't work. {why}"],
     same: ['u said that. twice. i’m flattered.', 'déjà vu.', 'copy-paste, huh?'],
-    help: ["studio: build, move, copy, stack, scale, name, write words, undo. coatings: i design mirrors n anti-reflection. atlas: spheres n their peaks. plus sums, refractive indices, optics talk, timers, coin flips, bad jokes. can't: run full simulations, browse the web, or save ur stuff."],
+    help: ["studio: build, paint, move, copy, stack, scale, name, write words, undo. ask what i think of it, i got eyes now. coatings: i design mirrors n anti-reflection. atlas: spheres n their peaks. plus sums, refractive indices, optics talk, timers, coin flips, bad jokes. can't: run full simulations, browse the web, or save ur stuff."],
     unknown: ["dunno. n i'd rather say that than make stuff up. i'm good at shapes, spheres, coatings n light.", "that's over my head. n my head's just the top layer."],
   },
 
@@ -106,6 +108,6 @@ window.NU_CHAT_WORDS = {
   labels: {
     title: 'Talking to Nu', box: 'say smth', send: 'Send', close: 'Close', again: 'Start again', open: 'Talk to Nu', hide: 'Hide Nu', you: 'You', thinking: 'Nu is thinking',
     rules: 'Nu answers from rules and notes', mind: 'Nu uses a small AI on this computer',
-    small: 'small AI answer: check it', cannot: "outside what nu can do",
+    small: 'small AI answer: check it', cannot: "outside what nu can do", source: 'source', newTab: 'opens in a new tab',
   },
 };

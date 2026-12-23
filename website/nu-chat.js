@@ -6,10 +6,11 @@
  *
  * Who answers, in this order:
  *   1. nu-tools.js       serious subjects first, then things to build, change or open. It does not guess.
- *   2. nu-knowledge.js   checked physics answers, small calculations, measured refractive indices
- *   3. nu-smalltalk.js   everything else people say: "boo", "what time is it"
- *   4. nu-mind.js        a small language model on the visitor's own computer, if there is one
- *   5. nobody            then Nu says that it does not know
+ *   2. nu-papers.js      Diogo's articles and theses, with the page each answer comes from
+ *   3. nu-knowledge.js   checked physics answers, small calculations, measured refractive indices
+ *   4. nu-smalltalk.js   everything else people say: "boo", "what time is it"
+ *   5. nu-mind.js        a small language model on the visitor's own computer, if there is one
+ *   6. nobody            then Nu says that it does not know
  * Nothing is sent to a server.
  *
  * The lines with a tick or a cross say what the page really did, so Nu cannot claim
@@ -20,8 +21,8 @@
  */
 (() => {
   'use strict';
-  const W = window.NU_CHAT_WORDS, Tools = window.NuTools, Figure = window.NuFigure, Knows = window.NuKnowledge, Mind = window.NuMind, Small = window.NuSmalltalk;
-  if (window.NuChat || !W || !Tools || !Figure || !Knows || !Mind || !Small) return;
+  const W = window.NU_CHAT_WORDS, Tools = window.NuTools, Figure = window.NuFigure, Knows = window.NuKnowledge, Mind = window.NuMind, Small = window.NuSmalltalk, Papers = window.NuPapers;
+  if (window.NuChat || !W || !Tools || !Figure || !Knows || !Mind || !Small || !Papers) return;
 
   const MOST = 600;          // characters in one message
   const KEPT = 24;           // messages kept in the tab
@@ -76,6 +77,8 @@
   .you { padding-left: 11px; margin-left: 1px; border-left: 2px solid #EFB653; color: #B4B8BF; }        /* the visitor's words: beside the beam */
   .done { display: flex; gap: 8px; margin-top: 7px; color: #B4B8BF; font-size: 13.5px; line-height: 1.45; }
   .done::before { content: "✓"; color: #7FCFA3; } .done.no::before { content: "✕"; color: #E7777B; }
+  .source { margin-top: 8px; color: #B4B8BF; font: 13px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .source a { color: #EFB653; white-space: nowrap; text-underline-offset: 3px; } .source a:hover { color: #F2EEE5; } .source a:focus-visible { outline: 2px solid #EFB653; outline-offset: 2px; }
   .flag { margin-top: 6px; color: #EFB653; font-size: 13px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .chips button { min-height: 32px; padding: 5px 12px; border: 1px solid rgba(163,140,217,.6); border-radius: 16px; background: #1F2731; font-size: 13.5px; line-height: 1.35; text-align: left; }
@@ -204,6 +207,18 @@
     }
     return row;
   }
+  // "source: Optics Letters, p. 7199": each page is a link into the PDF.
+  function source(list) {
+    const line = make('div', 'source', `${L.source}: `), works = [...new Set(list.map((s) => s.work))];
+    works.forEach((work, i) => {
+      line.append(`${i ? '; ' : ''}${work}, `);
+      list.filter((s) => s.work === work).forEach((s, k) => {
+        const a = make('a', '', s.page); a.href = s.file; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `${work}, ${s.page}, ${L.newTab}`);
+        line.append(k ? ', ' : '', a);
+      });
+    });
+    return line;
+  }
   const NOISE = '01<>/\\|=+*#%$&?!_^~';
   const noise = (text) => text.replace(/\S/g, () => NOISE[Math.floor(Math.random() * NOISE.length)]);
   function show(turn, live = false) {
@@ -211,6 +226,7 @@
     box.append(words); ui.log.append(box);
     const rest = () => {
       for (const r of turn.results || []) { const line = make('div', r.ok ? 'done' : 'done no'); line.append(make('span', '', r.text)); box.append(line); }
+      if (turn.sources?.length) box.append(source(turn.sources));
       if (L[turn.sure]) box.append(make('div', 'flag', L[turn.sure]));
       if (live && turn.chips?.length) box.append(buttons(turn.chips));
       bottom();
@@ -255,7 +271,7 @@
     if (answer.chat) await doChat(answer.chat);
   }
 
-  const GLAD = ['built', 'builtSilicon', 'stacked', 'sculpture', 'selfie', 'surprise', 'word', 'changed', 'copied', 'named', 'atlas', 'coated'];
+  const GLAD = ['built', 'builtSilicon', 'stacked', 'sculpture', 'selfie', 'surprise', 'word', 'changed', 'copied', 'named', 'atlas', 'coated', 'seen', 'painted'];
   let heard = '', times = 0, lastFact = 'fact';
   async function think(text) {
     // An answer to the question Nu just asked, for example "radius" or "400 nm".
@@ -269,6 +285,13 @@
     const slow = () => new Promise((done) => setTimeout(done, calm.matches ? 0 : 260 + Math.random() * 260));      // a moment to see that Nu listens
     const own = (kind, more = {}) => ({ say: pick(W.answers[kind], values), actions, chat, chips: chips?.length ? chips : W.chips[kind] || [], local: true, mood: GLAD.includes(kind) ? 'happy' : kind === 'unknown' ? 'worried' : 'calm', ...more });
 
+    // His articles and theses. "Open the anapole paper" stays a job for nu-tools.js.
+    if (!W.serious[topic] && (['unknown', 'paper', 'opening', 'openingAlone'].includes(topic) || Papers.mine(text))) {
+      const last = memory.turns.slice(0, -1).findLast((turn) => turn.who === 'nu')?.about;
+      const read = await Papers.answer(short, { last, onResearch: page === 'research', raw: text });
+      if (read) { await slow(); return { ...read, mood: 'happy' }; }
+    }
+
     if (W.serious[topic]) return { say: pick(W.serious[topic]), plain: !['no', 'trick', 'politics', 'money', 'hate'].includes(topic), mood: ['no', 'trick', 'politics', 'money'].includes(topic) ? 'calm' : 'worried' };
     if (topic === 'repeat') { if (memory.job) return think(memory.job); await slow(); return own('nothingToRepeat', { chat: null }); }
     if (topic !== 'unknown') {
@@ -281,7 +304,8 @@
     if (measured) return { ...measured, mood: 'happy' };
     const known = Knows.answer(tidy) || Knows.answer(text), clever = Mind.state === 'ready', few = tidy.split(' ').length <= 9;
     const asks = /^(?:what is|what are|explain|define|how does|how do|why|tell me about)\b/.test(short) && !/\byour?\b|\b(?:contact|reach|thesis|paper|research about)\b/.test(short);
-    const checked = known && { ...known, mood: 'happy' };
+    const related = known && known.kind !== 'sum' && Papers.offer(tidy);
+    const checked = known && { ...known, mood: 'happy', ...(related && { chips: [related] }) };
     if (known && (known.kind === 'sum' || (asks && (!clever || few)))) { await slow(); return checked; }
 
     const talk = Small.answer(tidy, short, memory, text) || (/^\W+$/.test(text) && Small.answer('what', 'what', memory));
@@ -289,7 +313,7 @@
     if (talk && !(clever && tidy.split(' ').length > 7 && !talk.plain)) { await slow(); return gossip(talk); }
     if (known && (!clever || few)) { await slow(); return checked; }
     if (clever) {
-      try { return await Mind.ask({ turns: memory.turns, page: Tools.context(), notes: Knows.notes(text) }); } catch (problem) { console.warn('Nu, small AI:', problem.name, problem.message); if (known) return checked; }
+      try { return await Mind.ask({ turns: memory.turns, page: Tools.context(), notes: [...Papers.notes(text), ...Knows.notes(text)] }); } catch (problem) { console.warn('Nu, small AI:', problem.name, problem.message); if (known) return checked; }
     }
     await slow();
     const loose = Small.loose(tidy, short, memory), answer = loose ? gossip(loose) : own('unknown', { sure: 'cannot' });
@@ -310,15 +334,15 @@
   const FACTS = ['frequency times wavelength is the speed of light. i’m the frequency. no pressure.', 'the best mirrors r made of layers u can see through. i find that personal.', 'light needs about 8 minutes from the sun. ur tan is old news.', 'an anapole is full of field n barely radiates. introvert of the year.', 'soap bubbles n camera lenses run the same trick: thin-film interference.', 'blue morpho butterflies got no blue pigment. all nanostructure. fashion.', 'rainbows sit around 42° from the point opposite the sun. yes, 42.', 'light crosses ur screen in about a nanosecond.'];
 
   async function reply(answer, fromElsewhere = false) {
-    const { results, go, rest, alone } = await Tools.run(answer.actions, { fromElsewhere });
+    const { results, go, rest, alone, say: seen, chips: more } = await Tools.run(answer.actions, { fromElsewhere });
     const failed = results.find((r) => !r.ok), all = failed && results.every((r) => !r.ok);
-    let text = answer.say, shown = results;
+    let text = answer.local && seen && !failed ? seen : answer.say, shown = results;      // what Nu saw is better than a ready-made line
     if (answer.local && all) { text = pick(W.answers.failed, { why: failed.text }); shown = results.slice(1); }
     if (go && !alone) { memory.pending = { rest, page: go, at: Date.now(), say: answer.say }; text = pick(W.answers.opening, { page: Tools.PAGES[go].name }); }
     nu.mood = failed ? 'worried' : answer.mood || 'calm';
     if (results.some((r) => r.ok) && !failed) { nu.cheer(); if (innerWidth <= 640) reveal(); }
     if (go && !alone) nu.pose = go;      // dressed for the next page
-    await add({ who: 'nu', text, plain: answer.plain, results: shown, sure: answer.sure, chips: go ? [] : answer.chips });
+    await add({ who: 'nu', text, plain: answer.plain, results: shown, sure: answer.sure, sources: answer.sources, about: answer.about, chips: go ? [] : more?.length ? more : answer.chips });
     if (go) { memory.open = !alone; keep(); setTimeout(() => { location.href = Tools.PAGES[go].file; }, calm.matches ? 0 : 500); } else calmDown();
   }
 
@@ -343,6 +367,7 @@
   }
   // On a phone Nu covers the lower half: bring the result to the upper half.
   function reveal() {
+    if (page === 'studio') document.getElementById('edit-preview')?.click();      // on a phone the 3D view is a tab of its own
     const view = document.querySelector({ studio: '.viewport-head', atlas: '#chart-spec' }[page] || 'main');
     if (view) scrollTo({ top: view.getBoundingClientRect().top + scrollY - 64, behavior: calm.matches ? 'auto' : 'smooth' });
   }
@@ -387,6 +412,7 @@
     if (from && !calm.matches) hopFrom(from);
     stop(); start();
     if (focus) ui.text.focus({ preventScroll: true });
+    Papers.load();
     Promise.all([Mind.check(), said]).then(() => { label(); if (Mind.state === 'ask' && !memory.turns.length && !loading) ui.log.querySelector('.chips')?.append(...buttons([{ label: W.mind.offer, run: offerMind }]).children); });
   }
   function hello() { ui.log.replaceChildren(); return show({ who: 'nu', text: greeting(), chips: W.ideas[page] }, true).then(() => { if (!memory.turns.length) ui.log.scrollTop = 0; }); }

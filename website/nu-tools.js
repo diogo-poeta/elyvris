@@ -49,6 +49,8 @@
   const number = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const nm = (v) => (v === 'inf' ? 'endless' : v >= 1000 ? `${Number((v / 1000).toPrecision(4))} µm` : `${Number(v.toPrecision(4))} nm`);
   const good = (text) => ({ ok: true, text });
+  const Eyes = window.NuEyes;      // colours, and comments on what is there (nu-eyes.js)
+  const isColour = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/.test(v);
   const bad = (text) => ({ ok: false, text });
 
   const LABEL = { radius: 'radius', radius2: 'top radius', height: 'height', width: 'wall', sides: 'corners' };
@@ -124,6 +126,7 @@
       if (!Object.hasOwn(SHAPES, a.shape)) return bad('I do not have that shape. I have: ' + Object.keys(SHAPES).join(', ') + '.');
       const others = company();
       let shape = apply(code().newShape(a.shape, 'si'), a);
+      if (a.colour) shape.tint = Eyes.colourIn(String(a.colour).toLowerCase())?.hex || shape.tint;
       if (number(a.z) === null) shape.z = code().halfExtent(shape)[2];     // it stands on the ground
       if (['x', 'y', 'z'].every((k) => number(a[k]) === null)) shape = beside(shape, others);
       if (!studio().edit([...others, shape])) return bad('Those sizes do not make a valid shape, so I added nothing.');
@@ -133,6 +136,7 @@
       const count = Math.max(1, Math.min(10, Math.round(number(a.count) || 1)));
       const { shape, placed: said, problem } = studio().read(String(a.text || '').slice(0, 400));
       if (problem) return bad(problem);
+      if (isColour(a.tint)) shape.tint = a.tint;
       const where = ['x', 'y', 'z'].filter((k) => number(a[k]) !== null), placed = said || where.length > 0;
       for (const k of where) shape[k] = a[k];
       const all = company();
@@ -161,6 +165,7 @@
       if (i < 0) return bad('There is no shape with that number.');
       const height = (s) => code().halfExtent(s)[2], stands = Math.abs(all[i].z - height(all[i])) < 1e-6;
       apply(all[i], a);
+      if (a.colour) all[i].tint = Eyes.colourIn(String(a.colour).toLowerCase())?.hex || all[i].tint;
       if (stands && number(a.z) === null && Number.isFinite(height(all[i]))) all[i].z = height(all[i]);     // what stood on the ground still does
       if (!studio().edit(all, i)) return bad('Those sizes do not make a valid shape, so I changed nothing.');
       return good(`Shape ${i + 1} is now: ${describe(all[i])}.${unknownIndex(all[i])}`);
@@ -181,23 +186,29 @@
     edit_shapes: { on: 'studio', run(a) {
       const all = studio().shapes(), list = pickList(a, all);
       if (!list.length) return bad('There is no shape to change.');
-      for (const i of list) {
+      const paint = a.rainbow ? Eyes.rainbow(list.length) : list.map(() => a.tint), times = number(a.scale?.all), centre = ['x', 'y'].map((k) => list.reduce((sum, i) => sum + all[i][k], 0) / list.length);
+      for (const [n, i] of list.entries()) {
         const s = all[i], stands = Math.abs(s.z - tall(s)) < 1e-6;
         apply(s, a.set || {});
+        if (isColour(paint[n])) s.tint = paint[n]; else if (paint[n] === 'none') delete s.tint;
+        if (a.together && times) { s.x = centre[0] + (s.x - centre[0]) * times; s.y = centre[1] + (s.y - centre[1]) * times; s.z *= times; }      // the parts keep their places
         for (const [key, times] of Object.entries(a.scale || {})) {
           const keys = key === 'all' ? SHAPES[s.type] : 'sx' in s ? { height: ['sz'], width: ['sx'], radius: ['sx', 'sy'] }[key] || [] : [key];
           for (const k of keys) if (k !== 'sides' && Number.isFinite(s[k]) && number(times)) s[k] = Number((s[k] * times).toFixed(2));
         }
         if (a.axis && (s.type === 'cylinder' || s.type === 'cone')) s.axis = a.axis;
         if (typeof a.label === 'string') s.label = a.label.slice(0, 40);
-        for (const k of ['x', 'y', 'z']) { if (number(a.to?.[k]) !== null) s[k] = a.to[k]; if (number(a.move?.[k])) s[k] += a.move[k]; }
-        if (a.ground || (stands && !a.move?.z && number(a.to?.z) === null && number(a.set?.z) === null)) if (Number.isFinite(tall(s))) s.z = tall(s);
+        for (const [n, k] of ['x', 'y', 'z'].entries()) { if (number(a.to?.[k]) !== null) s[k] = a.together ? s[k] + (k === 'z' ? 0 : a.to[k] - centre[n]) : a.to[k]; if (number(a.move?.[k])) s[k] += a.move[k]; }
+        if ((a.ground && !a.together) || (stands && !a.together && !a.move?.z && number(a.to?.z) === null && number(a.set?.z) === null)) if (Number.isFinite(tall(s))) s.z = tall(s);
       }
       if (!studio().edit(all, list.at(-1))) return bad('That would not make a valid shape, so I changed nothing.');
       const s = all[list[0]];
+      const only = (isColour(a.tint) || a.rainbow) && !Object.keys(a.set || {}).length && !Object.keys(a.scale || {}).length;
+      if (only) return good(list.length > 1 ? `Painted ${list.length} shapes ${a.rainbow ? 'in all colours' : Eyes.nameOf(a.tint)}. Only paint: the materials did not change.` : `Shape ${list[0] + 1} is painted ${a.colourName || Eyes.nameOf(s.tint)}. Only paint: the material is still ${studio().title(s).split('·').at(-1).trim()}.`);
+      if (a.tint === 'none') return good('Back to the colour of the material.');
       if (list.length > 1) return good(`Changed ${list.length} shapes.`);
       if (a.label) return good(`Shape ${list[0] + 1} is called “${s.label}” now. The name shows in figures.`);
-      if (a.move || a.to || a.ground) return good(`Shape ${list[0] + 1} is now at x = ${nm(s.x)}, y = ${nm(s.y)}, z = ${nm(s.z)} (its centre).`);
+      if (list.length === 1 && (a.move || a.to || a.ground)) return good(`Shape ${list[0] + 1} is now at x = ${nm(s.x)}, y = ${nm(s.y)}, z = ${nm(s.z)} (its centre).`);
       return good(`Shape ${list[0] + 1} is now: ${describe(s)}${a.axis ? `, along ${a.axis}` : ''}.${unknownIndex(s)}`);
     } },
     remove_shapes: { on: 'studio', run(a) {
@@ -218,6 +229,14 @@
     select_shape: { on: 'studio', run(a) {
       const all = studio().shapes(), [i] = pickList(a, all);
       return i !== undefined && studio().select?.(i) ? good(`Selected shape ${i + 1}: ${describe(all[i])}.`) : bad('There is no such shape.');
+    } },
+    // Look at the design and say something about it. "quietly" = only if there is a fact to show.
+    look_at: { on: 'studio', async run(a) {
+      const all = studio().shapes(), now = studio().selected();
+      // One shape, or the whole scene? "it" is the selected shape, but not when the shapes together look like something.
+      const index = Number.isInteger(a.index) ? a.index - 1 : a.whole || Eyes.sculpture(all, now)?.now || (a.why === 'asked' && (!a.it || Eyes.pattern(all))) ? undefined : now;
+      const { say, line, chips } = await Eyes.see(all, { index: index < 0 ? undefined : index, why: a.why, rainbow: a.rainbow });
+      return { ok: true, say, chips, text: line || '', quiet: !line };
     } },
     describe_design: { on: 'studio', run() {
       const all = studio().shapes(), i = studio().selected();
@@ -242,12 +261,14 @@
     build: { on: 'studio', run(a) {
       const made = window.NuBuild?.make(a.name, (type, material) => code().newShape(type, material), String(a.word || '').slice(0, window.NuBuild.longest)) || [];
       if (!made.length) return bad('I do not have a plan for that one.');
+      if (isColour(a.tint)) for (const s of made) s.tint = a.tint;
       const away = studio().shapes().length > 0 && studio().isExample(), others = away ? [] : studio().shapes();
       arriving = false;
       const edge = (list, side) => Math[side > 0 ? 'max' : 'min'](...list.map((s) => { const h = code().halfExtent(s)[0]; return s.x + side * (Number.isFinite(h) ? h : 0); }));
       const shift = others.length ? Math.ceil(edge(others, 1) - edge(made, -1) + 150) : 0;
       if (!studio().edit([...others, ...made.map((s) => ({ ...s, x: s.x + shift }))])) return bad('There is no room for it: the Studio holds 200 shapes.');
       $('view-fit')?.click();
+      Eyes.remember(a.name, studio().shapes(), made.length, studio().selected());
       return good(`Added ${made.length} shapes.${away ? ' I put the example away; Undo brings it back.' : ''}`);
     } },
     undo: { run() {
@@ -306,7 +327,10 @@
       if (number(a.spread) !== null) $('spread').value = String(Math.min(20, Math.max(0.1, a.spread)));
       $('edit-tolerance').click(); $('tolerance').click();
       await settle(() => !$('design').disabled, 60e3);
-      return good($('tol-result').textContent || 'No result.');
+      const box = $('tol-result'), pass = box.querySelector('.tol-pass'), table = box.querySelector('table');
+      if (!pass || !table) return good(box.textContent || 'No result.');
+      const words = (el) => [...el.childNodes].map((n) => n.textContent.trim()).join(' '), rows = [...table.querySelectorAll('tr')].map(words);
+      return good(`${words(pass)}. ${table.caption.textContent}: ${rows.join(', ')}.`);
     } },
     coating_read: { on: 'coating', async run() { await settle(() => $('figures')?.children.length, 8e3); return good(coatingResult()); } },
 
@@ -335,7 +359,7 @@
   async function run(list, { fromElsewhere = false } = {}) {
     arriving = fromElsewhere;
     const results = [], actions = (Array.isArray(list) ? list : []).slice(0, MOST);
-    let said = 0;
+    let said = 0, say = '', chips = null;      // say: what Nu saw, instead of a ready-made line
     for (let i = 0; i < actions.length; i++) {
       if (actions[i]?.do === 'say') {      // one part of a longer request: read it when its turn comes
         const part = String(actions[i].text), found = ++said <= 12 && understand(part, { part: true });
@@ -345,13 +369,15 @@
       const a = actions[i], known = a && typeof a === 'object' && Object.hasOwn(ACTIONS, a.do) && ACTIONS[a.do];
       if (!known) { results.push(bad('That is not something I can do.')); continue; }
       if (known.on && known.on !== page) return { results, go: known.on, rest: actions.slice(i) };
+      if (a.do === 'look_at' && a.why !== 'asked' && a.why !== 'colour' && (i < actions.length - 1 || results.some((r) => !r.ok))) continue;
       if (known.on === 'studio' && !(studio() && code())) { results.push(bad('The Studio is not ready.')); continue; }
       let result;
       try { result = await known.run(a); } catch (problem) { console.error(problem); result = bad('That did not work.'); }
       if (result.go) return { results, go: result.go, alone: result.alone, rest: actions.slice(i + 1) };
+      if (result.say) ({ say, chips } = result);
       if (!result.quiet) results.push(result);
     }
-    return { results };
+    return { results, say, chips };
   }
 
   // What the page looks like now, in few words, for the language model.
@@ -362,7 +388,7 @@
       about.count = all.length;
       about.selected = studio().selected() + 1;
       about.shapes = all.slice(0, 40).map((s, i) => ({
-        index: i + 1, shape: s.type, material: s.material === 'custom' ? s.customName : s.material,
+        index: i + 1, shape: s.type, colour: Eyes.colourOf(s), material: s.material === 'custom' ? s.customName : s.material,
         ...Object.fromEntries([...SHAPES[s.type], 'x', 'y', 'z'].map((k) => [k, s[k]])),
       }));
     }
@@ -380,7 +406,7 @@
   // First make the sentence tidy: small letters, no accents, "u" -> "you", "spehre" -> "sphere".
   const SHORT = { u: 'you', ur: 'your', yr: 'your', ya: 'you', wat: 'what', wut: 'what', wot: 'what', whats: 'what is', wats: 'what is', wheres: 'where is', hows: 'how is', whos: 'who is', thats: 'that is', im: 'i am', ive: 'i have', youre: 'you are', theyre: 'they are', lets: 'let us', pls: 'please', plz: 'please', plss: 'please', thx: 'thanks', ty: 'thanks', tysm: 'thanks', thnx: 'thanks', gonna: 'going to', wanna: 'want to', gimme: 'give me', lemme: 'let me', cuz: 'because', coz: 'because', bc: 'because', rn: 'right now', idk: 'i dont know', tho: 'though', smth: 'something', sth: 'something', pic: 'picture', luv: 'love', abt: 'about', tmrw: 'tomorrow', tiem: 'time', hav: 'have', teh: 'the', dat: 'that', dis: 'this', wen: 'when' };
   const TERMS = ['sphere', 'cylinder', 'pillar', 'ellipsoid', 'radius', 'diameter', 'period', 'height', 'silicon', 'silver', 'titania', 'germanium', 'aluminium', 'resonance', 'anapole', 'metasurface', 'coating', 'reflection', 'wavelength', 'refractive', 'interference', 'plasmon', 'polarisation', 'quarter', 'frequency', 'substrate', 'duplicate', 'studio', 'spectrum', 'mirror', 'simulate', 'simulation', 'diffraction', 'photonic', 'nanometre', 'research'];
-  const FINE = new Set(['weight', 'eight', 'silicone', 'aluminum', 'nanometer', 'polarization', 'boating', 'periodic', 'silvery', 'radium', 'studios', 'simulated', 'simulates', 'simulator', 'coatings', 'sphere', 'resonant', 'refraction', 'reflections', 'diffractions', 'terror', 'studied', 'studies', 'eighth']);
+  const FINE = new Set(['orange', 'yellow', 'purple', 'golden', 'colour', 'coloured', 'weight', 'eight', 'silicone', 'aluminum', 'nanometer', 'polarization', 'boating', 'periodic', 'silvery', 'radium', 'studios', 'simulated', 'simulates', 'simulator', 'coatings', 'sphere', 'resonant', 'refraction', 'reflections', 'diffractions', 'terror', 'studied', 'studies', 'eighth']);
   function near(a, b) {      // one letter added, missing, wrong or swapped
     if (Math.abs(a.length - b.length) > 1) return false;
     let i = 0; while (i < a.length && a[i] === b[i]) i++;
@@ -431,19 +457,25 @@
 
   // Are all these words about shapes? "delete my account" and "remove your helmet" are not.
   const ABOUT = new RegExp(`^(?:${WORD}(?:e?s)?|boxes|shapes?|things?|objects?|ones?|copy|copies|times|more|all|of|everything|every|the|that|this|these|those|it|them|both|my|a|an|and|with|in|on|at|is|made|number|first|last|second|third|biggest|largest|smallest|big|small|tiny|large|little|tall|short|long|thin|thick|nano|new|another|two|three|four|five|six|seven|eight|nine|ten|dioxide|nitride|fluoride|phosphide|radius|diameter|height|width|nm|um|r|d|n|index|please|here|again|selected|[\\d.=x×#]+|[\\d.]+(?:nm|um)|${Object.keys(OTHER).filter((w) => !w.includes(' ')).join('|')})$`);
-  const aboutShapes = (t) => t.split(/[\s,]+/).filter(Boolean).every((w) => ABOUT.test(w));
+  const aboutShapes = (t) => Eyes.strip(t).split(/[\s,]+/).filter(Boolean).every((w) => ABOUT.test(w));
+
+  // Is every word about painting a shape? "i like green tea" and "make the sky blue" are not.
+  const PAINTING = new RegExp(`^(?:make|change|set|turn|use|give|get|as|than|paint|colou?r|colou?red|colou?rs|colou?rful|dye|want|prefer|should|must|be|become|needs?|to|i|we|try|maybe|now|instead|back|completely|fully|half|its|for|other|different|random|original|normal|default|real|material|remove|reset|delete|switch|rainbow|multi|paint|look|bit|nice|very|by|twice|double|triple|bigger|smaller|larger|taller|shorter|wider|thicker|thinner|times|percent)$`);
+  const aboutPaint = (t) => Eyes.strip(t).split(/[\s,]+/).filter(Boolean).every((w) => PAINTING.test(w) || ABOUT.test(w) || window.NuBuild?.names.includes(w));
 
   // Which shapes does the sentence mean? { list: [numbers from 1], rest: the sentence without them } or { none: 'gold sphere' }.
   function targets(t) {
     const all = studio().shapes(), now = studio().selected() + 1, every = all.map((s, i) => i + 1);
+    const built = Eyes.sculpture(all, now - 1), whole = built && (hasWord(t, `(?:the|that|this|my) ${built.name}`) || (built.now && /\b(?:it|this|that)\b/.test(t) && !new RegExp(`\\b(?:this|that|the) (?:[a-z0-9]+ ){0,2}(?:${WORD}|shape|one)\\b`).test(t)));
+    if (whole) return { list: built.list, rest: t.replace(new RegExp(`\\b(?:the|that|this|my) ${built.name}\\b`), ' it '), together: true };
     let m = t.match(/\b(?:shape|number|object|#)\s*#?\s*(\d{1,3})\b/) || t.match(/^(?:delete|remove|select|copy|duplicate) (\d{1,3})$/);
     if (m) return Number(m[1]) >= 1 && Number(m[1]) <= all.length ? { list: [Number(m[1])], rest: t.replace(m[0], ' it ') } : { none: `shape ${m[1]}` };
     m = t.match(new RegExp(`\\b(all(?: of)?(?: the| my)?|every|the|that|this|these|those|my)\\s+((?:[a-z0-9]+\\s+){0,2}?)(${WORD}|shape|one|thing|object)(s|es)?\\b`));
     if (m) {
-      const word = m[3].replace(/^nano/, ''), kind = KIND.find(([, words]) => words.test(word))?.[0], material = m[2] && materialIn(m[2]), place = m[2].match(/\b(first|last|second|third|biggest|largest|smallest)\b/)?.[1];
+      const word = m[3].replace(/^nano/, ''), colour = Eyes.colourIn(m[2])?.name, kind = KIND.find(([, words]) => words.test(word))?.[0], material = m[2] && materialIn(m[2]), place = m[2].match(/\b(first|last|second|third|biggest|largest|smallest)\b/)?.[1];
       const is = (s) => (s.material === 'custom' ? String(s.customName).toLowerCase() : s.material) === String(material).toLowerCase();
-      if (!kind && !material && !place && !/^all|every|these|those/.test(m[1])) return { list: now ? [now] : [], rest: t.replace(m[0], ' it ') };
-      let found = every.filter((i) => (!kind || all[i - 1].type === kind) && (!material || is(all[i - 1])));
+      if (!kind && !material && !place && !colour && !/^all|every|these|those/.test(m[1])) return { list: now ? [now] : [], rest: t.replace(m[0], ' it ') };
+      let found = every.filter((i) => (!kind || all[i - 1].type === kind) && (!material || is(all[i - 1])) && (!colour || Eyes.colourOf(all[i - 1]) === colour.replace(/^(?:light|dark) /, '')));
       if (!found.length) return { none: `${m[2]}${m[3]}`.trim() };
       const size = (i) => Math.max(...code().halfExtent(all[i - 1]).filter(Number.isFinite), 0);
       if (place) { const sorted = /est$/.test(place) ? [...found].sort((a, b) => size(a) - size(b)) : found; found = [{ first: sorted[0], second: sorted[1], third: sorted[2], smallest: sorted[0] }[place] || sorted.at(-1)]; }
@@ -469,9 +501,9 @@
     }
     // Sculptures and words
     const make = t.match(/^(?:make|build|create|draw|construct|do|show|give)(?: me| us)? (?:a picture of )?(.+?)(?: (?:in|with) (?:the )?(?:studio|nanostructures|shapes|blocks|3d))*$/);
-    if (/^(surprise me|(?:make|build|create|do|draw) (?:me |us )?(?:something|anything|whatever|smth)(?: (?:cool|nice|fun|crazy|pretty|beautiful|random|you (?:want|like)|for me))*)$/.test(t)) return { topic: 'surprise', actions: [{ do: 'build', name: window.NuBuild?.surprise() }] };
-    const name = make && window.NuBuild?.find(make[1]);
-    if (name) return { topic: name === 'nu' ? 'selfie' : 'sculpture', actions: [{ do: 'build', name }] };
+    if (/^(surprise me|(?:make|build|create|do|draw) (?:me |us )?(?:something|anything|whatever|smth)(?: (?:cool|nice|fun|crazy|pretty|beautiful|random|you (?:want|like)|for me))*)$/.test(t)) return { topic: 'surprise', actions: [{ do: 'build', name: window.NuBuild?.surprise() }, { do: 'look_at', why: 'made' }] };
+    const colour = make && Eyes.colourIn(make[1]), name = make && (window.NuBuild?.find(make[1]) || (colour && window.NuBuild?.find(Eyes.strip(make[1]))));
+    if (name) return { topic: name === 'nu' ? 'selfie' : 'sculpture', actions: [{ do: 'build', name, tint: colour && !window.NuBuild.find(make[1]) ? colour.hex : undefined }, { do: 'look_at', why: 'made' }] };
     const word = t.match(/^(?:write|spell|engrave|print) (?:the word |the name |my name )?["“”']?([a-z0-9 ]+?)["“”']?(?: (?:in|with|as) (?:the )?(?:studio|nanostructures|shapes|blocks|pillars|3d|nano ?blocks|tio2))*$/);
     if (word && !/^(?:me|a|an|the|some|code|python|my|your|it|this|that|down|something|to)\b/.test(word[1])) {
       if (word[1].length > (window.NuBuild?.longest || 9)) return { topic: 'longWord' };
@@ -485,6 +517,12 @@
     if (/\bzoom in\b|^closer$/.test(t)) return { topic: 'look', actions: [{ do: 'view', name: 'in' }] };
     if (/\bzoom out\b|^further$/.test(t)) return { topic: 'look', actions: [{ do: 'view', name: 'out' }] };
     if (/^(fit|fit (?:it|everything|all|the view)|show (?:me )?everything|reset (?:the )?(?:view|zoom|camera)|cent(?:er|re) the view)$/.test(t)) return { topic: 'look', actions: [{ do: 'view', name: 'fit' }] };
+    const THIS = `(?:it|this|that|them|these|those|(?:the|my|this|that|our|these) (?:[a-z0-9]+ ){0,2}(?:${WORD}s?|shapes?|one|thing|object|design|scene|work|art|creation|structure|build|building|studio|screen|castle|tower|house|tree|sculpture)|here)`;
+    if (new RegExp(`^(?:so )?(?:what (?:do|did) you (?:think|see|say)(?: (?:of|about|in|on|when you look at) ${THIS})?|what (?:does|do) ${THIS} (?:look like|remind you of|resemble)|(?:how does|how do|how is) ${THIS}(?: look| looking)?|do you (?:really )?(?:like|love|hate) ${THIS}|(?:do|does) ${THIS} (?:look (?:good|nice|ok|okay|cool|right|pretty|like).{0,30}|remind you of (?:something|anything))|(?:is|are) ${THIS} (?:good|nice|pretty|ok|okay|cool|beautiful|ugly|cute|right|fine).{0,20}|(?:look at|check(?: out)?|see|comment on|rate|judge|describe what you see in|say something about) ${THIS}(?: out)?|(?:can|do) you see (?:it|this|that|my \\w+|the \\w+)|(?:any )?(?:comments?|thoughts?|opinions?)(?: on ${THIS})?|your (?:opinion|thoughts|view)(?: on ${THIS})?|what (?:now|else) do you see|ta ?da+|i (?:made|built) (?:it|this|that)|look|thoughts)$`).test(t)) {
+      const { list, none } = targets(t), one = new RegExp(`\\b(?:the|this|that|my) (?:[a-z0-9]+ ){0,2}(?:${WORD}|shape|one|thing|object)\\b`).test(t);
+      return none ? no(none) : { topic: 'seen', actions: [{ do: 'look_at', why: 'asked', it: /\b(?:it|this|that)$/.test(t), ...(one && list.length === 1 && { index: list[0] }) }] };
+    }
+    if (/\b(?:what|which) (?:is the |is its |are the |are their )?colou?r\b|\bcolou?r (?:is|does|would)\b/.test(t) && new RegExp(`\\b${THIS}\\b|\\bits\\b`).test(t)) { const { list, none } = targets(t); return none ? no(none) : { topic: 'seen', actions: [{ do: 'look_at', why: 'colour', ...(list.length === 1 && { index: list[0] }) }] }; }
     if (/\bhow many (?:shapes|objects|things|spheres|pillars|boxes|blocks)\b|^(?:describe|list|count|read)(?: (?:me )?(?:the |my |all )?(?:design|shapes|it|this|scene|everything|them))?$|^what (?:did (?:i|we|you) (?:build|make)|is (?:this|that|it|selected|in (?:the|my) (?:design|scene)|on (?:the|my) screen)|do (?:i|we|you) (?:have|see)(?: here)?)$|\bhow (?:big|large|tall|wide) is (?:it|this|that)$/.test(t)) return { topic: 'count', actions: [{ do: 'describe_design' }] };
     if (question) return null;
 
@@ -502,7 +540,7 @@
     if (called) return studio().selected() < 0 ? no('shape') : { topic: 'named', values: { word: called[1] }, actions: [{ do: 'edit_shapes', label: called[1][0].toUpperCase() + called[1].slice(1) }] };
 
     // Moving and turning
-    const edit = (fields, topic = 'changed') => { const { list, none } = targets(t); return none || !list.length ? no(none || 'shape') : { topic, actions: [{ do: 'edit_shapes', indexes: list, ...fields }] }; };
+    const edit = (fields, topic = 'changed') => { const { list, none, together } = targets(t); return none || !list.length ? no(none || 'shape') : { topic, actions: [{ do: 'edit_shapes', indexes: list, together, ...fields }] }; };
     if (/\b(?:lay|lie|put|tip|knock) (?:\w+ ){0,3}?(?:down|over|flat|on (?:its|the) side)\b|\bmake \w+ lie\b/.test(t)) return edit({ axis: /\balong y\b/.test(t) ? 'y' : 'x' });
     if (/\bstand (?:\w+ ){0,3}?up\b|\bupright\b/.test(t)) return edit({ axis: 'z' });
     if (/\b(?:rotate|turn|point|align)\b.*\b(?:along|to|around|about) (?:the )?([xyz])\b/.test(t)) return edit({ axis: t.match(/\b(?:along|to|around|about) (?:the )?([xyz])\b/)[1] });
@@ -520,10 +558,16 @@
     const bare = t.replace(/^(?:make|build|create|add|put|give|draw|place)(?: me| us)? /, '');
     if (/\b(?:array|grid|lattice|matrix|metasurface)\b/.test(t) || (/\d/.test(t) && !/\b(?:bigger|smaller|larger|taller|shorter|wider|thicker|thinner|twice|double|triple|half|times|percent)\b|%/.test(t) && new RegExp(`^(?:(?!(?:the|this|that|these|those|all|every|everything|it|them|my|its|radius|diameter|height|width|size|side|change|set|turn|use|paint|scale)\\b)[a-z0-9.]+ ){0,3}?${WORD}(?:e?s)?\\b`).test(bare))) return null;
 
-    // Sizes and materials of what is there
-    if (/\b(?:make|change|set|turn|use|give|radius|height|diameter|bigger|smaller|larger|taller|shorter|wider|thicker|thinner|double|triple|halve|half|twice|grow|shrink|scale|paint|size)\b/.test(t) && !new RegExp(`\\b(?:a|an|new|another|two|three|\\d+) (?:[a-z0-9]+ ){0,2}?${WORD}\\b`).test(t)) {
-      const { list, none, rest } = targets(t), a = { do: 'edit_shapes', indexes: list, set: {}, scale: {} };
-      const what = rest.replace(/^\s*(?:make|change|set|turn|paint)\s+it\b/, ' ');
+    // Sizes, materials and colours of what is there
+    const paint = aboutPaint(t) && (Eyes.colourIn(t) || (/\b(?:rainbow|multi ?colou?r(?:ed)?|different colou?rs|colou?rful)\b/.test(t) && 'rainbow') || (/\b(?:(?:an)?other|different|random|new) colou?r\b|^(?:change|switch) (?:the |its )?colou?r$/.test(t) && 'other') || (/\b(?:original|normal|default|real|material) colou?r\b|\b(?:remove|reset|delete) (?:the )?(?:colou?r|paint)\b/.test(t) && 'none'));
+    const onlyColour = paint && /^(?:(?:in|to|now|maybe|colou?r|try)\s*)*$/.test(Eyes.strip(t));
+    if (((paint && (onlyColour || /\b(?:should be|must be|needs? to be|want|prefer|colou?r|dye|colou?rful|rainbow|remove|reset)\b/.test(t))) || /\b(?:make|change|set|turn|use|give|radius|height|diameter|bigger|smaller|larger|taller|shorter|wider|thicker|thinner|double|triple|halve|half|twice|grow|shrink|scale|paint|size)\b/.test(t)) && !new RegExp(`\\b(?:a|an|new|another|two|three|four|five|six|seven|eight|nine|ten|\\d+) (?:[a-z0-9]+ ){0,2}?${WORD}(?:e?s)?\\b`).test(t)) {
+      const { list, none, rest, together } = targets(t), a = { do: 'edit_shapes', indexes: list, together, set: {}, scale: {} };
+      if (none) return no(none);
+      if (!paint && Eyes.colourIn(rest)) return null;      // a colour that is not about paint: only half understood
+      const colour = typeof paint === 'object' ? Eyes.colourIn(rest) : paint === 'other' ? Eyes.other(studio().shapes()[(list[0] || 1) - 1]?.tint) : null;
+      if (paint === 'rainbow') a.rainbow = true; else if (paint === 'none') a.tint = 'none'; else if (colour) { a.tint = colour.hex; a.colourName = colour.name; }
+      const what = Eyes.strip(rest).replace(/^\s*(?:make|change|set|turn|paint)\s+it\b/, ' ');
       const size = (words) => { const m = what.match(new RegExp(`\\b(?:${words})\\s*(?:of|is|to|=|:|by)?\\s*${LENGTH}`)) || what.match(new RegExp(`${LENGTH}\\s*(?:in )?(?:${words})\\b`)); return m ? toNm(m[1], m[2]) : null; };
       const part = /\b(?:tall|taller|short|shorter|height|high|higher|thick|thicker|thin|thinner)\b/.test(what) ? 'height' : /\b(?:radius|diameter)\b/.test(what) ? 'radius' : /\b(?:wide|wider|width|narrow|narrower)\b/.test(what) ? 'radius' : 'all';
       const percent = what.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/), times = what.match(/\b(\d+(?:\.\d+)?|two|three|four|five|ten)\s*(?:x|times)\b/), less = /\b(?:smaller|shorter|thinner|narrower|shrink|less)\b/.test(what);
@@ -535,7 +579,8 @@
       const material = materialIn(what);
       if (material) a.set.material = material;
       else if (state.material?.kind === 'constant') Object.assign(a.set, { material: 'custom', name: 'material1', n: state.material.n });
-      if (Object.keys(a.set).length || Object.keys(a.scale).length) return none || !list.length ? no(none || 'shape') : { topic: 'changed', actions: [a] };
+      const sized = Object.keys(a.set).length > 0 || Object.keys(a.scale).length > 0;
+      if (sized || a.tint || a.rainbow) return none || !list.length ? no(none || 'shape') : { topic: a.tint || a.rainbow ? 'painted' : 'changed', actions: [a, { do: 'look_at', why: a.tint === 'none' || (sized && !a.tint) ? 'changed' : sized ? 'made' : 'painted', rainbow: a.rainbow, whole: list.length > 1, ...(list.length === 1 && { index: list[0] }) }] };
     }
     return null;
   }
@@ -589,7 +634,7 @@
   const JOINT = new RegExp(`\\s*(?:;|\\n|\\.\\s+|,?\\s+(?:and )?(?:then|after that|afterwards)\\s+|,?\\s+and\\s+(?=(?:${STARTS})\\b)|,?\\s+and\\s+(?=(?:a|an|another|two|three|four|five)\\s+(?:[a-z0-9]+\\s+){0,2}?${WORD}s?\\b))\\s*`);
 
   function understand(input, { part = false } = {}) {
-    const whole = normal(input), text = lead(whole);
+    const whole = normal(input); let text = lead(whole);
     for (const [topic, words] of SERIOUS) if (words.test(whole)) return { topic };
     if (/^(?:do not|dont|never) (?!you\b|i\b|we\b|know\b|think\b|like\b|care\b|worry\b|be\b|want\b|have\b|say\b|tell\b|talk\b|leave\b|go\b|stop\b|cry\b|judge\b|mind\b|gonna\b|mention\b|panic\b|sweat\b)[a-z]/.test(text)) return { topic: 'notDoing' };
 
@@ -616,7 +661,7 @@
     }
 
     const question = /^(what|why|how|who|when|where|which|is|are|am|do|does|did|can|should|explain|define|tell me|would|could|was|were)\b/.test(text) || (/\?\s*$/.test(String(input)) && !/^(?:make|build|add|create|put|give)\b/.test(text));
-    const singular = text.replace(new RegExp(`\\b(${WORD})e?s\\b`, 'g'), '$1').replace(/\bboxes\b/g, 'box');
+    let singular = text.replace(new RegExp(`\\b(${WORD})e?s\\b`, 'g'), '$1').replace(/\bboxes\b/g, 'box');
     if (/\b(radius|diameter|height|width|side|size|thick\w*|r|d)\s*(?:of|is|to|=|:)?\s*(-\s*\d|0+(?:\.0+)?(?![\d.]))/.test(singular) || /(?:^|[^\d.])(?:-\s*\d+(?:\.\d+)?|0+(?:\.0+)?)\s*(?:nm|um)?\s*(?:in\s+)?(?:radius|diameter|height|width)\b/.test(singular)) return { topic: 'noSize' };
 
     // The Studio reads sizes from 1 nm to 1 mm. Anything else is said, never changed in silence.
@@ -633,6 +678,8 @@
     const job = studioJob(text, question); if (job) return job;
 
     // A new shape. A film can also be a movie, so the sentence must sound like building.
+    const colour = Eyes.colourIn(singular);
+    if (colour && !question) { singular = Eyes.strip(singular); text = Eyes.strip(text); }
     const shape = singular.match(new RegExp(`\\b${WORD}\\b`)), wish = /\b(make|build|create|add|put|place|draw|give|want|need|insert|generate|show|new|another|get|stack)\b/.test(text);
     const bare = new RegExp(`^(?:(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d+|tiny|small|big|nano|[a-z0-9]+) ){0,3}${WORD}\\b`).test(singular) && singular.split(' ').length <= 4 && aboutShapes(singular) && !/^(?:i|my|your|the|you|this|that|it|on|in|no|not|nice|good|bad|crystal|wedding|foot|basket)\b/.test(singular);
     const elsewhere = /\b(watch\w*|movie|cinema|netflix|series|phone|boxing|crystal ball|wedding|engagement|football|basketball|soccer|tennis|camera|boy|girl|friend|cat|dog|ice cream)\b/.test(text);
@@ -647,11 +694,11 @@
         const times = singular.match(/\b(\d{1,2})\s*(?:x|×|by)\s*(\d{1,2})\b(?!\s*(?:x|×|nm|um|by))/), apart = singular.match(new RegExp(`(?:period|pitch|spacing)\\s*(?:of|is|=|:)?\\s*${LENGTH}`));
         if (!apart) return { topic: 'period', chips: size ? [3, 4].map((k) => ({ label: `Period ${Math.round(size * k / 10) * 10} nm`, say: `${String(input).trim()}, period ${Math.round(size * k / 10) * 10} nm` })) : [] };
         const plain = singular.replace(apart[0], ' ').replace(times?.[0] || '\u0000', ' ');
-        return { topic: 'built', actions: [{ do: 'add_sentence', text: plain, nx: Number(times?.[1] || 3), ny: Number(times?.[2] || 3), pitch: toNm(apart[1], apart[2]) }] };
+        return { topic: 'built', actions: [{ do: 'add_sentence', text: plain, nx: Number(times?.[1] || 3), ny: Number(times?.[2] || 3), pitch: toNm(apart[1], apart[2]), tint: colour?.hex }, { do: 'look_at', why: 'made', whole: true }] };
       }
       const said = materialIn(text) || hasWord(text, 'n\\s*=\\s*[\\d.]+|index|oxide|fluoride');
       const top = page === 'studio' && studio()?.shapes().length && /\b(?:on top|onto|above|stack(?:ed)?)\b/.test(text) && (/\bon top$|\bon top of (?:it|this|that)\b|\b(?:above|onto) it\b|^stack/.test(text) ? studio().selected() + 1 || studio().shapes().length : targets(text.replace(/^.*?\b(?:on top of|onto|above)\b/, '')).list?.[0]);
-      return { topic: top ? 'stacked' : said ? 'built' : 'builtSilicon', actions: [...fresh, { do: 'add_sentence', text: top ? rest.replace(/\b(?:on top|onto|above|stack)\b.*$/, '').trim() || rest : rest.trim(), count, ...(top && { top }), ...position }] };
+      return { topic: top ? 'stacked' : said ? 'built' : 'builtSilicon', actions: [...fresh, { do: 'add_sentence', text: top ? rest.replace(/\b(?:on top|onto|above|stack)\b.*$/, '').trim() || rest : rest.trim(), count, tint: colour?.hex, ...(top && { top }), ...position }, { do: 'look_at', why: 'made', whole: Boolean(top) || count > 1 }] };
     }
 
     if (page === 'research' || /\b(?:paper|thesis|article)\b/.test(text)) {
