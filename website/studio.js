@@ -552,10 +552,11 @@
   ];
   const LIBRARY = Object.fromEntries(C.MATERIALS.filter(m => m.lib).map(m => [m.lib, m.id]));
   const hasWord = (text, word) => new RegExp('(^|[^a-z0-9])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])').test(text);
-  function addFromSentence(sentence) {
+  // Reads one sentence. Returns { shape, placed } or { problem }; nothing is added yet.
+  function shapeFromSentence(sentence) {
     let text = sentence.replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080)).replace(/[µμ]\s*m\b/g, 'um').toLowerCase();
     const type = (SHAPE_WORDS.find(entry => entry[1].some(word => hasWord(text, word))) || [])[0];
-    if (!type) return 'I did not find a shape word. Try: sphere, cylinder, box, cone, ellipsoid, ring or prism.';
+    if (!type) return { problem: 'I did not find a shape word. Try: sphere, cylinder, box, cone, ellipsoid, ring or prism.' };
     const NUM = '(-?\\d+(?:\\.\\d+)?)', UNIT = '(nm|um|mm)?', toNm = (v, u, fallback) => Number(v) * ({ nm: 1, um: 1e3, mm: 1e6 }[u || fallback || 'nm']);
     const shape = C.newShape(type, 'si');
     // Position: "at (300, 0, 100) nm" or "at 300, 0 nm".
@@ -586,8 +587,12 @@
     if (shape.type === 'ring' && !(shape.width < shape.radius)) shape.width = shape.radius / 4;
     if (!placedZ) shape.z = C.halfExtent(shape)[2];
     const ready = clean(shape);
-    if (!ready) return 'Those sizes do not make a valid shape.';
-    return add(ready) ? `${shapeTitle(ready)} added.` : $('say-status').textContent;
+    return ready ? { shape: ready, placed: !!at } : { problem: 'Those sizes do not make a valid shape.' };
+  }
+  function addFromSentence(sentence) {
+    const { shape, problem } = shapeFromSentence(sentence);
+    if (problem) return problem;
+    return add(shape) ? `${shapeTitle(shape)} added.` : $('say-status').textContent;
   }
   $('say-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -1128,7 +1133,15 @@
   } catch (error) { shapes = []; restored = false; }
   if (!restored) { shapes = EXAMPLES.anapole(); selected = shapes.length - 1; }
   window.ElyvrisStudioView = view;   // for the checks in scripts/
-  window.ElyvrisStudio = { shapes: () => JSON.parse(freeze()).shapes, project: projectData, openProjectText, addFromSentence, load: next => { shapes = next.map(clean).filter(Boolean); selected = shapes.length - 1; refresh('structure'); } };
+  // Replace the shapes in one step that Undo can take back. Returns false, and changes nothing, if a shape is not valid.
+  function edit(next, select = next.length - 1) {
+    const good = next.map(clean);
+    if (good.length > MAX_SHAPES || good.includes(null)) return false;
+    remember(); shapes = good; selected = Math.min(select, shapes.length - 1); refresh('structure'); return true;
+  }
+  // True while the page still shows one of the examples, unchanged, and no code was written.
+  const isExample = () => codeOwner !== 'user' && Object.values(EXAMPLES).some(make => JSON.stringify(make().map(clean)) === JSON.stringify(shapes.map(clean)));
+  window.ElyvrisStudio = { edit, isExample, read: shapeFromSentence, selected: () => selected, select: i => { if (!shapes[i]) return false; selected = i; refresh('select'); return true; }, undo: () => { const can = !$('undo').disabled; if (can) $('undo').click(); return can; }, title: shapeTitle, shapes: () => JSON.parse(freeze()).shapes, project: projectData, openProjectText, addFromSentence, load: next => { shapes = next.map(clean).filter(Boolean); selected = shapes.length - 1; refresh('structure'); } };
   setTab(tab);
   refresh('structure');
   if (storedCode && storedCode.tab === tab && storedCode.text.trim()) { const select = selected; putBackCode(storedCode.text, select); }

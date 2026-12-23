@@ -50,6 +50,7 @@ Paper and transparent figures can frame the whole structure independently of the
 | Page | Main files |
 | --- | --- |
 | All pages | `theme.css`, `theme.js` (shared design system, see `docs/DESIGN.md`) |
+| Talking to Nu (Home, Studio, Coatings, Atlas, Research) | `nu-figure.js` (the drawing of Nu and its poses, also used by `nu.js`), `nu-chat.js` (the conversation), `nu-chat-words.js` (what Nu says), `nu-smalltalk.js` (small talk), `nu-tools.js` (the only things Nu can do on a page, and the simple reader of sentences), `nu-build.js` (sculptures and words made of nanostructures), `nu-knowledge.js` (physics answers, small calculations and measured refractive indices), `nu-mind.js` (optional: the small language model built into desktop Chrome, on the visitor's own computer) |
 | [Home](index.html) | `home.css`, `nu.js` (the mascot), `nu-words.js` (its lines and the page guide), static tool previews in `assets/home/` |
 | [Research](research.html) | `research-reader.js`, `papers.css`, `documents/` |
 | [Atlas](atlas.html) | `atlas.js`, `atlas.css`, `atlas-mie.js`, `atlas-validation.js`, `atlas-guide.js` (resonance types: the spectrum that follows the text; its numbers are checked by `scripts/check-atlas-guide.mjs`), `atlas-data/` |

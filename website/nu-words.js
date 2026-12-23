@@ -88,7 +88,7 @@ window.NU_WORDS = {
     'Some of the best mirrors are made of layers you can see through. I find that personal.',
     'Morpho butterflies are blue without blue pigment. It is all nanostructure. Fashion.',
   ],
-  tips: ['Double-tap me. I have a light and no self-control.', "You can pick me up. Everyone does. I've made peace with it.", "Need a hand? Tap me and pick “Help me”. I'm smarter than I look."],
+  tips: ["I can talk. And build things. Tap me and give me an order.", 'Double-tap me. I have a light and no self-control.', "You can pick me up. Everyone does. I've made peace with it.", "Need a hand? Tap me and pick “Help me”. I'm smarter than I look."],
   lateIdle: ['Your screen is the brightest thing in the room, isn\'t it.', 'The bug will still be there in the morning. So will I.', "Water. Have some. I'm not your mum, I'm just saying."],
 
   // --------------------------------------------------- The page guide
@@ -139,7 +139,7 @@ window.NU_WORDS = {
 
   // --------------------------------------------------- Button labels
   buttons: {
-    help: 'Help me', play: 'Play', tour: 'Show me around', which: 'Which tool?', fact: 'Tell me something',
+    talk: 'Talk to me', help: 'Help me', play: 'Play', fetch: 'Fetch', tour: 'Show me around', which: 'Which tool?', fact: 'Tell me something',
     never: 'Never mind', another: 'Another one', enough: "That's enough", next: 'Next', finish: 'Finish',
     open: 'Open it', stop: 'Stop', wrong: 'Not that one', fine: "I'm fine", looking: 'Just looking', good: "I'm good",
   },
