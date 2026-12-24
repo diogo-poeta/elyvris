@@ -12,13 +12,13 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=5">
-  <link rel="stylesheet" href="coating.css?v=16">
+  <link rel="stylesheet" href="coating.css?v=17">
   <link rel="stylesheet" href="screens.css?v=2">
   <link rel="preload" href="coating-materials.json?v=4" as="fetch" crossorigin>
   <link rel="preload" href="coating-processes.json?v=9" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=3"></script>
-  <script defer src="coating-engine.js?v=10"></script>
+  <script defer src="coating-engine.js?v=11"></script>
   <script defer src="coating-own.js?v=2"></script>
   <script defer src="coating-own-form.js?v=1"></script>
   <script defer src="coating-compare.js?v=1"></script>
@@ -34,7 +34,7 @@
   <script defer src="account-crypto.js?v=2"></script>
   <script defer src="account-work.js?v=3"></script>
   <script defer src="account-menu.js?v=3"></script>
-  <script defer src="coating.js?v=26"></script>
+  <script defer src="coating.js?v=27"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:title" content="Elyvris Coatings">
@@ -227,6 +227,7 @@
           <div>
             <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: many starts with fixed random numbers, each brought down along the exact slope of the merit, then changed at random and improved again; the result is a very good design, not proven to be the best. An anti-reflection design lowers reflected plus absorbed light (R + A = 1 − T); a mirror raises R. A beam splitter brings R and T to the wanted shares; at an angle, s and p light are split differently, and the page shows both. An edge filter (long-pass, short-pass, dichroic) raises T in the pass band and lowers T in the blocked band; narrow band-pass filters are not included. Thick stacks start from quarter-wave layers or grow from thinner designs by the needle method (Tikhonravov et al., <i>Appl. Opt.</i> 35, 5493, 1996).</p>
             <p>Tolerance: every simulated run draws normal errors for each layer's thickness, for the thickness of the whole run and for the index of each material (metals keep theirs). A run passes when it meets both limits; for a beam splitter, R and T both have to meet them. Design for yield changes only the thicknesses; it searches with one set of random errors and is measured with another. The starting error values are examples, not measurements of a process.</p>
+            <p>First run: the yield asks how many runs pass when the index is right. A real film can have another index, the same in every run until the process is calibrated. This range adds that error, with sizes taken from <a href="coating-validation.html#trust">published coatings</a>.</p>
             <p>Interfaces are matched by chemistry. A missing entry means the database has no matching deposition record. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
             <p>Your own materials: measured n and k, or one value that moves a library curve. They are marked “own” everywhere, and Elyvris does not check them. The values stay in this browser and in the design link, so anyone with the link can read them. If you save the design to your account, they are encrypted first.</p>
             <p>How close is it to a real coating? <a href="coating-validation.html">18 published coatings, calculated against measured</a>.</p>

@@ -28,6 +28,8 @@ jobs:
         run: node --test website/scripts/check-coating-engine.cjs
       - name: Coating fabrication records
         run: node --test website/scripts/check-coating-processes.cjs
+      - name: Test the first-run range of coatings
+        run: node website/scripts/check-coating-range.cjs
       - name: Comparing coating versions, layer table
         run: node --test website/scripts/check-coating-compare.cjs
       - name: Accounts (rules, pinned client, flow against the mock)

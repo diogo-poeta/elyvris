@@ -1,5 +1,5 @@
 // Runs designs and tolerance checks off the page's main thread.
-importScripts('coating-engine.js?v=10', 'coating-own.js?v=2');
+importScripts('coating-engine.js?v=11', 'coating-own.js?v=2');
 const E = self.CoatingEngine;
 let base = null, lib = null; // the site's materials; the same with the visitor's own ones of this message
 
@@ -12,6 +12,8 @@ const plainOf = stack => stack.layers.map(l => ({ material: l.material.id, thick
 const summary = (t, spec, goal) => ({ p10: t.p10, p50: t.p50, p90: t.p90, worst: t.worst, pass: E.yieldOf(t, spec, goal) });
 // Sampling step of the simulated runs, nm: thick stacks have finer fringes.
 const stepOf = stack => stack.layers.length > 16 ? 1 : 2;
+// What to expect of a first run, before the index of the films is confirmed.
+const first = (stack, goal, spec, errors) => E.firstRun(stack, goal, spec, { ...errors, step: stepOf(stack) });
 // The share of runs in specification when only one kind of error is present, for each kind that is not zero.
 function alone(stack, goal, spec, errors, samples) {
   return ['spread', 'run', 'index'].filter(k => errors[k] > 0).map(k => ({ kind: k, size: errors[k],
@@ -44,10 +46,10 @@ self.onmessage = async e => {
       const impact = E.layerImpact(stack, goal, { delta: spread, step: goal.kind === 'filter' ? Math.min(2, 2 * E.fineStep(stack, goal)) : 2 });
       const angles = [0, 10, 20, 30, 45, 60].map(angle => ({ angle, ...E.bandR(stack, { ...goal, angle }, Math.min(2, 2 * E.fineStep(stack, goal))) }));
       const nominal = E.bandR(stack, goal, Math.min(2, 2 * E.fineStep(stack, goal)));
-      self.postMessage({ id, ok: true, report: { band: main.band, main, budget, limit, impact, angles, alone: alone(stack, goal, spec, errors, samples), nominal: nominal.mean, worst: nominal.worst, meanT: nominal.meanT, farT: nominal.farT } });
+      self.postMessage({ id, ok: true, report: { band: main.band, main, budget, limit, impact, angles, alone: alone(stack, goal, spec, errors, samples), first: first(stack, goal, spec, errors), nominal: nominal.mean, worst: nominal.worst, meanT: nominal.meanT, farT: nominal.farT } });
     } else if (type === 'tolerance') {
       const { goal, spec, errors, samples } = e.data, stack = resolve(e.data.stack);
-      self.postMessage({ id, ok: true, tolerance: { ...check(stack, goal, spec, errors, samples), alone: alone(stack, goal, spec, errors, samples) } });
+      self.postMessage({ id, ok: true, tolerance: { ...check(stack, goal, spec, errors, samples), alone: alone(stack, goal, spec, errors, samples), first: first(stack, goal, spec, errors) } });
     } else if (type === 'yield') {
       // Search for thicknesses that keep more runs in specification, then measure both designs with the same fresh random errors.
       const { goal, spec, errors, samples, minLayer } = e.data, stack = resolve(e.data.stack);
@@ -55,7 +57,7 @@ self.onmessage = async e => {
       const made = before.pass < 1 ? E.designForYield(stack, goal, spec, { ...errors, minLayer }) : stack; // nothing to gain when every run passes
       const after = made === stack ? before : check(made, goal, spec, errors, samples);
       const better = after.pass > before.pass, best = better ? made : stack;
-      self.postMessage({ id, ok: true, better, layers: plainOf(best), before, tolerance: { ...(better ? after : before), alone: alone(best, goal, spec, errors, samples) } });
+      self.postMessage({ id, ok: true, better, layers: plainOf(best), before, tolerance: { ...(better ? after : before), alone: alone(best, goal, spec, errors, samples), first: first(best, goal, spec, errors) } });
     }
   } catch (err) {
     self.postMessage({ id, ok: false, error: String(err && err.message || err) });

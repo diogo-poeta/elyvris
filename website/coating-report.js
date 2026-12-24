@@ -13,7 +13,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=12');
+      worker = new Worker('coating-worker.js?v=13');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
       worker.onerror = e => { for (const p of pending.values()) p.reject(new Error(e.message || 'The calculation stopped.')); pending.clear(); };
     }
@@ -140,6 +140,7 @@
     else verdict = `With ${fmtErr(s.spread)} thickness errors (1σ)${others ? ' in each layer, ' + others : ''}, ${pct(r.main.pass, 0)} of simulated runs meet the specification; 80 % of runs have a ${meanName} between ${fmtR(r.main.p10)} and ${fmtR(r.main.p90)}. For 90 % of runs to pass, each layer's thickness needs to be controlled to ${fmtErr(r.limit)} (1σ) or better` +
       (r.limit >= s.spread ? `, which the assumed ${fmtErr(s.spread)} meets.` : `; the assumed ${fmtErr(s.spread)} is looser than that, so expect more failed runs, or tighten the thickness control.`);
     const loss = [E.lossText(stack, goal, 2), E.polText(stack, goal, 2)].filter(Boolean).join(' ');
+    if (nominalMeets && r.first) verdict += ` This assumes the index used here; before it is confirmed on the machine, ${pct(r.first.pass, 0)} of simulated first runs meet the specification.`;
     $('r-verdict').textContent = verdict + (loss ? ' ' + loss : '');
 
     // Chart
@@ -211,6 +212,13 @@
     $('r-alone-note').textContent = 'The same runs with one kind of error only. The kind with the lowest share costs the most runs.';
     const kinds = { spread: 'Thickness of each layer', run: 'Thickness of the whole run', index: 'Refractive index of each material' };
     table('r-alone', ['Error', 'Size, 1σ', 'Runs meeting the specification'], [...r.alone.map(x => [kinds[x.kind], x.kind === 'index' ? String(+x.size.toPrecision(3)) : fmtErr(x.size), pct(x.pass, 0)]), ['All together', '', pct(r.main.pass, 0)]]);
+    // First run
+    $('r-first-box').hidden = !r.first;
+    if (r.first) {
+      const span = ([a, b]) => `${fmtR(a)} to ${fmtR(b)}`;
+      table('r-first', ['Quantity', 'Range of 9 in 10 simulated coatings'], [[cap(g.mean), span(r.first.mean)], [Worst, span(r.first.worst)], ['Simulated coatings that meet the specification', pct(r.first.pass, 0)]]);
+      $('r-first-note').textContent = 'The yield above holds when the films have the index used here. Before the index is confirmed on the machine, a real coating can lie further away. ' + E.firstRunText(stack, goal);
+    }
     // Angles
     $('r-angle-note').textContent = `${filter ? 'Transmittance in both bands' : 'Reflectance in the band'} without errors, ${lightText}.${filter ? ' At an angle the edges move to shorter wavelengths, and s and p light move apart.' : ''} The coating is designed for ${design.angle}°.`;
     table('r-angle', ['Angle', cap(g.mean), Worst], r.angles.map(a => [a.angle + '°', fmtR(a.mean), fmtR(a.worst)]), r.angles.findIndex(a => a.angle === design.angle));
