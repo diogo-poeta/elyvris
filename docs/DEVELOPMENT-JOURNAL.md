@@ -1,5 +1,12 @@
 # Development journal
 
+## 2026-12-24 — Coatings: a realistic starting specification for filters
+
+- The suggested filter specification was about twice the losses of the perfect design. For a very good filter that is stricter than fabrication allows: a 24-layer long-pass (550 to 750 nm passed, 420 to 500 nm blocked) got "at least 99.9 %, at most 0.75 %", and 0 % of simulated runs met it with the example errors.
+- The suggestion is now never stricter than 98 % passed on average and 2 % leaked at most. The same filter: 98 % of runs. Weaker filters keep a suggestion of about twice their losses.
+- Only the suggestion changes. Designs, typed limits, saved designs and links with a specification stay the same, and so do the other goals.
+- Engine 1.4.1. Cache keys: engine 8, worker 10, coating.js 23, report.js 15.
+
 ## 2026-12-24 — Coatings: beam splitters, edge filters and up to 60 layers
 
 - Two new goals. A beam splitter brings R and T to wanted shares, for example 50 and 50 %; it lowers (R − R₀)² + (T − T₀)², so absorbed light counts as an error. An edge filter passes one band and blocks another (long-pass, short-pass, dichroic); it lowers the mean of 1 − T in the pass band plus the mean of T in the blocked band. Narrow band-pass and notch filters are not included.

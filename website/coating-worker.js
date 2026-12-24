@@ -1,5 +1,5 @@
 // Runs designs and tolerance checks off the page's main thread.
-importScripts('coating-engine.js?v=7', 'coating-own.js?v=2');
+importScripts('coating-engine.js?v=8', 'coating-own.js?v=2');
 const E = self.CoatingEngine;
 let base = null, lib = null; // the site's materials; the same with the visitor's own ones of this message
 

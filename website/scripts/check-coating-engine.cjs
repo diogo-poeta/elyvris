@@ -401,3 +401,8 @@ test('links carry the new goals, and a damaged goal is refused', () => {
   const layers = n => Array.from({ length: n }, () => ['SiO2', 10]);
   O.fromLink({ ...link, l: layers(60) }, lib); assert.throws(() => O.fromLink({ ...link, l: layers(61) }, lib), /more than 60/);
 });
+test('the suggested filter specification is never stricter than 98 % passed and 2 % leaked', () => {
+  assert.deepEqual(E.suggestSpec(longPass, { mean: 0.9996, worst: 0.0037 }), { mean: 0.98, worst: 0.02 });
+  assert.deepEqual(E.suggestSpec(longPass, { mean: 0.96, worst: 0.03 }), { mean: 0.9, worst: 0.075 }); // a weaker filter: about twice its losses
+  assert.deepEqual(E.suggestSpec({ kind: 'hr' }, { mean: 0.9988, worst: 0.9951 }), { mean: 0.997, worst: 0.99 }); // a mirror: as before
+});

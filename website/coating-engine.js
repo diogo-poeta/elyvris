@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.4.0';
+  const VERSION = '1.4.1';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -265,12 +265,14 @@
     return '';
   }
   // A starting specification for a design with these two numbers: about twice its losses, rounded to a usual value.
+  // For a filter never stricter than 98 % passed and 2 % leaked: twice the tiny losses of perfect layers is a limit that hardly any real run meets.
   function suggestSpec(goal, b) {
     const nice = [0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5];
     const up = x => nice.find(s => s >= 2 * x) || 0.5, off = x => Math.abs(x - goal.share);
     if (goal.kind === 'ar') return { mean: 0.005, worst: 0.01 };
     if (goal.kind === 'split') return { mean: Math.max(0.01, up(off(b.mean))), worst: Math.max(0.02, up(off(b.worst))) };
-    return { mean: +(1 - up(1 - b.mean)).toFixed(4), worst: goal.kind === 'filter' ? up(b.worst) : +(1 - up(1 - b.worst)).toFixed(4) };
+    if (goal.kind === 'filter') return { mean: +(1 - Math.max(0.02, up(1 - b.mean))).toFixed(4), worst: Math.max(0.02, up(b.worst)) };
+    return { mean: +(1 - up(1 - b.mean)).toFixed(4), worst: +(1 - up(1 - b.worst)).toFixed(4) };
   }
   // The limits on the worst value as lines for the chart: [{ from, to, value }].
   function limitLines(goal, worst) {
