@@ -8,20 +8,20 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coating designer · Elyvris</title>
-  <meta name="description" content="Design anti-reflection and mirror coatings with measured optical constants, simulate fabrication errors against your specification, and design for the highest yield. Free, in the browser.">
+  <meta name="description" content="Design anti-reflection coatings, mirrors, beam splitters and edge filters with measured optical constants, simulate fabrication errors against your specification, and design for the highest yield. Free, in the browser.">
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=5">
-  <link rel="stylesheet" href="coating.css?v=14">
+  <link rel="stylesheet" href="coating.css?v=15">
   <link rel="stylesheet" href="screens.css?v=2">
   <link rel="preload" href="coating-materials.json?v=4" as="fetch" crossorigin>
   <link rel="preload" href="coating-processes.json?v=9" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=3"></script>
-  <script defer src="coating-engine.js?v=6"></script>
-  <script defer src="coating-own.js?v=1"></script>
+  <script defer src="coating-engine.js?v=7"></script>
+  <script defer src="coating-own.js?v=2"></script>
   <script defer src="coating-own-form.js?v=1"></script>
-  <script defer src="coating-chart.js?v=4"></script>
+  <script defer src="coating-chart.js?v=5"></script>
   <script defer src="coating-stack.js?v=3"></script>
   <script defer src="coating-processes.js?v=5"></script>
   <link rel="stylesheet" href="account.css?v=2">
@@ -33,22 +33,22 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=21"></script>
+  <script defer src="coating.js?v=22"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:title" content="Elyvris Coatings">
-  <meta property="og:description" content="Design anti-reflection and mirror coatings, test them against fabrication errors, and design for yield.">
+  <meta property="og:description" content="Design anti-reflection coatings, mirrors, beam splitters and edge filters, test them against fabrication errors, and design for yield.">
   <meta property="og:image" content="https://diogo-poeta.github.io/elyvris/assets/brand/elyvris-social.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="nu-figure.js?v=9"></script>
   <script defer src="nu-eyes.js?v=13"></script>
-  <script defer src="nu-tools.js?v=15"></script>
+  <script defer src="nu-tools.js?v=16"></script>
   <script defer src="nu-build.js?v=12"></script>
   <script defer src="nu-knowledge.js?v=10"></script>
   <script defer src="nu-papers.js?v=2"></script>
   <script defer src="nu-smalltalk.js?v=12"></script>
-  <script defer src="nu-mind.js?v=13"></script>
-  <script defer src="nu-chat-words.js?v=14"></script>
+  <script defer src="nu-mind.js?v=14"></script>
+  <script defer src="nu-chat-words.js?v=15"></script>
   <script defer src="nu-chat.js?v=15"></script>
 </head>
 <body>
@@ -90,12 +90,19 @@
               <select id="goal">
                 <option value="ar">Anti-reflection</option>
                 <option value="hr">Mirror</option>
+                <option value="split">Beam splitter</option>
+                <option value="filter">Edge filter</option>
               </select>
             </label>
             <div class="pair">
-              <label>From (nm) <input id="from" type="number" min="250" max="2000" step="5" value="420" inputmode="numeric"></label>
-              <label>To (nm) <input id="to" type="number" min="250" max="2000" step="5" value="680" inputmode="numeric"></label>
+              <label><span id="from-name">From (nm)</span> <input id="from" type="number" min="250" max="2000" step="5" value="420" inputmode="numeric"></label>
+              <label><span id="to-name">To (nm)</span> <input id="to" type="number" min="250" max="2000" step="5" value="680" inputmode="numeric"></label>
             </div>
+            <div class="pair" id="block-row" hidden>
+              <label>Block from (nm) <input id="block-from" type="number" min="250" max="2000" step="5" value="730" inputmode="numeric"></label>
+              <label>Block to (nm) <input id="block-to" type="number" min="250" max="2000" step="5" value="920" inputmode="numeric"></label>
+            </div>
+            <label id="share-row" hidden>Reflected share, R (%) <input id="share" type="number" min="1" max="99" step="1" value="50" inputmode="decimal"></label>
             <div class="pair">
               <label>Angle (°) <input id="angle" type="number" min="0" max="70" step="1" value="0" inputmode="numeric"></label>
               <label>Light
@@ -118,7 +125,7 @@
             <div id="own-list"></div>
             <div class="go-bar">
               <div class="go">
-                <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
+                <label>Layers <input id="count" type="number" min="1" max="60" step="1" value="4" inputmode="numeric"></label>
                 <button type="submit" class="btn" id="design">Design</button>
               </div>
             </div>
@@ -215,7 +222,7 @@
         <summary><h2 id="t-about">Method and sources</h2></summary>
         <div class="about-grid">
           <div>
-            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum. An anti-reflection design lowers reflected plus absorbed light (R + A = 1 − T); a mirror raises R.</p>
+            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum. An anti-reflection design lowers reflected plus absorbed light (R + A = 1 − T); a mirror raises R. A beam splitter brings R and T to the wanted shares; at an angle, s and p light are split differently, and the page shows both. An edge filter (long-pass, short-pass, dichroic) raises T in the pass band and lowers T in the blocked band; narrow band-pass filters are not included. Thick stacks start from quarter-wave layers or grow from thinner designs by the needle method (Tikhonravov et al., <i>Appl. Opt.</i> 35, 5493, 1996).</p>
             <p>Tolerance: every simulated run draws normal errors for each layer's thickness, for the thickness of the whole run and for the index of each material (metals keep theirs). A run passes when it meets both limits. Design for yield changes only the thicknesses; it searches with one set of random errors and is measured with another. The starting error values are examples, not measurements of a process.</p>
             <p>Interfaces are matched by chemistry. A missing entry means the database has no matching deposition record. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
             <p>Your own materials: measured n and k, or one value that moves a library curve. They are marked “own” everywhere, and Elyvris does not check them. The values stay in this browser and in the design link, so anyone with the link can read them. If you save the design to your account, they are encrypted first.</p>

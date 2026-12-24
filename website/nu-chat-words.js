@@ -71,7 +71,7 @@ window.NU_CHAT_WORDS = {
     notDoing: ['k. not doin’ it. easiest job today.'],
     failed: ["that didn't work. {why}"],
     same: ['u said that. twice. i’m flattered.', 'déjà vu.', 'copy-paste, huh?'],
-    help: ["studio: build, paint, move, copy, stack, scale, name, write words, undo. ask what i think of it, i got eyes now. coatings: i design mirrors n anti-reflection. atlas: spheres n their peaks. plus sums, refractive indices, optics talk, timers, coin flips, bad jokes. can't: run full simulations, browse the web, or save ur stuff."],
+    help: ["studio: build, paint, move, copy, stack, scale, name, write words, undo. ask what i think of it, i got eyes now. coatings: i design mirrors, anti-reflection, beam splitters n edge filters. atlas: spheres n their peaks. plus sums, refractive indices, optics talk, timers, coin flips, bad jokes. can't: run full simulations, browse the web, or save ur stuff."],
     unknown: ["dunno. n i'd rather say that than make stuff up. i'm good at shapes, spheres, coatings n light.", "that's over my head. n my head's just the top layer."],
   },
 

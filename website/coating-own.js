@@ -172,6 +172,7 @@
   function fromLink(s, library) {
     if (!s || typeof s !== 'object' || [s.m, s.l].some(x => x != null && !Array.isArray(x)) || (s.l || []).some(x => !Array.isArray(x))) fail('The design in this link cannot be read.');
     if ((s.f != null || s.t != null) && !(s.t - s.f >= 10 && s.f >= 100 && s.t <= 30000)) fail('The link has no usable wavelength band.');
+    if (s.g === 'filter' || s.g === 'split') { const wrong = E.goalProblem(E.readGoal(s)); if (wrong) fail('The goal in this link cannot be used. ' + wrong); }
     const list = s.o === undefined ? [] : s.o;
     if (!Array.isArray(list) || list.length > MAX_MATERIALS) fail('The own materials of this link cannot be read.');
     const mats = list.map(x => make(x, library)), known = new Set(mats.map(m => m.id));
@@ -181,7 +182,7 @@
     if (s.s != null && roleOf(s.s) !== 'substrate') fail('The substrate in this link is not in the library.');
     if (layers.some(x => !['layer', 'metal'].includes(roleOf(x[0])))) fail('A layer material in this link is not in the library.');
     if (layers.some(x => typeof x[1] !== 'number' || !(x[1] >= 0 && x[1] <= 1e5))) fail('A layer in this link has no usable thickness.');
-    if (layers.length > 40) fail('This link has more than 40 layers.');
+    if (layers.length > E.MAX_LAYERS) fail(`This link has more than ${E.MAX_LAYERS} layers.`);
     return mats;
   }
   const merge = (library, mats) => ({ ...library, ...Object.fromEntries(mats.map(m => [m.id, m])) });

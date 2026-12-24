@@ -1,5 +1,17 @@
 # Development journal
 
+## 2026-12-24 — Coatings: beam splitters, edge filters and up to 60 layers
+
+- Two new goals. A beam splitter brings R and T to wanted shares, for example 50 and 50 %; it lowers (R − R₀)² + (T − T₀)², so absorbed light counts as an error. An edge filter passes one band and blocks another (long-pass, short-pass, dichroic); it lowers the mean of 1 − T in the pass band plus the mean of T in the blocked band. Narrow band-pass and notch filters are not included.
+- At an angle a beam splitter treats s and p light differently: a 50 % splitter at 45° for 520 to 545 nm reflects about 57 % of s and 43 % of p. The page and the report show both.
+- Up to 60 layers (before 16). A trial change of one layer now costs the same for any number of layers. Filters and thick mirrors start from quarter-wave stacks. Anti-reflection and beam-splitter designs with more than 4 layers also grow from thinner designs with the needle method (Tikhonravov, Trubetskov and DeBell, Appl. Opt. 35, 5493, 1996).
+- **Older fault, fixed:** more layers could give a worse anti-reflection design. N-BK7, 400 to 1100 nm, MgF₂ and TiO₂: 8 layers 0.57 %, 12 layers 4.43 %, 16 layers 4.97 %. Growing the thinner designs removes this. Pressing Design again can therefore give other, usually better layers than before; in 230 random cases of up to 8 layers the largest step back was 1.4 % of an already small value. Saved designs and links are unchanged.
+- Thick stacks can hide a reflection dip narrower than the sampling. A 60-layer mirror showed a dip to 64 % between two sampled wavelengths. Filters and stacks of more than 16 layers are now designed, ranked and shown on a finer grid.
+- Tolerance, design for yield, the report, links (new keys `b` and `r`), exports and Nu know the new goals. A link with a damaged goal is refused with a reason. The simulated runs are about ten times faster, with the same numbers to 13 digits.
+- Checks: twelve designs of 6 to 60 layers agree with a separate Python calculation (Rouard's recursion) to better than 4 × 10⁻¹⁴; quarter-wave mirrors of 7 to 59 layers agree with the textbook formula; the stop band of a 60-layer stack is 478 to 647 nm, theory for endless layers 477 to 649 nm. A different optimiser (L-BFGS, SciPy), started from these designs, lowered the pass-plus-leak value of the filters by at most 0.02 percentage points. They are local optima.
+- Not checked: no published filter or beam splitter with all layer thicknesses and a measured spectrum was found, so these goals are compared with theory, not with a measurement.
+- Engine 1.4.0, 40 of 40 checks. Cache keys: engine 7, own 2, chart 5, worker 9, coating.js 22, coating.css 15, report.js 14, nu-tools 16, nu-mind 14, nu-chat-words 15, Studio cache v25.
+
 ## 2026-12-24 — Coatings: the anti-reflection goal counts absorption
 
 - Diogo's decision. An anti-reflection design now lowers R + A = 1 − T, the light that does not enter the substrate. Before, it lowered R alone and could choose films that absorb. Mirrors, saved designs, links and the fabrication records are unchanged.

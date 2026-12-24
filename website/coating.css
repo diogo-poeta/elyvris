@@ -93,7 +93,7 @@
 .lg-design::before { border-color: var(--beam); box-shadow: 0 0 6px rgba(239, 182, 83, .7); }
 .lg-bare::before { border-top: 1.5px dashed var(--text-2); }
 .lg-tol::before { height: 8px; border: 0; background: rgba(163, 140, 217, .45); vertical-align: 0; }
-.lg[hidden] { display: none; }
+.lg[hidden], .controls .pair[hidden], .controls label[hidden] { display: none; }
 .chart-wrap { position: relative; overflow: hidden; container-type: inline-size; }
 #chart { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
 .readout { position: absolute; top: 6px; right: 10px; margin: 0; padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--glass); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 12px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; pointer-events: none; }
