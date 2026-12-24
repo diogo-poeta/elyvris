@@ -117,7 +117,7 @@
   function coatingResult() {
     const rows = Object.fromEntries([...document.querySelectorAll('#figures > div')].map((d) => [d.querySelector('dt').textContent, [...d.querySelectorAll('dd')].map((x) => x.textContent)]));
     const mean = rows['Mean R in band']?.[0], thick = rows['Total thickness'];
-    return mean && thick ? `${thick[1]}, ${thick[0]} thick. Mean reflectance in the band: ${mean} (bare substrate: ${rows['Bare substrate'][0]}).` : 'There is no design yet.';
+    return mean && thick ? `${thick[1]}, ${thick[0]} thick. Mean reflectance in the band: ${mean} (bare substrate: ${rows['Bare substrate'][0]}).${$('loss')?.textContent ? ' ' + $('loss').textContent : ''}` : 'There is no design yet.';
   }
 
   // Each action: where it works, and what it does. It returns good(...) or bad(...).
@@ -307,9 +307,14 @@
       const old = location.hash, put = { goal: a.goal, from, to, angle: a.angle, pol: a.pol, substrate: a.substrate, count: a.count };
       for (const [id, value] of Object.entries(put)) if (value !== undefined && value !== null) $(id).value = String(value);
       $('to').dispatchEvent(new Event('change'));
-      // Materials without data for this band drop out. Two are needed for a stack.
+      // Materials without data for this band drop out. Two are needed for a stack: add the one whose index differs most from what is left.
       const boxes = [...document.querySelectorAll('#materials input')], chosen = () => boxes.filter((b) => b.checked).length;
-      for (const id of ['SiO2', 'HfO2', 'MgF2', 'Al2O3', 'Nb2O5']) { const b = boxes.find((x) => x.value === id); if (chosen() < 2 && b && !b.checked && !b.disabled) b.click(); }
+      const index = (b) => Number(b.parentElement.querySelector('.m-n').textContent) || 0;
+      while (chosen() < 2) {
+        const left = boxes.find((b) => b.checked), free = boxes.filter((b) => ['SiO2', 'HfO2', 'HfO2_ALD', 'MgF2', 'Al2O3', 'Nb2O5'].includes(b.value) && !b.checked && !b.disabled && !(b.value === 'Nb2O5' && from < 400)); // Nb2O5 absorbs in the ultraviolet
+        if (!free.length) break;
+        (left ? free.reduce((x, b) => (Math.abs(index(b) - index(left)) > Math.abs(index(x) - index(left)) ? b : x)) : free[0]).click();
+      }
       $('setup').requestSubmit();
       if (!await settle(() => !$('design').disabled, 60e3)) return bad('The design takes too long. It may still finish on the page.');
       if ($('status').dataset.kind === 'error') return bad($('status').textContent);

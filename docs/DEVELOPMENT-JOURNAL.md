@@ -1,5 +1,88 @@
 # Development journal
 
+## 2026-12-24 — Coatings: the anti-reflection goal counts absorption
+
+- Diogo's decision. An anti-reflection design now lowers R + A = 1 − T, the light that does not enter the substrate. Before, it lowered R alone and could choose films that absorb. Mirrors, saved designs, links and the fabrication records are unchanged.
+- Fused silica, 255 to 285 nm, four layers allowed, MgF₂ and Nb₂O₅: before R 0.012 %, A 68 %, T 32 %; now one MgF₂ layer with R 1.76 %, A 0 %, T 98.2 %. With HfO₂ (ALD) as a third choice: T 99.97 % (before 14.7 %).
+- N-BK7, 420 to 680 nm, SiO₂ and TiO₂, or silicon at 1500 to 1600 nm: the same layers as before, because these films do not absorb there.
+- When an anti-reflection design ends with fewer layers than asked, the search runs once more from new starting points and keeps the better result. The message names a chosen film that is not used because it absorbs.
+- "Design for yield" still counts how many runs meet the reflectance limits. In six low-absorption designs it changed the absorption by less than 0.06 percentage points. Starting from an absorbing design it can add more (17 % to 21 % in one case); the warning about absorbed light is then shown.
+- Case study in the UV-C: the same two layers and numbers. The other candidates in its table were found with the old goal, and the page says so.
+- Engine checks: 33 of 33.
+
+## 2026-12-23 — Coatings: the visitor's own refractive index
+
+- The comparison with published coatings showed that the index of the film causes most of the difference. The designer now accepts the visitor's own index, for a film or a substrate ("Add your own index").
+- Two or more values: a measured curve with straight lines between the values and no result outside them. One value with a library material: that material's curve, moved up or down to pass through the value. One value alone: the same index at every wavelength.
+- `coating-own.js` reads and checks the values (nm or µm, decimal points or commas, spreadsheet columns, text files, refractiveindex.info's two lists) and is shared by the page, the worker, the report and the checks. `coating-own-form.js` is the window, with a plot of n beside the library curve.
+- Limits: films n 1 to 5 and k up to 1; substrates n 0.5 to 8 and k up to 8. Metal films are not supported here. A long table is shortened to at most 120 values; the window shows the largest change in n.
+- The values travel in the design link (key `o`), because a link must reproduce the design. The window says that anyone with the link can read them. A link carries only the materials the design uses or has ticked.
+- Own materials are always marked "(own)", in the report also "not checked by Elyvris". A link with a damaged or missing own material is refused, not opened without the layer.
+- Fabrication records follow the closest library material, if the visitor chose one. "Records cover every film" is no longer said when a film has no known chemistry.
+- The comparison page has a second link per coating that opens it with the index of its publication. Its sentence on thickness errors was corrected: all 17 measurements lie outside the range, two of them by less than the precision of the measurement.
+- Cache keys: coating.js 20, coating.css 14, worker 7, processes.js 5, report.js 12, own 1, own-form 1, nu-tools 14.
+
+**Review before publishing: faults found and fixed**
+
+- Noisy tables were thinned to a few single noisy values (701 values became 5, n off by up to 0.02). They are now averaged in 120 groups, and the window says so.
+- One value with k = 0 used the library's k. It now uses 0; without k the library's is used, as the window says.
+- A mistyped first line was taken for a heading and dropped; columns in the order k, n or a dielectric function (e1, e2) were read as n and k; a k missing on some lines became 0. All are refused with a reason.
+- Older: with more than three materials ticked, the design search used only three of them (highest n, second highest, lowest). It can now use all. Designs with up to three materials are unchanged.
+- Older: several thick metal layers gave "NaN". They now reflect like one opaque layer, and T is 0.
+- Older: a link with an unknown material, substrate or thickness opened without that layer, or on N-BK7. It is refused.
+- The label of a design saved to an account no longer contains the name of an own substrate, because the account service can read labels.
+- Nu chose SiO₂ with MgF₂ for ultraviolet bands, two films with almost the same index. It now adds the material whose index differs most: HfO₂ (ALD) for 255 to 285 nm. Nb₂O₅ is left out below 400 nm, because it absorbs there.
+- Older, and the most misleading: the anti-reflection goal looks only at R. With MgF₂ and Nb₂O₅ at 255 to 285 nm it found R = 0.012 %, but the films absorb 68 % and only 32 % enters the substrate. The designer and the report now say so when absorption reaches 1 % in the band.
+
+**Validation**
+
+- 1500 random stacks with own materials, absorbing films, metals and substrates, 0 to 89°, s, p and unpolarised: a separate Python calculation with scattering matrices, which decodes the design links itself, agrees to 1e-14 in R and T.
+- 80 damaged or extreme links in the designer and the report: a clear message or a valid result, no script errors.
+- Engine checks: 32 of 32, nine new. Entering the index of each publication as one value gives the published comparison again to within 0.0001 points. A pasted table of a library film gives that film's reflectance to within 0.01 points.
+- In Chrome at 1366 and 375 px: add, replace, reload, edit, remove, design, tolerance, report, damaged links and a name containing HTML. All 34 links of the comparison page open. Safari and Firefox not tested.
+
+## 2026-12-23 — Coatings: calculated against measured
+
+- New page `coating-validation.html`: 18 published coatings from 9 publications, calculated with the site's engine and compared with the reflectance or transmittance their authors measured. The results that disagree are shown too. Linked from Coatings, Work with me and the README.
+- Rules, set before calculating: every layer thickness and the measured number must be in the full text; nothing is read from graphs; the library film is the one whose process is closest; nothing is fitted.
+- Each coating is calculated with the library index, and with the index stated in the publication where there is one. Of the 15 coatings with both and a measured value, 12 are closer with the stated index.
+- Largest miss: a two-pair TiO₂/SiO₂ mirror on silicon at 980 nm, 74.8 % with the library's evaporated TiO₂ (n = 2.08) against 83.0 % measured. With the thesis's index (2.28) it is 83.3 %; with the library's ALD TiO₂ (2.32) it is 83.5 %.
+- All five ultraviolet coatings reflect more than calculated, by 0.3 to 1.3 points. The cause is not known.
+- Left out, with the reason on the page: Szindler 2022 (its value for bare silicon is not plausible), the three-layer coatings of Marszałek 2014 (outside the library range), Alam 2023 (no measured number), protected silver (incomplete data).
+- `coating-validation.json` holds the layers, the measured values and the results. `scripts/make_coating_validation.cjs` calculates them and writes the chart, table, layer list and sources of the page. PMMA (n = 1.49) is used only here; it is not a library substrate.
+- `case.css` has cache key 3.
+
+**Validation**
+
+- A second program (`scripts/check_coating_validation.py`, Airy's recursion, reading the original database files) agrees on all 59 values to within 0.0001 percentage points. With the thesis's indices the engine repeats that thesis's own simulated mirrors to within 0.025 points.
+- Engine checks: 23 of 23, one new (it recalculates the page). It fails if the page, its data file or its links no longer match the engine.
+- Viewed in Chrome at 1366 and 375 px: no sideways scrolling and no console errors. Safari and Firefox not tested.
+- The measured values come from the publications. No coating was made or measured for this page.
+
+## 2026-12-23 — Coatings: clearer material notes, HfO₂ from 300 nm, corrected 355 nm comparison
+
+- The optical constants of MgF₂, SiO₂, TiO₂, Ta₂O₅ and HfO₂ were compared with their sources and with other published films. No number in the library was wrong. Three notes were unclear:
+  - `MgF2_film` is now labelled "MgF₂ (far-UV film)". It is a 44 nm film made for the far ultraviolet, not for visible coatings: n is 1.42 at 550 nm, where the crystal has 1.38.
+  - `TiO2` (Sarkar 2019) now states the method given in the paper: electron-beam evaporation at 0.2 nm/s.
+  - `HfO2` (Al-Kuhaili 2004) now says that it is a low-index film and that its source gives no absorption.
+- `HfO2` is used from 300 nm (before: 250 nm). `make_coating_materials.py` has a `START` table for such limits.
+- A design link, saved design or band outside the data now gets a message, and no result for the band. Before, the pages used the formula outside its range without saying so. This holds for every material, in the designer and the report.
+- New library entry `HfO2_ALD`, "HfO₂ (ALD)": a 220 nm film grown by plasma-enhanced ALD at 100 °C on fused silica (Siefke et al. 2026, open access), used from 252 to 620 nm. The database lists k = 0 in this range; the paper reports negligible absorption down to 230 nm. It counts as HfO₂ in the fabrication records.
+- The UV-C case study is calculated again with it, because it rested on the removed range:
+  - The design is SiO₂ 57.3 / HfO₂ 13.2 nm (before: 57.0 / 13.9). Mean R 0.148 %, highest R 0.413 %, window transmission 99.60 %.
+  - A four-layer SiO₂/HfO₂ stack reaches 99.75 % if HfO₂ absorbs nothing, but the two-layer design is better once k is above about 0.0002. It was not among the earlier candidates.
+  - With an evaporated HfO₂ film that absorbs (Franta et al. 2015, k 0.007 to 0.009), the same layers give a mean R of 0.89 % and 96.76 % transmission; designed again, 0.20 % and 98.40 %. These data are used only for this comparison and are not in the library.
+- Correction to the entry of 2026-12-14 on Alam et al. 2023: 1.93 (HfO₂) and 1.45 (SiO₂), listed in the paper's Table 4, are the values its text gives for 1064 nm. At 355 nm the text gives 2.01 and 1.47. With these, the published coating reflects 0.15 % per face at 355 nm and about 0.31 % for both faces (target below 0.35 %). The earlier explanation of the 405 nm minimum was wrong: with the paper's indices the calculated minimum is near 390 nm, not at 355 nm. The record, its design note and section 5 of the UV-C case study are corrected.
+- `coating-engine.js` is version 1.3.1 (two helpers for the range check; the optics are unchanged). Cache keys: `coating-materials.json` 4, `coating-processes.json` 9, `coating-engine.js` 5, `coating-stack.js` 3, `coating.js` 19, `coating-worker.js` 6, `coating-report.js` 11, `coating-report.css` 4.
+
+**Validation**
+
+- Engine checks: 22 of 22 pass, three of them new (the HfO₂ range and its message; the Alam 2023 coating at 355 nm with both sets of indices; the link and main numbers of the UV-C case study). Fabrication records 8 of 8, Grid optics 13 of 13, accounts 14 of 14. `check-site.py` and `check-private-data.py` pass.
+- In the browser, at 1366 and 375 px: the default design and its report, the published 355 nm design, the old UV-C links in the designer and the report, a mirror from 280 to 420 nm, and the case study. No console errors and no sideways scrolling.
+- UV-C case study: the script first reproduced the published design and numbers with the old data. A second calculation (Airy's recursion in Python, reading the database files directly) agrees for all stacks on the page to within the rounding of the saved results.
+- The Grid page does not load the coating materials file.
+- These are calculations and comparisons with published values, not measurements.
+
 ## 2026-12-23 — Support section and Sponsor button
 
 - Home has a section (`index.html#support`) that says what the goal is, where the money goes and that supporting is optional. Its button opens GitHub Sponsors. A link beside the title and the footer link on the other pages lead to this section.

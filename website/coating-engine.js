@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.3.0';
+  const VERSION = '1.3.1';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -64,6 +64,11 @@
     return Object.freeze(map);
   }
   // A fixed index, for tests and for the ambient medium.
+  // The materials whose data do not cover the whole band, and a sentence that says so. Outside its range a formula would still give a
+  // number, so the pages check this before they show a result.
+  const gaps = (materials, from, to) => [...new Set(materials)].filter(m => !m.covers(from, to));
+  const gapText = (missing, from, to) => missing.map(m => `${m.label} has data only from ${Math.round(m.range[0])} to ${Math.round(m.range[1])} nm`).join('; ') + `. The band is ${from} to ${to} nm, so its reflectance is not calculated.`;
+
   const constant = (n, k = 0) => Object.freeze({ id: 'n=' + n, label: String(n), nk: () => ({ n, k }), covers: () => true, range: [0, Infinity] });
 
   // ---------- one wavelength ----------
@@ -85,22 +90,27 @@
     const eta0 = admittance([n0, 0]).eta;
     const sub_ = stack.substrate.nk(nm);
     const etaS = admittance([sub_.n, -(sub_.k || 0)]).eta; // absorbing substrates (silicon) keep their k; T is the light entering the substrate
-    let m11 = [1, 0], m12 = [0, 0], m21 = [0, 0], m22 = [1, 0];
+    let scale = 1, m11 = [1, 0], m12 = [0, 0], m21 = [0, 0], m22 = [1, 0];
     for (const layer of stack.layers) {
       const q = layer.material.nk(nm), N = [q.n + (layer.dn || 0), -q.k];
       const { cos, eta } = admittance(N);
       const delta = mul([2 * Math.PI * layer.thickness / nm, 0], mul(N, cos));
+      if (delta[1] < -300) delta[1] = -300; // nothing passes such a layer (e^-600); a larger number would overflow
       const c = ccos(delta), s = csin(delta), is = [-s[1], s[0]]; // i sin
       const a12 = div(is, eta), a21 = mul(is, eta);
       // M = M * [[c, i s / eta], [i eta s, c]]
       const n11 = add(mul(m11, c), mul(m12, a21)), n12 = add(mul(m11, a12), mul(m12, c));
       const n21 = add(mul(m21, c), mul(m22, a21)), n22 = add(mul(m21, a12), mul(m22, c));
       m11 = n11; m12 = n12; m21 = n21; m22 = n22;
+      if (Math.max(Math.abs(m11[0]), Math.abs(m11[1])) > 1e100) { // several opaque layers: R depends only on ratios, and T is 0 to any precision
+        for (const m of [m11, m12, m21, m22]) { m[0] *= 1e-100; m[1] *= 1e-100; }
+        scale *= 1e-100;
+      }
     }
     const B = add(m11, mul(m12, etaS)), C = add(m21, mul(m22, etaS));
     const e0B = mul(eta0, B), den = add(e0B, C);
     const R = abs2(div(sub(e0B, C), den));
-    const T = 4 * eta0[0] * etaS[0] / abs2(den);
+    const T = 4 * eta0[0] * etaS[0] / abs2(den) * scale * scale;
     return { R, T, A: Math.max(0, 1 - R - T) };
   }
   function at(stack, nm, angle = 0, pol = 'avg') {
@@ -124,11 +134,13 @@
 
   // ---------- goals ----------
   // goal: { kind: 'ar' | 'hr' | 'target', from, to, angle, pol, target? (R, 0..1) }. Cost is lower = better.
+  // Anti-reflection counts all light that does not enter the substrate: reflected and absorbed in the films, R + A = 1 - T.
+  // Without absorption this is R. A mirror counts 1 - R, which includes both transmitted and absorbed light.
   function cost(stack, goal, nms) {
     let sum = 0;
     for (const nm of nms) {
-      const { R } = at(stack, nm, goal.angle || 0, goal.pol || 'avg');
-      sum += goal.kind === 'hr' ? (1 - R) * (1 - R) : goal.kind === 'target' ? (R - goal.target) ** 2 : R;
+      const { R, A } = at(stack, nm, goal.angle || 0, goal.pol || 'avg');
+      sum += goal.kind === 'hr' ? (1 - R) * (1 - R) : goal.kind === 'target' ? (R - goal.target) ** 2 : R + A;
     }
     return sum / nms.length;
   }
@@ -139,6 +151,14 @@
   function bandR(stack, goal, step = 1) {
     const R = spectrum(stack, { ...goal, step }).map(p => p.R);
     return { mean: R.reduce((a, r) => a + r, 0) / R.length, worst: worstOf(R, goal.kind) };
+  }
+  // An absorbing film can make R small without letting the light through. For an anti-reflection goal: the light lost in the films, as a
+  // sentence, when it reaches 1 % anywhere in the band; otherwise an empty text. A mirror's R already counts this loss.
+  function lossText(stack, goal, step = 1) {
+    if (goal.kind === 'hr' || !stack.layers.length) return '';
+    const s = spectrum(stack, { ...goal, step }), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length, worst = Math.max(...s.map(p => p.A));
+    const pc = x => (100 * x).toFixed(x < 0.0995 ? 1 : 0) + ' %';
+    return worst < 0.01 ? '' : `These films absorb light: ${pc(mean('A'))} on average and up to ${pc(worst)} in the band. Low reflectance does not mean high transmission here: ${pc(mean('T'))} on average enters the substrate.`;
   }
   const worstOf = (R, kind) => kind === 'hr' ? Math.min(...R) : Math.max(...R);
 
@@ -191,13 +211,13 @@
     const random = rng(seed);
     const sorted = [...materials].sort((a, b) => b.nk(centre).n - a.nk(centre).n);
     const hi = sorted[0], lo = sorted[sorted.length - 1];
-    const search = minThickness => {
+    const search = (minThickness, tries) => {
       let best = null;
-      for (let i = 0; i < starts; i++) {
+      for (let i = 0; i < tries; i++) {
         // layers[0] is next to the air and is the low-index one; the list runs down to the substrate.
         const ls = [];
         for (let j = 0; j < layers; j++) {
-          const m = j % 2 === 0 ? lo : (sorted.length > 2 && random() < 0.3 ? sorted[1] : hi);
+          const m = j % 2 === 0 ? lo : (sorted.length > 2 && random() < 0.3 ? sorted[sorted.length > 3 ? 1 + Math.floor(random() * (sorted.length - 2)) : 1] : hi);
           const qw = centre / (4 * m.nk(centre).n);
           ls.push({ material: m, thickness: Math.max(minThickness, qw * (0.2 + 1.6 * random())) });
         }
@@ -206,16 +226,25 @@
       }
       return best;
     };
-    let best = search(0);
-    // Every layer must be thick enough to deposit. Two ways to get there: drop the layers thinner than minLayer and refine
-    // the rest, or search again with minLayer as a floor. Keep the better one.
-    if (best.stack.layers.some(l => l.thickness < minLayer)) {
-      const fewer = refine({ ...base, layers: best.stack.layers.filter(l => l.thickness >= minLayer) }, goal, nms, { minThickness: minLayer, minLayer });
-      const held = search(minLayer);
-      best = held.cost < fewer.cost ? held : fewer;
-    }
-    return best;
+    const attempt = tries => {
+      let best = search(0, tries);
+      // Every layer must be thick enough to deposit. Two ways to get there: drop the layers thinner than minLayer and refine
+      // the rest, or search again with minLayer as a floor. Keep the better one.
+      if (best.stack.layers.some(l => l.thickness < minLayer)) {
+        const fewer = refine({ ...base, layers: best.stack.layers.filter(l => l.thickness >= minLayer) }, goal, nms, { minThickness: minLayer, minLayer });
+        const held = search(minLayer, tries);
+        best = held.cost < fewer.cost ? held : fewer;
+      }
+      return best;
+    };
+    const best = attempt(starts);
+    if (goal.kind === 'hr' || best.stack.layers.length >= layers) return best;
+    // Fewer layers than asked for can be right (every other film absorbs) or a sign of too few starts: search again from new ones.
+    const more = attempt(starts);
+    return more.cost < best.cost ? more : best;
   }
+  // Does a film of this material absorb in the band? A quarter-wave film loses about pi k / n of the light: 0.1 % or more counts.
+  const absorbs = (material, goal) => grid(goal.from, goal.to, 5).some(nm => { const q = material.nk(nm); return Math.PI * q.k / q.n >= 0.001; });
 
   // ---------- tolerance ----------
   // Three kinds of fabrication error, each normal with the given 1 sigma:
@@ -334,6 +363,6 @@
     return best.stack;
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
+  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, lossText, absorbs, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

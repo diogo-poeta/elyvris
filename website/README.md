@@ -56,8 +56,9 @@ Paper and transparent figures can frame the whole structure independently of the
 | [Research](research.html) | `research-reader.js`, `papers.css`, `documents/` |
 | [Atlas](atlas.html) | `atlas.js`, `atlas.css`, `atlas-mie.js`, `atlas-validation.js`, `atlas-guide.js` (resonance types: the spectrum that follows the text; its numbers are checked by `scripts/check-atlas-guide.mjs`), `atlas-data/` |
 | [Studio](studio.html) | `studio.js`, `studio-code.js`, `studio-py.js`, `studio-view3d.js`, `studio-finish.js`, `studio-lustre.js`, `materials-data.json` |
-| [Coatings](coating.html) | `coating-engine.js` (optics, design, fabrication errors, design for yield), `coating-chart.js`, `coating.js`, `coating-worker.js`, `coating.css`, `coating-materials.json` (built by `scripts/make_coating_materials.py`), `coating-processes.json` and `coating-processes.js` (fabrication records and interface matching) |
+| [Coatings](coating.html) | `coating-engine.js` (optics, design, fabrication errors, design for yield), `coating-chart.js`, `coating.js`, `coating-worker.js`, `coating-own.js` and `coating-own-form.js` (the visitor's own refractive index), `coating.css`, `coating-materials.json` (built by `scripts/make_coating_materials.py`), `coating-processes.json` and `coating-processes.js` (fabrication records and interface matching) |
 | [Coating report](coating-report.html) | `coating-report.js`, `coating-report.css`; opened from the designer with the design in the link |
+| [Calculated against measured](coating-validation.html) | `case.css`, `coating-validation.json`; chart and table are written by `scripts/make_coating_validation.cjs`; second calculation in `scripts/check_coating_validation.py`; linked from Coatings and Work with me |
 | [Case study: UV-C coating](case-uvc-coating.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Case study: TiO₂ anapole](case-tio2-anapole.html) | `case.css`; static page, the chart is inline SVG; linked from Work with me |
 | [Metal films](metal-films.html) | `case.css`, `metal-films.css`, `assets/research/`; static page of simulation images; linked from Research |

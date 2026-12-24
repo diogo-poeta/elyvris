@@ -3,21 +3,21 @@
 // &e= error of each layer, &c= error of the whole run, &i= index error, &n= runs. Without them, the ones in the design link (q, e, n) apply.
 (() => {
   'use strict';
-  const E = window.CoatingEngine;
+  const E = window.CoatingEngine, O = window.CoatingOwn;
   const $ = id => document.getElementById(id);
   const nmText = t => t.toFixed(Math.round(t * 100) % 10 ? 2 : 1); // 94.6, or 116.63 when a published design gives two decimals
-  let lib = null, layerIds = [], stackIds = [], substrateIds = [], design = null, settings = null, result = null, fab = null;
+  let core = null, ownMats = [], linkProblem = '', lib = null, layerIds = [], stackIds = [], substrateIds = [], design = null, settings = null, result = null, fab = null;
 
   // ---------- worker ----------
   let worker = null, nextId = 0;
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=5');
+      worker = new Worker('coating-worker.js?v=8');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
       worker.onerror = e => { for (const p of pending.values()) p.reject(new Error(e.message || 'The calculation stopped.')); pending.clear(); };
     }
-    return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, id }); });
+    return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, own: ownMats.map(m => m.spec), id }); });
   }
 
   // ---------- formatting ----------
@@ -33,6 +33,10 @@
     const m = location.hash.match(/^#d=([^&]+)(.*)$/); if (!m) return null;
     try {
       const s = JSON.parse(decodeURIComponent(m[1]));
+      // Materials the visitor entered travel in the link; the report uses them like the site's own.
+      try { ownMats = O.fromLink(s, core); } catch (err) { linkProblem = err.message; return null; }
+      lib = O.merge(core, ownMats);
+      for (const m of ownMats) if (m.role === 'substrate') substrateIds.push(m.id); else { layerIds.push(m.id); stackIds.push(m.id); }
       const okId = (id, list) => list.includes(id);
       const d = {
         goal: s.g === 'hr' ? 'hr' : 'ar', from: +s.f || 420, to: +s.t || 680, angle: Math.min(70, Math.max(0, +s.a || 0)),
@@ -129,7 +133,8 @@
     else if (r.limit >= 0.2) verdict = 'The design meets the specification in 90 % of runs even with 20 % thickness errors: thickness control is not the limit here.';
     else verdict = `With ${fmtErr(s.spread)} thickness errors (1σ)${others ? ' in each layer, ' + others : ''}, ${pct(r.main.pass, 0)} of simulated runs meet the specification; 80 % of runs have a mean reflectance between ${fmtR(r.main.p10)} and ${fmtR(r.main.p90)}. For 90 % of runs to pass, each layer's thickness needs to be controlled to ${fmtErr(r.limit)} (1σ) or better` +
       (r.limit >= s.spread ? `, which the assumed ${fmtErr(s.spread)} meets.` : `; the assumed ${fmtErr(s.spread)} is looser than that, so expect more failed runs, or tighten the thickness control.`);
-    $('r-verdict').textContent = verdict;
+    const loss = E.lossText(stack, goal, 2);
+    $('r-verdict').textContent = verdict + (loss ? ' ' + loss : '');
 
     // Chart
     const view = { from: Math.max(design.from - (design.to - design.from) * 0.1, Math.max(...[design.substrate, ...used].map(id => lib[id].range[0]))),
@@ -216,7 +221,7 @@
     const ul = $('r-refs'); ul.innerHTML = '';
     for (const id of [...used, design.substrate]) {
       const m = lib[id], li = el('li');
-      li.append(el('b', '', m.label), document.createTextNode(` ${m.note} ${m.reference}`), document.createTextNode(m.doi ? ` doi:${m.doi}` : ''));
+      li.append(el('b', '', m.label), document.createTextNode(` ${m.note} ${m.reference}`.trimEnd()), document.createTextNode(m.doi ? ` doi:${m.doi}` : ''));
       ul.append(li);
     }
     $('r-link').textContent = location.href.split('#')[0].replace(/coating-report\.html.*$/, 'coating-report.html') + location.hash;
@@ -226,7 +231,7 @@
   function fabrication() {
     const t = $('r-fab'), ol = $('r-fab-refs'); t.innerHTML = ''; ol.innerHTML = '';
     if (!fab) { $('r-fab-note').textContent = 'The fabrication records could not load, so this section is empty. Reload the page to try again.'; return; }
-    const P = window.CoatingProcesses, r = fab.check(design.layers.map(l => l.material), design.substrate);
+    const P = window.CoatingProcesses, r = fab.check(design.layers.map(l => l.material), design.substrate, id => lib[id].like || id);
     const cited = [], num = rec => { let i = cited.indexOf(rec); if (i < 0) { cited.push(rec); i = cited.length - 1; } return i + 1; };
     const head = el('thead'), hr = el('tr');
     for (const h of ['Layer', 'Film', 'Grown on', 'Evidence', 'Records']) { const th = el('th', '', h); th.scope = 'col'; hr.append(th); }
@@ -252,20 +257,27 @@
   // ---------- start ----------
   async function start() {
     try {
-      const data = await (await fetch('coating-materials.json?v=3')).json();
-      lib = E.library(data);
+      const data = await (await fetch('coating-materials.json?v=4')).json();
+      lib = core = E.library(data);
       layerIds = data.materials.filter(m => m.role === 'layer').map(m => m.id);           // transparent films: the design search uses these
       stackIds = data.materials.filter(m => m.role === 'layer' || m.role === 'metal').map(m => m.id); // any layer a stack may hold, metals included
       substrateIds = data.materials.filter(m => m.role === 'substrate').map(m => m.id);
     } catch (_) { status('The material data could not load. Reload the page to try again.', 'error'); return; }
-    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=8')).json()); } catch (_) { fab = null; } // the report works without it
+    try { fab = window.CoatingProcesses.create(await (await fetch('coating-processes.json?v=9')).json()); } catch (_) { fab = null; } // the report works without it
     const p = parse();
     if (!p) {
       $('sheet').hidden = true; $('tools').querySelectorAll('label, .rep-actions').forEach(n => { n.hidden = true; });
-      status('No design in this link. Design a coating first, then choose "Tolerance report".', 'error');
+      status(linkProblem ? 'There is no report for this link. ' + linkProblem : 'No design in this link. Design a coating first, then choose "Tolerance report".', 'error');
       return;
     }
     design = p.design;
+    // A formula also gives numbers outside its measured range, so stop here instead of reporting them.
+    const gaps = E.gaps([lib[design.substrate], ...design.layers.map(l => lib[l.material])], design.from, design.to);
+    if (gaps.length) {
+      $('sheet').hidden = true; $('tools').querySelectorAll('label, .rep-actions').forEach(n => { n.hidden = true; });
+      status(E.gapText(gaps, design.from, design.to) + ' There is no report for this link. The range of a material can change when its source is checked again.', 'error');
+      return;
+    }
     const nominal = E.meanR(stackOf(), goalOf(), 2);
     settings = {
       raw: p.raw,

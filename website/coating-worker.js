@@ -1,7 +1,7 @@
 // Runs designs and tolerance checks off the page's main thread.
-importScripts('coating-engine.js?v=4');
+importScripts('coating-engine.js?v=6', 'coating-own.js?v=1');
 const E = self.CoatingEngine;
-let lib = null;
+let base = null, lib = null; // the site's materials; the same with the visitor's own ones of this message
 
 function resolve(plain) {
   return { layers: plain.layers.map(l => ({ material: lib[l.material], thickness: l.thickness })), substrate: lib[plain.substrate] };
@@ -23,7 +23,8 @@ function check(stack, goal, spec, errors, samples) {
 self.onmessage = async e => {
   const { id, type } = e.data;
   try {
-    if (!lib) lib = E.library(await (await fetch('coating-materials.json?v=3')).json());
+    if (!base) base = E.library(await (await fetch('coating-materials.json?v=4')).json());
+    lib = self.CoatingOwn.merge(base, (e.data.own || []).map(s => self.CoatingOwn.make(s, base)));
     if (type === 'design') {
       const { goal, substrate, materials, layers, starts, seed, minLayer } = e.data;
       const r = E.design({ layers: [], substrate: lib[substrate] }, goal, { materials: materials.map(m => lib[m]), layers, starts, seed, minLayer });

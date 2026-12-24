@@ -57,6 +57,36 @@
 
 .cs-sources li { font-size: 14.5px; }
 
+/* Calculated against measured (coating-validation.html): one row per coating, positions set by scripts/make_coating_validation.cjs. */
+.cv-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 14px; }
+.cv-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.cv-chart { font-size: 14px; }
+.cv-group { margin: 16px 0 4px; color: var(--muted) !important; font-size: 13px; }
+.cv-row { display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 14px; align-items: center; }
+.cv-row:not(.cv-axis):hover { background: var(--surface-2); }
+.cv-name { color: var(--text-2); line-height: 1.3; }
+.cv-name small { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.cv-track { position: relative; display: block; height: 28px; margin-right: 10px;
+  /* hairlines at 0.1, 1 and 10 %: 10.37, 44.82 and 79.26 % of the width */
+  background: linear-gradient(var(--line-2), var(--line-2)) 10.37% 0 / 1px 100% no-repeat, linear-gradient(var(--line-2), var(--line-2)) 44.82% 0 / 1px 100% no-repeat, linear-gradient(var(--line-2), var(--line-2)) 79.26% 0 / 1px 100% no-repeat; }
+.cv-track i { position: absolute; top: 50%; }
+.cv-lib, .cv-own, .cv-meas { display: inline-block; flex: none; }
+.cv-lib { width: 11px; height: 11px; border-radius: 50%; background: var(--beam); box-shadow: 0 0 0 2px var(--surface); }
+.cv-own { width: 10px; height: 10px; background: var(--violet); box-shadow: 0 0 0 2px var(--surface); transform: rotate(45deg); }
+.cv-meas { width: 3px; height: 20px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 1px var(--surface); }
+.cv-track .cv-lib, .cv-track .cv-meas { transform: translate(-50%, -50%); }
+.cv-track .cv-own { transform: translate(-50%, -50%) rotate(45deg); }
+.cv-axis .cv-track { height: 22px; background: none; }
+.cv-axis b { position: absolute; top: 4px; transform: translateX(-50%); color: var(--text-2); font: 12.5px var(--sans); }
+.cv-table table { min-width: 820px; }
+.cv-table .cv-head th { padding-top: 16px; color: var(--muted); font-weight: 500; background: none; }
+.cv-table tbody th small { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; font-size: 13px; }
+.cv-table tbody th { min-width: 190px; }
+.cv-table td { white-space: nowrap; }
+.cv-table .cv-value { color: var(--text); font-weight: 600; }
+.cv-diff { margin-left: 6px; color: var(--muted); font-size: 12.5px; }
+.cs-small-list li { font-size: 14.5px; }
+
 @media (max-width: 640px) {
   .cs { padding-top: 36px; }
   .cs h2 { margin-top: 56px; }
@@ -66,4 +96,6 @@
   .cs-chart text { font-size: 19px; }
   .cs-chart .cs-axis-title { display: none; } /* the caption names both axes */
   .cs-chart .cs-series { font-size: 16px; } /* line names at the right edge must still fit */
+  .cv-row { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 6px; }
+  .cv-axis .cv-name { display: none; }
 }

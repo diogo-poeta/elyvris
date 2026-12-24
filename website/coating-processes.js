@@ -69,21 +69,22 @@
       return { level: 'none', records: [] };
     }
 
-    // A stack given from the air side down (material ids), on a substrate id.
-    function check(layerIds, substrateId) {
+    // A stack given from the air side down (material ids), on a substrate id. same(id) names the library material whose records apply,
+    // for a visitor's own material.
+    function check(layerIds, substrateId, same = id => id) {
       const seq = [...layerIds, substrateId];
       const interfaces = [];
       for (let i = 0; i < layerIds.length; i++) {
-        const top = chemOf(seq[i]), bottom = chemOf(seq[i + 1]);
+        const top = chemOf(same(seq[i])), bottom = chemOf(same(seq[i + 1]));
         interfaces.push({ position: i + 1, top: seq[i], bottom: seq[i + 1], onSubstrate: i === layerIds.length - 1, topChem: top, bottomChem: bottom, ...pair(top, bottom) });
       }
       // Techniques reported for each film chemistry in the stack, and those that cover every film.
-      const chems = [...new Set(layerIds.map(chemOf).filter(Boolean))];
+      const chems = [...new Set(layerIds.map(id => chemOf(same(id))).filter(Boolean))];
       const techniques = {};
       for (const c of chems) {
         techniques[c] = [...new Set((films.get(c) || []).flatMap(r => families(techniqueOf(r, c))))].sort();
       }
-      const common = chems.length ? chems.map(c => techniques[c]).reduce((a, b) => a.filter(x => b.includes(x))) : [];
+      const common = chems.length && layerIds.every(id => chemOf(same(id))) ? chems.map(c => techniques[c]).reduce((a, b) => a.filter(x => b.includes(x))) : [];
       const counts = Object.fromEntries(RANK.map(l => [l, interfaces.filter(x => x.level === l).length]));
       return { interfaces, techniques, common, counts };
     }

@@ -91,7 +91,7 @@
     const inc = `M${(px - len * s0).toFixed(1)} ${(py - len * Math.cos(th0)).toFixed(1)} L${px} ${py}`;
     const rx = px + len * s0, ry = py - len * Math.cos(th0);
     const out = `M${px} ${py} L${rx.toFixed(1)} ${ry.toFixed(1)}`;
-    const R = clamp(spec.R, 0, 1), T = clamp(spec.T, 0, 1);
+    const known = spec.R != null, R = known ? clamp(spec.R, 0, 1) : 0, T = known ? clamp(spec.T, 0, 1) : 0; // null: the data do not cover the band
     // Through the stack: n sin(theta) is kept; a metal or a missing angle keeps the beam straight.
     let x = px, d = `M${px} ${py}`;
     const bend = (n, metal) => { const s = s0 / n; return metal || !(s < 1) ? th0 : Math.asin(s); };
@@ -103,11 +103,10 @@
       make('path', { d: dd, class: 'cs-flow ' + cls, style: `stroke-opacity:${Math.min(1, op * 1.4).toFixed(3)}` }, beams);
     };
     beam(inc, 1, 'cs-in');
-    beam(out, 0.1 + 0.9 * Math.sqrt(R), 'cs-out');
-    beam(d, 0.12 + 0.75 * T, 'cs-thru');
+    if (known) { beam(out, 0.1 + 0.9 * Math.sqrt(R), 'cs-out'); beam(d, 0.12 + 0.75 * T, 'cs-thru'); }
     make('circle', { cx: px, cy: py, r: 2.6, class: 'cs-hit' }, beams);
     const rt = make('text', { x: Math.min(W - 4, rx + 6).toFixed(1), y: Math.max(13, ry + 12).toFixed(1), class: 'cs-read' }, svg);
-    rt.textContent = 'R ' + pct(R);
+    rt.textContent = known ? 'R ' + pct(R) : '';
     return { tops, hs };
   }
 

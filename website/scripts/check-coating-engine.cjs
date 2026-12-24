@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const E = require('../coating-engine.js');
+const O = require('../coating-own.js');
 const data = require('../coating-materials.json');
 const gridOptics = require('../grid-optics.js');
 const reference = require('./fixtures/coating-reference.json');
@@ -194,4 +195,149 @@ test('the thinnest layer is respected when designing, without giving up more ref
   const thick = run(15);
   assert.ok(thick.layers.every(l => l.thickness >= 15));
   assert.ok(E.meanR(thick, VIS) < 0.00105, 'the GPU search found 0.101 % with every layer at least 15 nm');
+});
+
+test('a band outside the data is reported, never calculated: HfO2 is used from 300 nm', () => {
+  assert.deepEqual(lib.HfO2.range, [300, 2000]);
+  assert.equal(lib.HfO2.covers(255, 285), false);
+  const uvc = [lib.FusedSilica, lib.SiO2, lib.HfO2, lib.HfO2];
+  assert.deepEqual(E.gaps(uvc, 255, 285).map(m => m.id), ['HfO2']); // named once
+  assert.deepEqual(E.gaps(uvc, 290, 400).map(m => m.id), ['HfO2']); // part of the band is not enough
+  assert.deepEqual(E.gaps(uvc, 345, 365), []);
+  assert.match(E.gapText(E.gaps(uvc, 255, 285), 255, 285), /HfO₂ has data only from 300 to 2000 nm\. The band is 255 to 285 nm/);
+});
+
+test('the Alam 2023 record: with the indices of the paper at 355 nm the coating meets its design target', () => {
+  const rec = require('../coating-processes.json').records.find(r => r.id === 'alam2023-hfo2-sio2');
+  const r355 = (sio2, hfo2) => ['s', 'p'].reduce((sum, pol) => sum + E.solve({ substrate: lib.FusedSilica,
+    layers: rec.design.layers_from_air.map(([m, d]) => ({ material: m === 'HfO2' ? hfo2 : sio2, thickness: d })) }, 355, 6, pol).R / 2, 0);
+  close(r355(E.constant(1.47), E.constant(2.01)), 0.00153, 1e-5, 'indices of the paper, one face'); // both faces: about 0.31 %, target 0.35 %
+  close(r355(lib.SiO2, lib.HfO2), 0.00426, 1e-5, 'library constants, one face');
+});
+
+test('the UV-C case study: the page link holds the design, and the engine gives the numbers on the page', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../case-uvc-coating.html'), 'utf8');
+  const links = [...page.matchAll(/coating(?:-report)?\.html#d=([^"]+)/g)].map(m => JSON.parse(decodeURIComponent(m[1])));
+  assert.equal(links.length, 2);
+  for (const d of links) {
+    assert.deepEqual(d.l, [['SiO2', 57.3], ['HfO2_ALD', 13.2]]);
+    assert.deepEqual(E.gaps([lib[d.s], ...d.l.map(l => lib[l[0]])], d.f, d.t), []);
+    const sp = E.spectrum(stackOf(d.l, lib[d.s]), { from: d.f, to: d.t, angle: d.a, pol: d.p, step: 1 });
+    close(sp.reduce((a, p) => a + p.R, 0) / sp.length, 0.001477, 1e-6, 'mean R'); assert.match(page, /<td>0\.148%<\/td>/);
+    close(Math.max(...sp.map(p => p.R)), 0.004127, 1e-6, 'highest R'); assert.match(page, /<td>0\.413%<\/td>/);
+  }
+});
+
+test('calculated against measured: the data file, the page and its links hold what the engine gives', () => {
+  const { calculate, page } = require('./make_coating_validation.cjs'), data = require('../coating-validation.json');
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../coating-validation.html'), 'utf8').replace(/\r\n/g, '\n');
+  for (const c of data.coatings) calculate(c).forEach((r, i) => { for (const k of Object.keys(r)) r[k] === null ? assert.equal(c.measured[i][k], null) : close(c.measured[i][k], r[k], 2e-4, `${c.id} ${k}`); });
+  assert.equal(page(html, data), html, 'run make_coating_validation.cjs again');
+  // The mirrors: with the thesis's indices the engine repeats the thesis's own simulation (Lapp 2016, Table 5.12, nominal layers).
+  for (const [id, R] of [['lapp-2', 83.28], ['lapp-4', 97.06], ['lapp-6', 99.51], ['lapp-8', 99.92]]) close(data.coatings.find(c => c.id === id).measured[0].paperIndex, R, 0.025, id);
+  // The counts in the text.
+  const first = data.coatings.map(c => c.measured[0]).filter(m => !m.limit), both = first.filter(m => m.paperIndex !== null), off = (m, k) => Math.abs(m[k] - m.value);
+  assert.deepEqual([data.coatings.length, Object.keys(data.papers).length, first.length, both.length, both.filter(m => off(m, 'paperIndex') < off(m, 'library')).length], [18, 9, 17, 15, 12]);
+  const links = [...html.matchAll(/coating\.html#d=([^"]+)/g)].map(m => JSON.parse(decodeURIComponent(m[1])));
+  assert.equal(links.length, 18 + data.coatings.filter(c => c.paper_n).length); // library index, and the index of the publication where it is stated
+  for (const d of links) { const all = O.merge(lib, O.fromLink(d, lib)); assert.deepEqual(E.gaps([all[d.s], ...d.l.map(l => all[l[0]])], d.f, d.t), []); }
+});
+
+test('own materials: the index a publication states, entered as one value, gives the published comparison again', () => {
+  const { ownFilms, sample, stackOf: stack } = require('./make_coating_validation.cjs'), data = require('../coating-validation.json');
+  let n = 0;
+  for (const c of data.coatings.filter(x => x.paper_n)) {
+    const films = ownFilms(c, data), sub = c.substrate === 'PMMA' ? O.make(O.spec('PMMA', 's', '', [[550, 1.49, 0]]), lib) : lib[c.substrate];
+    const layers = stack(c).map(([m, thickness]) => ({ material: films[m] || lib[c.lib[m]], thickness }));
+    for (const m of c.measured) {
+      const v = (m.band ? E.grid(...m.band, 1) : [m.at]).map(nm => sample(layers, sub, c.faces, nm, c.angle));
+      close(100 * (m.q === 'Rmin' ? Math.min(...v.map(x => x.R)) : v.reduce((a, x) => a + x[m.q], 0) / v.length), m.paperIndex, 1e-4, `${c.id} ${m.q}`); n++;
+    }
+  }
+  assert.ok(n >= 16, `${n} values`);
+});
+
+test('own materials: a pasted table of a library film gives the reflectance of that film, after shortening and through a link', () => {
+  const table = id => { const rows = []; for (let nm = 380; nm <= 800; nm++) { const q = lib[id].nk(nm); rows.push(`${nm}\t${q.n}\t${q.k}`); } return rows.join('\n'); };
+  const own = id => { const t = O.thin(O.read(table(id)).rows); assert.ok(t.rows.length <= O.MAX_VALUES && t.dn <= 1.01e-4, `${id}: ${t.rows.length} rows, ${t.dn}`); return O.make(O.spec('Measured ' + id, 'l', id, t.rows), lib); };
+  const a = own('TiO2'), b = own('MgF2'), link = { s: 'NBK7', m: [a.id, b.id], l: [[b.id, 94.6], [a.id, 110], [b.id, 33.1], [a.id, 12]], o: [a.spec, b.spec] };
+  const all = O.merge(lib, O.fromLink(JSON.parse(decodeURIComponent(encodeURIComponent(JSON.stringify(link)))), lib));
+  const mine = stackOf(link.l.map(([id, d]) => [all[id], d]), lib.NBK7), site = stackOf([['MgF2', 94.6], ['TiO2', 110], ['MgF2', 33.1], ['TiO2', 12]], lib.NBK7);
+  for (let nm = 400; nm <= 780; nm += 5) close(E.at(mine, nm, 30).R, E.at(site, nm, 30).R, 1e-4, `R at ${nm} nm`);
+  assert.deepEqual(E.gaps([a], 380, 800), []); assert.equal(E.gaps([a], 379, 800).length, 1); // no result outside the values
+});
+
+test('own materials: the usual ways to write a table are read, and unclear ones are refused', () => {
+  const want = [[500, 2.35, 0.001], [600, 2.3, 0]];
+  for (const text of ['500 2.35 0.001\n600 2.3 0', '600\t2,3\t0\r\n500\t2,35\t0,001', '500;2,35;0,001\n600;2,3;0', '500 2,35 0,001\n600 2,3 0', '500, 2.35, 1e-3\n600, 2.3, 0', '\ufeffWavelength (nm), n, k\n500,2.35,0.001\n600,2.3,0', '# film A\n0.5 2.35 0.001\n0.6 2.3 0', 'wl,n\n0.5,2.35\n0.6,2.3\n\nwl,k\n0.5,0.001\n0.6,0'])
+    assert.deepEqual(O.read(text).rows, want, text);
+  for (const text of ['', '1.49', '500,2,35', '500 2.3\n500 2.4', '500 2.3 0 7', '500 2.3\nabc', 'eV n\n2 2.3', '500 2.3x']) assert.throws(() => O.read(text), RangeError, text);
+  const film = (rows, base = '', role = 'l') => () => O.make(O.spec('x', role, base, rows), lib);
+  assert.throws(film([[500, 0.13, 3]]), /outside 1 to 5/); assert.throws(film([[500, 2, 3]]), /Metal films/); assert.throws(film([[500, 2.3, 0]], 'Ag'), /not known/);
+  assert.throws(film([[500, 2.3, 0]], 'constructor'), /not known/); assert.throws(film([[50000, 1.4, 0]]), /outside 100/); assert.throws(film([[1064, 1.4, 0]], 'NBK7'), /not known/);
+  assert.throws(film([[100, 2.3, 0]], 'TiO2'), /has data from/); assert.equal(film([[550, 1.49, 0]], '', 's')().role, 'substrate');
+});
+
+test('own materials: faults found in review stay fixed', () => {
+  // One value: a stated k = 0 is used; without k the library's absorption is.
+  const one = row => O.make(O.spec('x', 'l', 'TiO2', [row]), lib);
+  assert.equal(one([400, 2.2, 0]).nk(350).k, 0); assert.equal(one([400, 2.2]).nk(350).k, lib.TiO2.nk(350).k); assert.ok(lib.TiO2.nk(350).k > 0.01);
+  assert.equal(O.make(one([400, 2.2, 0]).spec, lib).nk(350).k, 0);
+  // Noisy data are averaged, not thinned to a few single values.
+  const r = E.rng(5), clean = w => 2.1 + 3e4 / w / w, rows = []; for (let w = 300; w <= 1000; w++) rows.push([w, clean(w) + (r() - 0.5) * 0.02, 0.002]);
+  const t = O.thin(rows), m = O.make(O.spec('noisy', 'l', '', t.rows), lib);
+  assert.ok(t.averaged && t.rows.length === O.MAX_VALUES); assert.deepEqual(m.range, [300, 1000]);
+  let sum = 0; for (let w = 320; w <= 980; w += 20) { close(m.nk(w).n, clean(w), 0.01, `n at ${w}`); sum += m.nk(w).n - clean(w); } close(sum / 34, 0, 0.002, 'mean offset');
+  // Lines and columns that would have been misread in silence.
+  for (const text of ['4OO 2.5\n500 2.4', 'wl k n\n500 0.6 2.3', 'wl e1 e2\n500 4.8 0.01', '500 2.3 0.001\n600 2.2']) assert.throws(() => O.read(text), RangeError, text);
+  assert.deepEqual(O.read('500 2.3 # first').rows, [[500, 2.3, 0]]);
+  for (const s of [null, 3, { l: 'x' }, { l: [3] }, { f: 700, t: 400 }, { f: 'a', t: 500 }, { f: 1, t: 1e9 }, { s: 'BK8' }, { s: 'MgF2' }, { l: [['TiO3', 50]] }, { l: [['NBK7', 50]] }, { l: [['TiO2', -5]] }, { l: [['TiO2', null]] }, { l: [['constructor', 5]] }, { l: Array(41).fill(['TiO2', 5]) }]) assert.throws(() => O.fromLink(s, lib), RangeError);
+});
+
+test('every ticked material can be used by the design search', () => {
+  const ids = ['MgF2', 'TiO2', 'Al2O3', 'Y2O3', 'HfO2'], used = new Set();
+  for (let seed = 1; seed <= 6; seed++) for (const l of E.design({ layers: [], substrate: lib.NBK7 }, { kind: 'ar', from: 420, to: 680 }, { materials: ids.map(x => lib[x]), layers: 5, starts: 6, seed }).stack.layers) used.add(l.material.id);
+  assert.deepEqual([...used].sort(), [...ids].sort());
+});
+
+test('the anti-reflection goal counts reflected and absorbed light', () => {
+  const g = { kind: 'ar', from: 255, to: 285, angle: 0, pol: 'avg' }, mean = (s, k) => { const sp = E.spectrum(s, g); return sp.reduce((a, p) => a + p[k], 0) / sp.length; };
+  const made = (...m) => E.design({ layers: [], substrate: lib.FusedSilica }, g, { materials: m.map(x => lib[x]), layers: 4, starts: 10, seed: 1 }).stack, nms = E.grid(255, 285, 5);
+  // R alone gave 0.012 % here, with 68 % absorbed. Nb2O5 absorbs at every wavelength of the band, so one MgF2 film is the best there is.
+  const two = made('MgF2', 'Nb2O5'); assert.deepEqual(two.layers.map(l => l.material.id), ['MgF2']); assert.ok(mean(two, 'T') > 0.982); assert.ok(E.absorbs(lib.Nb2O5, g) && !E.absorbs(lib.HfO2_ALD, g));
+  const three = made('MgF2', 'Nb2O5', 'HfO2_ALD'); assert.ok(mean(three, 'T') > 0.9995); assert.ok(!three.layers.some(l => l.material.id === 'Nb2O5'));
+  close(E.cost(three, g, nms), 1 - nms.reduce((a, nm) => a + E.at(three, nm).T, 0) / nms.length, 1e-12, 'the goal is 1 - T');
+  const clear = { layers: [{ material: lib.MgF2, thickness: 90 }], substrate: lib.NBK7 }, v = { kind: 'ar', from: 420, to: 680 }; // no absorption: the goal is the mean R, as before
+  close(E.cost(clear, v, E.grid(420, 680, 5)), E.meanR(clear, v, 5), 1e-12, 'a clear film');
+});
+
+test('an anti-reflection design that absorbs says so; a clear one and a mirror do not', () => {
+  const g = { kind: 'ar', from: 255, to: 285 }, of = (...l) => ({ layers: l.map(([m, d]) => ({ material: lib[m], thickness: d })), substrate: lib.FusedSilica });
+  const dark = of(['MgF2', 43.2], ['Nb2O5', 8.3], ['MgF2', 17.8], ['Nb2O5', 12.2]), s = E.spectrum(dark, g), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length;
+  assert.ok(mean('R') < 0.001 && mean('A') > 0.5); assert.match(E.lossText(dark, g), new RegExp(`${(100 * mean('A')).toFixed(0)} % on average.*${(100 * mean('T')).toFixed(0)} % on average enters`));
+  assert.equal(E.lossText(of(['MgF2', 71.2], ['HfO2_ALD', 6.5], ['MgF2', 55.4], ['HfO2_ALD', 65.2]), g), ''); assert.equal(E.lossText(dark, { ...g, kind: 'hr' }), ''); assert.equal(E.lossText({ layers: [], substrate: lib.Si }, g), '');
+});
+
+test('opaque metal layers give a number: several thick layers reflect like one', () => {
+  const al = n => E.solve(stackOf(Array(n).fill(['Al', 2000]), lib.NBK7), 550, 40, 'p'), one = al(1);
+  for (const n of [4, 20]) { const r = al(n); close(r.R, one.R, 1e-12, `${n} layers`); assert.equal(r.T, 0); }
+  close(E.solve(stackOf([['Al', 1e6]], lib.NBK7), 550, 40, 'p').R, one.R, 1e-12, 'one millimetre');
+});
+
+test('own materials: a link that is damaged or leaves one out is refused; names cannot pass for library data', () => {
+  const m = O.make(O.spec('Film', 'l', '', [[500, 2, 0]]), lib);
+  assert.throws(() => O.fromLink({ s: 'NBK7', m: [], l: [[m.id, 100]] }, lib), /does not carry/);
+  assert.throws(() => O.fromLink({ s: 'NBK7', m: [], l: [[m.id, 100]], o: [{ ...m.spec, d: '500~2.1' }] }, lib), /does not carry/); // other values, other name
+  for (const o of ['x', [null], [{ r: 'l' }], [{ n: 'a', r: 'l', d: '500~2!400~2' }], Array(13).fill(m.spec)]) assert.throws(() => O.fromLink({ s: 'NBK7', l: [], o }, lib), RangeError);
+  assert.equal(O.make({ n: 'TiO\u2082\n\u202e x', r: 'l', d: '500~2.3' }, lib).label, 'TiO\u2082 x (own)');
+  assert.deepEqual(O.fromLink({ s: 'NBK7', l: [] }, lib), []);
+});
+
+test('own materials: fabrication records follow the closest library material, and are absent without one', () => {
+  const ctx = {}; new Function('self', require('node:fs').readFileSync(require.resolve('../coating-processes.js'), 'utf8')).call(ctx, ctx);
+  const fab = ctx.CoatingProcesses.create(require('../coating-processes.json')), row = base => {
+    const m = O.make(O.spec('Mine', 'l', base, [[550, 2.3, 0]]), lib), all = O.merge(lib, [m]); return fab.check([m.id, 'SiO2'], 'NBK7', id => all[id].like || id); };
+  const site = fab.check(['TiO2', 'SiO2'], 'NBK7'), near = row('TiO2'), none = row('');
+  assert.deepEqual(near.interfaces.map(x => [x.level, x.records.length]), site.interfaces.map(x => [x.level, x.records.length])); assert.ok(near.interfaces[0].top.startsWith('own-'));
+  assert.equal(none.interfaces[0].level, 'none'); assert.deepEqual(none.common, []);
 });
