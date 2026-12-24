@@ -454,6 +454,25 @@ test('a beam splitter that absorbs fails when T is too low, although R is right'
   const j = E.judge({ kind: 'split', share: 0.7 }, [1, 2, 3], [0.7, 0.5, 0.7], [0.3, 0.45, 0.25]); assert.ok(j.worst === 0.5 && j.farT === 0.45 && Math.abs(j.meanT - 1 / 3) < 1e-12); // T is compared with 30 %
   assert.equal(E.missText(goal, { mean: 0.5, worst: 0.5, meanT: 0.5, farT: 0.5 }, limits), '');
 });
+test('the first-run range adds the doubt about the index, and says what it is based on', () => {
+  const D = E.INDEX_DOUBT, own = { ...lib.TiO2, own: true };
+  assert.deepEqual([lib.SiO2, lib.TiO2, own, lib.Ag].map(m => E.indexDoubt(m, 550)), [D.low, D.high, D.own, 0]);
+  const goal = { kind: 'split', share: 0.5, from: 450, to: 650, angle: 45, pol: 'avg' }, spec = { mean: 0.03, worst: 0.075 }, errors = { spread: 0.02, run: 0.01, index: 0.01 };
+  const { stack } = E.design(bare, goal, { materials: [lib.MgF2, lib.TiO2], layers: 8, starts: 4, seed: 1 }), mine = { ...stack, layers: stack.layers.map(l => ({ ...l, material: { ...l.material, own: true } })) };
+  const f = E.firstRun(stack, goal, spec, errors), g = E.firstRun(mine, goal, spec, errors), y = E.yieldOf(E.tolerance(stack, goal, { ...errors, samples: 400 }), spec, goal), wide = r => r.mean[1] - r.mean[0];
+  assert.ok(f.pass < g.pass && g.pass < y && wide(f) > wide(g)); // library data tell less than your own index, and both less than a known index
+  assert.deepEqual(E.firstRun(stack, goal, spec, errors), f); // the same every time
+  const exact = E.bandR(stack, goal, 2); assert.ok(f.mean[0] <= exact.mean && exact.mean <= f.mean[1] && f.worst[0] <= exact.worst); // a design at its best still lies in its range
+  const wide4 = { kind: 'ar', from: 420, to: 680, angle: 0, pol: 'avg' }, best = E.design(bare, wide4, { materials: [lib.MgF2, lib.Ta2O5], layers: 4, starts: 12, seed: 1 }).stack; // every error makes it worse
+  assert.equal(E.firstRun(best, wide4, { mean: 0.005 }, { spread: 0.05, run: 0.03, index: 0 }).mean[0], E.bandR(best, wide4, 2).mean);
+  // No thickness error and one film: the range is that of the index alone, here from a direct calculation.
+  const one = { layers: [{ material: lib.SiO2, thickness: 100 }], substrate: lib.Si }, ar = { kind: 'ar', from: 545, to: 555, angle: 0, pol: 'avg' }, r = E.firstRun(one, ar, { mean: 1 }, { spread: 0, run: 0, index: 0, samples: 2000 });
+  const at = d => E.bandR({ ...one, layers: [{ ...one.layers[0], dn: d }] }, ar, 2).mean, ends = [at(1.645 * D.low), at(-1.645 * D.low)].sort((a, b) => a - b);
+  assert.ok(Math.abs(r.mean[0] - ends[0]) < 0.004 && Math.abs(r.mean[1] - ends[1]) < 0.004, `${r.mean} ${ends}`);
+  const metal = { layers: [{ material: lib.Ag, thickness: 30 }], substrate: lib.NBK7 }; assert.equal(E.firstRun(metal, ar, { mean: 1 }), null);
+  assert.match(E.firstRunText(stack, goal), /14 of 17.*narrower.*No filter or beam splitter/); assert.match(E.firstRunText(mine, { ...goal, kind: 'ar' }), /13 of 15/); assert.doesNotMatch(E.firstRunText(mine, { ...goal, kind: 'ar' }), /library|narrower|No filter/);
+  assert.match(E.firstRunText({ ...stack, layers: [...stack.layers, metal.layers[0]] }, goal), /Metal films keep/);
+});
 test('the loss text says where the loss comes from, but not for metals or for own films only', () => {
   const g = { kind: 'filter', from: 400, to: 450, block: { from: 500, to: 600 }, angle: 0, pol: 'avg' }, many = own => ({ layers: Array.from({ length: 60 }, (_, i) => ({ material: { ...(i % 2 ? lib.SiO2 : lib.Ta2O5), own }, thickness: 300 })), substrate: lib.NBK7 });
   assert.match(E.lossText(many(false), g), /published films.*your own n and k/); assert.ok(E.lossText(many(true), g) && !/published/.test(E.lossText(many(true), g)));

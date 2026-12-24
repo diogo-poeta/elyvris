@@ -274,6 +274,7 @@ tr.is-hot .sw { box-shadow: inset 0 0 0 1.5px var(--beam); }
 .tol-facts caption { padding: 10px 0 4px; font: 13px/1.4 var(--sans); color: var(--text-2); text-align: left; }
 .tol-facts th { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); font-weight: 400; color: var(--text-2); text-align: left; }
 .tol-facts td { padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: right; white-space: nowrap; }
+.tol-why { margin: 8px 0 0; font: 12.5px/1.5 var(--sans); color: var(--text-2); }
 .tol-note { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--beam); border-radius: var(--radius-sm); background: var(--beam-soft); font: 13.5px/1.5 var(--sans); color: var(--text); }
 .tol-note button { margin-top: 8px; }
 .lg-limit::before { border-top: 1.5px dashed var(--danger); }
