@@ -203,6 +203,13 @@ test('full flow with the real client against the mock', async t => {
   const saved = ok(await a.from('saved_work').insert({ tool: 'coating', name: 'AR on N-BK7', data: { g: 'ar', l: [['MgF2', 94.6]] } }).select('id,revision').single());
   assert.equal(saved.revision, 1);
 
+  // News by email is off until chosen; the server sets the time, and turning it off clears it.
+  const news = fields => a.from('account_settings').upsert({ user_id: uidA, ...fields }, { onConflict: 'user_id' }).select('save_to_account,news_opt_in,news_consented_at').single();
+  assert.equal(ok(await a.from('account_settings').select('news_opt_in').single()).news_opt_in, false);
+  const newsOn = ok(await news({ news_opt_in: true, news_consented_at: '2001-01-01' }));
+  assert.ok(newsOn.news_opt_in && !newsOn.news_consented_at.startsWith('2001'));
+  assert.deepEqual({ ...ok(await news({ news_opt_in: false })) }, { save_to_account: true, news_opt_in: false, news_consented_at: null });
+
   // A change against an old revision writes nothing (the page then offers keep both or replace).
   ok(await a.from('saved_work').update({ name: 'AR v2' }).eq('id', saved.id).eq('revision', 1).select('revision'));
   assert.equal(ok(await a.from('saved_work').update({ name: 'stale' }).eq('id', saved.id).eq('revision', 1).select('revision')).length, 0);

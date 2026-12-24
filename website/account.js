@@ -218,6 +218,7 @@
     try { s = await A.settings(); } catch (e) { fail(e); }
     $('in-saving').checked = !!(s && s.save_to_account);
     $('saving-since').textContent = s && s.save_to_account && s.consented_at ? 'On since ' + new Date(s.consented_at).toLocaleDateString() + '.' : '';
+    showNews(s);
     await renderOrgs();
     await renderWork();
     if (s && s.save_to_account && !s.imported_at) await offerImport();
@@ -290,6 +291,22 @@
       if (!on) { $('import').hidden = true; offered = []; }
     } catch (e) { $('in-saving').checked = !on; fail(e); }
     finally { $('in-saving').disabled = false; }
+  }
+
+  // ---------- news by email ----------
+  function showNews(s) {
+    const on = !!(s && s.news_opt_in);
+    $('in-news').checked = on;
+    $('news-since').textContent = on && s.news_consented_at ? 'On since ' + new Date(s.news_consented_at).toLocaleDateString() + '.' : 'Off.';
+  }
+  async function newsChange() {
+    const on = $('in-news').checked;
+    $('in-news').disabled = true;
+    try {
+      showNews(await A.setSettings({ news_opt_in: on }));
+      status(on ? 'News by email is on. Untick the box at any time to stop.' : 'News by email is off.', 'ok');
+    } catch (e) { $('in-news').checked = !on; fail(e); }
+    finally { $('in-news').disabled = false; }
   }
 
   // ---------- saved work ----------
@@ -624,6 +641,7 @@
       enrolling = null; await home();
     });
     $('in-saving').addEventListener('change', savingChange);
+    $('in-news').addEventListener('change', newsChange);
     $('b-import').addEventListener('click', doImport);
     $('b-import-skip').addEventListener('click', skipImport);
     $('b-import-again').addEventListener('click', offerImport);

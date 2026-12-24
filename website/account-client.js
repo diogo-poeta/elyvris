@@ -115,11 +115,12 @@
     } catch (_) {}
   }
 
-  async function settings() { return run((await db('account_settings')).select('save_to_account,consented_at,imported_at,updated_at').maybeSingle()); }
+  const SETTINGS = 'save_to_account,consented_at,imported_at,news_opt_in,news_consented_at,updated_at';
+  async function settings() { return run((await db('account_settings')).select(SETTINGS).maybeSingle()); }
   async function setSettings(fields) {
     const s = await session(); if (!s) throw new Error('not signed in');
     return run((await db('account_settings')).upsert({ user_id: s.user.id, ...fields }, { onConflict: 'user_id' })
-      .select('save_to_account,consented_at,imported_at,updated_at').single());
+      .select(SETTINGS).single());
   }
 
   // ---------- saved work ----------

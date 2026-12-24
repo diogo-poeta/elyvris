@@ -449,7 +449,7 @@ class Handler(BaseHTTPRequestHandler):
                     r.update({k: v for k, v in b.items() if k in ("name", "data", "format_version")})
                     r["revision"] += 1
                 elif table == "account_settings":
-                    r.update({k: v for k, v in b.items() if k in ("save_to_account", "imported_at")})
+                    self.set_settings(r, b)
                 elif table == "organizations":
                     if not manager(r["id"]):
                         continue
@@ -483,10 +483,9 @@ class Handler(BaseHTTPRequestHandler):
                 if item.get("user_id", uid) != uid:
                     return self.pg(403, "42501", "new row violates row-level security policy")
                 if table == "account_settings":
-                    r = settings.setdefault(uid, {"user_id": uid, "save_to_account": False, "consented_at": None, "imported_at": None})
-                    if item.get("save_to_account") and not r["save_to_account"]:
-                        r["consented_at"] = now_iso()
-                    r.update({k: v for k, v in item.items() if k in ("save_to_account", "imported_at")})
+                    r = settings.setdefault(uid, {"user_id": uid, "save_to_account": False, "consented_at": None, "imported_at": None,
+                                                  "news_opt_in": False, "news_consented_at": None})
+                    self.set_settings(r, item)
                     r["updated_at"] = now_iso()
                     saving = r["save_to_account"]
                     out.append(r)
@@ -526,6 +525,15 @@ class Handler(BaseHTTPRequestHandler):
             del invites[k]
         for k in [k for k, r in rows.items() if r.get("org_id") == org]:
             del rows[k]
+
+    @staticmethod
+    def set_settings(r, new):
+        """Like the account_settings_rules trigger: the server sets the consent times."""
+        if new.get("save_to_account") and not r["save_to_account"]:
+            r["consented_at"] = now_iso()
+        if "news_opt_in" in new and bool(new["news_opt_in"]) != r["news_opt_in"]:
+            r["news_consented_at"] = now_iso() if new["news_opt_in"] else None
+        r.update({k: v for k, v in new.items() if k in ("save_to_account", "imported_at", "news_opt_in")})
 
     def rpc(self, fn, b, c, uid, role, org_ok, manager, owners):
         u = users[uid]

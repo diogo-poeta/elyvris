@@ -138,6 +138,12 @@ try {
   // ---- opt-in and import
   check('only one two-factor button shows', (await page.locator('#b-mfa-on').isVisible()) !== (await page.locator('#b-mfa-off').isVisible()));
   check('saving is off until chosen', !(await page.isChecked('#in-saving')));
+  check('news by email is off until chosen', !(await page.isChecked('#in-news')));
+  await page.check('#in-news');
+  await page.waitForFunction(() => /^On since/.test(document.getElementById('news-since').textContent));
+  await page.uncheck('#in-news');
+  await page.waitForFunction(() => document.getElementById('news-since').textContent === 'Off.');
+  check('news choice does not turn saving on', !(await page.isChecked('#in-saving')));
   await page.check('#in-saving');
   await page.waitForSelector('#import:not([hidden])');
   check('import offers the local Studio project', /Studio: Studio project/.test(await page.textContent('#import-list')));

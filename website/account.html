@@ -17,9 +17,9 @@
   <script defer src="theme.js?v=1"></script>
   <script defer src="account-config.js?v=2"></script>
   <script defer src="account-core.js?v=3"></script>
-  <script defer src="account-client.js?v=4"></script>
+  <script defer src="account-client.js?v=5"></script>
   <script defer src="account-crypto.js?v=1"></script>
-  <script defer src="account.js?v=2"></script>
+  <script defer src="account.js?v=3"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/account.html">
 </head>
 <body>
@@ -210,6 +210,14 @@
         </div>
         <p class="acct-actions"><button type="button" class="btn btn-quiet" id="b-mfa-on" hidden>Turn on two-factor</button>
           <button type="button" class="btn btn-quiet" id="b-mfa-off" hidden>Turn off two-factor</button></p>
+      </section>
+
+      <section class="acct-card" id="news" aria-labelledby="news-title">
+        <h2 id="news-title">News by email</h2>
+        <p>Elyvris can send you occasional emails about new tools, research, and ways to support or sponsor the project. This is optional. Everything on the site works the same without it.</p>
+        <label class="acct-switch"><input type="checkbox" id="in-news"> Email me news about Elyvris</label>
+        <p class="acct-small" id="news-since"></p>
+        <p class="acct-small">Untick the box at any time to stop. We do not give your address to sponsors. More in the <a href="privacy.html">privacy notice</a>.</p>
       </section>
 
       <section class="acct-card" id="data" aria-labelledby="data-title">

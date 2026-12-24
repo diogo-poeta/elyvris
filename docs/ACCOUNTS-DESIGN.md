@@ -263,6 +263,8 @@ Third parties: Supabase (database and auth; AWS in the chosen region; Supabase o
 
 The [privacy notice](../website/privacy.html) describes retention, export, deletion and the contact for privacy requests.
 
+**News by email (23 December 2026).** An optional choice on the account page, off by default and separate from saving. `account_settings.news_opt_in` holds the choice and `news_consented_at` the time, which the database sets and clears (`20261223000000_news_opt_in.sql`). Email only accounts where `news_opt_in` is true, read the list again before every sending, and tell people in each email how to stop. Name any email service in the privacy notice before using it. Apply the migration before publishing the page, because the page asks for the new columns.
+
 ## 8. What changes on each page
 
 **Every page with the site header.** A "Sign in" link at the right of the header, pointing to `account.html?next=<this page>`. When signed in, the same place shows an account button with the first letter of the email; its menu: "My saved work", "Account", "Sign out". This comes from `account-menu.js`, which only reads whether a session exists in this browser. The Grid header is not changed.
