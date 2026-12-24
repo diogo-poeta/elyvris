@@ -1,24 +1,17 @@
-/* The Sponsor button in the header (Home and the Sponsor page), then the Sponsor page itself. */
+/* The heart that links to Sponsor in the header (Home and the Sponsor page), then the Sponsor page itself. */
 .sponsor-link {
-  display: inline-flex; flex: none; align-items: center; gap: 7px;
-  padding: 6px 14px 6px 11px;
-  border: 1px solid rgba(239, 182, 83, .45);
-  border-radius: 999px;
-  background: var(--beam-soft);
-  color: var(--beam);
-  font: 500 14px/1.2 var(--sans);
-  text-decoration: none;
-  transition: background var(--fast), color var(--fast), border-color var(--fast);
+  display: inline-grid; flex: none; place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  color: var(--text-2);
+  transition: color var(--fast);
 }
-.sponsor-link:hover { border-color: var(--beam); background: var(--beam); color: var(--beam-ink); }
-.sponsor-link svg, .give svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.sponsor-link:hover svg, .give .btn:hover svg { fill: currentColor; }
-/* Keep Sponsor and Sign in together on the right. */
+.sponsor-link:hover, .sponsor-link[aria-current="page"] { color: var(--beam); }
+.sponsor-link svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.give svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.sponsor-link:hover svg, .sponsor-link[aria-current="page"] svg, .give .btn:hover svg { fill: currentColor; }
+/* Keep the heart and Sign in together on the right. */
 .top-in:has(.sponsor-link) nav { margin-inline: auto; }
-@media (max-width: 760px) {
-  .sponsor-link { padding: 7px; }
-  .sponsor-link span { display: none; }
-}
 
 /* The page: a letter, and beside it the button to give. */
 .sponsor {
