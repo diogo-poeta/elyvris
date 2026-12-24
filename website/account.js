@@ -69,13 +69,14 @@
   }
   let providers = {};
   async function loadProviders() {
-    if (C.mock) return { google: true, github: true, email: true, signup: true };
+    if (C.mock) return { google: true, github: true, azure: true, email: true, signup: true };
     const response = await fetch(C.url + '/auth/v1/settings', { headers: { apikey: C.key }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('network');
     const config = await response.json();
     return {
       google: config.external?.google === true,
       github: config.external?.github === true,
+      azure: config.external?.azure === true,
       email: C.emailReady && !!C.turnstile && config.external?.email === true && config.mailer_autoconfirm === false,
       signup: config.disable_signup === false
     };
@@ -86,7 +87,7 @@
     $('mfa-qr').removeAttribute('src');
     for (const f of document.forms) f.reset();
     $('f-delete').hidden = $('mfa-enrol').hidden = $('import').hidden = true;
-    const social = providers.github || providers.google;
+    const social = providers.github || providers.google || providers.azure;
     if (!social && !providers.email) {
       const next = peekNext();
       $('pending-back').href = next === 'account.html' ? './' : next;
@@ -136,7 +137,7 @@
     status('');
     try {
       A.setRemember($('in-remember').checked);
-      const { error } = await (await A.auth()).signInWithOAuth({ provider, options: { redirectTo: accountUrl() } });
+      const { error } = await (await A.auth()).signInWithOAuth({ provider, options: { redirectTo: accountUrl(), ...(provider === 'azure' && { scopes: 'email' }) } });
       if (error) throw error;   // on success the browser is already on its way to the provider
     } catch (e) { fail(e); }
   }
@@ -228,7 +229,7 @@
   function renderIdentities() {
     const list = $('identity-list'); list.replaceChildren();
     const ids = current.identities || [];
-    const names = { email: 'Email and password', google: 'Google', github: 'GitHub' };
+    const names = { email: 'Email and password', google: 'Google', github: 'GitHub', azure: 'Microsoft' };
     for (const i of ids) {
       const li = make('li', {}, list);
       make('span', { textContent: names[i.provider] || i.provider }, li);
@@ -352,6 +353,7 @@
     const el = make('div', { className: 'acct-org' });
     make('h3', { textContent: o.name }, el);
     make('p', { className: 'acct-small', textContent: `Your role: ${K.ROLES[o.role] || o.role}` + (o.country ? ` · ${o.country}` : '') + (o.vat_number ? ` · VAT ${o.vat_number}` : '') + (o.require_mfa ? ' · two-factor required' : '') }, el);
+    make('p', { className: 'acct-actions' }, el).append(make('a', { className: 'btn btn-quiet', href: 'team.html', textContent: 'Open the Team page' }));
     const manage = K.canManage(o.role), owner = o.role === 'owner';
     if (manage) {
       make('h4', { textContent: 'Profile' }, el);
@@ -383,7 +385,7 @@
             try { await A.setRole(o.id, m.user_id, sel.value); status('Role changed.', 'ok'); } catch (err) { fail(err); await renderOrgs(); }
           });
           make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Remove', onclick: async () => {
-            if (!confirm(`Remove ${m.email} from ${o.name}? They lose access to its work at once; what they saved stays in the company.`)) return;
+            if (!confirm(`Remove ${m.email} from ${o.name}? They lose access to its work at once; what they saved stays in the company. Then set a new company passphrase on the Team page, because they know the current one.`)) return;
             try { await A.removeMember(o.id, m.user_id); await renderOrgs(); } catch (err) { fail(err); }
           } }, li);
         } else make('span', { className: 'acct-meta', textContent: K.ROLES[m.role] || m.role }, li);
@@ -404,7 +406,7 @@
         try {
           const link = await A.createInvite(o.id, email.value, role.value);
           out.replaceChildren();
-          make('p', { className: 'acct-small', textContent: `Send this link to ${email.value.trim()} yourself (email, chat). It works once, only when signed in with that address, for 7 days. It is shown only now.` }, out);
+          make('p', { className: 'acct-small', textContent: `Send this link to ${email.value.trim()} yourself (email, chat). It works once, only when signed in with that address, for 7 days. It is shown only now. Give the company passphrase another way, not in the same message.` }, out);
           const r2 = make('div', { className: 'acct-invite-link' }, out), input = make('input', { type: 'text', readOnly: true, value: link }, r2);
           input.setAttribute('aria-label', 'Invitation link');
           make('button', { type: 'button', className: 'btn btn-quiet', textContent: 'Copy', onclick: async () => {
@@ -631,7 +633,7 @@
       } catch (e) { fail(e); }
     });
     for (const b of document.querySelectorAll('[data-link]')) b.addEventListener('click', async () => {
-      try { const { error } = await (await A.auth()).linkIdentity({ provider: b.dataset.link, options: { redirectTo: accountUrl() } }); if (error) throw error; } catch (e) { fail(e); }
+      try { const { error } = await (await A.auth()).linkIdentity({ provider: b.dataset.link, options: { redirectTo: accountUrl(), ...(b.dataset.link === 'azure' && { scopes: 'email' }) } }); if (error) throw error; } catch (e) { fail(e); }
     });
     $('b-mfa-on').addEventListener('click', mfaOn);
     $('b-mfa-off').addEventListener('click', mfaOff);

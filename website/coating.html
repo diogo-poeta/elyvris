@@ -21,19 +21,20 @@
   <script defer src="coating-engine.js?v=10"></script>
   <script defer src="coating-own.js?v=2"></script>
   <script defer src="coating-own-form.js?v=1"></script>
+  <script defer src="coating-compare.js?v=1"></script>
   <script defer src="coating-chart.js?v=5"></script>
   <script defer src="coating-stack.js?v=3"></script>
   <script defer src="coating-processes.js?v=5"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
-  <script defer src="account-core.js?v=3"></script>
-  <script defer src="account-client.js?v=5"></script>
+  <script defer src="account-core.js?v=4"></script>
+  <script defer src="account-client.js?v=6"></script>
   <script defer src="account-exports.js?v=3"></script>
-  <script defer src="account-crypto.js?v=1"></script>
-  <script defer src="account-work.js?v=2"></script>
-  <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=25"></script>
+  <script defer src="account-crypto.js?v=2"></script>
+  <script defer src="account-work.js?v=3"></script>
+  <script defer src="account-menu.js?v=3"></script>
+  <script defer src="coating.js?v=26"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:title" content="Elyvris Coatings">
@@ -193,10 +194,11 @@
             <a class="btn btn-quiet" id="report" href="coating-report.html">Report</a>
             <button type="button" id="save-json">JSON</button>
             <button type="button" id="save-csv">CSV</button>
+            <button type="button" id="save-layers">Layer table</button>
             <button type="button" id="copy">Copy layers</button>
           </div>
           <p class="stack-line" id="stack-line"></p>
-          <p class="loss" id="own-share" hidden>The page address and the Report link contain your own n and k values, and so can the JSON file. Don’t share them if the values are private. CSV and Copy layers contain only the name you gave the material.</p>
+          <p class="loss" id="own-share" hidden>The page address and the Report link contain your own n and k values, and so can the JSON file. Don’t share them if the values are private. The layer table contains them too. CSV and Copy layers contain only the name you gave the material.</p>
         </section>
         <div class="coat-main" id="spectrum-pane" data-pane="design layers tolerance export spectrum" data-compact="spectrum">
         <section class="panel c-result" aria-labelledby="t-result">

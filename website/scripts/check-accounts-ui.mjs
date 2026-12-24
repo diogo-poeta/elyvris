@@ -340,7 +340,16 @@ try {
   await p3.selectOption('.acct-dialog select', { label: 'Thin Films GmbH (shared with its members)' });
   await p3.fill('.acct-dialog input', 'Team AR');
   await p3.click('.acct-dialog button:has-text("Save")');
-  await unlock(p3, true, 'separate workspace test fixture');
+  await p3.waitForFunction(() => /no passphrase yet/.test(document.body.innerText));
+  check('a member cannot save before an owner chose the company passphrase', !(await mock('rows')).some(r => r.org_id));
+  await page.goto(BASE + '/team.html'); await page.click('#gate-actions button');
+  const chosen = page.locator('.acct-company-key');
+  await chosen.locator('input').first().fill('separate workspace test fixture'); await chosen.locator('input[type=checkbox]').check();
+  await chosen.locator('button[type=submit]').click(); await chosen.waitFor({ state: 'detached' });
+  await p3.click('#account-work button:has-text("Save to account")'); await p3.waitForSelector('.acct-dialog select');
+  await p3.selectOption('.acct-dialog select', { label: 'Thin Films GmbH (shared with its members)' });
+  await p3.fill('.acct-dialog input', 'Team AR'); await p3.click('.acct-dialog button:has-text("Save")');
+  await unlock(p3, false, 'separate workspace test fixture');
   await p3.waitForFunction(() => /Saved “Team AR” to Thin Films GmbH/.test(document.body.innerText));
   check('saved into the company', (await mock('rows')).some(r => r.name === 'Team AR' && r.org_id));
   await page.goto(BASE + '/coating.html'); await page.waitForSelector('#account-work .acct-work:not([hidden]) button');
@@ -348,9 +357,8 @@ try {
   await page.waitForSelector('.acct-dialog .acct-pick');
   check('the owner sees the colleague\'s design under the company', /Team AR/.test(await page.textContent('.acct-dialog')) && /Thin Films GmbH ·/.test(await page.textContent('.acct-dialog')));
   await page.click('.acct-dialog .acct-pick:has-text("Team AR")');
-  await unlock(page, false, 'separate workspace test fixture');
   await page.waitForFunction(() => /Opened .*Team AR/.test(document.body.innerText));
-  check('colleague can decrypt company work on another device with the shared phrase', true);
+  check('a colleague opens company work without typing the passphrase again', true);
   await ctx2.close();
 
   // ---- account-open from the account list must target Notes, not the Studio project
@@ -395,7 +403,7 @@ try {
   // ---- phone width
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p2 = await phone.newPage();
-  for (const name of ['index.html', 'studio.html', 'coating.html', 'atlas.html', 'account.html', 'privacy.html']) {
+  for (const name of ['index.html', 'studio.html', 'coating.html', 'atlas.html', 'account.html', 'team.html', 'privacy.html']) {
     await p2.goto(BASE + '/' + name); await p2.waitForTimeout(400);
     const over = await p2.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`390 px: no horizontal overflow on ${name}`, over <= 0, over);
