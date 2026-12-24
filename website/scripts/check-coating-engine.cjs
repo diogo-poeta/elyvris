@@ -291,12 +291,12 @@ test('own materials: faults found in review stay fixed', () => {
   // Lines and columns that would have been misread in silence.
   for (const text of ['4OO 2.5\n500 2.4', 'wl k n\n500 0.6 2.3', 'wl e1 e2\n500 4.8 0.01', '500 2.3 0.001\n600 2.2']) assert.throws(() => O.read(text), RangeError, text);
   assert.deepEqual(O.read('500 2.3 # first').rows, [[500, 2.3, 0]]);
-  for (const s of [null, 3, { l: 'x' }, { l: [3] }, { f: 700, t: 400 }, { f: 'a', t: 500 }, { f: 1, t: 1e9 }, { s: 'BK8' }, { s: 'MgF2' }, { l: [['TiO3', 50]] }, { l: [['NBK7', 50]] }, { l: [['TiO2', -5]] }, { l: [['TiO2', null]] }, { l: [['constructor', 5]] }, { l: Array(41).fill(['TiO2', 5]) }]) assert.throws(() => O.fromLink(s, lib), RangeError);
+  for (const s of [null, 3, { l: 'x' }, { l: [3] }, { f: 700, t: 400 }, { f: 'a', t: 500 }, { f: 1, t: 1e9 }, { s: 'BK8' }, { s: 'MgF2' }, { l: [['TiO3', 50]] }, { l: [['NBK7', 50]] }, { l: [['TiO2', -5]] }, { l: [['TiO2', null]] }, { l: [['constructor', 5]] }, { l: Array(61).fill(['TiO2', 5]) }]) assert.throws(() => O.fromLink(s, lib), RangeError);
 });
 
 test('every ticked material can be used by the design search', () => {
   const ids = ['MgF2', 'TiO2', 'Al2O3', 'Y2O3', 'HfO2'], used = new Set();
-  for (let seed = 1; seed <= 6; seed++) for (const l of E.design({ layers: [], substrate: lib.NBK7 }, { kind: 'ar', from: 420, to: 680 }, { materials: ids.map(x => lib[x]), layers: 5, starts: 6, seed }).stack.layers) used.add(l.material.id);
+  for (let seed = 1; seed <= 24; seed++) for (const l of E.design({ layers: [], substrate: lib.NBK7 }, { kind: 'ar', from: 420, to: 680 }, { materials: ids.map(x => lib[x]), layers: 4, starts: 6, seed }).stack.layers) used.add(l.material.id);
   assert.deepEqual([...used].sort(), [...ids].sort());
 });
 
@@ -340,4 +340,64 @@ test('own materials: fabrication records follow the closest library material, an
   const site = fab.check(['TiO2', 'SiO2'], 'NBK7'), near = row('TiO2'), none = row('');
   assert.deepEqual(near.interfaces.map(x => [x.level, x.records.length]), site.interfaces.map(x => [x.level, x.records.length])); assert.ok(near.interfaces[0].top.startsWith('own-'));
   assert.equal(none.interfaces[0].level, 'none'); assert.deepEqual(none.common, []);
+});
+
+// ---------- filters, beam splitters, thick stacks (engine 1.4) ----------
+const quarter = (n, nm) => nm / (4 * n);
+test('quarter-wave mirrors transmit what the textbook formula gives, up to 59 layers', () => {
+  // T = 4 Y / (1 + Y)^2 with Y = (nH/nL)^(2N) nH^2 / nS for air | (HL)^N H | substrate (Macleod, Thin-Film Optical Filters)
+  const H = E.constant(2.35), L = E.constant(1.45);
+  for (const N of [3, 8, 15, 29]) {
+    const layers = [...Array.from({ length: 2 * N }, (_, i) => i % 2 ? { material: L, thickness: quarter(1.45, 550) } : { material: H, thickness: quarter(2.35, 550) }), { material: H, thickness: quarter(2.35, 550) }];
+    const Y = (2.35 / 1.45) ** (2 * N) * 2.35 ** 2 / 1.52, want = 4 * Y / (1 + Y) ** 2;
+    assert.ok(Math.abs(E.at({ layers, substrate: E.constant(1.52) }, 550).T / want - 1) < 1e-9);
+  }
+});
+test('the fast solver gives the numbers of the plain one: any angle, light, absorbing films and metals', () => {
+  const films = [lib.MgF2, lib.TiO2, lib.Ta2O5, lib.Ag], random = E.rng(3); let compared = 0;
+  for (let i = 0; i < 300; i++) {
+    const layers = Array.from({ length: Math.floor(random() * 30) }, () => { const material = films[Math.floor(random() * 4)]; return { material, thickness: random() * 200, dn: material.role === 'metal' ? 0 : 0.01 }; });
+    const stack = { layers, substrate: i % 2 ? lib.NBK7 : lib.Si }, angle = [0, 30, 45, 70][i % 4], pol = ['avg', 's', 'p'][i % 3], nms = [500, 633.3, 800];
+    const fast = E.kernel(stack, nms, angle, pol)(layers.map(l => l.thickness), layers.map(l => l.dn));
+    nms.forEach((nm, j) => { const p = E.at(stack, nm, angle, pol); assert.ok(Math.abs(p.R - fast.R[j]) < 1e-10 && Math.abs(p.T - fast.T[j]) < 1e-10); compared++; });
+  }
+  assert.equal(compared, 900);
+});
+const bare = { layers: [], substrate: lib.NBK7 };
+const longPass = { kind: 'filter', from: 550, to: 750, block: { from: 420, to: 500 }, angle: 0, pol: 'avg' };
+test('an edge filter passes one band and blocks the other, and more layers block more', () => {
+  const made = [16, 32].map(layers => E.bandR(E.design(bare, longPass, { materials: [lib.SiO2, lib.TiO2], layers, starts: 4, seed: 1 }).stack, longPass, 0.25));
+  assert.ok(made[0].mean > 0.98 && made[1].mean > 0.99, JSON.stringify(made));
+  assert.ok(made[1].worst < 0.005 && made[1].worst < made[0].worst, JSON.stringify(made));
+});
+test('a beam splitter reaches the wanted share, and R + T + A stays 1', () => {
+  for (const share of [0.3, 0.5]) {
+    const goal = { kind: 'split', share, from: 520, to: 545, angle: 45, pol: 'avg' }, { stack } = E.design(bare, goal, { materials: [lib.MgF2, lib.Ta2O5], layers: 6, starts: 6, seed: 1 });
+    const b = E.bandR(stack, goal, 1); assert.ok(Math.abs(b.worst - share) < 0.01, `${share}: ${b.worst}`);
+    for (const p of E.spectrum(stack, { ...goal, step: 5 })) assert.ok(Math.abs(p.R + p.T + p.A - 1) < 1e-9);
+  }
+});
+test('more layers never give a clearly worse anti-reflection design', () => {
+  const goal = { kind: 'ar', from: 400, to: 1100, angle: 0, pol: 'avg' };
+  const T = [8, 12, 16].map(layers => E.cost(E.design(bare, goal, { materials: [lib.MgF2, lib.TiO2], layers, starts: 4, seed: 1 }).stack, goal, E.grid(400, 1100, 2)));
+  assert.ok(T[1] < T[0] * 1.05 && T[2] < T[1] * 1.05, T.join(', '));
+});
+test('tolerance and yield know the new goals', () => {
+  const stack = { layers: Array.from({ length: 21 }, (_, i) => i % 2 ? { material: lib.SiO2, thickness: 80 } : { material: lib.TiO2, thickness: 48 }), substrate: lib.NBK7 };
+  const n = E.bandR(stack, longPass, 0.25), t = E.tolerance(stack, longPass, { spread: 0, samples: 5 });
+  assert.ok(Math.abs(t.p50 - n.mean) < 2e-3 && t.worst.p50 <= n.worst + 1e-9 && n.worst - t.worst.p50 < 0.01);
+  assert.ok(t.band[0].nm === 420 && t.band[t.band.length - 1].nm === 750); // both bands and the gap
+  assert.equal(E.yieldOf(t, { mean: n.mean - 0.01, worst: n.worst + 0.001 }, longPass), 1);
+  assert.equal(E.yieldOf(t, { mean: null, worst: n.worst - 0.02 }, longPass), 0);
+  const split = { kind: 'split', share: 0.5 };
+  assert.ok(E.meets(split, { mean: 0.49, worst: 0.53 }, { mean: 0.01, worst: 0.03 }) && !E.meets(split, { mean: 0.49, worst: 0.46 }, { mean: 0.01, worst: 0.03 }));
+});
+test('links carry the new goals, and a damaged goal is refused', () => {
+  const link = { g: 'filter', f: 550, t: 750, b: [420, 500], s: 'NBK7', m: ['SiO2'], l: [['SiO2', 90]] };
+  assert.deepEqual(E.readGoal(link), longPass); assert.deepEqual(O.fromLink(link, lib), []);
+  for (const b of [undefined, null, [], [420], [500, 420], [420, 600], [420, 548], ['a', 'b'], [NaN, 5], 'x', { 0: 420, 1: 500 }]) assert.throws(() => O.fromLink({ ...link, b }, lib), /goal in this link/);
+  for (const r of [undefined, null, 0, 1, -1, 50, 'x', NaN]) assert.throws(() => O.fromLink({ ...link, g: 'split', r }, lib), /goal in this link/);
+  assert.equal(E.readGoal({ g: 'toString' }).kind, 'ar');
+  const layers = n => Array.from({ length: n }, () => ['SiO2', 10]);
+  O.fromLink({ ...link, l: layers(60) }, lib); assert.throws(() => O.fromLink({ ...link, l: layers(61) }, lib), /more than 60/);
 });

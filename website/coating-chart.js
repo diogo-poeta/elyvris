@@ -1,26 +1,28 @@
 // Reflectance chart shared by the Coating designer (coating.js) and its report (coating-report.js).
 // draw(canvas, options) sizes the canvas to its width on the page, draws, and returns the plot geometry.
+// o.key: the quantity drawn, 'R' (default) or 'T'. o.full: an axis from 0 to 100 %. o.block: a second band, { from, to }, that a filter blocks.
+// o.target: a level to reach in the band. o.limits: [{ from, to, value }], the limits of the specification.
 // Options the report leaves out (o.fx, o.cursor) add the designer's screen effects: band edges, a filled curve with a soft glow,
 // and a crosshair with points on both curves.
 (function (root) {
   'use strict';
   const AR_SCALE = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
 
-  // R at nm on a sampled spectrum, by linear interpolation.
-  function at(arr, nm) {
+  // R (or T) at nm on a sampled spectrum, by linear interpolation.
+  function at(arr, nm, key = 'R') {
     if (!arr.length) return NaN;
     let i = arr.findIndex(p => p.nm >= nm);
-    if (i <= 0) return arr[Math.max(0, i)].R;
+    if (i <= 0) return arr[Math.max(0, i)][key];
     const a = arr[i - 1], b = arr[i], f = (nm - a.nm) / (b.nm - a.nm || 1);
-    return a.R + (b.R - a.R) * f;
+    return a[key] + (b[key] - a[key]) * f;
   }
 
   // Top of the reflectance axis. o.scale 'band': fit the design and its spread inside the band, letting the bare substrate run off the top.
   function scale(o) {
-    if (o.mirror) return 1;
+    if (o.full) return 1;
     const inBand = p => p.nm >= o.band.from && p.nm <= o.band.to;
     const ref = o.scale === 'band' ? [] : o.bare.map(p => p.R);
-    const top = Math.max(...ref, ...o.design.filter(inBand).map(p => p.R), o.tol ? Math.max(...o.tol.map(p => p.p90)) : 0, o.limit || 0) * 1.15;
+    const top = Math.max(...ref, ...o.design.filter(inBand).map(p => p.R), o.tol ? Math.max(...o.tol.map(p => p.p90)) : 0, ...(o.limits || []).map(l => l.value)) * 1.15;
     return AR_SCALE.find(s => s >= top) || 1;
   }
 
@@ -32,13 +34,19 @@
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     cv.style.height = o.width ? '' : h + 'px';
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const c = o.colours, v = o.view, band = o.band, tol = o.tol, fx = o.fx || null;
+    const c = o.colours, key = o.key || 'R', v = o.view, band = o.band, tol = o.tol, fx = o.fx || null;
     const showDesign = o.design.length && o.showDesign !== false;
 
     const ymax = o.ymax || scale(o); // a caller animating between designs holds the scale still
     const m = { l: 52, r: 14, t: 14, b: 40 }, W = w - m.l - m.r, H = h - m.t - m.b;
     const X = nm => m.l + (nm - v.from) / (v.to - v.from) * W, Y = r => m.t + H - Math.min(1.05, r / ymax) * H;
 
+    // The blocked band of a filter: hatched, so it differs from the pass band without its colour
+    if (o.block) {
+      const a = Math.max(m.l, X(o.block.from)), b = Math.min(m.l + W, X(o.block.to));
+      g.save(); g.beginPath(); g.rect(a, m.t, b - a, H); g.clip(); g.fillStyle = c.blockFill || c.grid; g.fillRect(a, m.t, b - a, H);
+      g.strokeStyle = c.grid; g.lineWidth = 1; g.beginPath(); for (let x = a - H; x < b; x += 9) { g.moveTo(x, m.t + H); g.lineTo(x + H, m.t); } g.stroke(); g.restore();
+    }
     // The target band
     const bx0 = X(band.from), bx1 = X(band.to);
     if (fx) {
@@ -61,7 +69,7 @@
     g.fillText('Wavelength (nm)', m.l + W / 2, h - 4);
     if (fx) {
       g.save(); g.strokeStyle = c.bandEdge; g.setLineDash([3, 4]);
-      for (const x of [bx0, bx1]) { g.beginPath(); g.moveTo(x + .5, m.t); g.lineTo(x + .5, m.t + H); g.stroke(); }
+      for (const x of [bx0, bx1, ...(o.block ? [X(o.block.from), X(o.block.to)] : [])]) { g.beginPath(); g.moveTo(x + .5, m.t); g.lineTo(x + .5, m.t + H); g.stroke(); }
       g.restore();
     }
     if (tol) {
@@ -70,7 +78,7 @@
       [...tol].reverse().forEach(p => g.lineTo(X(p.nm), Y(p.p10))); g.closePath(); g.fill();
     }
     g.save(); g.beginPath(); g.rect(m.l, m.t - 1, W, H + 2); g.clip();
-    const path = arr => { g.beginPath(); arr.forEach((p, i) => i ? g.lineTo(X(p.nm), Y(p.R)) : g.moveTo(X(p.nm), Y(p.R))); };
+    const path = arr => { g.beginPath(); arr.forEach((p, i) => i ? g.lineTo(X(p.nm), Y(p[key])) : g.moveTo(X(p.nm), Y(p[key]))); };
     const line = (arr, colour, width, dash) => { g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash || []); path(arr); g.stroke(); g.setLineDash([]); };
     line(o.bare, c.ink, 1.25, [5, 4]);
     if (showDesign) {
@@ -87,19 +95,18 @@
     }
     g.restore();
 
-    // The limit on the worst R in the band (o.limit), drawn across the band only.
-    if (o.limit != null && o.limit <= ymax) {
-      g.strokeStyle = c.limit || c.ink; g.lineWidth = 1.5; g.setLineDash([7, 4]);
-      g.beginPath(); g.moveTo(bx0, Y(o.limit)); g.lineTo(bx1, Y(o.limit)); g.stroke(); g.setLineDash([]);
-    }
+    // A wanted level, and the limits on the worst value: each drawn across its band only.
+    const level = (from, to, y, colour, width, dash) => { g.strokeStyle = colour; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); g.moveTo(X(from), Y(y)); g.lineTo(X(to), Y(y)); g.stroke(); g.setLineDash([]); };
+    if (o.target != null) level(band.from, band.to, o.target, c.ink, 1, [2, 3]);
+    for (const l of o.limits || []) if (l.value <= ymax) level(l.from, l.to, l.value, c.limit || c.ink, 1.5, [7, 4]);
 
     // Crosshair: a guide at the pointer's wavelength and a point on each curve.
     if (o.cursor != null && o.cursor >= v.from && o.cursor <= v.to) {
       const x = X(o.cursor);
       g.strokeStyle = c.cursor || c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x + .5, m.t); g.lineTo(x + .5, m.t + H); g.stroke();
       const dot = (r, fill, ring) => { const y = Y(r); if (y < m.t - 2 || y > m.t + H + 2) return; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); g.lineWidth = 2; g.strokeStyle = ring; g.stroke(); };
-      dot(at(o.bare, o.cursor), c.ring || '#0A0D12', c.ink);
-      if (showDesign) dot(at(o.design, o.cursor), c.beam, c.ring || '#0A0D12');
+      dot(at(o.bare, o.cursor, key), c.ring || '#0A0D12', c.ink);
+      if (showDesign) dot(at(o.design, o.cursor, key), c.beam, c.ring || '#0A0D12');
     }
     return { v, X, Y, m, W, H, ymax };
   }

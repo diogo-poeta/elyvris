@@ -116,8 +116,12 @@
   // What Coatings shows under its chart.
   function coatingResult() {
     const rows = Object.fromEntries([...document.querySelectorAll('#figures > div')].map((d) => [d.querySelector('dt').textContent, [...d.querySelectorAll('dd')].map((x) => x.textContent)]));
-    const mean = rows['Mean R in band']?.[0], thick = rows['Total thickness'];
-    return mean && thick ? `${thick[1]}, ${thick[0]} thick. Mean reflectance in the band: ${mean} (bare substrate: ${rows['Bare substrate'][0]}).${$('loss')?.textContent ? ' ' + $('loss').textContent : ''}` : 'There is no design yet.';
+    const mean = rows['Mean R in band']?.[0], thick = rows['Total thickness'], also = $('loss')?.textContent ? ' ' + $('loss').textContent : '';
+    if (thick && !rows['Bare substrate']) {           // a filter or a beam splitter: say every number as the page shows it
+      const said = Object.entries(rows).filter(([name]) => name !== 'Total thickness').map(([name, [value, note]]) => `${name}: ${value}${note && !/polarisation/.test(note) ? ` (${note})` : ''}`);
+      return `${thick[1]}, ${thick[0]} thick. ${said.join('. ')}.${also}`;
+    }
+    return mean && thick ? `${thick[1]}, ${thick[0]} thick. Mean reflectance in the band: ${mean} (bare substrate: ${rows['Bare substrate'][0]}).${also}` : 'There is no design yet.';
   }
 
   // Each action: where it works, and what it does. It returns good(...) or bad(...).
@@ -302,11 +306,17 @@
       const now = (id) => Number($(id).value), from = number(a.from) ?? now('from'), to = number(a.to) ?? now('to');
       if (from < 250 || to > 2000) return bad('Coatings works from 250 to 2000 nm.');
       if (to - from < 10) return bad('The band needs to be at least 10 nm wide.');
-      if (number(a.count) !== null && (a.count < 1 || a.count > 16)) return bad('I can design 1 to 16 layers.');
+      if (a.goal === 'bandpass') return bad('I cannot design narrow band-pass or notch filters. Long-pass, short-pass and dichroic ones work.');
+      if (number(a.count) !== null && (a.count < 1 || a.count > 60)) return bad('I can design 1 to 60 layers.');
       if (number(a.angle) !== null && (a.angle < 0 || a.angle > 70)) return bad('The angle can be 0 to 70 degrees.');
-      const old = location.hash, put = { goal: a.goal, from, to, angle: a.angle, pol: a.pol, substrate: a.substrate, count: a.count };
+      if (number(a.share) !== null && (a.share < 1 || a.share > 99)) return bad('A beam splitter can reflect 1 to 99 percent.');
+      const old = location.hash, put = { angle: a.angle, pol: a.pol, substrate: a.substrate, count: a.count };
+      put['block-from'] = a.block_from; put['block-to'] = a.block_to; put.share = a.share;
+      $('from').value = String(from); $('to').value = String(to);
+      if (a.goal && a.goal !== $('goal').value) { $('goal').value = a.goal; $('goal').dispatchEvent(new Event('change')); } // the page sets the usual values of the new goal first
       for (const [id, value] of Object.entries(put)) if (value !== undefined && value !== null) $(id).value = String(value);
       $('to').dispatchEvent(new Event('change'));
+      if ($('status').dataset.kind === 'error') return bad($('status').textContent);
       // Materials without data for this band drop out. Two are needed for a stack: add the one whose index differs most from what is left.
       const boxes = [...document.querySelectorAll('#materials input')], chosen = () => boxes.filter((b) => b.checked).length;
       const index = (b) => Number(b.parentElement.querySelector('.m-n').textContent) || 0;
@@ -319,7 +329,7 @@
       if (!await settle(() => !$('design').disabled, 60e3)) return bad('The design takes too long. It may still finish on the page.');
       if ($('status').dataset.kind === 'error') return bad($('status').textContent);
       before = old.startsWith('#d=') ? old : '';
-      return good(`${$('goal').selectedOptions[0].textContent}, ${from} to ${to} nm${now('angle') ? `, ${now('angle')}°` : ''}, on ${$('substrate').selectedOptions[0].textContent}. ${coatingResult()}${number(a.count) > document.querySelectorAll('#rows tr').length && document.querySelectorAll('#rows tr').length ? ` ${a.count} layers were allowed; the search needed fewer.` : ''}${$('goal').value === 'hr' && parseFloat($('figures').querySelector('dd').textContent) < 50 ? ' Honestly, that is a weak mirror. More layers, or a band where the materials have a bigger index difference, would help.' : ''}`);
+      return good(`${$('goal').selectedOptions[0].textContent}, ${from} to ${to} nm${$('goal').value === 'filter' ? ` passed, ${now('block-from')} to ${now('block-to')} nm blocked` : ''}${now('angle') ? `, ${now('angle')}°` : ''}, on ${$('substrate').selectedOptions[0].textContent}. ${coatingResult()}${number(a.count) > document.querySelectorAll('#rows tr').length && document.querySelectorAll('#rows tr').length ? ` ${a.count} layers were allowed; the search needed fewer.` : ''}${$('goal').value === 'hr' && parseFloat($('figures').querySelector('dd').textContent) < 50 ? ' Honestly, that is a weak mirror. More layers, or a band where the materials have a bigger index difference, would help.' : ''}`);
     } },
     coating_refine: { on: 'coating', async run() {
       if ($('refine').disabled) return bad('There is nothing to refine right now.');
@@ -622,23 +632,32 @@
   }
 
   function coatingJob(t, question) {
-    const here = page === 'coating', ar = /\banti ?-?\s?reflect\w*|\bar coating|\b(?:no|less|kill the|without) reflections?\b/.test(t), hr = /\b(?:mirror|reflector|high(?:ly)? reflect\w*|reflective)\b/.test(t);
+    const here = page === 'coating', split = /\bbeam ?-?splitters?\b/.test(t), pass = /\b(?:long|short)[- ]?pass\b|\bdichroic\b|\bedge filters?\b/.test(t), ar = /\banti ?-?\s?reflect\w*|\bar coating|\b(?:no|less|kill the|without) reflections?\b/.test(t), hr = /\b(?:mirror|reflector|high(?:ly)? reflect\w*|reflective)\b/.test(t);
     if (here && /^(?:refine|improve|optimi[sz]e|make it better|polish)(?: (?:it|this|the (?:design|coating)))?$/.test(t)) return { topic: 'coated', actions: [{ do: 'coating_refine' }] };
     if (here && !/^(?:what is|why|explain)\b/.test(t) && /\b(?:tolerances?|errors?|robust\w*|yield)\b/.test(t)) return { topic: 'coated', actions: [{ do: 'coating_tolerance', spread: Number(t.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/)?.[1]) || null }] };
     if (here && /\b(?:how good|the result|the reflectance|how thick|how many layers|read it|what (?:is|do) (?:this|it|i have))\b/.test(t)) return { topic: 'read', actions: [{ do: 'coating_read' }] };
     if (question || /\b(?:frequency|energy|ev|thz|colou?r|refractive|index of|n =|period|sphere|radius|brewster|critical|resolution|photon)\b/.test(t)) return null;
+    if (/\b(?:band ?-?pass|notch)\b/.test(t) && !pass) return { topic: 'coated', actions: [{ do: 'coating_design', goal: 'bandpass' }] };
     const a = { do: 'coating_design' }, count = t.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)[- ]?layers?\b/), band = t.match(new RegExp(`${NUMBER}\\s*${UNIT}?\\s*(?:to|-|–|and|until)\\s*${NUMBER}\\s*${UNIT}?`)), one = t.match(new RegExp(`\\b(?:at|for|around|of)\\s*${NUMBER}\\s*${UNIT}`));
     const named = [[400, 700, 'visible'], [1500, 1600, 'telecom'], [800, 1200, 'near ?-?infrared|nir'], [300, 400, 'uv|ultraviolet']].find(([, , words]) => hasWord(t, words)), angle = t.match(/(\d{1,2})\s*(?:°|deg(?:rees?)?)/), base = [['FusedSilica', 'fused silica|silica|quartz'], ['Sapphire', 'sapphire'], ['Si', 'silicon'], ['CaF2', 'caf2|calcium fluoride'], ['NBK7', 'n?-?bk7|glass']].find(([, words]) => hasWord(t, `on (?:a |an |my )?(?:${words})`));
-    if (ar || hr) a.goal = ar ? 'ar' : 'hr';
+    if (split || pass) a.goal = split ? 'split' : 'filter'; else if (ar || hr) a.goal = ar ? 'ar' : 'hr';
     if (band && (band[2] || band[4] || Number(band[1]) >= 200)) { a.from = toNm(band[1], band[2] || band[4]); a.to = toNm(band[3], band[4]); if (a.from > a.to) [a.from, a.to] = [a.to, a.from]; }
     else if (one) { const w = toNm(one[1], one[2]); a.from = Math.round(w * 0.97); a.to = Math.round(w * 1.03); }
     else if (named) [a.from, a.to] = named;
-    if (count) a.count = COUNT[count[1]] || Number(count[1]); else if (hr) a.count = 8;      // a mirror needs many layers
+    if (split) { const parts = t.match(/\b(\d{1,2})\s*[/:]\s*(\d{1,2})\b/), percent = t.match(/\b(\d{1,2})\s*(?:%|percent)/); if (parts && Number(parts[1]) + Number(parts[2]) === 100) a.share = Number(parts[1]); else if (percent) a.share = Number(percent[1]); }
+    if (pass) {
+      // "passes 550 to 750 and blocks 420 to 500", or one wavelength between the two bands: "long-pass at 550 nm"
+      const two = (words) => { const m = t.match(new RegExp(`\\b(?:${words})\\w*\\s+(?:from\\s+)?${NUMBER}\\s*${UNIT}?\\s*(?:to|-|–|and)\\s*${NUMBER}\\s*${UNIT}?`)); return m && [toNm(m[1], m[2] || m[4]), toNm(m[3], m[4])].sort((x, y) => x - y); };
+      const open = two('pass|transmit'), shut = two('block|reflect|stop'), tens = (x) => Math.round(x / 10) * 10;
+      if (open && shut) { [a.from, a.to] = open; [a.block_from, a.block_to] = shut; }
+      else if (one && !band) { const w = toNm(one[1], one[2]), low = [tens(w * 0.75), tens(w * 0.95)], high = [tens(w * 1.05), tens(w * 1.35)], short = /\bshort/.test(t); [a.from, a.to] = short ? low : high; [a.block_from, a.block_to] = short ? high : low; }
+    }
+    if (count) a.count = COUNT[count[1]] || Number(count[1]); else if (hr && !split && !pass) a.count = 8;      // a mirror needs many layers
     if (angle) a.angle = Number(angle[1]);
     if (/\bs ?-?pol/.test(t)) a.pol = 's'; else if (/\bp ?-?pol/.test(t)) a.pol = 'p'; else if (/\bunpol/.test(t)) a.pol = 'avg';
     if (base) a.substrate = base[0];
     const said = Object.keys(a).length - 1, wish = /\b(?:make|design|build|create|give|want|need|calculate|optimi[sz]e|try|do|get)\b/.test(t);
-    if (((ar || hr) && (wish || said > 1)) || (here && said && t.split(' ').length < 14 && !/\bquarter\b/.test(t)) || (here && /^design(?: it| one| a coating)?$/.test(t))) return { topic: 'coated', actions: [a] };
+    if (((ar || hr || split || pass) && (wish || said > 1)) || (here && said && t.split(' ').length < 14 && !/\bquarter\b/.test(t)) || (here && /^design(?: it| one| a coating)?$/.test(t))) return { topic: 'coated', actions: [a] };
     return null;
   }
 

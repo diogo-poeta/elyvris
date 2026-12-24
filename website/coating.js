@@ -10,9 +10,9 @@
   let core = null, coreIds = null;                    // the site's materials and their lists
   let lib = null, layerIds = [], stackIds = [], substrateIds = [], fab = null; // the same, with the visitor's own materials
   let own = [];                                       // the visitor's own materials (coating-own.js)
-  const state = { goal: 'ar', from: 420, to: 680, angle: 0, pol: 'avg', substrate: 'NBK7', materials: ['MgF2', 'Ta2O5'], count: 4, layers: [],
+  const state = { goal: 'ar', from: 420, to: 680, block: { from: 730, to: 920 }, share: 0.5, angle: 0, pol: 'avg', substrate: 'NBK7', materials: ['MgF2', 'Ta2O5'], count: 4, layers: [],
     min: 5,                                          // thinnest layer the designer may use, nm
-    spec: { mean: 0.005, worst: 0.01 }, specSet: false, // limits on R in the band (0..1; worst may be null); specSet: chosen by the visitor
+    spec: { mean: 0.005, worst: 0.01 }, specSet: false, // limits in the band (0..1; worst may be null); specSet: chosen by the visitor
     errors: { spread: 0.02, run: 0.01, index: 0.01 }, samples: 300 };
   let tol = null, busy = false;
 
@@ -21,7 +21,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=8');
+      worker = new Worker('coating-worker.js?v=9');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, own: ownInUse(), id }); });
@@ -47,7 +47,7 @@
     if (busy) return;
     if (!old && own.length >= O.MAX_MATERIALS) { status(`A design can have ${O.MAX_MATERIALS} materials of your own. Remove one first.`, 'error'); return; }
     window.CoatingOwnForm.open({
-      library: core, films: coreIds.layer, substrates: coreIds.substrate, band: [state.from, state.to], uses: count, spec: old && old.spec,
+      library: core, films: coreIds.layer, substrates: coreIds.substrate, band: [span().from, span().to], uses: count, spec: old && old.spec,
       save(spec, inPlace) {
         const m = O.make(spec, core), others = own.filter(x => x !== old && x.id !== m.id);
         const layers = inPlace ? count(m.like) : 0;
@@ -76,30 +76,34 @@
   }
 
   // ---------- helpers ----------
-  const goalOf = () => ({ kind: state.goal, from: state.from, to: state.to, angle: state.angle, pol: state.pol });
+  const goalOf = () => ({ kind: state.goal, from: state.from, to: state.to, angle: state.angle, pol: state.pol,
+    ...(state.goal === 'filter' && { block: { ...state.block } }), ...(state.goal === 'split' && { share: state.share }) });
+  const G = () => E.GOALS[state.goal];                 // what this goal is called and which numbers describe it
+  const span = () => E.goalSpan(goalOf());             // the band, or for a filter both bands and the gap between them
   const stackOf = (layers = state.layers) => ({ layers: layers.map(l => ({ material: lib[l.material], thickness: l.thickness })), substrate: lib[state.substrate] });
   const centre = () => (state.from + state.to) / 2;
   const view = () => {
-    const pad = Math.max(20, (state.to - state.from) * 0.15);
+    const all = span(), pad = Math.max(20, (all.to - all.from) * (state.goal === 'filter' ? 0.06 : 0.15));
     const lo = Math.max(...[state.substrate, ...state.layers.map(l => l.material)].map(id => lib[id].range[0]));
     const hi = Math.min(...[state.substrate, ...state.layers.map(l => l.material)].map(id => lib[id].range[1]));
-    const from = Math.max(lo, state.from - pad), to = Math.min(hi, state.to + pad);
-    if (Math.min(to, state.to) - Math.max(from, state.from) >= 10) return { from, to, design: true };
-    return { from: state.from - pad, to: state.to + pad, design: false }; // the data miss the band: an empty chart with the right axis
+    const from = Math.max(lo, all.from - pad), to = Math.min(hi, all.to + pad);
+    if (Math.min(to, all.to) - Math.max(from, all.from) >= 10) return { from, to, design: true };
+    return { from: all.from - pad, to: all.to + pad, design: false }; // the data miss the band: an empty chart with the right axis
   };
   function status(text, kind = '') { const s = $('status'); s.textContent = text; s.dataset.kind = kind; gapShown = false; }
   // A link, a saved design or a new band can ask for wavelengths the data do not cover: say so and show no result for the band.
   let gapShown = false;
-  const missing = () => E.gaps([lib[state.substrate], ...state.layers.map(l => lib[l.material])], state.from, state.to);
+  const missing = () => E.gaps([lib[state.substrate], ...state.layers.map(l => lib[l.material])], span().from, span().to);
+  const gapText = m => E.gapText(m, span().from, span().to);
   function checkRange() {
     const m = missing(), v = view();
     if (m.length) {
-      status(E.gapText(m, state.from, state.to) + (v.design ? ' The chart shows the part the data cover.' : '') + ' Change the band or the material.', 'error'); gapShown = true;
+      status(gapText(m) + (v.design ? ' The chart shows the part the data cover.' : '') + ' Change the band or the material.', 'error'); gapShown = true;
     } else if (gapShown) { status(''); suggestSpec(); }
     for (const id of ['save-json', 'save-csv']) $(id).disabled = m.length > 0;
     return !m.length;
   }
-  function covers(id) { return lib[id].covers(state.from, state.to); }
+  function covers(id) { return lib[id].covers(span().from, span().to); }
 
   // ---------- inputs ----------
   function buildInputs() {
@@ -116,6 +120,8 @@
     }
     for (const [id, key] of [['goal', 'goal'], ['pol', 'pol'], ['substrate', 'substrate']]) $(id).value = state[key];
     for (const key of ['from', 'to', 'angle', 'count']) $(key).value = state[key];
+    $('block-from').value = state.block.from; $('block-to').value = state.block.to; $('share').value = +(state.share * 100).toPrecision(4);
+    showGoal();
     $('thinnest').value = state.min;
     showTolInputs();
     ownList();
@@ -131,21 +137,50 @@
     }
     $('mat-count').textContent = state.materials.length + ' selected';
   }
+  // Only the inputs the chosen goal needs.
+  function showGoal() {
+    const filter = state.goal === 'filter';
+    $('block-row').hidden = !filter; $('share-row').hidden = state.goal !== 'split';
+    $('from-name').textContent = filter ? 'Pass from (nm)' : 'From (nm)'; $('to-name').textContent = filter ? 'Pass to (nm)' : 'To (nm)';
+    $('t-result').textContent = G().key === 'T' ? 'Transmittance' : 'Reflectance';
+    $('chart').setAttribute('aria-label', `${G().key === 'T' ? 'Transmittance' : 'Reflectance'} against wavelength`);
+  }
+  // A new goal starts from usual values: a filter needs many layers and a blocked band beside the pass band; a plate beam splitter stands
+  // at 45 degrees. Values changed for the last goal and not touched since go back.
+  let adapted = {};
+  function adaptInputs(kind) {
+    for (const [id, [before, set]] of Object.entries(adapted)) if ($(id).value === set) $(id).value = before;
+    adapted = {};
+    const put = (id, value) => { adapted[id] = [$(id).value, String(value)]; $(id).value = String(value); };
+    if (kind === 'filter') {
+      const from = Number($('from').value), to = Number($('to').value), b0 = Number($('block-from').value), b1 = Number($('block-to').value);
+      if (Number($('count').value) < 24) put('count', 24);
+      if (E.goalProblem({ kind, from, to, block: { from: b0, to: b1 } })) {
+        const tidy = x => Math.round(x / 10) * 10, above = to * 1.35 <= 1900;
+        $('block-from').value = above ? tidy(to * 1.08) : tidy(from * 0.7); $('block-to').value = above ? tidy(to * 1.35) : tidy(from * 0.92);
+      }
+    } else if (kind === 'split') { if (Number($('angle').value) === 0) put('angle', 45); if (Number($('count').value) < 6) put('count', 6); }
+  }
   function readInputs() {
     const num = (id, lo, hi) => { const v = Number($(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : NaN; };
     const from = num('from', 250, 2000), to = num('to', 250, 2000);
     if (!(to - from >= 10)) { status('The band needs "To" at least 10 nm above "From".', 'error'); return false; }
-    const sub = lib[$('substrate').value];
-    if (!sub.covers(from, to)) { status(`${sub.label} data cover ${Math.round(sub.range[0])} to ${Math.round(sub.range[1])} nm. Narrow the band.`, 'error'); return false; }
-    Object.assign(state, { goal: $('goal').value, from, to, angle: num('angle', 0, 70) || 0, pol: $('pol').value, substrate: sub.id, count: Math.round(num('count', 1, 16)) || 1, min: num('thinnest', 1, 50) || 5 });
+    const goal = { kind: $('goal').value, from, to, block: { from: num('block-from', 250, 2000), to: num('block-to', 250, 2000) }, share: $('share').value.trim() === '' ? NaN : Number($('share').value) / 100 };
+    const wrong = E.goalProblem(goal);
+    if (wrong) { status(wrong, 'error'); return false; }
+    const sub = lib[$('substrate').value], all = E.goalSpan(goal);
+    if (!sub.covers(all.from, all.to)) { status(`${sub.label} data cover ${Math.round(sub.range[0])} to ${Math.round(sub.range[1])} nm. Narrow the band.`, 'error'); return false; }
+    if (goal.kind === 'filter') state.block = goal.block;
+    if (goal.kind === 'split') state.share = goal.share;
+    Object.assign(state, { goal: goal.kind, from, to, angle: num('angle', 0, 70) || 0, pol: $('pol').value, substrate: sub.id, count: Math.round(num('count', 1, E.MAX_LAYERS)) || 1, min: num('thinnest', 1, 50) || 5 });
     return true;
   }
   // The specification and the errors, in the units of the form (percent, except the index).
   const inPct = x => x == null ? '' : String(+(x * 100).toPrecision(6));
   function showTolInputs() {
-    const hr = state.goal === 'hr';
-    $('spec-mean-name').textContent = hr ? 'Mean R, at least (%)' : 'Mean R, at most (%)';
-    $('spec-worst-name').textContent = hr ? 'Lowest R, at least (%)' : 'Highest R, at most (%)';
+    const g = G(), rule = i => g.least[i] ? 'at least (%)' : 'at most (%)', cap = x => x[0].toUpperCase() + x.slice(1);
+    $('spec-mean-name').textContent = state.goal === 'split' ? 'Mean R, off by at most (± %)' : `${cap(g.mean)}, ${rule(0)}`;
+    $('spec-worst-name').textContent = state.goal === 'split' ? 'Anywhere in band, at most (± %)' : `${cap(g.worst)}, ${rule(1)}`;
     $('spec-mean').value = inPct(state.spec.mean); $('spec-worst').value = inPct(state.spec.worst);
     $('spread').value = inPct(state.errors.spread); $('run-error').value = inPct(state.errors.run); $('index-error').value = String(state.errors.index); $('samples').value = state.samples;
   }
@@ -160,15 +195,12 @@
     Object.assign(state, { spec: { mean, worst }, errors, samples });
     return '';
   }
-  // Without a specification from the visitor: usual limits for an anti-reflection coating; for a mirror, twice the losses of the design.
+  // Without a specification from the visitor: usual limits for an anti-reflection coating; for the other goals, about twice the losses of the design.
   function suggestSpec() {
     if (state.specSet) return;
-    if (state.goal === 'ar') state.spec = { mean: 0.005, worst: 0.01 };
-    else if (missing().length) state.spec = { mean: 0.99, worst: 0.98 }; // nothing to calculate a suggestion from
-    else {
-      const b = E.bandR(stackOf(), goalOf(), 2), limit = r => { const loss = [0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5].find(x => x >= 2 * (1 - r)); return +(1 - (loss || 0.5)).toFixed(4); };
-      state.spec = { mean: limit(b.mean), worst: limit(b.worst) };
-    }
+    const goal = goalOf(), perfect = { ar: [0, 0], hr: [0.995, 0.99], split: [state.share, state.share], filter: [0.995, 0.01] }[state.goal]; // used when there is nothing to calculate from
+    const b = state.goal === 'ar' || missing().length ? { mean: perfect[0], worst: perfect[1] } : E.bandR(stackOf(), goal, Math.min(2, E.fineStep(stackOf(), goal) * 2));
+    state.spec = E.suggestSpec(goal, b);
     showTolInputs();
   }
 
@@ -210,11 +242,11 @@
   const palette = () => ({
     ink: css('--text-2') || '#B4B8BF', grid: css('--line') || 'rgba(236,231,220,.09)', beam: css('--beam') || '#EFB653', ring: css('--surface') || '#11161D',
     bandFill: 'rgba(239, 182, 83, .09)', bandEdge: 'rgba(239, 182, 83, .4)', tolFill: 'rgba(163, 140, 217, .28)', limit: css('--danger') || '#E5736B',
-    areaTop: 'rgba(239, 182, 83, .2)', glow: 'rgba(239, 182, 83, .6)', cursor: 'rgba(236, 231, 220, .3)',
+    blockFill: 'rgba(236, 231, 220, .035)', areaTop: 'rgba(239, 182, 83, .2)', glow: 'rgba(239, 182, 83, .6)', cursor: 'rgba(236, 231, 220, .3)',
   });
   function spectra() {
     const v = view(), goal = goalOf();
-    const opt = { from: v.from, to: v.to, step: Math.max(0.5, (v.to - v.from) / 400), angle: goal.angle, pol: goal.pol };
+    const opt = { from: v.from, to: v.to, step: state.layers.length > 16 || state.goal === 'filter' ? Math.max(0.25, (v.to - v.from) / 800) : Math.max(0.5, (v.to - v.from) / 400), angle: goal.angle, pol: goal.pol };
     const bare = v.design || lib[state.substrate].covers(v.from, v.to);
     return { v, design: v.design ? E.spectrum(stackOf(), opt) : [], bare: bare ? E.spectrum({ layers: [], substrate: lib[state.substrate] }, opt) : [] };
   }
@@ -222,8 +254,8 @@
   const fit = matchMedia('screen and (min-width: 1001px) and (min-height: 560px)');
   const chartHeight = () => { const h = fit.matches ? $('chart').parentElement.clientHeight : 0; return h >= 160 ? h : 0; };
   const chartOpts = design => ({
-    height: chartHeight(), view: data.v, band: { from: state.from, to: state.to }, mirror: state.goal === 'hr', design, bare: data.bare, showDesign: state.layers.length > 0,
-    tol: tol ? tol.band : null, limit: tol ? tol.spec.worst : null, fx: true, cursor, ymax: holdY, colours: pal,
+    height: chartHeight(), view: data.v, band: { from: state.from, to: state.to }, key: G().key, full: state.goal !== 'ar', block: state.goal === 'filter' ? state.block : null, target: state.goal === 'split' ? state.share : null, design, bare: data.bare, showDesign: state.layers.length > 0,
+    tol: tol ? tol.band : null, limits: tol ? E.limitLines(goalOf(), tol.spec.worst) : [], fx: true, cursor, ymax: holdY, colours: pal,
   });
   function paint() { if (data && $('chart').parentElement.clientWidth) plot = window.CoatingChart.draw($('chart'), chartOpts(shown || data.design)); }
   // animate: true for a new or edited design; a change of band, angle or substrate redraws at once.
@@ -242,7 +274,7 @@
     const t0 = performance.now(), dur = 450;
     const frame = now => {
       const f = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - f, 3);
-      shown = to.map((p, i) => ({ nm: p.nm, R: prev[i].R + (p.R - prev[i].R) * e }));
+      shown = to.map((p, i) => ({ nm: p.nm, R: prev[i].R + (p.R - prev[i].R) * e, T: prev[i].T + (p.T - prev[i].T) * e }));
       paint();
       if (morph) stack(false, after.map((l, i) => ({ material: l.material, thickness: before[i].thickness + (l.thickness - before[i].thickness) * e })));
       if (f < 1) tween = requestAnimationFrame(frame); else { shown = to; holdY = 0; paint(); }
@@ -270,14 +302,27 @@
   function figures() {
     const goal = goalOf(), stack = stackOf(), bare = { layers: [], substrate: stack.substrate }, gap = missing().length > 0;
     const d = gap ? [] : E.spectrum(stack, { ...goal, step: 1 }), b = stack.substrate.covers(goal.from, goal.to) ? E.spectrum(bare, { ...goal, step: 1 }) : [];
-    const mean = a => a.reduce((s, p) => s + p.R, 0) / a.length;
+    const mean = (a, k = 'R') => a.reduce((s, p) => s + p[k], 0) / a.length;
     const hr = state.goal === 'hr', md = mean(d), mb = mean(b);
     const gain = !hr && state.layers.length && md > 0 && md < mb ? `${mb / md >= 10 ? Math.round(mb / md) : (mb / md).toFixed(1)}× below bare` : '';
-    const rows = [
-      ['Mean R in band', gap ? 'no data' : fmt(md, hr ? 2 : 3), gain],
-      [hr ? 'Lowest R in band' : 'Highest R in band', gap ? 'no data' : fmt(hr ? Math.min(...d.map(p => p.R)) : Math.max(...d.map(p => p.R)), hr ? 2 : 3)],
+    const total = ['Total thickness', state.layers.reduce((s, l) => s + l.thickness, 0).toFixed(1) + ' nm', `${state.layers.length} layer${state.layers.length === 1 ? '' : 's'}`];
+    const near = gap || state.goal === 'ar' ? null : E.bandR(stack, goal, E.fineStep(stack, goal)); // fine enough for the narrow features of thick stacks
+    const sp = !gap && state.goal === 'split' && state.angle > 0 ? ['s', 'p'].map(pol => E.bandR(stack, { ...goal, pol }, 1).mean) : null;
+    const no = 'no data', rows = state.goal === 'filter' ? [
+      ['Mean T, pass band', gap ? no : fmt(near.mean), `${state.from} to ${state.to} nm`],
+      ['Mean T, blocked band', gap ? no : fmt(mean(E.spectrum(stack, { ...goal, ...state.block, step: 1 }), 'T')), `${state.block.from} to ${state.block.to} nm`],
+      ['Highest T, blocked band', gap ? no : fmt(near.worst)],
+      total,
+    ] : state.goal === 'split' ? [
+      ['Mean R in band', gap ? no : fmt(near.mean), `target ${+(state.share * 100).toPrecision(3)} %, mean T ${gap ? no : fmt(mean(d, 'T'), 1)}`],
+      ['R farthest from target', gap ? no : fmt(near.worst)],
+      ...(sp ? [['Mean R, s / p (%)', `${(sp[0] * 100).toFixed(1)} / ${(sp[1] * 100).toFixed(1)}`, 'by polarisation']] : []),
+      total,
+    ] : [
+      ['Mean R in band', gap ? 'no data' : fmt(hr ? near.mean : md, hr ? 2 : 3), gain],
+      [hr ? 'Lowest R in band' : 'Highest R in band', gap ? 'no data' : fmt(hr ? near.worst : Math.max(...d.map(p => p.R)), hr ? 2 : 3)],
       ['Bare substrate', b.length ? fmt(mb, 2) : 'no data', 'mean R in band'],
-      ['Total thickness', state.layers.reduce((s, l) => s + l.thickness, 0).toFixed(1) + ' nm', `${state.layers.length} layer${state.layers.length === 1 ? '' : 's'}`],
+      total,
     ];
     const absorbs = Math.max(...d.map(p => p.A));
     if (absorbs > 1e-4) rows.push(['Absorption', fmt(absorbs, 3), 'highest in band']);
@@ -295,8 +340,8 @@
     const r = $('chart').getBoundingClientRect(), x = e.clientX - r.left;
     if (x < plot.m.l || x > plot.m.l + plot.W) { leave(); return; }
     const nm = plot.v.from + (x - plot.m.l) / plot.W * (plot.v.to - plot.v.from);
-    const goal = goalOf(), d = E.at(stackOf(), nm, goal.angle, goal.pol).R, b = E.at({ layers: [], substrate: lib[state.substrate] }, nm, goal.angle, goal.pol).R;
-    $('readout').textContent = `${nm.toFixed(0)} nm · design ${fmt(d, 3)} · bare ${fmt(b, 2)}`;
+    const goal = goalOf(), d = E.at(stackOf(), nm, goal.angle, goal.pol)[G().key], b = E.at({ layers: [], substrate: lib[state.substrate] }, nm, goal.angle, goal.pol)[G().key];
+    $('readout').textContent = `${nm.toFixed(0)} nm · ${G().key} · design ${fmt(d, 3)} · bare ${fmt(b, 2)}`;
     cursor = nm; paint();
   }
   function leave() { $('readout').textContent = ''; if (cursor != null) { cursor = null; paint(); } }
@@ -306,7 +351,7 @@
     busy = on; for (const id of ['design', 'refine', 'tolerance', 'yield', 'add']) $(id).disabled = on; if (!on) $('refine').disabled = !state.layers.length;
     document.querySelector('.coat').classList.toggle('is-busy', on);
   }
-  // The chosen films that an anti-reflection design does without because they absorb, as a sentence.
+  // The chosen films that a design does without because they absorb, as a sentence. A mirror's R counts that loss already.
   function leftOut(layers) {
     const out = state.goal === 'hr' ? [] : state.materials.filter(id => !layers.some(l => l.material === id) && E.absorbs(lib[id], goalOf())).map(id => lib[id].label);
     return out.length ? ` ${out.join(', ')} absorb${out.length > 1 ? '' : 's'} light in this band and ${out.length > 1 ? 'are' : 'is'} not used.` : '';
@@ -348,7 +393,7 @@
     if (busy) return false;
     if (!state.layers.length) { $('tol-result').textContent = 'No layers.'; return false; }
     if (!readInputs()) return false;
-    if (!checkRange()) { $('tol-result').textContent = E.gapText(missing(), state.from, state.to); return false; }
+    if (!checkRange()) { $('tol-result').textContent = gapText(missing()); return false; }
     const problem = readTolInputs();
     if (problem) $('tol-result').textContent = problem;
     return !problem;
@@ -369,12 +414,12 @@
   const errorSize = (kind, x) => kind === 'index' ? String(+x.toPrecision(3)) : +(x * 100).toPrecision(3) + ' %';
   const share = x => (x * 100).toFixed(x > 0.99 && x < 1 ? 1 : 0) + ' %';
   function showTol(made) {
-    const box = $('tol-result'), hr = state.goal === 'hr', d = hr ? 2 : 3; box.innerHTML = '';
+    const box = $('tol-result'), g = G(), goal = goalOf(), d = state.goal === 'ar' ? 3 : 2; box.innerHTML = '';
     const line = (table, name, value) => { const tr = el('tr'), th = el('th', null, name); th.scope = 'row'; tr.append(th, el('td', null, value)); table.append(tr); };
     if (made) {
       const note = el('div', 'tol-note'), b = made.before, a = tol;
       note.append(document.createTextNode(made.better
-        ? `Runs in specification: ${share(b.pass)} before, ${share(a.pass)} now. The price: with perfect layers, mean R goes from ${fmt(b.nominal.mean, d)} to ${fmt(a.nominal.mean, d)}.`
+        ? `Runs in specification: ${share(b.pass)} before, ${share(a.pass)} now. The price: with perfect layers, ${g.mean} goes from ${fmt(b.nominal.mean, d)} to ${fmt(a.nominal.mean, d)}.`
         : b.pass === 1 ? 'Every simulated run already meets the specification, so the design stays as it is.'
         : 'No better thicknesses found for these layers and errors. Try more layers, other materials or a looser specification.'));
       if (made.better) {
@@ -385,11 +430,10 @@
       box.append(note);
     }
     const p = el('p', 'tol-pass'); p.append(el('b', null, share(tol.pass)), document.createTextNode(`of ${tol.samples} simulated runs meet the specification`)); box.append(p);
-    const met = (x, limit) => limit == null || (hr ? x >= limit : x <= limit);
-    if (!met(tol.nominal.mean, tol.spec.mean) || !met(tol.nominal.worst, tol.spec.worst)) box.append(el('p', 'tol-pass', 'The design misses the specification even without errors.'));
-    const facts = el('table', 'tol-facts'); facts.append(el('caption', null, 'R in the band, 10 to 90 % of runs'));
-    line(facts, 'Mean', `${(tol.p10 * 100).toFixed(d)} to ${fmt(tol.p90, d)}`);
-    line(facts, hr ? 'Lowest' : 'Highest', `${(tol.worst.p10 * 100).toFixed(d)} to ${fmt(tol.worst.p90, d)}`);
+    if (!E.meets(goal, tol.nominal, tol.spec)) box.append(el('p', 'tol-pass', 'The design misses the specification even without errors.'));
+    const facts = el('table', 'tol-facts'); facts.append(el('caption', null, `${g.key} in the band, 10 to 90 % of runs`));
+    line(facts, state.goal === 'filter' ? 'Mean, pass' : 'Mean', `${(tol.p10 * 100).toFixed(d)} to ${fmt(tol.p90, d)}`);
+    line(facts, { ar: 'Highest', hr: 'Lowest', split: 'Farthest', filter: 'Highest, blocked' }[state.goal], `${(tol.worst.p10 * 100).toFixed(d)} to ${fmt(tol.worst.p90, d)}`);
     box.append(facts);
     if (tol.alone.length > 1) {
       const one = el('table', 'tol-facts'); one.append(el('caption', null, 'Runs in specification with one error only'));
@@ -463,7 +507,7 @@
       const r = list.find(x => x.id === sel.value); sel.value = ''; if (!r) return;
       const d = r.design;
       Object.assign(state, { goal: d.goal, from: d.band_nm[0], to: d.band_nm[1], angle: 0, pol: 'avg', substrate: d.substrate,
-        count: Math.min(16, d.layers_from_air.length), layers: d.layers_from_air.map(([material, thickness]) => ({ material, thickness })) });
+        count: Math.min(E.MAX_LAYERS, d.layers_from_air.length), layers: d.layers_from_air.map(([material, thickness]) => ({ material, thickness })) });
       const films = [...new Set(state.layers.map(l => l.material).filter(id => layerIds.includes(id)))];
       if (films.length) state.materials = films;
       state.specSet = false; suggestSpec();
@@ -473,6 +517,13 @@
   }
 
   // ---------- record, exports, share link ----------
+  // The specification and the spread of the two numbers it limits, named after what they are for this goal.
+  function specFields() {
+    const [spec1, spec2, a, b] = { ar: ['spec_mean_R', 'spec_max_R', 'mean_R', 'worst_R'], hr: ['spec_mean_R', 'spec_min_R', 'mean_R', 'worst_R'],
+      split: ['spec_mean_R_off_target', 'spec_max_R_off_target', 'mean_R', 'farthest_R'], filter: ['spec_min_mean_T_pass_band', 'spec_max_T_blocked_band', 'mean_T_pass_band', 'max_T_blocked_band'] }[state.goal];
+    const three = (name, x) => ({ [name + '_p10']: x.p10, [name + '_p50']: x.p50, [name + '_p90']: x.p90 });
+    return { [spec1]: tol.spec.mean, [spec2]: tol.spec.worst, ...three(a, tol), ...three(b, tol.worst) };
+  }
   function record() {
     const goal = goalOf(), stack = stackOf(), bare = { layers: [], substrate: stack.substrate };
     const d = E.spectrum(stack, { ...goal, step: 1 }), b = E.spectrum(bare, { ...goal, step: 1 });
@@ -480,11 +531,11 @@
     return {
       kind: 'elyvris-coating-design', engine: 'coating-engine.js ' + E.VERSION, created: new Date().toISOString(),
       page: location.href.split('#')[0],
-      inputs: { goal: state.goal, band_nm: [state.from, state.to], angle_deg: state.angle, polarisation: state.pol, ambient: 'air (n = 1)', substrate: state.substrate },
+      inputs: { goal: state.goal, band_nm: [state.from, state.to], ...(goal.block && { blocked_band_nm: [goal.block.from, goal.block.to] }), ...(goal.share && { wanted_R: goal.share }), angle_deg: state.angle, polarisation: state.pol, ambient: 'air (n = 1)', substrate: state.substrate },
       layers_from_air: state.layers.map((l, i) => ({ position: i + 1, material: l.material, thickness_nm: l.thickness })),
-      results: { mean_R_band: d.reduce((s, p) => s + p.R, 0) / d.length, max_R_band: Math.max(...d.map(p => p.R)), min_R_band: Math.min(...d.map(p => p.R)), bare_mean_R_band: b.reduce((s, p) => s + p.R, 0) / b.length },
-      tolerance: tol ? { thickness_error_1sigma: tol.spread, run_thickness_error_1sigma: tol.run, index_error_1sigma: tol.index, samples: tol.samples, spec_mean_R: tol.spec.mean, [state.goal === 'hr' ? 'spec_min_R' : 'spec_max_R']: tol.spec.worst, share_in_spec: tol.pass,
-        mean_R_p10: tol.p10, mean_R_p50: tol.p50, mean_R_p90: tol.p90, worst_R_p10: tol.worst.p10, worst_R_p50: tol.worst.p50, worst_R_p90: tol.worst.p90 } : null,
+      results: { ...(state.goal === 'filter' && (b => ({ mean_T_pass_band: b.mean, max_T_blocked_band: b.worst }))(E.bandR(stack, goal, E.fineStep(stack, goal)))),
+        mean_R_band: d.reduce((s, p) => s + p.R, 0) / d.length, mean_T_band: d.reduce((s, p) => s + p.T, 0) / d.length, max_R_band: Math.max(...d.map(p => p.R)), min_R_band: Math.min(...d.map(p => p.R)), bare_mean_R_band: b.reduce((s, p) => s + p.R, 0) / b.length },
+      tolerance: tol ? { thickness_error_1sigma: tol.spread, run_thickness_error_1sigma: tol.run, index_error_1sigma: tol.index, samples: tol.samples, ...specFields(), share_in_spec: tol.pass } : null,
       materials: Object.fromEntries(used.map(id => [id, { label: lib[id].label, note: lib[id].note, reference: lib[id].reference, doi: lib[id].doi, source: lib[id].source,
         ...(lib[id].own && { own_values_nm_n_k: lib[id].values, library_curve_or_records: lib[id].like }) }])),
       fabrication: fab && state.layers.length ? fab.check(state.layers.map(l => l.material), state.substrate, sameAs).interfaces.map(x => ({ position: x.position, film: x.top, on: x.bottom, evidence: x.level, records: x.records.map(r => ({ id: r.id, doi: r.reference.doi, url: r.url, journal_doi: r.reference.journal_version ? r.reference.journal_version.doi : undefined })) })) : null,
@@ -504,7 +555,7 @@
   const nmText = t => t.toFixed(Math.round(t * 100) % 10 ? 2 : 1); // 94.6, or 116.63 when a published design gives two decimals
   const describe = () => ['Air', ...state.layers.map(l => `${lib[l.material].label} ${nmText(l.thickness)} nm`), lib[state.substrate].label].join(' | ');
   function linkState() {
-    return { g: state.goal, f: state.from, t: state.to, a: state.angle, p: state.pol, s: state.substrate, m: state.materials, c: state.count, l: state.layers.map(l => [l.material, l.thickness]),
+    return { g: state.goal, f: state.from, t: state.to, ...(state.goal === 'filter' && { b: [state.block.from, state.block.to] }), ...(state.goal === 'split' && { r: state.share }), a: state.angle, p: state.pol, s: state.substrate, m: state.materials, c: state.count, l: state.layers.map(l => [l.material, l.thickness]),
       k: state.min, q: [state.spec.mean, state.spec.worst], e: [state.errors.spread, state.errors.run, state.errors.index], n: state.samples, // the report reads q, e and n too
       ...(ownInUse().length && { o: ownInUse() }) };
   }
@@ -523,11 +574,11 @@
       const s = JSON.parse(decodeURIComponent(h[1]));
       let mats; try { mats = O.fromLink(s, core); } catch (err) { linkProblem = 'This link was not opened. ' + err.message; return false; }
       setOwn([...own.filter(m => !mats.some(x => x.id === m.id)), ...mats].slice(-O.MAX_MATERIALS)); // what the visitor entered before stays available
-      const okId = (id, list) => list.includes(id);
-      Object.assign(state, {
-        goal: s.g === 'hr' ? 'hr' : 'ar', from: +s.f || 420, to: +s.t || 680, angle: Math.min(70, Math.max(0, +s.a || 0)), pol: ['avg', 's', 'p'].includes(s.p) ? s.p : 'avg',
-        substrate: okId(s.s, substrateIds) ? s.s : 'NBK7', materials: (s.m || []).filter(id => okId(id, layerIds)), count: Math.min(16, Math.max(1, +s.c || 4)),
-        layers: (s.l || []).filter(([id, d]) => okId(id, stackIds) && Number.isFinite(+d) && +d >= 0).slice(0, 40).map(([id, d]) => ({ material: id, thickness: +d })),
+      const okId = (id, list) => list.includes(id), { kind, block, share, ...rest } = E.readGoal(s);
+      adapted = {};
+      Object.assign(state, { goal: kind, ...rest, ...(block && { block }), ...(share && { share }),
+        substrate: okId(s.s, substrateIds) ? s.s : 'NBK7', materials: (s.m || []).filter(id => okId(id, layerIds)), count: Math.min(E.MAX_LAYERS, Math.max(1, Math.round(+s.c) || 4)),
+        layers: (s.l || []).filter(([id, d]) => okId(id, stackIds) && Number.isFinite(+d) && +d >= 0).map(([id, d]) => ({ material: id, thickness: +d })),
         min: Math.min(50, Math.max(1, +s.k || 5)),
       });
       // Specification, errors and runs: older links do not have them.
@@ -573,9 +624,11 @@
     if (problem) status(problem, 'error');
     $('own-add').addEventListener('click', () => editOwn(null));
     $('setup').addEventListener('submit', design);
-    for (const id of ['goal', 'from', 'to', 'angle', 'pol', 'substrate', 'count', 'thinnest']) $(id).addEventListener('change', () => {
+    for (const id of ['goal', 'from', 'to', 'block-from', 'block-to', 'share', 'angle', 'pol', 'substrate', 'count', 'thinnest']) $(id).addEventListener('change', () => {
+      if (id === 'goal') adaptInputs($('goal').value);
       if (!readInputs()) return;
-      if (id === 'goal') { state.specSet = false; suggestSpec(); }
+      if (id === 'goal') { showGoal(); state.specSet = false; }
+      if (id === 'goal' || (id === 'share' && !state.specSet)) suggestSpec();
       refreshMaterials();
       if (checkRange()) status('');
       tol = null; $('tol-result').textContent = ''; renderRows(); fabrication(); draw(); save();
@@ -612,7 +665,7 @@
     // Signed in with saving turned on: "Save to account" and "From account" (account-work.js).
     if (window.AccountWork) window.AccountWork.attach({
       tool: 'coating', mount: $('account-work'), status: (text, bad) => status(text, bad ? 'error' : 'ok'),
-      get: () => ({ name: `${state.goal === 'hr' ? 'Mirror' : 'Anti-reflection'}, ${state.from} to ${state.to} nm, ${state.layers.length} layers on ${lib[state.substrate].own ? 'own substrate' : lib[state.substrate].label}`, data: // the account service can read this label, so an own name stays out
+      get: () => ({ name: `${G().name}, ${state.from} to ${state.to} nm, ${state.layers.length} layers on ${lib[state.substrate].own ? 'own substrate' : lib[state.substrate].label}`, data: // the account service can read this label, so an own name stays out
         linkState(), formatVersion: 1 }),
       open: data => { location.hash = '#d=' + encodeURIComponent(JSON.stringify(data)); return true; }
     });
