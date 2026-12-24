@@ -15,7 +15,7 @@
  */
 (() => {
   'use strict';
-  const FILES = { data: 'nu-papers.json?v=1', index: 'nu-papers-index.json?v=1' };
+  const FILES = { data: 'nu-papers.json?v=2', index: 'nu-papers-index.json?v=1' };
   const loaded = {}, ready = {};
   function load(name) {
     loaded[name] ||= fetch(FILES[name]).then((r) => { if (!r.ok) throw new Error(`${FILES[name]}: ${r.status}`); return r.json(); }).then((x) => (ready[name] = x)).catch((problem) => { delete loaded[name]; throw problem; });
@@ -175,7 +175,7 @@
     if (LIST.test(t) && !workIn(both, null) && !WHERE.test(t)) return tellList();
     if (FIRST.test(t) && !workIn(both, null)) return { say: 'start with optics letters. four pages, one idea, nice pictures. then the phd if u got a weekend.', sources: sourcesOf([['ol-2024', 1]]), chips: ['The anapole paper, simply', 'The PhD thesis, simply'], about: { work: 'ol-2024', given: [] } };
     // "btex limits", "anapole results"
-    if (onResearch && words <= 4 && part && !['what', 'simple'].includes(part) && !workIn(both, null)) { const id = SUBJECT.find(([, names]) => word(names).test(t))?.[0]; if (id) return tellPart(id, part, last); }
+    if (onResearch && (words <= 4 || /^(?:the )?limits? of\b/.test(t)) && part && !['what', 'simple'].includes(part) && !workIn(both, null) && !(part === 'why' && bestNote(both, { last, onResearch }))) { const id = SUBJECT.find(([, names]) => word(names).test(t))?.[0]; if (id) return tellPart(id, part, last); }
     // "What is the future of the sensor?" on the Research page: the subject says which work.
     const work = workIn(both, last) || ((onResearch || word('diogos?|he|his').test(t)) && asks && part && !['what', 'simple'].includes(part) && !bestNote(both, { last, onResearch }) && SUBJECT.find(([, words]) => word(words).test(t))?.[0]) || null;
     if (!asks && !work && !onResearch) return null;
@@ -187,7 +187,7 @@
     const note = bestNote(rest, { last, onResearch, work });
     const yesNo = /^(?:is|are|do|does|did|can|has|have|was|were|any)\b/.test(t);
     if (note && work && yesNo && !note.from.some(([w]) => w === work)) { const found = await search(rest.split('|').pop(), work, true); if (found) return found; }      // "does he talk about lasers in the MSc?"
-    if (note) return tellNote(note, last);
+    if (note && !(work && part === 'who' && note.id === 'coauthors')) return tellNote(note, last);
     if (work) {
       const w = ready.data.works[work], first = sourcesOf([[work, 1]]);
       if (/\bhow (?:long|many pages|big)\b|\bnumber of pages\b/.test(t)) return { say: `${w.pages} pages. ${w.pages > 50 ? 'i can do it in three sentences.' : 'one coffee.'}`, sources: first, chips: [LABEL.simple], about: { work, given: [] } };
