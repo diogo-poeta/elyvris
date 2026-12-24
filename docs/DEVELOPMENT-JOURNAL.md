@@ -1,5 +1,40 @@
 # Development journal
 
+## 2026-12-24 — Coatings: what a coating company sees first
+
+- A beam splitter has to keep its limits for R and for T. Before, only R was tested: a 26.4 nm gold film (R 50.0 %, T 34.6 %) passed in 100 % of simulated runs, and now it passes in 0 %. Seven splitters without absorption keep their yield to 0.1 points. When only T fails, the page and the report say that the films absorb light.
+- From 1 % of lost light, the note says that the loss comes from published films and that the visitor's own n and k are better. A 60-layer SiO2 / Ta2O5 filter loses 0.5 % on average from 400 to 450 nm.
+- Private index values: the Export panel says that the page address, the Report link and possibly the JSON file contain them. The report leaves out its printed link in that case. If the browser prints its own header, Chrome cuts the address before the values; other browsers were not tested.
+- Work with me: the sample report is corrected. The dip near 380 nm of the 98 nm TiO2 film is thin-film interference (calculated 382 nm, measured 384 nm at 45°, nothing fitted to the reflectance), not mainly absorption. The website engine and a separate Python program give the same numbers.
+- Checks: 48 engine tests; all 20 deliberate faults are found.
+
+## 2026-12-24 — Coatings: a better design search
+
+- The search changed one layer at a time and stopped where two layers have to change together. An independent optimiser found better designs for most beam splitters and filters.
+- New: the exact slope of the merit with respect to all thicknesses in one pass (checked against small steps), a quasi-Newton descent (BFGS) with it, up to 100 starts, and three kinds of random change to the best designs: many thicknesses a little, one or two anew, or one layer moved into another. Then every layer is tried a half wave thicker and thinner: this changes nothing at one wavelength but does change the rest of the spectrum. The older search still runs, and its design competes.
+- Merit before and now (lower is better), 450 to 650 nm at 45°, MgF₂ and TiO₂: 80/20 splitter with 10 layers 2.1 × 10⁻³ and 2.6 × 10⁻⁴; 50/50 with 4 layers 2.1 × 10⁻³ and 5.0 × 10⁻⁴. A 24-layer long-pass: 1.08 × 10⁻³ and 6.6 × 10⁻⁴. Where the older design was the best one already (for example 4 anti-reflection layers), it stays the same.
+- Of the designs within 5 % of the lowest merit, the one with the best worst wavelength is taken. Without this rule a tilted anti-reflection design gained 0.02 points on the mean and lost 10 points of yield.
+- The price: usual designs take 0.4 to 4 s on a laptop instead of 0.1 to 1 s (phones not measured), and some are thicker. 60 layers at 45° take about 20 s (18 s before). With metal films only the older search runs.
+- The same inputs still give the same design, but the page can now give another design than before. Saved designs and links keep their layers.
+- Engine 1.5.0. Cache keys: engine 9, worker 11, coating.js 24, report.js 16.
+
+## 2026-12-24 — Coatings: fair limits for beam splitters
+
+- The suggested limits for a beam splitter had the same two faults as those for filters. Too strict for good designs: a 50/50 splitter for 450 to 650 nm at 45° (8 layers, MgF₂ and TiO₂) got ± 1 point on the mean and ± 2 points anywhere, and 12 % of simulated runs passed. Useless for poor designs: with 2 layers allowed, 24 points off, got ± 50 points and 100 % passed.
+- The suggestion now stays between ± 3 and ± 5 points on the mean, and between ± 7.5 and ± 10 points anywhere in the band, at 50/50. Uneven splits get smaller limits (10/90: ± 2 and ± 5). The same 8-layer splitter: 96 % of runs. The poor one misses its suggestion, and the page and the report say what usually helps: more layers or a narrower band. The numbers are Elyvris's choice of a starting point; Edmund Optics states about ± 10 % over the visible for its splitters.
+- When s and p differ by more than 5 points, the page and the report now say in a sentence that the split is for unpolarised light only. The two numbers were already shown; the sentence makes them hard to miss.
+- New checks: a wanted share other than 50 % (a deliberate fault there went unnoticed before), the suggested limits, and the sentence.
+- Cache key: coating.css 16.
+- Only the suggestion and the texts change. Designs, typed limits, saved designs and links with a specification stay the same.
+
+## 2026-12-24 — Coatings: a realistic starting specification for filters
+
+- The suggested filter specification was about twice the losses of the perfect design. For a very good filter that is stricter than fabrication allows: a 24-layer long-pass (550 to 750 nm passed, 420 to 500 nm blocked) got "at least 99.9 %, at most 0.75 %", and 0 % of simulated runs met it with the example errors.
+- The suggestion is now never stricter than 98 % passed on average and 2 % leaked at most. The same filter: 98 % of runs.
+- It is also never looser than 90 % passed and 10 % leaked. Before, an 8-layer filter that leaks up to 21 % got "at most 50 %" and 100 % of runs passed. It now misses the suggestion, and the page and the report say what usually helps: more layers or a wider gap (highest leak 21 % with 8 layers, 7.6 % with 12, 2.5 % with 16; 14 % with 8 layers and the pass band starting at 600 nm). TiO₂ instead of Ta₂O₅ made little difference in two cases, so it is not suggested. Between the two, the suggestion is about twice the losses. The four limits are Elyvris's choice of a starting point, not a standard.
+- Only the suggestion changes. Designs, typed limits, saved designs and links with a specification stay the same, and so do the other goals.
+- Engine 1.4.1. Cache keys: engine 8, worker 10, coating.js 23, report.js 15.
+
 ## 2026-12-24 — Coatings: beam splitters, edge filters and up to 60 layers
 
 - Two new goals. A beam splitter brings R and T to wanted shares, for example 50 and 50 %; it lowers (R − R₀)² + (T − T₀)², so absorbed light counts as an error. An edge filter passes one band and blocks another (long-pass, short-pass, dichroic); it lowers the mean of 1 − T in the pass band plus the mean of T in the blocked band. Narrow band-pass and notch filters are not included.

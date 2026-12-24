@@ -50,3 +50,21 @@
   .svc-figure .svc-label { font-size: 12px; }
   .specimen text { font-size: 23px; }
 }
+
+/* Sample report: chart and table. */
+.svc-evidence h3:not(:first-child), .svc-report h3:not(:first-child) { margin-top: 28px; }
+.svc-chart { margin: 0; font-size: 14px; }
+.svc-chart svg { display: block; width: 100%; overflow: visible; }
+.svc-chart text { font: 14px var(--mono); fill: var(--text-2); }
+.svc-chart path { fill: none; }
+.svc-chart .grid { stroke: var(--line-2); }
+.svc-chart .measured { stroke: var(--beam); stroke-width: 2.5; }
+.svc-chart .calculated { stroke: var(--violet); stroke-width: 2.5; stroke-dasharray: 8 5; }
+.svc-chart figcaption { margin-top: 10px; }
+.svc .svc-key { display: flex; gap: 24px; margin: 0 0 6px; color: var(--text); }
+.svc-key span::before { content: ""; display: inline-block; width: 26px; margin-right: 8px; vertical-align: middle; border-top: 3px solid var(--beam); }
+.svc-key .key-calculated::before { border-top: 3px dashed var(--violet); }
+.svc-table { width: 100%; margin: 0 0 18px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.svc-table th, .svc-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line-2); text-align: left; font-weight: 400; }
+.svc-table thead th { color: var(--text); font-weight: 600; }
+@media (max-width: 480px) { .svc-chart text { font-size: 19px; } }

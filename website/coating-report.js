@@ -13,7 +13,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=9');
+      worker = new Worker('coating-worker.js?v=12');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
       worker.onerror = e => { for (const p of pending.values()) p.reject(new Error(e.message || 'The calculation stopped.')); pending.clear(); };
     }
@@ -113,11 +113,11 @@
     const worstName = g.worst, Worst = cap(worstName), long = g.key === 'T' ? 'transmittance' : 'reflectance';
     const meanName = filter ? 'mean T in the pass band' : 'mean ' + long; // in a sentence
     const rule = i => split ? `${fmtR(design.share)} ±` : g.least[i] ? 'at least' : 'at most', sign = i => split ? '±' : g.least[i] ? '≥' : '≤';
-    const specText = `${g.mean} ${rule(0)} ${fmtR(s.spec)}` + (s.worst == null ? '' : split ? `, R everywhere in the band ${rule(1)} ${fmtR(s.worst)}` : `, ${worstName} ${rule(1)} ${fmtR(s.worst)}`);
+    const specText = `${g.mean} ${rule(0)} ${fmtR(s.spec)}` + (s.worst == null ? '' : split ? `, R everywhere in the band ${rule(1)} ${fmtR(s.worst)}; the same limits for T, around ${fmtR(1 - design.share)}` : `, ${worstName} ${rule(1)} ${fmtR(s.worst)}`);
     const bands = filter ? `passes ${design.from} to ${design.to} nm, blocks ${design.block.from} to ${design.block.to} nm` : `${design.from} to ${design.to} nm`;
     // The errors besides the one of each layer, in words; empty when there are none.
     const others = [s.run ? `a ${fmtErr(s.run)} error of the whole run` : '', s.index ? `an index error of ${+s.index.toPrecision(3)}` : ''].filter(Boolean).join(' and ');
-    const nominalMeets = E.meets(goal, { mean: r.nominal, worst: r.worst }, { mean: s.spec, worst: s.worst });
+    const shown = { mean: r.nominal, worst: r.worst, meanT: r.meanT, farT: r.farT }, limits = { mean: s.spec, worst: s.worst }, nominalMeets = E.meets(goal, shown, limits);
 
     $('r-id').textContent = `Design ${designId()} · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
     $('r-title').textContent = `${g.title}${split ? ` with ${fmtR(design.share)} reflected` : ''}, ${bands}, on ${sub.label}`;
@@ -134,12 +134,12 @@
     keys.forEach(([k, v], i) => { const d = el('div', (i === 3 ? 'key main' : 'key') + (v.includes('\n') ? ' two' : '')); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); });
 
     let verdict;
-    if (!nominalMeets) verdict = 'The design itself does not meet the specification. Loosen the specification or improve the design before a coating run.';
+    if (!nominalMeets) verdict = `The design itself does not meet the specification. Loosen the specification or improve the design before a coating run. ${E.missText(goal, shown, limits)}`.trimEnd();
     else if (r.limit === 0) verdict = `With ${fmtErr(s.spread)} thickness errors in each layer, ${others}, ${pct(r.main.pass, 0)} of simulated runs meet the specification. Better control of the single layers is not enough: even with perfect single layers, fewer than 90 % of runs pass. Reduce the other errors first, or use “Design for yield” in the designer.`;
     else if (r.limit >= 0.2) verdict = 'The design meets the specification in 90 % of runs even with 20 % thickness errors: thickness control is not the limit here.';
     else verdict = `With ${fmtErr(s.spread)} thickness errors (1σ)${others ? ' in each layer, ' + others : ''}, ${pct(r.main.pass, 0)} of simulated runs meet the specification; 80 % of runs have a ${meanName} between ${fmtR(r.main.p10)} and ${fmtR(r.main.p90)}. For 90 % of runs to pass, each layer's thickness needs to be controlled to ${fmtErr(r.limit)} (1σ) or better` +
       (r.limit >= s.spread ? `, which the assumed ${fmtErr(s.spread)} meets.` : `; the assumed ${fmtErr(s.spread)} is looser than that, so expect more failed runs, or tighten the thickness control.`);
-    const loss = E.lossText(stack, goal, 2);
+    const loss = [E.lossText(stack, goal, 2), E.polText(stack, goal, 2)].filter(Boolean).join(' ');
     $('r-verdict').textContent = verdict + (loss ? ' ' + loss : '');
 
     // Chart
@@ -234,7 +234,10 @@
       li.append(el('b', '', m.label), document.createTextNode(` ${m.note} ${m.reference}`.trimEnd()), document.createTextNode(m.doi ? ` doi:${m.doi}` : ''));
       ul.append(li);
     }
-    $('r-link').textContent = location.href.split('#')[0].replace(/coating-report\.html.*$/, 'coating-report.html') + location.hash;
+    // The link holds the visitor's own n and k, so a printed report must not show it.
+    $('r-foot').textContent = ownMats.length ? 'Simulated spectrum. The link to this design is left out, because it contains your own n and k values. The address of this page contains them too.' : 'Simulated spectrum. Open the link below to reproduce the calculation in Coatings.';
+    $('r-link').hidden = ownMats.length > 0;
+    $('r-link').textContent = ownMats.length ? '' : location.href.split('#')[0].replace(/coating-report\.html.*$/, 'coating-report.html') + location.hash;
   }
 
   // ---------- fabrication evidence ----------

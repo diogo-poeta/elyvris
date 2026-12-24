@@ -1,5 +1,5 @@
 // Runs designs and tolerance checks off the page's main thread.
-importScripts('coating-engine.js?v=7', 'coating-own.js?v=2');
+importScripts('coating-engine.js?v=10', 'coating-own.js?v=2');
 const E = self.CoatingEngine;
 let base = null, lib = null; // the site's materials; the same with the visitor's own ones of this message
 
@@ -44,7 +44,7 @@ self.onmessage = async e => {
       const impact = E.layerImpact(stack, goal, { delta: spread, step: goal.kind === 'filter' ? Math.min(2, 2 * E.fineStep(stack, goal)) : 2 });
       const angles = [0, 10, 20, 30, 45, 60].map(angle => ({ angle, ...E.bandR(stack, { ...goal, angle }, Math.min(2, 2 * E.fineStep(stack, goal))) }));
       const nominal = E.bandR(stack, goal, Math.min(2, 2 * E.fineStep(stack, goal)));
-      self.postMessage({ id, ok: true, report: { band: main.band, main, budget, limit, impact, angles, alone: alone(stack, goal, spec, errors, samples), nominal: nominal.mean, worst: nominal.worst } });
+      self.postMessage({ id, ok: true, report: { band: main.band, main, budget, limit, impact, angles, alone: alone(stack, goal, spec, errors, samples), nominal: nominal.mean, worst: nominal.worst, meanT: nominal.meanT, farT: nominal.farT } });
     } else if (type === 'tolerance') {
       const { goal, spec, errors, samples } = e.data, stack = resolve(e.data.stack);
       self.postMessage({ id, ok: true, tolerance: { ...check(stack, goal, spec, errors, samples), alone: alone(stack, goal, spec, errors, samples) } });

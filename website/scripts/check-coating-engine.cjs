@@ -389,8 +389,10 @@ test('tolerance and yield know the new goals', () => {
   assert.ok(t.band[0].nm === 420 && t.band[t.band.length - 1].nm === 750); // both bands and the gap
   assert.equal(E.yieldOf(t, { mean: n.mean - 0.01, worst: n.worst + 0.001 }, longPass), 1);
   assert.equal(E.yieldOf(t, { mean: null, worst: n.worst - 0.02 }, longPass), 0);
-  const split = { kind: 'split', share: 0.5 };
+  const split = { kind: 'split', share: 0.5 }, uneven = { kind: 'split', share: 0.3 }, near = { mean: 0.01, worst: 0.03 };
   assert.ok(E.meets(split, { mean: 0.49, worst: 0.53 }, { mean: 0.01, worst: 0.03 }) && !E.meets(split, { mean: 0.49, worst: 0.46 }, { mean: 0.01, worst: 0.03 }));
+  assert.ok(E.meets(uneven, { mean: 0.305, worst: 0.32 }, near) && !E.meets(uneven, { mean: 0.5, worst: 0.5 }, near) && !E.meets(uneven, { mean: 0.7, worst: 0.7 }, near));
+  assert.equal(E.yieldOf({ means: [0.3, 0.5], worsts: [0.32, 0.5] }, near, uneven), 0.5); // judged against its own share, not against 50 %
 });
 test('links carry the new goals, and a damaged goal is refused', () => {
   const link = { g: 'filter', f: 550, t: 750, b: [420, 500], s: 'NBK7', m: ['SiO2'], l: [['SiO2', 90]] };
@@ -400,4 +402,73 @@ test('links carry the new goals, and a damaged goal is refused', () => {
   assert.equal(E.readGoal({ g: 'toString' }).kind, 'ar');
   const layers = n => Array.from({ length: n }, () => ['SiO2', 10]);
   O.fromLink({ ...link, l: layers(60) }, lib); assert.throws(() => O.fromLink({ ...link, l: layers(61) }, lib), /more than 60/);
+});
+test('the slope of the cost is that of small steps, for every goal', () => {
+  const random = E.rng(4), films = [lib.MgF2, lib.TiO2, lib.Ta2O5];
+  for (const goal of [{ kind: 'ar', from: 310, to: 400, angle: 50, pol: 'avg' }, { kind: 'hr', from: 450, to: 600, angle: 30, pol: 's' }, { kind: 'target', target: 0.3, from: 450, to: 600, angle: 0, pol: 'avg' },
+    { kind: 'split', share: 0.3, from: 450, to: 650, angle: 45, pol: 'avg' }, { ...longPass, angle: 20, pol: 'p' }]) for (const n of [1, 9]) {
+    const stack = { layers: Array.from({ length: n }, (_, i) => ({ material: films[i % 3], thickness: 5 + 200 * random() })), substrate: lib.NBK7 }, nms = E.goalGrid(goal, 10), f = E.slope(stack, goal, nms);
+    const t = stack.layers.map(l => l.thickness), g = new Float64Array(n), at = x => E.cost({ ...stack, layers: stack.layers.map((l, i) => ({ ...l, thickness: x[i] })) }, goal, nms);
+    assert.ok(Math.abs(f(t, g) - at(t)) < 1e-12);
+    t.forEach((_, i) => { const d = (at(t.map((x, k) => k === i ? x + 1e-3 : x)) - at(t.map((x, k) => k === i ? x - 1e-3 : x))) / 2e-3; assert.ok(Math.abs(d - g[i]) < 1e-9 + 1e-5 * Math.abs(d), `${goal.kind} ${i}: ${d} ${g[i]}`); });
+  }
+  assert.equal(E.slope({ layers: [{ material: lib.Ag, thickness: 20 }], substrate: lib.NBK7 }, longPass, [500]), null); // metals: the older search
+});
+test('the cost of many points is the same the fast and the slow way', () => {
+  const stack = { layers: Array.from({ length: 30 }, (_, i) => ({ material: i % 2 ? lib.SiO2 : lib.TiO2, thickness: 40 + 3 * i })), substrate: lib.NBK7 }, nms = E.goalGrid({ ...longPass, angle: 40 }, 2), goal = { ...longPass, angle: 40 };
+  const slow = nms.filter(x => x >= 550).reduce((s, x) => s + 1 - E.at(stack, x, 40, 'avg').T, 0) / nms.filter(x => x >= 550).length + nms.filter(x => x < 550).reduce((s, x) => s + E.at(stack, x, 40, 'avg').T, 0) / nms.filter(x => x < 550).length;
+  assert.ok(nms.length * 30 > 2000 && Math.abs(E.cost(stack, goal, nms) - slow) < 1e-10);
+});
+test('the search reaches the best known designs, and always the same one', () => {
+  // Limits just above the best values found by this search and by an independent optimiser (gradients, thousands of starts). The search before engine 1.5 gave the numbers in brackets.
+  const split = share => ({ kind: 'split', share, from: 450, to: 650, angle: 45, pol: 'avg' }), low = [lib.MgF2, lib.Ta2O5], high = [lib.MgF2, lib.TiO2];
+  const make = (goal, materials, layers, more) => E.design(bare, goal, { materials, layers, starts: 6, seed: 1, ...more }).stack, merit = (s, goal) => E.cost(s, goal, E.goalGrid(goal, 1));
+  for (const [goal, films, layers, most] of [[split(0.5), high, 4, 5.3e-4 /* 2.1e-3 */], [split(0.8), high, 10, 2.8e-4 /* 2.1e-3 */], [longPass, low, 12, 2.95e-2 /* 3.3e-2 */], [{ kind: 'ar', from: 400, to: 1100, angle: 0, pol: 'avg' }, high, 6, 8.1e-3 /* 1.3e-2 */]]) {
+    const s = make(goal, films, layers), c = merit(s, goal); assert.ok(c < most, `${goal.kind} ${layers}: ${c}`);
+    assert.ok(s.layers.length <= layers && s.layers.every((l, i) => l.thickness >= 5 && l.thickness <= 600 && (!i || s.layers[i - 1].material !== l.material)));
+  }
+  const ids = s => s.layers.map(l => [l.material.id, l.thickness]); assert.deepEqual(ids(make(split(0.5), high, 4)), ids(make(split(0.5), high, 4)));
+  assert.ok(make(split(0.5), high, 6, { minLayer: 40 }).layers.every(l => l.thickness >= 40));
+  const one = { kind: 'ar', from: 500, to: 600, angle: 0, pol: 'avg' }, s = make(one, [lib.MgF2], 4); // four layers of one material are one layer
+  assert.ok(s.layers.length === 1 && merit(s, one) <= merit(make(one, [lib.MgF2], 1), one) * 1.0001);
+});
+test('the suggested beam splitter specification is neither too strict nor useless', () => {
+  const at = (share, mean, worst) => E.suggestSpec({ kind: 'split', share }, { mean, worst });
+  assert.deepEqual(at(0.5, 0.5, 0.503), { mean: 0.03, worst: 0.075 }); assert.deepEqual(at(0.5, 0.5, 0.455), { mean: 0.03, worst: 0.1 });
+  assert.deepEqual(at(0.3, 0.3, 0.304), { mean: 0.03, worst: 0.075 }); assert.deepEqual(at(0.1, 0.1, 0.101), { mean: 0.02, worst: 0.05 }); assert.deepEqual(at(0.9, 0.9, 0.901), at(0.1, 0.1, 0.101));
+  assert.deepEqual(at(0.5, 0.26, 0.24), { mean: 0.05, worst: 0.1 }); // a useless splitter misses its own suggestion
+  assert.ok(!E.meets({ kind: 'split', share: 0.5 }, { mean: 0.26, worst: 0.24 }, at(0.5, 0.26, 0.24)));
+  for (let s = 0.01; s < 0.995; s += 0.01) for (const d of [0, 0.004, 0.1, 0.9]) { const q = at(s, s + d, s - d); assert.ok(q.mean >= 0.005 && q.mean <= 0.05 && q.worst >= 0.015 && q.worst <= 0.1, JSON.stringify([s, d, q])); }
+});
+test('a beam splitter that absorbs fails when T is too low, although R is right', () => {
+  const goal = { kind: 'split', share: 0.5, from: 540, to: 560, angle: 0, pol: 'avg' }, limits = { mean: 0.03, worst: 0.075 };
+  let metal; for (let t = 10; t < 60; t += 0.25) { const s = { layers: [{ material: lib.Au, thickness: t }], substrate: lib.NBK7 }; if (!metal || Math.abs(E.bandR(s, goal).mean - 0.5) < Math.abs(E.bandR(metal, goal).mean - 0.5)) metal = s; }
+  const b = E.bandR(metal, goal), t = E.tolerance(metal, goal, { spread: 0.005, samples: 60 });
+  assert.ok(E.meets(goal, { mean: b.mean, worst: b.worst }, limits) && b.meanT < 0.35); // R alone looks fine
+  assert.ok(!E.meets(goal, b, limits)); assert.equal(E.yieldOf(t, limits, goal), 0);
+  assert.match(E.missText(goal, b, limits), /absorb light and T is not/);
+  assert.deepEqual(E.suggestSpec(goal, b), { mean: 0.05, worst: 0.1 }); assert.ok(!E.meets(goal, b, E.suggestSpec(goal, b)));
+  // Without absorption T = 1 - R, so the verdict of every run is the same with and without T.
+  const wide = { ...goal, share: 0.7, from: 450, to: 650, angle: 45 }, { stack } = E.design(bare, wide, { materials: [lib.MgF2, lib.Al2O3_ALD], layers: 4, starts: 4, seed: 1 }), u = E.tolerance(stack, wide, { spread: 0.03, samples: 100 });
+  for (const m of [0.02, 0.1, 0.3]) assert.equal(E.yieldOf(u, { mean: m, worst: 2 * m }, wide), u.means.filter((x, i) => E.meets(wide, { mean: x, worst: u.worsts[i] }, { mean: m, worst: 2 * m })).length / 100);
+  const j = E.judge({ kind: 'split', share: 0.7 }, [1, 2, 3], [0.7, 0.5, 0.7], [0.3, 0.45, 0.25]); assert.ok(j.worst === 0.5 && j.farT === 0.45 && Math.abs(j.meanT - 1 / 3) < 1e-12); // T is compared with 30 %
+  assert.equal(E.missText(goal, { mean: 0.5, worst: 0.5, meanT: 0.5, farT: 0.5 }, limits), '');
+});
+test('the loss text says where the loss comes from, but not for metals or for own films only', () => {
+  const g = { kind: 'filter', from: 400, to: 450, block: { from: 500, to: 600 }, angle: 0, pol: 'avg' }, many = own => ({ layers: Array.from({ length: 60 }, (_, i) => ({ material: { ...(i % 2 ? lib.SiO2 : lib.Ta2O5), own }, thickness: 300 })), substrate: lib.NBK7 });
+  assert.match(E.lossText(many(false), g), /published films.*your own n and k/); assert.ok(E.lossText(many(true), g) && !/published/.test(E.lossText(many(true), g)));
+  assert.doesNotMatch(E.lossText({ layers: [{ material: lib.Au, thickness: 20 }], substrate: lib.NBK7 }, { ...g, kind: 'ar' }), /published/);
+});
+test('a tilted beam splitter says that the split is for unpolarised light only', () => {
+  const goal = { kind: 'split', share: 0.5, from: 450, to: 650, angle: 45, pol: 'avg' }, { stack } = E.design(bare, goal, { materials: [lib.MgF2, lib.TiO2], layers: 6, starts: 4, seed: 1 });
+  const [s, p] = ['s', 'p'].map(pol => E.bandR(stack, { ...goal, pol }, 1).mean); assert.ok(s - p > 0.1 && Math.abs((s + p) / 2 - E.bandR(stack, goal, 1).mean) < 1e-12);
+  assert.ok(E.polText(stack, goal).includes(`${(100 * s).toFixed(0)} % of s-polarised and ${(100 * p).toFixed(0)} % of p-polarised`));
+  for (const other of [{ ...goal, angle: 0 }, { ...goal, pol: 's' }, { ...goal, kind: 'ar' }]) assert.equal(E.polText(stack, other), '');
+});
+test('the suggested filter specification stays between 98 % passed, 2 % leaked and 90 % passed, 10 % leaked', () => {
+  assert.deepEqual(E.suggestSpec(longPass, { mean: 0.9996, worst: 0.0037 }), { mean: 0.98, worst: 0.02 });
+  assert.deepEqual(E.suggestSpec(longPass, { mean: 0.96, worst: 0.03 }), { mean: 0.9, worst: 0.075 }); // a weaker filter: about twice its losses
+  const weak = { mean: 0.8, worst: 0.21 }; // misses its own suggestion
+  assert.deepEqual(E.suggestSpec(longPass, weak), { mean: 0.9, worst: 0.1 }); assert.ok(!E.meets(longPass, weak, E.suggestSpec(longPass, weak)));
+  assert.deepEqual(E.suggestSpec({ kind: 'hr' }, { mean: 0.9988, worst: 0.9951 }), { mean: 0.997, worst: 0.99 }); // a mirror: as before
 });
