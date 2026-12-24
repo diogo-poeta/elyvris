@@ -214,7 +214,7 @@
   // ------------------------------------------------------------------ The calculated fact
   const ATLAS = { si: ['Si_Green2008', 'silicon'], tio2: ['TiO2_Jolivet2023', 'tio₂'], au: ['Au_JohnsonChristy1972', 'gold'], ag: ['Ag_JohnsonChristy1972', 'silver'], al: ['Al_Rakic1995', 'aluminium'], ge: ['Ge_AspnesStudna1983', 'germanium'], gap: ['GaP_AspnesStudna1983', 'gallium phosphide'] };
   const MODES = ['electric dipole', 'magnetic dipole', 'electric quadrupole', 'magnetic quadrupole'], VISIBLE = [380, 750];
-  const lightName = (nm) => (nm < 450 ? 'violet' : nm < 495 ? 'blue' : nm < 570 ? 'green' : nm < 590 ? 'yellow' : nm < 620 ? 'orange' : 'red');
+  const lightName = (nm) => (nm <= 450 ? 'violet' : nm <= 485 ? 'blue' : nm <= 500 ? 'cyan' : nm <= 565 ? 'green' : nm <= 590 ? 'yellow' : nm <= 625 ? 'orange' : 'red');
   const files = {};
   let mie = null;
   // One sphere, alone in air, plane wave: where in visible light does it scatter most?
@@ -282,7 +282,7 @@
     if (!one) {
       const grid = array(all), kind = grid ? 'array' : group(all), n = all.length;
       const whole = made && MADE[made.name] && made.list.length === n;      // only the sculpture is there
-      const lines = whole || (made && why !== 'asked') ? MADE[made.name] : GROUPS[kind || 'many'].filter((x) => !x.includes('touchin') || apart(all));
+      const lines = whole || (made && why !== 'asked' && made.list.at(-1) === n) ? MADE[made.name] : GROUPS[kind || 'many'].filter((x) => !x.includes('touchin') || apart(all));
       const seen = !whole && !kind && why === 'asked' ? `i see ${list(all)}. ` : '';
       return { say: seen + pick(lines, { n }), line: made ? '' : groupFact(all, grid) };
     }

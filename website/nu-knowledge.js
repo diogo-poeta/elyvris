@@ -33,14 +33,17 @@
     [/wave or (?:a )?particle|particle or (?:a )?wave|wave[- ]particle/, "Both, and neither. Light travels and interferes like a wave, and it is detected in single portions, photons. The right description is quantum. It refuses to pick a side. Icon."],
     [/double slit|\byoung\b/, "The double slit: light goes through two narrow slits and makes stripes, because the two paths interfere. It works even with one photon at a time. The stripes are λ × distance ÷ slit separation apart."],
     [/quantum entangle|entanglement/, "Entangled particles share one quantum state, so their measurements are correlated more strongly than any classical trick allows. It cannot send a message faster than light. Everybody tries."],
+    [/quantum dot/, "A quantum dot is a semiconductor crystal a few nanometres wide. Its electrons are squeezed, so its size sets the colour: smaller dots shine bluer. The 2023 Nobel Prize in Chemistry was for them."],
     [/quantum/, "Quantum physics in one line: energy can come in portions, and before you measure you get probabilities. For most of this website classical waves are enough. Relax."],
     [/schrodinger/, "Schrödinger's cat was a complaint: he wanted to show how odd it is to apply quantum rules to big things. The cat in the Studio is fine. I checked. It is drinking tea."],
     [/snell|refraction\b(?! index)|light bend/, "Snell's law: n₁ sin θ₁ = n₂ sin θ₂. Light bends towards the straight line out of the surface when it enters a denser material. That's why a straw looks broken in water."],
     [/fresnel/, "The Fresnel equations say how much light a flat surface reflects, for each angle and polarisation. Straight onto glass with n = 1.5 it is 4 % per surface. A window has two."],
+    [/\bsilicon\b.*\b(?:transparent|absorb(?:s|ing)?)\b|\b(?:transparent|absorb(?:s|ing)?)\b.*\bsilicon\b/, "Silicon absorbs visible light, more towards the blue, and becomes transparent beyond about 1100 nm. That edge is its band gap, about 1.12 eV. Very thin silicon still lets some red light through."],
     [/beer[- ]lambert|\babsorption\b|\babsorb/, "Absorption is light that turns into something else, mostly heat. In a uniform material the intensity falls as exp(−αd), with α = 4πk/λ. The k is the imaginary part of the refractive index."],
     [/extinction|cross[- ]section|efficiency q|\bq ?sca\b/, "Extinction = scattering + absorption. Divide the cross-section by the real area of the particle and you get the efficiency Q. It can be bigger than 1: at a resonance a particle catches more light than its shadow. Greedy. Legal."],
     [/near[- ]field/, "The near field is the light that stays within a fraction of a wavelength of a structure. It can be much stronger than the incoming light, and it carries details that never reach your lens."],
     [/far[- ]field/, "The far field is what's left many wavelengths away: waves that really travel. A camera sees only this."],
+    [/(?:fib(?:re|er)s?|telecom).*\b(?:1550|1310|why)\b|\bwhy\b.*\b(?:1550|1310)\b/, "Glass fibres lose the least light near 1550 nm, about 0.2 dB per kilometre. Near 1310 nm an ordinary fibre has almost no dispersion, so pulses keep their shape. That's why telecom lives there."],
     [/waveguide|optical fib|fibre|fiber/, "A waveguide keeps light in a core with a higher refractive index than its surroundings. A fibre is the long round version. A chip has the flat version. Try the ring and waveguide example in the Studio."],
     [/ring resonator|whispering/, "A ring resonator is a waveguide that bites its tail. Light builds up when a whole number of wavelengths fits around: m × λ = n_eff × circumference."],
     [/hologra/, "A hologram stores the interference of light from an object with a reference beam. Light it again and you get the phase back too, so it looks 3D. A photo keeps only the brightness."],
@@ -51,7 +54,7 @@
     [/why (?:is|are) (?:the )?(?:clouds?|milk|snow|paper) white/, "Clouds and milk are white because their particles are about as big as the wavelength or bigger, and scatter all colours about equally."],
     [/sunset|why is the sun (?:red|orange)/, "At sunset the light crosses a lot more air. The blue is scattered out on the way, and the reds arrive. Same physics as the blue sky, other end."],
     [/black hole/, "A black hole bends space so much that inside the horizon every path leads inwards, also for light. The best absorber in the business. Not available in Coatings."],
-    [/infrared/, "Infrared is light with longer wavelengths than red: from about 700 nm to 1 mm. Silicon is transparent beyond about 1100 nm, which is why chips and fibres like 1310 and 1550 nm."],
+    [/infrared/, "Infrared is light with longer wavelengths than red: from about 750 nm to 1 mm. Silicon is transparent beyond about 1100 nm, so silicon chips can guide the 1310 and 1550 nm light that glass fibres use."],
     [/ultraviolet|\buv\b|\bvuv\b/, "Ultraviolet is light with shorter wavelengths than violet: 10 to 400 nm. UV-A is 315 to 400, UV-B 280 to 315, UV-C 100 to 280. Below about 200 nm air absorbs it, so you need vacuum: VUV."],
     [/\bcoheren/, "Coherence says how well a wave remembers its own phase. A laser remembers over metres, a light bulb over about a micrometre. Interference needs that memory."],
     [/\bled\b|\bleds\b/, "In an LED, electrons and holes meet in a semiconductor and give their energy away as light. The band gap sets the colour: E = hν. Blue took decades and earned a Nobel Prize in 2014."],
@@ -80,10 +83,11 @@
     [/what is (?:a |the )?wavelength/, "Wavelength is the distance from one crest to the next. Visible light: about 380 nm, violet, to 750 nm, red. Wavelength × frequency = speed."],
     [/what is (?:a )?(?:nano ?)?photonics|what is optics/, "Photonics is making, steering and detecting light. Nanophotonics does it with structures smaller than the wavelength. It's the whole reason I have a job."],
     [/what is (?:a )?(?:dielectric|semiconductor)|dielectric material/, "A dielectric doesn't conduct, so it can shape light with little absorption. Glass and TiO₂ are examples. A semiconductor like silicon conducts a bit and is transparent only for photons below its band gap."],
+    [/band ?-?gap of (?:silicon|si)\b|silicon.*\bband ?-?gap|electronic band ?-?gap/, "Silicon's band gap is about 1.12 eV at room temperature. That is a photon of about 1107 nm: shorter wavelengths can be absorbed, longer ones pass. Its gap is indirect, so near the edge it absorbs only weakly."],
     [/\bsilicon\b.*\b(?:why|used|good)|why silicon/, "Why silicon? A high refractive index, about 3.5 in the near infrared, so small particles resonate strongly. And factories know it by heart. It absorbs visible light, more towards the blue."],
-    [/titanium dioxide|titania|\btio2\b(?!.*\d\s*nm)/, "TiO₂ has a high refractive index, about 2.4 to 2.9 in the visible depending on how it's grown, and hardly absorbs until the near ultraviolet. It's also in white paint. Range."],
+    [/titanium dioxide|titania|\btio2\b(?!.*\d\s*nm)/, "TiO₂ has a high refractive index, about 2.2 to 2.9 in the visible depending on how it's grown, and hardly absorbs until the near ultraviolet. It's also in white paint. Range."],
     [/anapole/, "An anapole is what you get when two kinds of radiation, the electric dipole and the toroidal dipole, cancel each other. Lots of field inside, almost no scattering outside. Introvert of the year. The cancelling is for that one channel: other multipoles can still radiate."],
-    [/kerker/, "The Kerker effect: when the electric and magnetic dipoles of a particle are equal and in phase, their light cancels in the backward direction. So the particle sends nothing back. Honestly, a skill I'd like to have in arguments."],
+    [/kerker/, "The Kerker effect: when the electric and magnetic dipoles of a particle are equal and in phase, their light cancels in the backward direction. If nothing else radiates, the particle sends nothing back. Honestly, a skill I'd like to have in arguments."],
     [/magnetic dipole|magnetic resonance/, "In a sphere with a high refractive index, light can run around in a loop and make a magnetic dipole. For the first one, the wavelength inside the material is about as big as the sphere: wavelength ≈ n × diameter. No magnet needed. It still feels like cheating."],
     [/electric dipole/, "An electric dipole is charge moving up and down together. It is the simplest thing that radiates, and it sends most of its light sideways and none along its own axis."],
     [/multipole/, "Multipoles are the simple patterns that any scattered field can be split into: dipole, quadrupole, octupole and so on. Like splitting a chord into notes. The elyvris-multipoles package does it for simulated fields."],
@@ -111,6 +115,7 @@
     [/gdsfactory/, "gdsfactory is a Python library for drawing chips. The Studio can export a gdsfactory script of your design, so you can go on in code."],
     [/\bgds\b|gdsii/, "GDS is the file that a cleanroom wants: flat outlines on numbered layers. It has no heights and no materials. Remember that before you send it, or someone will call you."],
     [/how (big|small|long) is a nanomet|what is a nanomet/, "A nanometre is a millionth of a millimetre. A hair is something like 80 000 nm wide, and green light has a wavelength of about 530 nm. My problems are smaller."],
+    [/who (?:invented|made|built).*\blaser|first laser/, "Theodore Maiman built the first working laser in 1960, with a ruby crystal. The idea behind it, stimulated emission, is Einstein's, from 1917."],
     [/\blasers?\b/, "A laser makes light that is in step with itself: one colour, one direction, one phase. Real ones can hurt your eyes before you blink, so follow the safety rules of your lab. I'm not joking about that one."],
     [/maxwell/, "Maxwell's equations: electric and magnetic fields make each other, and light is them doing it forever. Four equations, everything on this website. I have them on a poster. In my mind."],
     [/photon\b/, "A photon is the smallest portion of light of one frequency. Its energy is h × ν. That ν is me, by the way. Give me a wavelength and I'll tell you the energy."],
@@ -158,9 +163,9 @@
     const m = t.match(/(-?\d+(?:\.\d+)?(?:e-?\d+)?)\s*(?:degrees? )?([a-z]+)\s+(?:in|to|into|as)\s+(?:degrees? )?([a-z]+)$/);
     if (!m) return '';
     const heat = { c: 'c', celsius: 'c', f: 'f', fahrenheit: 'f', k: 'k', kelvin: 'k' }, from = heat[m[2]], to = heat[m[3]], v = Number(m[1]);
-    if (from && to) { const k = from === 'c' ? v + 273.15 : from === 'f' ? (v - 32) / 1.8 + 273.15 : v; if (k < 0) return 'below absolute zero. bold. no.'; return `${round(to === 'c' ? k - 273.15 : to === 'f' ? (k - 273.15) * 1.8 + 32 : k)} ${{ c: '°C', f: '°F', k: 'K' }[to]}.`; }
+    if (from && to) { const k = from === 'c' ? v + 273.15 : from === 'f' ? (v - 32) / 1.8 + 273.15 : v; if (k < -1e-9) return 'below absolute zero. bold. no.'; return `${round((to === 'c' ? k - 273.15 : to === 'f' ? (k - 273.15) * 1.8 + 32 : k).toFixed(2), 12)} ${{ c: '°C', f: '°F', k: 'K' }[to]}.`; }
     const find = (w) => UNITS.find(([words]) => new RegExp(`^(?:${words})$`).test(w)), a = find(m[2]), b = find(m[3]);
-    return a && b && a[1] === b[1] ? `${round((v * a[2]) / b[2], 6)} ${m[3]}.` : '';
+    return a && b && a[1] === b[1] ? `${round((v * a[2]) / b[2], 6)} ${{ j: 'J', ev: 'eV', hz: 'Hz', khz: 'kHz', mhz: 'MHz', ghz: 'GHz', thz: 'THz', um: 'µm', w: 'W', mw: 'mW', kw: 'kW' }[m[3]] || m[3]}.` : '';
   }
 
   function calculate(t) {
@@ -176,7 +181,7 @@
     if (/\bq[- ]?factor|quality|linewidth|fwhm/.test(t) && all.length > 1) return `Q ≈ λ / width = ${round(Math.max(...all))} / ${round(Math.min(...all))} = ${round(Math.max(...all) / Math.min(...all))}.`;
     if (/reflect/.test(t) && n >= 1 && !nm) { const r = ((n - 1) / (n + 1)) ** 2; return `At normal incidence, from air: R = ((n − 1) / (n + 1))² = ${round(r * 100, 3)} % for n = ${n}. That's one surface, without absorption.`; }
     if (/colou?r|\bvisible\b|can i see/.test(t) && nm && all.length === 1) return `${round(nm)} nm is ${COLOURS.find(([end]) => nm <= end)?.[1] || 'way out there. radio vibes'}.`;
-    if (ev && /nm|wavelength|convert|\bin\b/.test(t)) return `${ev} eV is a vacuum wavelength of ${round(1239.842 / ev)} nm. The rule: 1240 divided by one gives the other.`;
+    if (ev && /nm|wavelength|convert|\bin\b/.test(t) && !/\b(?:in|to|into|as) (?:j|joules?)$/.test(t)) return `${ev} eV is a vacuum wavelength of ${round(1239.842 / ev)} nm. The rule: 1240 divided by one gives the other.`;
     if (thz) return `${thz} THz is a vacuum wavelength of ${round(299792.458 / thz)} nm.`;
     if (nm && /\bev\b|energy|electron ?volt/.test(t)) return `A photon with a vacuum wavelength of ${round(nm)} nm has ${round(1239.842 / nm)} eV. The rule: 1240 divided by the nanometres.`;
     if (nm && /frequency|thz/.test(t)) return `ν = c / λ = ${round(299792.458 / nm)} THz for ${round(nm)} nm in vacuum. Finally, a question about me.`;

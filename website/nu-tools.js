@@ -434,6 +434,13 @@
   const FORMULA = { silicon: 'si', titania: 'tio2', 'titanium dioxide': 'tio2', gold: 'au', golden: 'au', silver: 'ag', aluminium: 'al', aluminum: 'al', germanium: 'ge', 'gallium phosphide': 'gap' };
   const OTHER = { ...FORMULA, silica: 'sio2', glass: 'bk7', bk7: 'bk7', sio2: 'sio2', 'silicon dioxide': 'sio2', mgf2: 'mgf2', 'magnesium fluoride': 'mgf2', si3n4: 'si3n4', 'silicon nitride': 'si3n4', nitride: 'si3n4', tio2: 'tio2', si: 'si', au: 'au', al: 'al', ag: 'ag', ge: 'ge', air: 'air', copper: 'Cu', platinum: 'Pt', diamond: 'Diamond', sapphire: 'Al2O3', gaas: 'GaAs', chromium: 'Cr', titanium: 'Ti', nickel: 'Ni', water: 'Water', ice: 'Ice', plastic: 'Polymer', chocolate: 'Chocolate', cheese: 'Cheese', jelly: 'Jelly' };
   const UNIT = '(nm|nanomet(?:er|re)s?|um|microns?|micromet(?:er|re)s?)', NUMBER = '(\\d+(?:\\.\\d+)?)', LENGTH = `${NUMBER}\\s*${UNIT}?`;
+  // "A gold box 100 nm" has one size for three sides: a cube. For "a TiO2 film 100 nm" it is the thickness.
+  function oneSize(text) {
+    const sizes = text.match(new RegExp(`${NUMBER}\\s*${UNIT}`, 'g')) || [];
+    if (sizes.length !== 1 || /\b(?:wide|width|long|length|high|height|tall|thick|thickness|deep|depth)\b|\d\s*(?:x|by)\s*\d/.test(text)) return text;
+    if (/\b(?:film|layer|slab|substrate)\b/.test(text)) return text.replace(sizes[0], `${sizes[0]} thick`);
+    return text.replace(/\b(?:box|block)\b/, 'cube');
+  }
   const toNm = (value, unit) => Number(value) * (/^(u|mi)/.test(unit || '') ? 1000 : 1);
   const hasWord = (text, pattern) => new RegExp(`(?:^|[^a-z0-9])(?:${pattern})(?![a-z0-9])`).test(text);
   const longFirst = (table) => Object.keys(table).sort((a, b) => b.length - a.length);
@@ -523,6 +530,7 @@
       return none ? no(none) : { topic: 'seen', actions: [{ do: 'look_at', why: 'asked', it: /\b(?:it|this|that)$/.test(t), ...(one && list.length === 1 && { index: list[0] }) }] };
     }
     if (/\b(?:what|which) (?:is the |is its |are the |are their )?colou?r\b|\bcolou?r (?:is|does|would)\b/.test(t) && new RegExp(`\\b${THIS}\\b|\\bits\\b`).test(t)) { const { list, none } = targets(t); return none ? no(none) : { topic: 'seen', actions: [{ do: 'look_at', why: 'colour', ...(list.length === 1 && { index: list[0] }) }] }; }
+    if (/^(?:what|which) is (?:the )?(?:shape \d+|(?:first|last) shape)$/.test(t)) { const { list, none } = targets(t); return none || !list.length ? no(none || 'shape') : { topic: 'count', actions: [{ do: 'select_shape', indexes: list }, { do: 'describe_design' }] }; }
     if (/\bhow many (?:shapes|objects|things|spheres|pillars|boxes|blocks)\b|^(?:describe|list|count|read)(?: (?:me )?(?:the |my |all )?(?:design|shapes|it|this|scene|everything|them))?$|^what (?:did (?:i|we|you) (?:build|make)|is (?:this|that|it|selected|in (?:the|my) (?:design|scene)|on (?:the|my) screen)|do (?:i|we|you) (?:have|see)(?: here)?)$|\bhow (?:big|large|tall|wide) is (?:it|this|that)$/.test(t)) return { topic: 'count', actions: [{ do: 'describe_design' }] };
     if (question) return null;
 
@@ -536,7 +544,7 @@
       const { list, none } = targets(t), times = t.match(/\b(\d{1,2}|two|three|four|five|ten) (?:times|more|copies)\b/);
       return none || !list.length ? no(none || 'shape') : { topic: 'copied', actions: [{ do: 'copy_shapes', indexes: list, count: times ? COUNT[times[1]] || Number(times[1]) : 1 }] };
     }
-    const called = t.match(/^(?:call|name|label) (?:it|this|that|him|her|the \w+) ([a-z0-9][a-z0-9 _-]{0,30})$/);
+    const called = t.match(/^(?:call|name|label|rename) (?:it|this|that|him|her|the \w+) (?:to |as )?([a-z0-9][a-z0-9 _-]{0,30})$/);
     if (called) return studio().selected() < 0 ? no('shape') : { topic: 'named', values: { word: called[1] }, actions: [{ do: 'edit_shapes', label: called[1][0].toUpperCase() + called[1].slice(1) }] };
 
     // Moving and turning
@@ -593,15 +601,18 @@
       return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material, medium: medium || 'air', radius: size ?? 100 }] };
     }
     if (!here) return null;
+    // A material that the Atlas does not have: say so, and do not show another one.
+    const strange = !material && materialIn(MEDIA.reduce((s, m) => s.replace(new RegExp(`\\b${m}\\b`, 'g'), ' '), t));
+    if (strange && /\b(?:spheres?|resonances?|spectrum|spectra|mie|scatter\w*|compare|versus|vs|radius|diameter|what about|try|show)\b/.test(t) && !/^(?:what is|why|explain|define)\b|\brefractive\b/.test(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: strange, medium: 'air', radius: 100 }] };
     const now = context().sphere || {}, id = Object.keys(ATLAS).find((k) => ATLAS[k] === now.material) || 'si', keep = { material: id, medium: MEDIA.includes(now.medium) ? now.medium : 'air', radius: now.radius || 100 };
     if (/\b(?:where|what|which|read|tell|show)\b.*\b(?:peak|strongest|maximum|dominant|mode|resonance (?:here|now)|result)\b/.test(t) && !/\bwhat is an?\b/.test(t)) return { topic: 'read', actions: [{ do: 'atlas_read' }] };
     if (/\b(?:compare|versus|vs|next to|against)\b/.test(t) && material) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...keep, other: material }] };
     const view = [['ev', 'in ev|electron ?volts?|photon energy'], ['nm', 'in nm|in nanomet\\w+|in wavelength'], ['map', 'radius map|the map|resonance map'], ['nk', 'optical constants|n and k|refractive ind\\w+'], ['log', 'log(?:arithmic)?(?: scale)?'], ['markers', 'markers?|labels?'], ['spectrum', 'the spectrum']].find(([, words]) => hasWord(t, words));
-    if (view && !loose && t.split(' ').length < 8 && (!question || /^show/.test(t))) return { topic: 'look', actions: [{ do: 'atlas_view', name: view[0] }] };
+    if (view && !loose && !/\d\s*(?:ev|thz)\b/.test(t) && t.split(' ').length < 8 && (!question || /^show/.test(t))) return { topic: 'look', actions: [{ do: 'atlas_view', name: view[0] }] };
     const by = /\b(?:twice|double)\b/.test(t) ? 2 : /\bhalf\b/.test(t) ? 0.5 : /\b(?:bigger|larger|increase)\b/.test(t) ? 1.2 : /\b(?:smaller|decrease|tiny)\b/.test(t) ? 0.8 : 0;
     if (by && !question && t.split(' ').length < 8) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...keep, radius: Math.max(ATLAS_RADIUS[0], Math.min(ATLAS_RADIUS[1], Math.round(keep.radius * by))) }] };
     // "radius 120 nm", "what about silver?" or "in water" change the sphere on the screen.
-    if (t.split(' ').length < 9 && (size !== null || loose || material || medium) && (!question || /^what (about|if)\b/.test(t)) && !/\b(?:color|colour|ev|thz|energy|frequency|quarter|index|n =)\b/.test(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: material || keep.material, medium: medium || keep.medium, radius: size ?? (loose ? toNm(loose[1], loose[2]) : keep.radius) }] };
+    if (t.split(' ').length < 9 && (size !== null || loose || material || medium) && (!question || /^what (about|if)\b/.test(t)) && !/\b(?:transparent|absorbs?|wavelength|color|colour|ev|thz|energy|frequency|quarter|index|n =)\b/.test(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: material || keep.material, medium: medium || keep.medium, radius: size ?? (loose ? toNm(loose[1], loose[2]) : keep.radius) }] };
     return null;
   }
 
@@ -640,7 +651,7 @@
 
     // For the conversation itself: nu-chat.js does these.
     if (/^(?:close|go away|leave(?: me alone)?|hide|disappear|shoo|exit|quit)(?: (?:the )?chat)?$/.test(text)) return { topic: 'closing', chat: ['close'] };
-    if (/^(?:clear|reset|restart|delete|start) (?:the |this |our |a )?(?:new )?(?:chat|conversation)(?: over| again)?$/.test(text)) return { topic: 'fresh', chat: ['again'] };
+    if (/^(?:(?:clear|reset|restart|delete|erase|start|open|begin) )?(?:the |this |our |my |a )?(?:new |fresh )?(?:chat|conversation)(?: over| again)?$/.test(text)) return { topic: 'fresh', chat: ['again'] };
     if (/^(?:again|(?:do|say) (?:it|that) again|repeat(?: that)?|once more|encore)$/.test(text)) return { topic: 'repeat', chat: ['repeat'] };
     const timer = text.match(/\b(?:timer|remind|alarm|countdown|wake me)\b/) && text.match(/\b(\d+(?:\.\d+)?|a|an|one|two|three|five|ten|half an)\s*(s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?)\b/);
     if (timer) {
@@ -688,12 +699,13 @@
       if (round && loose && size === null && !/diameter|\bd\s*=|across|wide|period|pitch|gap/.test(singular)) return which(loose);
       const many = singular.match(new RegExp(`\\b(two|three|four|five|six|seven|eight|nine|ten|[2-9]|10)\\s+(?:[a-z0-9]+\\s+){0,2}?${WORD}\\b`)), count = many ? COUNT[many[1]] || Number(many[1]) : 1, sentence = many ? singular.replace(many[1], '') : singular;
       const position = {};      // "at x = 0 nm, y = -300 nm"
-      const rest = sentence.replace(new RegExp(`(?:\\bat\\s+)?\\b([xyz])\\s*=\\s*(-?)\\s*${LENGTH},?`, 'g'), (all, axis, minus, value, unit) => { position[axis] = toNm(value, unit) * (minus ? -1 : 1); return ' '; });
+      let rest = sentence.replace(new RegExp(`(?:\\bat\\s+)?\\b([xyz])\\s*=\\s*(-?)\\s*${LENGTH},?`, 'g'), (all, axis, minus, value, unit) => { position[axis] = toNm(value, unit) * (minus ? -1 : 1); return ' '; });
+      rest = oneSize(rest);
       const fresh = /\b(new design|from scratch|start over|only)\b/.test(text) ? [{ do: 'clear_design' }] : [];
       if (/\b(array|grid|lattice|matrix|metasurface)\b/.test(text)) {      // "3 x 3 array of ..., period 400 nm"
         const times = singular.match(/\b(\d{1,2})\s*(?:x|×|by)\s*(\d{1,2})\b(?!\s*(?:x|×|nm|um|by))/), apart = singular.match(new RegExp(`(?:period|pitch|spacing)\\s*(?:of|is|=|:)?\\s*${LENGTH}`));
         if (!apart) return { topic: 'period', chips: size ? [3, 4].map((k) => ({ label: `Period ${Math.round(size * k / 10) * 10} nm`, say: `${String(input).trim()}, period ${Math.round(size * k / 10) * 10} nm` })) : [] };
-        const plain = singular.replace(apart[0], ' ').replace(times?.[0] || '\u0000', ' ');
+        const plain = oneSize(singular.replace(apart[0], ' ').replace(times?.[0] || '\u0000', ' '));
         return { topic: 'built', actions: [{ do: 'add_sentence', text: plain, nx: Number(times?.[1] || 3), ny: Number(times?.[2] || 3), pitch: toNm(apart[1], apart[2]), tint: colour?.hex }, { do: 'look_at', why: 'made', whole: true }] };
       }
       const said = materialIn(text) || hasWord(text, 'n\\s*=\\s*[\\d.]+|index|oxide|fluoride');
