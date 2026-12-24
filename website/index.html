@@ -20,15 +20,15 @@
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=5">
-  <link rel="stylesheet" href="home.css?v=16">
+  <link rel="stylesheet" href="home.css?v=17">
+  <link rel="stylesheet" href="sponsor.css?v=1">
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
   <script defer src="account-core.js?v=3"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="support.js?v=1"></script>
   <script defer src="nu-words.js?v=12"></script>
   <script defer src="nu-figure.js?v=9"></script>
-  <script defer src="nu.js?v=12" data-perches=".tool img, .resources, .foot" data-avoid="h1, h2, h3, p, dt, dd, figcaption, summary, nav a, strong, .support-chip, .support-btn"></script>
+  <script defer src="nu.js?v=12" data-perches=".tool img, .resources, .foot" data-avoid="h1, h2, h3, p, dt, dd, figcaption, summary, nav a, strong"></script>
   <script defer src="nu-eyes.js?v=13"></script>
   <script defer src="nu-tools.js?v=15"></script>
   <script defer src="nu-build.js?v=12"></script>
@@ -52,6 +52,7 @@
         <a href="research.html">Research</a>
         <a href="play.html">Grid</a>
       </nav>
+      <a class="sponsor-link" id="support" href="sponsor.html" aria-label="Sponsor Elyvris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.1-8.5 11.1Z"/></svg><span>Sponsor</span></a>
     </div>
   </header>
 
@@ -59,7 +60,6 @@
     <div class="wrap intro">
       <h1>Photonics <span>in your browser</span></h1>
       <p>Free, open-source tools for optical design and simulation. Start without an account.</p>
-      <a class="support-chip" href="#support"><svg class="fold" viewBox="0 0 320 340" aria-hidden="true"><use class="fold-top" href="#fold-top"/><use class="fold-mid" href="#fold-mid"/><use class="fold-low" href="#fold-low"/></svg>Support Elyvris</a>
     </div>
 
     <section class="wrap" id="explore" aria-label="Photonics tools">
@@ -105,36 +105,6 @@
       </a>
     </nav>
 
-    <section class="wrap support" id="support" aria-labelledby="support-title">
-      <svg class="support-fig" viewBox="-6 -34 332 392" aria-hidden="true">
-        <defs>
-          <path id="fold-top" d="M32 103L176 34L289 91L145 161Z"/>
-          <path id="fold-mid" d="M57 151L145 195L267 136V176L145 235L57 191Z"/>
-          <path id="fold-low" d="M83 235L145 266L242 219V256L145 303L83 272Z"/>
-          <mask id="support-cut" maskUnits="userSpaceOnUse" x="-6" y="-34" width="332" height="392"><rect x="-6" y="-34" width="332" height="392" fill="white"/><path d="M225 -17L181 100V155L157 214V250L124 340" stroke="black" stroke-width="23" stroke-linejoin="round" fill="none"/></mask>
-        </defs>
-        <g mask="url(#support-cut)">
-          <use class="fold-top" href="#fold-top"/>
-          <use class="fold-mid" href="#fold-mid"/>
-          <use class="fold-low" href="#fold-low"/>
-        </g>
-        <path class="support-beam" d="M225 -17L181 100V155L157 214V250L124 340"/>
-        <path class="support-pulse" pathLength="100" d="M225 -17L181 100V155L157 214V250L124 340"/>
-      </svg>
-      <div class="support-text">
-        <h2 id="support-title">Help Elyvris find the next structure</h2>
-        <p class="support-lead">I spent about a year of my PhD looking for one tiny structure. I’m building Elyvris so the next person doesn’t lose that year.</p>
-        <dl>
-          <div><dt>The goal</dt><dd>You choose the resonance you need, and Elyvris suggests the structure. It can’t do this yet. It’s what I’m working towards.</dd></div>
-          <div><dt>Where your money goes</dt><dd>Computing and storage first, then my time to build and check the tools. One day I would love to pay other researchers to work on it too.</dd></div>
-          <div><dt>No pressure</dt><dd>Elyvris stays free for researchers. Supporting it unlocks nothing and never changes a scientific result. If you believe in the project, thank you. If you just want to use the tools, please do.</dd></div>
-        </dl>
-        <a class="btn support-btn" href="https://github.com/sponsors/diogo-poeta" rel="noopener noreferrer"><svg class="fold" viewBox="0 0 320 340" aria-hidden="true"><use class="fold-top" href="#fold-top"/><use class="fold-mid" href="#fold-mid"/><use class="fold-low" href="#fold-low"/></svg><span>Support Elyvris</span></a>
-        <p class="support-note">Through GitHub Sponsors, monthly or once. You choose the amount.</p>
-        <p class="support-note" id="support-pending">GitHub is still reviewing my sponsor page. Until it opens, the button takes you to my GitHub profile.</p>
-      </div>
-    </section>
-
     <section class="name wrap" aria-label="About the name">
       <figure class="name-fig">
         <img src="assets/brand/elyvris-mark-light.svg" width="320" height="340" alt="The Elyvris mark: three layers crossed by a continuous amber path of light">
@@ -164,7 +134,7 @@
         <summary>E · L · Y · ν · R · I · S</summary>
         <p>Read the name letter by letter and it spells the physics of this project: <b>E</b>, the electric field · <b>L</b>, layers · <b>Y</b>, the Yee cell, the grid behind every FDTD simulation · <b>ν</b>, the frequency of light · <b>R</b>, resonance · <b>I</b>, interference · <b>S</b>, scattering.</p>
       </details>
-      <p class="credits">Free and open. <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a> · <a href="#support">Support Elyvris</a></p>
+      <p class="credits">Free and open. <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a> · <a href="sponsor.html">Sponsor Elyvris</a></p>
       <p class="credits">This project is made with the assistance of artificial intelligence.</p>
     </div>
   </footer>
