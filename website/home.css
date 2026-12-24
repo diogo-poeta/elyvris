@@ -120,3 +120,81 @@
   .home .top nav a { padding-inline: 3px; font-size: 12px; }
   .home .wrap { width: calc(100% - 24px); }
 }
+
+/* Support: a quiet link beside the title, and one section that says what the money is for.
+   The three layers of the mark open ("to unfold") and light follows the drawn path. */
+.fold { width: 20px; height: auto; overflow: visible; flex: none; }
+.fold-top, .fold-mid, .fold-low { transition: transform var(--slow) var(--ease); }
+.fold-top, .fold-low { fill: var(--fold-outer, var(--text)); }
+.fold-mid { fill: var(--fold-inner, var(--violet)); }
+.support-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 9px 18px 9px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+  transition: border-color var(--fast), background var(--fast);
+}
+.support-chip:is(:hover, :focus-visible) { border-color: var(--beam); background: var(--beam-soft); color: var(--text); }
+:is(.support-chip, .support-btn):is(:hover, :focus-visible) .fold-top { transform: translateY(-46px); }
+:is(.support-chip, .support-btn):is(:hover, :focus-visible) .fold-low { transform: translateY(46px); }
+
+.support {
+  display: grid;
+  grid-template-columns: minmax(180px, 290px) 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  padding-block: clamp(48px, 6vw, 84px);
+  border-bottom: 1px solid var(--line-2);
+  scroll-margin-top: var(--header-h);
+}
+.support-fig { width: 100%; height: auto; overflow: visible; }
+.support-fig use { transition-duration: .9s; }
+.support-beam, .support-pulse { fill: none; stroke: var(--beam); stroke-width: 7; stroke-linejoin: round; }
+.support-beam { opacity: .55; transition: opacity .9s var(--ease); }
+.support-pulse {
+  stroke: var(--beam-hover);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 16;
+  filter: drop-shadow(0 0 12px var(--beam));
+}
+.support.is-open .support-fig .fold-top { transform: translateY(-18px); }
+.support.is-open .support-fig .fold-low { transform: translateY(18px); }
+.support.is-open .support-beam { opacity: 1; }
+.support.is-open .support-pulse { animation: support-light 1.9s .5s cubic-bezier(.45, .05, .55, .95) 2; }
+.support:has(.support-btn:is(:hover, :focus-visible)) .support-fig .fold-top { transform: translateY(-30px); }
+.support:has(.support-btn:is(:hover, :focus-visible)) .support-fig .fold-low { transform: translateY(30px); }
+.support:has(.support-btn:is(:hover, :focus-visible)) .support-pulse { animation: support-light 1.3s linear infinite; }
+@keyframes support-light { to { stroke-dashoffset: -102; } }
+
+.support h2 { margin: 0; font-size: clamp(28px, 3vw, 42px); line-height: 1.15; text-wrap: balance; }
+.support-lead { max-width: 38em; margin: 14px 0 0; color: var(--text); font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; }
+.support dl { display: grid; gap: 14px; max-width: 44em; margin: 26px 0 30px; }
+.support dl div { display: grid; grid-template-columns: 13em 1fr; gap: 4px 20px; }
+.support dt { color: var(--text); font: 500 18px/1.4 var(--display); }
+.support dd { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+.support-btn { min-height: 52px; padding: 12px 26px 12px 20px; gap: 12px; font-size: 16px; }
+.support-btn .fold { width: 24px; }
+.support-btn .fold { --fold-outer: var(--beam-ink); --fold-inner: var(--violet-deep); }
+.support-btn:is(:hover, :focus-visible) { box-shadow: 0 6px 32px var(--beam-soft), 0 0 0 5px var(--beam-soft); }
+.support-note { max-width: 40em; margin: 14px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.support-note + .support-note { margin-top: 4px; }
+
+@media (min-width: 900px) {
+  .intro { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 32px; }
+  .intro h1 { grid-column: 1 / -1; }
+  .support-chip { margin: 0; }
+}
+@media (max-width: 760px) {
+  .support { grid-template-columns: 1fr; gap: 28px; padding-block: 40px; }
+  .support-fig { width: 150px; }
+  .support dl div { grid-template-columns: 1fr; }
+  .support-btn { width: 100%; }
+}

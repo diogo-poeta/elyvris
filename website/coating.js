@@ -281,6 +281,7 @@
     ];
     const absorbs = Math.max(...d.map(p => p.A));
     if (absorbs > 1e-4) rows.push(['Absorption', fmt(absorbs, 3), 'highest in band']);
+    const loss = gap ? '' : E.lossText(stack, goal); $('loss').textContent = loss; $('loss').hidden = !loss;
     const dl = $('figures'); dl.innerHTML = '';
     for (const [k, val, sub] of rows) {
       const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val;

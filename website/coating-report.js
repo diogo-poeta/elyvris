@@ -133,7 +133,8 @@
     else if (r.limit >= 0.2) verdict = 'The design meets the specification in 90 % of runs even with 20 % thickness errors: thickness control is not the limit here.';
     else verdict = `With ${fmtErr(s.spread)} thickness errors (1σ)${others ? ' in each layer, ' + others : ''}, ${pct(r.main.pass, 0)} of simulated runs meet the specification; 80 % of runs have a mean reflectance between ${fmtR(r.main.p10)} and ${fmtR(r.main.p90)}. For 90 % of runs to pass, each layer's thickness needs to be controlled to ${fmtErr(r.limit)} (1σ) or better` +
       (r.limit >= s.spread ? `, which the assumed ${fmtErr(s.spread)} meets.` : `; the assumed ${fmtErr(s.spread)} is looser than that, so expect more failed runs, or tighten the thickness control.`);
-    $('r-verdict').textContent = verdict;
+    const loss = E.lossText(stack, goal, 2);
+    $('r-verdict').textContent = verdict + (loss ? ' ' + loss : '');
 
     // Chart
     const view = { from: Math.max(design.from - (design.to - design.from) * 0.1, Math.max(...[design.substrate, ...used].map(id => lib[id].range[0]))),

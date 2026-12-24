@@ -150,6 +150,14 @@
     const R = spectrum(stack, { ...goal, step }).map(p => p.R);
     return { mean: R.reduce((a, r) => a + r, 0) / R.length, worst: worstOf(R, goal.kind) };
   }
+  // An absorbing film can make R small without letting the light through. For an anti-reflection goal: the light lost in the films, as a
+  // sentence, when it reaches 1 % anywhere in the band; otherwise an empty text. A mirror's R already counts this loss.
+  function lossText(stack, goal, step = 1) {
+    if (goal.kind === 'hr' || !stack.layers.length) return '';
+    const s = spectrum(stack, { ...goal, step }), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length, worst = Math.max(...s.map(p => p.A));
+    const pc = x => (100 * x).toFixed(x < 0.0995 ? 1 : 0) + ' %';
+    return worst < 0.01 ? '' : `These films absorb light: ${pc(mean('A'))} on average and up to ${pc(worst)} in the band. Low reflectance does not mean high transmission here: ${pc(mean('T'))} on average enters the substrate.`;
+  }
   const worstOf = (R, kind) => kind === 'hr' ? Math.min(...R) : Math.max(...R);
 
   // ---------- design ----------
@@ -344,6 +352,6 @@
     return best.stack;
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
+  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, lossText, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

@@ -4,8 +4,9 @@
  * Nu is the Elyvris mark come to life: three layers held together by an amber
  * path of light. The name is the Greek letter ν, the symbol for frequency.
  *
- * How to use it: add two lines to a page.
+ * How to use it: add three lines to a page.
  *   <script defer src="nu-words.js"></script>      everything Nu says (edit that file)
+ *   <script defer src="nu-figure.js"></script>     the drawing of Nu
  *   <script defer src="nu.js" data-perches=".card, .row"></script>
  * "data-perches" is a CSS selector for the things Nu may stand on.
  * "data-avoid" (optional) selects the text Nu should not stop in front of.
@@ -18,7 +19,7 @@
  *   1. Settings and notes      how strong gravity is, what Nu remembers
  *   2. Drawing                 the SVG body, the speech bubble, the ball of light
  *   3. Places to stand         the floor and the tops of page elements
- *   4. Actions                 say, ask, pet, walk, hop, play, hide
+ *   4. Actions                 say, ask, pet, talk, walk, hop, fetch, hide
  *   5. Decisions               greeting, guided tour, noticing, wandering
  *   6. Movement                gravity, walking, bouncing (runs every frame)
  *   7. Pose                    turns the numbers from part 6 into a picture
@@ -29,8 +30,9 @@
  */
 (() => {
   'use strict';
-  const WORDS = window.NU_WORDS;
-  if (window.ElyvrisNu || !WORDS) return;
+  const WORDS = window.NU_WORDS, FIGURE = window.NuFigure;      // the drawing is shared with the chat: one Nu everywhere
+  if (window.ElyvrisNu || !WORDS || !FIGURE) return;
+  const { SPECTRUM, EYES, MOUTHS } = FIGURE;
 
   // ---------------------------------------------------------------- 1. Settings
   const script = document.currentScript;
@@ -42,6 +44,8 @@
   const SLEEP_AFTER = 75;    // seconds without any mouse or touch activity
   const QUIET = 28;          // least seconds between lines nobody asked for
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // A phone, upright or on its side. There Nu waits behind the ν button until it is tapped.
+  const phone = matchMedia('(max-width: 640px), (pointer: coarse) and (max-height: 500px)');
 
   // Notes kept in this browser: { hidden, visits, last, tour }. Nothing is sent.
   const notes = (() => {
@@ -52,7 +56,6 @@
     try { localStorage.setItem(STORE, JSON.stringify(notes)); } catch { /* storage can be blocked */ }
   }
 
-  const SPECTRUM = ['#E5484D', '#F08A3C', '#EFC253', '#5FBF7F', '#4FA3E0', '#8F74DB'];
 
   // ----------------------------------------------------------------- 2. Drawing
   const host = document.createElement('div');
@@ -91,6 +94,12 @@
   .choices button:hover { border-color: #EFB653; color: #EFB653; }
   .choices button:focus-visible { outline: 2px solid #EFB653; outline-offset: 2px; }
   @media (pointer: coarse) { .choices button { min-height: 40px; } }
+  /* The main button of the menu. */
+  .choices .key { flex: 1 0 100%; min-height: 46px; margin-bottom: 7px; border: 0; border-radius: 13px; background: #EFB653; color: #1B1408;
+                  font-size: 17px; font-weight: 750; box-shadow: 0 5px 0 #9C6A1B; transition: transform .06s, box-shadow .06s; }
+  .choices .key:hover { background: #F8C566; color: #1B1408; }
+  .choices .key:active { transform: translateY(4px); box-shadow: 0 1px 0 #9C6A1B; }
+  .pulse { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 3px solid #EFB653; }
   .ring { position: absolute; left: 0; top: 0; border: 2px solid #EFB653; border-radius: 18px; opacity: .85; }
   .bubble .rest { visibility: hidden; }
   .ball { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: auto;
@@ -102,59 +111,21 @@
           border: 1px solid rgba(163,140,217,.6); background: #131B23; color: #EFB653; cursor: pointer; pointer-events: auto;
           font: italic 19px/1 Georgia, serif; opacity: .75; }
   .back:hover { opacity: 1; }
+  @media (pointer: coarse) { .back { width: 44px; height: 44px; font-size: 22px; opacity: 1; } }
   .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <div class="ring" hidden></div>
 <div class="nu">
   <svg aria-hidden="true">
-    <defs>
-      <radialGradient id="glow"><stop offset="0" stop-color="#FFE3A6"/><stop offset=".35" stop-color="#EFB653" stop-opacity=".55"/><stop offset="1" stop-color="#EFB653" stop-opacity="0"/></radialGradient>
-      <linearGradient id="face" x1="0" y1="0" x2="1" y2=".5"><stop offset="0" stop-color="#F7F3EA"/><stop offset="1" stop-color="#DDD5E6"/></linearGradient>
-    </defs>
-    <ellipse id="shade" cx="0" cy="0" rx="30" ry="4.5" fill="#A38CD9"/>
-    <g id="body">
-      <g id="rays" fill="none" stroke-width="2.6" stroke-linecap="round">${SPECTRUM.map((c) => `<line stroke="${c}"/>`).join('')}</g>
-      <g id="low">
-        <ellipse id="footL" cx="-11" cy="-4" rx="7.5" ry="4.5" fill="#7A64B5"/>
-        <ellipse id="footR" cx="11" cy="-4" rx="7.5" ry="4.5" fill="#7A64B5"/>
-        <path d="M-23-23L0-15 23-23V-14L0-6-23-14Z" fill="#F2EEE5" stroke="#F2EEE5" stroke-width="4" stroke-linejoin="round"/>
-      </g>
-      <g id="mid">
-        <path id="scarf" d="M-29-37L0-27 29-37V-27L0-17-29-27Z" fill="#A38CD9" stroke="#A38CD9" stroke-width="4" stroke-linejoin="round"/>
-        <line id="armL" x1="-31" y1="-33" x2="-31" y2="-20" stroke="#F2EEE5" stroke-width="7.5" stroke-linecap="round"/>
-        <line id="armR" x1="31" y1="-33" x2="31" y2="-20" stroke="#F2EEE5" stroke-width="7.5" stroke-linecap="round"/>
-      </g>
-      <g id="head">
-        <g id="beam">
-          <path d="M3-83L9-96 5-103 12-115" fill="none" stroke="#EFB653" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle id="halo" cx="12" cy="-116" r="15" fill="url(#glow)"/>
-          <circle cx="12" cy="-116" r="4" fill="#FFF3D2"/>
-        </g>
-        <path d="M-37-66Q-37-75-28-78L-6-87Q0-89 6-87L28-78Q37-75 37-66V-51Q37-43 29-41L5-33Q0-31-5-33L-29-41Q-37-43-37-51Z" fill="url(#face)"/>
-        <path d="M-31-77L-5-87Q0-89 5-87L31-77 5-69Q0-67.500-5-69Z" fill="#FFFEFA"/>
-        <g id="features">
-          <ellipse cx="-23" cy="-46" rx="5" ry="3" fill="#EFB653" opacity=".55"/>
-          <ellipse cx="23" cy="-46" rx="5" ry="3" fill="#EFB653" opacity=".55"/>
-          <g id="eyes">
-            <g id="open">
-              <ellipse cx="-13" cy="-54" rx="5.6" ry="7.2" fill="#1B1630"/><ellipse cx="13" cy="-54" rx="5.6" ry="7.2" fill="#1B1630"/>
-              <circle cx="-11" cy="-57" r="2.1" fill="#fff"/><circle cx="15" cy="-57" r="2.1" fill="#fff"/>
-              <circle cx="-15" cy="-51" r="1.1" fill="#C7B6F0"/><circle cx="11" cy="-51" r="1.1" fill="#C7B6F0"/>
-            </g>
-            <path id="shut" fill="none" stroke="#1B1630" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <path id="mouth" fill="none" stroke="#1B1630" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-      </g>
-    </g>
+${FIGURE.art}
   </svg>
-  <button class="hit" type="button" aria-label="Nu, the Elyvris mascot. Press Enter to pet, H for help, arrow keys to walk, P to play, Escape to hide."></button>
+  <button class="hit" type="button" aria-label="Nu, the Elyvris mascot. Press Enter to pet, T to talk, H for help, arrow keys to walk, F to play fetch, Escape to hide."></button>
   <button class="close" type="button" aria-label="Hide Nu" title="Hide Nu">×</button>
 </div>
 <div class="ball" hidden></div>
 <div class="bubble"><div aria-hidden="true"><span class="said"></span><span class="rest"></span></div><div class="choices" role="group"></div></div>
 <div class="live" aria-live="polite"></div>
-<button class="back" type="button" aria-label="Bring back Nu, the Elyvris mascot" title="Bring back Nu" hidden>ν</button>`;
+<button class="back" type="button" aria-label="Show Nu, the Elyvris mascot" title="Show Nu" hidden>ν</button>`;
 
   const $ = (q) => root.querySelector(q);
   const ui = {
@@ -163,15 +134,6 @@
   };
   const art = {};
   for (const id of ['shade', 'body', 'rays', 'footL', 'footR', 'mid', 'scarf', 'armL', 'armR', 'head', 'beam', 'halo', 'features', 'eyes', 'open', 'shut', 'mouth']) art[id] = $('#' + id);
-
-  const EYES = {
-    happy: 'M-19-52Q-13-60-7-52M7-52Q13-60 19-52',
-    sleep: 'M-19-54Q-13-49-7-54M7-54Q13-49 19-54',
-    squeeze: 'M-18-59L-9-54-18-49M18-59L9-54 18-49',
-  };
-  const MOUTHS = {
-    smile: 'M-4-44Q0-40 4-44', open: 'M-3.500-44Q0-47 3.500-44Q4-38.500 0-38.500Q-4-38.500-3.500-44Z', flat: 'M-3-43H3',
-  };
 
   // ------------------------------------------------------------- Nu's live state
   const nu = {
@@ -284,15 +246,15 @@
     ui.choices.replaceChildren(); ui.bubble.classList.remove('asks');
   }
 
-  // A line with buttons. options = [[label, what to do], ...]
+  // A line with buttons. options = [[label, what to do, style], ...]. The style 'key' is the big button.
   function ask(text, options, { asked = true, seconds = 45, ring = null } = {}) {
     const byKeyboard = ui.choices.contains(root.activeElement) || (asked && usedKeyboard);
     say(text, asked);
     if (speech.text !== text) return; // not allowed to talk now
     speech.options = options; speech.until = now + seconds; speech.ring = ring;
-    for (const [label, action] of options) {
+    for (const [label, action, style] of options) {
       const button = document.createElement('button');
-      button.type = 'button'; button.textContent = label;
+      button.type = 'button'; button.textContent = label; button.className = style || '';
       button.addEventListener('click', (e) => { usedKeyboard = e.detail === 0; closeQuestion(); action(); if (usedKeyboard && !asking()) ui.hit.focus({ preventScroll: true }); });
       ui.choices.append(button);
     }
@@ -354,7 +316,8 @@
     }
   }
 
-  function pet() {
+  // pressed = clicked, tapped or Enter. Stroking Nu with the mouse is only a pet.
+  function pet(pressed = true) {
     const wasAsleep = nu.state === 'sleep';
     if (nu.state === 'sleep' || nu.state === 'walk') rest(2.4);
     if (nu.state === 'idle') nu.timer = Math.max(nu.timer, 2.4);
@@ -364,15 +327,38 @@
     sparkle(6);
     count.pets++;
     if (trip || speech.ring) return;   // do not talk over the tour
-    if (wasAsleep) say(pick('wake'), true);
-    else if (now > speech.until || Math.random() < 0.4) {
-      const text = count.pets === 9 ? pick('manyPets', { pets: count.pets }) : pick('pet');
-      ask(text, [[B.help, help], ...(calm.matches || ball ? [] : [[B.play, play]])], { seconds: 7 });
-    }
+    const text = wasAsleep ? pick('wake') : count.pets === 9 ? pick('manyPets', { pets: count.pets }) : pick('pet');
+    if (!pressed) { if (!asking() && (wasAsleep || now > speech.until)) say(text, true); return; }
+    if (asking() && menuOpen === speech.text && count.pets !== 9) { speech.until = now + 14; return; }   // the menu is already there
+    ask(text, [...(window.NuChat ? [[B.talk, talk, 'key']] : []), [B.tour, startTour], [B.help, help], ...(calm.matches || ball ? [] : [[B.fetch, fetchBall]])], { seconds: 14 });
+    menuOpen = text;
+  }
+  let menuOpen = '';
+
+  // --- The conversation: nu-chat.js. There is one Nu: while it talks there, it is not here.
+  let chatting = false;
+  function talk() {
+    if (!window.NuChat || chatting) return;
+    trip = null; endPlay(); closeQuestion();
+    chatting = true; cancelAnimationFrame(frame); frame = 0;
+    host.style.visibility = 'hidden';
+    window.NuChat.open({ from: { x: nu.x, y: nu.y, scale }, closed: () => {
+      chatting = false; host.style.visibility = ''; mouse.busyAt = now; greet = offer = false;
+      if (nu.state !== 'air') rest(2);
+      start(); ui.hit.focus({ preventScroll: true });
+    } });
   }
   const B = WORDS.buttons, count = { pets: 0, throws: 0 };
 
-  function play() {
+  // A ring of light around Nu when it is pressed, like the lamp in a button.
+  function pulse() {
+    if (calm.matches) return;
+    const ring = document.createElement('div'), at = `translate(${nu.x}px, ${nu.y - 48 * scale}px)`;
+    ring.className = 'pulse'; root.append(ring);
+    ring.animate([{ transform: `${at} scale(.55)`, opacity: 0.9 }, { transform: `${at} scale(1.35)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => ring.remove();
+  }
+
+  function fetchBall() {
     trip = null;
     if (calm.matches) { say(pick('still'), true); return; }
     if (ball) return;
@@ -380,7 +366,7 @@
     ui.ball.hidden = false;
     if (nu.state === 'sleep') rest(1);
     nu.wave = 1.2;
-    say(pick('play'), true);
+    if (!asking()) say(pick('play'), true);
   }
   function endPlay() { ball = null; ui.ball.hidden = true; if (nu.state !== 'air' && nu.state !== 'drag') rest(1.5); }
 
@@ -749,7 +735,7 @@
     const breathe = still ? 0 : Math.sin(now * (asleep ? 1.5 : 2.6)) * (asleep ? 0.06 : 0.035);
     const airy = s === 'air' ? clamp(Math.abs(nu.vy) / 1900, 0, 0.55) : 0;
     pull(sp.unfold, dragged ? 0.95 + clamp(Math.abs(nu.vy) / 2500, 0, 0.5) : airy + breathe, dt);
-    pull(sp.squash, s === 'crouch' ? -0.2 : asleep ? -0.07 : 0, dt);
+    pull(sp.squash, grab && !grab.moved ? -0.3 : s === 'crouch' ? -0.2 : asleep ? -0.07 : 0, dt);
     pull(sp.lag, dragged || s === 'air' ? clamp(-nu.vx * 0.012, -13, 13) : s === 'walk' ? nu.facing * 1.8 : 0, dt);
     pull(sp.tilt, dragged ? clamp(nu.vx * 0.03, -32, 32) : s === 'air' ? clamp(nu.vx * 0.02, -16, 16) : s === 'walk' ? nu.facing * clamp(nu.speed * 0.022, 0, 7) : 0, dt);
     pull(sp.beam, clamp(-nu.vx * 0.045, -34, 34) + (asleep ? 26 : 0), dt);
@@ -764,6 +750,8 @@
     const lift = 24 * unfold, bob = s === 'walk' ? Math.abs(Math.sin(nu.stride)) * 2.6 : 0;
 
     ui.nu.style.transform = `translate(${nu.x.toFixed(1)}px, ${nu.y.toFixed(1)}px)`;
+    // The × sits on Nu's right, or on the left when the window ends there.
+    ui.close.style.left = `${nu.x + 30 * scale + 30 > width() ? -30 * scale - 26 : 30 * scale}px`;
     const pivot = -52 * sp.hang.v; // held: swing from the head. standing: from the feet
     art.body.setAttribute('transform', `scale(${scale}) translate(0 ${(sp.hang.v * lift - bob).toFixed(2)}) rotate(${sp.tilt.v.toFixed(2)} 0 ${pivot.toFixed(1)}) scale(${(1 - squash * 0.75).toFixed(3)} ${(1 + squash).toFixed(3)})`);
     art.mid.setAttribute('transform', `translate(${(sp.lag.v * 0.45).toFixed(2)} ${(-lift * 0.45).toFixed(2)})`);
@@ -880,7 +868,7 @@
     notice(); drawBubble(passed);
   }
   function start() {
-    if (frame || hidden || document.hidden) return;
+    if (frame || hidden || chatting || document.hidden) return;
     last = performance.now(); frame = requestAnimationFrame(loop);
   }
 
@@ -911,7 +899,7 @@
       const dir = Math.sign(e.movementX);
       if (now - rub.at > 1.1) rub = { dir: 0, turns: 0, at: now };
       if (dir && dir !== rub.dir) { rub.dir = dir; rub.turns++; }
-      if (rub.turns >= 5 && nu.mood !== 'happy') { rub.turns = 0; pet(); }
+      if (rub.turns >= 5 && nu.mood !== 'happy') { rub.turns = 0; pet(false); }
       return;
     }
     track(grab, e);
@@ -930,7 +918,7 @@
       [nu.vx, nu.vy] = e.type === 'pointerup' && !calm.matches ? flick(g, e) : [0, 0];
       if (calm.matches) { nu.y = floorY(); rest(3); }
     } else if (e.type === 'pointerup') {
-      if (now - lastTap < 0.36) { lastTap = -9; play(); } else { lastTap = now; pet(); }
+      if (now - lastTap < 0.36) { lastTap = -9; fetchBall(); } else { lastTap = now; pulse(); pet(); }
     }
   }
   ui.hit.addEventListener('pointerup', letGo);
@@ -939,7 +927,8 @@
   ui.hit.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: -90, ArrowRight: 90 }[e.key];
     if (step && ['idle', 'walk', 'sleep'].includes(nu.state) && !ball) { e.preventDefault(); walkTo(nu.x + step, 150); }
-    if (e.key === 'p' || e.key === 'P') play();
+    if (e.key === 't' || e.key === 'T') { e.preventDefault(); talk(); }
+    if (/^[fp]$/i.test(e.key)) fetchBall();
     if (e.key === 'h' || e.key === 'H') { usedKeyboard = true; help(); }
     if (e.key === 'Escape') { if (asking()) closeQuestion(); else { hide(); ui.back.focus(); } }
   });
@@ -986,11 +975,11 @@
 
   // A small door for other page scripts, for example: ElyvrisNu.say('Nice mirror!')
   window.ElyvrisNu = {
-    say: (text) => say(String(text)), pet, play, help, tour: startTour, hide, show,
+    say: (text) => say(String(text)), pet, play: fetchBall, talk, help, tour: startTour, hide, show,
     get state() { return { ...nu, perch: nu.perch, unfold: springs.unfold.v, ball: ball && { ...ball }, speech: { ...speech }, options: speech.options.map(([label]) => label), notes: { ...notes }, trip: trip?.phase, hidden, now }; },
   };
 
   document.body.append(host);
   enter(); sizeHit();
-  if (notes.hidden) hide(false); else start();
+  if (notes.hidden || phone.matches) hide(false); else start();
 })();

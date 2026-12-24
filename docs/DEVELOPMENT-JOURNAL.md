@@ -10,11 +10,25 @@
 - Own materials are always marked "(own)", in the report also "not checked by Elyvris". A link with a damaged or missing own material is refused, not opened without the layer.
 - Fabrication records follow the closest library material, if the visitor chose one. "Records cover every film" is no longer said when a film has no known chemistry.
 - The comparison page has a second link per coating that opens it with the index of its publication. Its sentence on thickness errors was corrected: all 17 measurements lie outside the range, two of them by less than the precision of the measurement.
-- Cache keys: coating.js 20, coating.css 14, worker 7, processes.js 5, report.js 12, own 1, own-form 1.
+- Cache keys: coating.js 20, coating.css 14, worker 7, processes.js 5, report.js 12, own 1, own-form 1, nu-tools 14.
+
+**Review before publishing: faults found and fixed**
+
+- Noisy tables were thinned to a few single noisy values (701 values became 5, n off by up to 0.02). They are now averaged in 120 groups, and the window says so.
+- One value with k = 0 used the library's k. It now uses 0; without k the library's is used, as the window says.
+- A mistyped first line was taken for a heading and dropped; columns in the order k, n or a dielectric function (e1, e2) were read as n and k; a k missing on some lines became 0. All are refused with a reason.
+- Older: with more than three materials ticked, the design search used only three of them (highest n, second highest, lowest). It can now use all. Designs with up to three materials are unchanged.
+- Older: several thick metal layers gave "NaN". They now reflect like one opaque layer, and T is 0.
+- Older: a link with an unknown material, substrate or thickness opened without that layer, or on N-BK7. It is refused.
+- The label of a design saved to an account no longer contains the name of an own substrate, because the account service can read labels.
+- Nu chose SiO₂ with MgF₂ for ultraviolet bands, two films with almost the same index. It now adds the material whose index differs most: HfO₂ (ALD) for 255 to 285 nm. Nb₂O₅ is left out below 400 nm, because it absorbs there.
+- Older, and the most misleading: the anti-reflection goal looks only at R. With MgF₂ and Nb₂O₅ at 255 to 285 nm it found R = 0.012 %, but the films absorb 68 % and only 32 % enters the substrate. The designer and the report now say so when absorption reaches 1 % in the band. The goal itself is unchanged; whether it should count absorption is an open decision.
 
 **Validation**
 
-- Engine checks: 28 of 28, five new. Entering the index of each publication as one value gives the published comparison again to within 0.0001 points. A pasted table of a library film gives that film's reflectance to within 0.01 points.
+- 1500 random stacks with own materials, absorbing films, metals and substrates, 0 to 89°, s, p and unpolarised: a separate Python calculation with scattering matrices, which decodes the design links itself, agrees to 1e-14 in R and T.
+- 80 damaged or extreme links in the designer and the report: a clear message or a valid result, no script errors.
+- Engine checks: 32 of 32, nine new. Entering the index of each publication as one value gives the published comparison again to within 0.0001 points. A pasted table of a library film gives that film's reflectance to within 0.01 points.
 - In Chrome at 1366 and 375 px: add, replace, reload, edit, remove, design, tolerance, report, damaged links and a name containing HTML. All 34 links of the comparison page open. Safari and Firefox not tested.
 
 ## 2026-12-23 — Coatings: calculated against measured
@@ -58,6 +72,36 @@
 - UV-C case study: the script first reproduced the published design and numbers with the old data. A second calculation (Airy's recursion in Python, reading the database files directly) agrees for all stacks on the page to within the rounding of the saved results.
 - The Grid page does not load the coating materials file.
 - These are calculations and comparisons with published values, not measurements.
+
+## 2026-12-23 — Support section and Sponsor button
+
+- Home has a section (`index.html#support`) that says what the goal is, where the money goes and that supporting is optional. Its button opens GitHub Sponsors. A link beside the title and the footer link on the other pages lead to this section.
+- When the section comes into view (`website/support.js`), the layers of the mark open and light follows the drawn path twice. Pointing at the button opens them further. With `prefers-reduced-motion` nothing moves. The drawing is decorative, not a calculation.
+- `.github/FUNDING.yml` adds the Sponsor button to the repository page.
+- The sponsor page is still under review at GitHub, so the section says that the button leads to the GitHub profile for now. Remove `#support-pending` in `index.html` when the page opens.
+
+## 2026-12-23 — Talking to Nu
+
+- Nu can now be spoken to on Home, Studio, Coatings, Atlas and Research (`website/nu-chat.js`). Nu stands on the lower edge of the page, speaks in the same bubble as on Home, and the page stays visible.
+- It is the same Nu everywhere. The drawing is shared (`website/nu-figure.js`); each page has a pose: a wave on Home, a helmet in the Studio, layers that drift apart in Coatings, a glowing sphere in the Atlas, glasses and a book in Research.
+- Nu can add, change, move, copy, stack, scale, name and remove shapes in the Studio, build arrays, small sculptures and words (`website/nu-build.js`), load the examples and change the view. In Coatings it runs the design, refinement and tolerance of the page itself; in the Atlas it shows and compares spheres. It can also undo, open pages and papers, do several jobs from one sentence, and set a timer. This is a fixed list in `website/nu-tools.js`: every value is checked, each change can be undone, and the line with a tick or a cross reports what the page did. Nu cannot export, sign in, delete saved work or run code.
+- Nu has eyes (`website/nu-eyes.js`). It understands colours (“an orange sphere”, “make it green”, “remove the blue one”), and comments on what is in the Studio: colour, shape, size, material, arrays and its own sculptures. It reads the list of shapes, not the picture. Colour is only paint, and Nu says so.
+- For one sphere of a material in the Atlas, radius 5 to 300 nm, the comment includes a calculated fact: where in visible light (380 to 750 nm) the sphere scatters most, alone in air. It uses the Mie code and the optical constants of the Atlas. Other shapes get only a comparison of size, and no optical claim.
+- Nu knows the four articles and two theses (`website/nu-papers.json`, `nu-papers.js`): 55 subjects, and for each work a simple version, why it matters, the method, the result, the limits, what comes next and the authors. Every answer names its source and links to the page in the PDF. Follow-up questions such as “simpler” or “how was it made?” use the last answer. For other words Nu searches an index of pages. The texts are summaries in new words; simulation and measurement are kept apart. `scripts/check-nu-papers.py` checks that each number is on the page named as its source; whether a sentence is a fair summary has to be read by a person.
+- Nu asks when something important is missing: radius or diameter, or the period of an array.
+- Physics answers and small calculations are written by hand in `website/nu-knowledge.js`. Sums are read letter by letter, never run as code. Refractive indices come from the measured tables of the Studio (`website/materials-data.json`), and only inside their range. Outside all this Nu says that it does not know.
+- Small talk has its own file, `website/nu-smalltalk.js`: short, dry answers in street style. Letters decode from noise while Nu types; with reduced motion they appear at once. Serious subjects (a crisis, an accident, abuse, lasers and eyes, acids) are recognised first and answered in plain words, without jokes or effects.
+- A message that looks like a password or a card number is hidden and not kept.
+- Checked with about 350 sentences: right subject, nothing built or deleted by accident.
+- Optional: desktop Chrome has a small language model that runs on the visitor's computer (`website/nu-mind.js`). Nu asks before Chrome downloads it. Its answers carry a warning, and it cannot clear a design. Tested with a stand-in, not yet with the real model.
+- No server and no cost: nothing is sent anywhere.
+
+## 2026-12-23 — Header on phones
+
+- On phones around 375 px wide, the name "Elyvris" ran over "Studio" in the header: the five links and the account icon left too little room for it. Up to 420 px the shared header now shows the logo alone, as Atlas and Studio already did. The home page has fewer links there and keeps the name.
+- The logo and name no longer shrink, and the compact link spacing starts at 480 px instead of 420 px. Cache key: `theme.css` 5.
+- Measured in Chromium, signed out, on 13 pages from 320 to 760 px in steps of 5 px: no overlap in the shared header. On the smallest phones the link row in Studio scrolls sideways, as before. Safari and Firefox not tested.
+- Nu starts closed on phones, on every visit, as the small ν button in the corner. It opens only when the button is tapped. The button is 44 px on touch screens, and the × that closes Nu moves to its left side when the window edge would cut it. On larger screens Nu still starts open. Cache key: `nu.js` 3.
 
 ## 2026-12-23 — Coatings: fabrication errors and design for yield
 

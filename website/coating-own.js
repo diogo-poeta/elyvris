@@ -167,8 +167,8 @@
     return Object.freeze({ ...rec, nk: x => { const q = base.nk(x); return { n: q.n + shift, k: k === undefined ? q.k : k }; }, covers: base.covers });
   }
 
-  // The own materials of a design link (its key "o"), checked. A design that names one it does not carry is refused, because dropping
-  // the layer would show another coating.
+  // The own materials of a design link (its key "o"), checked. A link with a layer or substrate that cannot be used is refused, because
+  // leaving it out would show another coating.
   function fromLink(s, library) {
     if (!s || typeof s !== 'object' || [s.m, s.l].some(x => x != null && !Array.isArray(x)) || (s.l || []).some(x => !Array.isArray(x))) fail('The design in this link cannot be read.');
     if ((s.f != null || s.t != null) && !(s.t - s.f >= 10 && s.f >= 100 && s.t <= 30000)) fail('The link has no usable wavelength band.');
@@ -177,6 +177,11 @@
     const mats = list.map(x => make(x, library)), known = new Set(mats.map(m => m.id));
     const named = [s.s, ...(s.m || []), ...(s.l || []).map(x => x && x[0])].filter(id => typeof id === 'string' && id.startsWith('own-'));
     if (named.some(id => !known.has(id))) fail('The link names a material it does not carry.');
+    const roleOf = id => (mats.find(m => m.id === id) || (Object.hasOwn(library, String(id)) ? library[id] : {})).role, layers = s.l || [];
+    if (s.s != null && roleOf(s.s) !== 'substrate') fail('The substrate in this link is not in the library.');
+    if (layers.some(x => !['layer', 'metal'].includes(roleOf(x[0])))) fail('A layer material in this link is not in the library.');
+    if (layers.some(x => typeof x[1] !== 'number' || !(x[1] >= 0 && x[1] <= 1e5))) fail('A layer in this link has no usable thickness.');
+    if (layers.length > 40) fail('This link has more than 40 layers.');
     return mats;
   }
   const merge = (library, mats) => ({ ...library, ...Object.fromEntries(mats.map(m => [m.id, m])) });

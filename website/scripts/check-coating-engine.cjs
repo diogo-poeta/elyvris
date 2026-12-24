@@ -291,13 +291,20 @@ test('own materials: faults found in review stay fixed', () => {
   // Lines and columns that would have been misread in silence.
   for (const text of ['4OO 2.5\n500 2.4', 'wl k n\n500 0.6 2.3', 'wl e1 e2\n500 4.8 0.01', '500 2.3 0.001\n600 2.2']) assert.throws(() => O.read(text), RangeError, text);
   assert.deepEqual(O.read('500 2.3 # first').rows, [[500, 2.3, 0]]);
-  for (const s of [null, 3, { l: 'x' }, { l: [3] }, { f: 700, t: 400 }, { f: 'a', t: 500 }, { f: 1, t: 1e9 }]) assert.throws(() => O.fromLink(s, lib), RangeError);
+  for (const s of [null, 3, { l: 'x' }, { l: [3] }, { f: 700, t: 400 }, { f: 'a', t: 500 }, { f: 1, t: 1e9 }, { s: 'BK8' }, { s: 'MgF2' }, { l: [['TiO3', 50]] }, { l: [['NBK7', 50]] }, { l: [['TiO2', -5]] }, { l: [['TiO2', null]] }, { l: [['constructor', 5]] }, { l: Array(41).fill(['TiO2', 5]) }]) assert.throws(() => O.fromLink(s, lib), RangeError);
 });
 
 test('every ticked material can be used by the design search', () => {
   const ids = ['MgF2', 'TiO2', 'Al2O3', 'Y2O3', 'HfO2'], used = new Set();
   for (let seed = 1; seed <= 6; seed++) for (const l of E.design({ layers: [], substrate: lib.NBK7 }, { kind: 'ar', from: 420, to: 680 }, { materials: ids.map(x => lib[x]), layers: 5, starts: 6, seed }).stack.layers) used.add(l.material.id);
   assert.deepEqual([...used].sort(), [...ids].sort());
+});
+
+test('an anti-reflection design that absorbs says so; a clear one and a mirror do not', () => {
+  const g = { kind: 'ar', from: 255, to: 285 }, made = (m, goal) => E.design({ layers: [], substrate: lib.FusedSilica }, goal, { materials: m.map(x => lib[x]), layers: 4, starts: 6, seed: 1 }).stack;
+  const dark = made(['MgF2', 'Nb2O5'], g), s = E.spectrum(dark, g), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length;
+  assert.ok(mean('R') < 0.001 && mean('A') > 0.5); assert.match(E.lossText(dark, g), new RegExp(`${(100 * mean('A')).toFixed(0)} % on average.*${(100 * mean('T')).toFixed(0)} % on average enters`));
+  assert.equal(E.lossText(made(['MgF2', 'HfO2_ALD'], g), g), ''); assert.equal(E.lossText(dark, { ...g, kind: 'hr' }), ''); assert.equal(E.lossText({ layers: [], substrate: lib.Si }, g), '');
 });
 
 test('opaque metal layers give a number: several thick layers reflect like one', () => {
