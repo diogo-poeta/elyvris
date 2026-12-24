@@ -19,6 +19,16 @@
   <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml">Feedback</a>
 </p>
 
+https://github.com/user-attachments/assets/33b8615a-6d67-46bc-b112-755f978e4d6f
+
+## Why I built it
+
+Ever found exactly the graph you needed in a paper, except for one thing? The particle was the wrong size.
+
+I built Elyvris for that moment. You can change the radius, switch materials and see what happens to the spectrum in your browser. It’s free to try, with no sign-up.
+
+If this saves even one researcher an afternoon, all the work I’ve put into it will have been worth it.
+
 ## Explore the tools
 
 Studio, Coatings and Atlas run in your browser. You can try all three without an account. Sign in to [export files](https://diogo-poeta.github.io/elyvris/account.html) from the hosted site.
