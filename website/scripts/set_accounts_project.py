@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-PAGES = ["account.html", "coating-report.html", "studio.html", "coating.html", "atlas.html", "notes.html", "play.html"]
+PAGES = ["account.html", "coating-report.html", "studio.html", "coating.html", "atlas.html", "notes.html", "play.html", "team.html"]
 
 
 def main():

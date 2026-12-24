@@ -100,7 +100,7 @@
     if (m.length) {
       status(gapText(m) + (v.design ? ' The chart shows the part the data cover.' : '') + ' Change the band or the material.', 'error'); gapShown = true;
     } else if (gapShown) { status(''); suggestSpec(); }
-    for (const id of ['save-json', 'save-csv']) $(id).disabled = m.length > 0;
+    for (const id of ['save-json', 'save-csv', 'save-layers']) $(id).disabled = m.length > 0;
     return !m.length;
   }
   function covers(id) { return lib[id].covers(span().from, span().to); }
@@ -647,6 +647,7 @@
     $('add').addEventListener('click', addLayer);
     window.AccountExports.bind($('save-json'), () => download('elyvris-coating-design.json', JSON.stringify(record(), null, 2) + '\n', 'application/json'));
     window.AccountExports.bind($('save-csv'), () => download('elyvris-coating-spectrum.csv', csv(), 'text/csv'));
+    window.AccountExports.bind($('save-layers'), () => download('elyvris-layer-table.csv', '\ufeff' + window.CoatingCompare.table(window.CoatingCompare.read(linkState(), core)), 'text/csv'));
     window.AccountExports.bind($('copy'), async () => {
       try { await navigator.clipboard.writeText(describe()); status('Copied.', 'ok'); } catch (_) { status(describe(), 'ok'); }
     });
