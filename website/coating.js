@@ -21,7 +21,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=10');
+      worker = new Worker('coating-worker.js?v=12');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, own: ownInUse(), id }); });
@@ -179,7 +179,7 @@
   const inPct = x => x == null ? '' : String(+(x * 100).toPrecision(6));
   function showTolInputs() {
     const g = G(), rule = i => g.least[i] ? 'at least (%)' : 'at most (%)', cap = x => x[0].toUpperCase() + x.slice(1);
-    $('spec-mean-name').textContent = state.goal === 'split' ? 'Mean R, off by at most (± %)' : `${cap(g.mean)}, ${rule(0)}`;
+    $('spec-mean-name').textContent = state.goal === 'split' ? 'Mean R and T, off by at most (± %)' : `${cap(g.mean)}, ${rule(0)}`;
     $('spec-worst-name').textContent = state.goal === 'split' ? 'Anywhere in band, at most (± %)' : `${cap(g.worst)}, ${rule(1)}`;
     $('spec-mean').value = inPct(state.spec.mean); $('spec-worst').value = inPct(state.spec.worst);
     $('spread').value = inPct(state.errors.spread); $('run-error').value = inPct(state.errors.run); $('index-error').value = String(state.errors.index); $('samples').value = state.samples;
@@ -326,7 +326,8 @@
     ];
     const absorbs = Math.max(...d.map(p => p.A));
     if (absorbs > 1e-4) rows.push(['Absorption', fmt(absorbs, 3), 'highest in band']);
-    const loss = gap ? '' : E.lossText(stack, goal); $('loss').textContent = loss; $('loss').hidden = !loss;
+    const lost = gap ? '' : E.lossText(stack, goal), loss = [lost, gap ? '' : E.polText(stack, goal)].filter(Boolean).join(' '); $('loss').textContent = loss; $('loss').hidden = !loss;
+    $('loss').classList.toggle('plain', !lost); // red is for lost light only
     const dl = $('figures'); dl.innerHTML = '';
     for (const [k, val, sub] of rows) {
       const div = document.createElement('div'); const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = val;
@@ -362,7 +363,7 @@
     refreshMaterials();
     if (!state.materials.length) { status('Choose a material.', 'error'); return; }
     if (state.count > 1 && state.materials.length < 2) { status('Choose two materials.', 'error'); return; }
-    setBusy(true); status('Designing…');
+    setBusy(true); status(state.count > 30 ? 'Designing… A stack this thick can take up to a minute.' : 'Designing…');
     const t0 = performance.now();
     try {
       const r = await ask({ type: 'design', goal: goalOf(), substrate: state.substrate, materials: state.materials, layers: state.count, starts: state.count > 8 ? 6 : 10, seed: 1, minLayer: state.min });
@@ -430,7 +431,7 @@
       box.append(note);
     }
     const p = el('p', 'tol-pass'); p.append(el('b', null, share(tol.pass)), document.createTextNode(`of ${tol.samples} simulated runs meet the specification`)); box.append(p);
-    if (!E.meets(goal, tol.nominal, tol.spec)) box.append(el('p', 'tol-pass', 'The design misses the specification even without errors.'));
+    if (!E.meets(goal, tol.nominal, tol.spec)) box.append(el('p', 'tol-pass', `The design misses the specification even without errors. ${E.missText(goal, tol.nominal, tol.spec)}`.trimEnd()));
     const facts = el('table', 'tol-facts'); facts.append(el('caption', null, `${g.key} in the band, 10 to 90 % of runs`));
     line(facts, state.goal === 'filter' ? 'Mean, pass' : 'Mean', `${(tol.p10 * 100).toFixed(d)} to ${fmt(tol.p90, d)}`);
     line(facts, { ar: 'Highest', hr: 'Lowest', split: 'Farthest', filter: 'Highest, blocked' }[state.goal], `${(tol.worst.p10 * 100).toFixed(d)} to ${fmt(tol.worst.p90, d)}`);
@@ -562,6 +563,7 @@
   function save() {
     const s = linkState();
     const hash = '#d=' + encodeURIComponent(JSON.stringify(s));
+    $('own-share').hidden = !s.o; // the link and the JSON file now carry the visitor's own values
     try { history.replaceState(null, '', hash); } catch (_) {}
     const rep = $('report'); if (rep) rep.href = 'coating-report.html' + hash;
     const line = $('stack-line'); if (line) line.textContent = state.layers.length ? describe() : '';

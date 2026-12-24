@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=5">
-  <link rel="stylesheet" href="services.css?v=6">
+  <link rel="stylesheet" href="services.css?v=7">
   <script defer src="theme.js?v=1"></script>
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
@@ -88,16 +88,33 @@
     <section class="svc-section svc-report" id="proof" aria-labelledby="sample-title">
       <div>
         <p class="svc-label">Sample report excerpt · TiO₂ on silicon</p>
-        <h2 id="sample-title">Is the TiO₂ film absorbing the missing UV light?</h2>
-        <p>In my PhD study, an ozone-grown TiO₂ film on silicon showed a dip in reflectance near 380 nm.</p>
-        <p class="svc-verdict">Keep the recipe fixed for a control run. Deposit a second film on a UV-transparent substrate alongside the silicon sample.</p>
+        <h2 id="sample-title">Why does this TiO₂ film reflect so little near 380&nbsp;nm?</h2>
+        <p>In my PhD study, a TiO₂ film about 98&nbsp;nm thick on silicon reflected only 3% of the light near 380&nbsp;nm. In the thesis, I read this dip as a property of the film. I calculated it again, and thin-film interference explains it.</p>
+        <p class="svc-verdict">Keep the recipe. To move the dip, change the thickness: 10&nbsp;nm more moves it by about 20&nbsp;nm. Before the next run, measure a piece of bare silicon at the same angles, to check the reflectance scale.</p>
+        <h3>Where the light goes</h3>
+        <p>At 380&nbsp;nm and 45°, the model gives 5% reflected, 88% into the silicon and 7% absorbed in the film. If I remove the absorption of the film from the model, the dip stays at 382&nbsp;nm.</p>
+        <h3>What does not fit</h3>
+        <p>At 60°, the measured reflectance is on average 9 points lower than the model. The instrument was calibrated at 45° only, so I would check that first. The model also misses the small bumps near 450 and 490&nbsp;nm. I don’t know their cause.</p>
       </div>
       <div class="svc-evidence">
-        <h3>What the measurements tell us</h3>
-        <p>At 380 nm, the ellipsometry fit for this roughly 98 nm film gave <i>n</i> ≈ 2.975 and <i>k</i> ≈ 0.019. The film absorbs some light, but silicon absorbs too. Specular reflectance alone can’t tell us how much light the film absorbed.</p>
-        <h3>How to test it</h3>
-        <p>Check that the two films have comparable thickness and optical properties. Measure total reflection and transmission on the transparent sample and a bare substrate. Compare both with the model before attributing the loss to the film.</p>
-        <p class="svc-links"><a href="documents/tio2-optical-constants.csv" download>Download the n, k data (CSV)</a> <a href="research.html#ome-2026">Paper, Table 1</a></p>
+        <h3>Measured and calculated, 45°</h3>
+        <figure class="svc-chart">
+          <p class="svc-key"><span class="key-measured">Measured</span> <span class="key-calculated">Calculated</span></p>
+          <svg viewBox="0 0 480 262" role="img" aria-labelledby="dip-title dip-desc">
+            <title id="dip-title">Measured and calculated reflectance of the 98 nm film at 45°</title>
+            <desc id="dip-desc">The measured curve falls to 3 per cent at 384 nm. The calculated curve falls to 5 per cent at 382 nm. Both rise to about 39 per cent near 490 nm and fall towards 15 per cent at 700 nm.</desc>
+            <path class="grid" d="M46 214.0H466"/><text x="38" y="219.0" text-anchor="end">0</text><path class="grid" d="M46 174.0H466"/><text x="38" y="179.0" text-anchor="end">10</text><path class="grid" d="M46 134.0H466"/><text x="38" y="139.0" text-anchor="end">20</text><path class="grid" d="M46 94.0H466"/><text x="38" y="99.0" text-anchor="end">30</text><path class="grid" d="M46 54.0H466"/><text x="38" y="59.0" text-anchor="end">40</text><text x="84.2" y="236" text-anchor="middle">400</text><text x="211.5" y="236" text-anchor="middle">500</text><text x="338.7" y="236" text-anchor="middle">600</text><text x="466.0" y="236" text-anchor="middle">700</text><text x="256" y="258" text-anchor="middle">Wavelength (nm)</text><text x="46" y="18">Reflectance (%)</text>
+            <path class="measured" d="M46.0 125.1 49.8 151.6 53.6 180.4 57.5 194.1 61.3 200.4 65.1 201.5 68.9 198.0 72.7 192.0 76.5 184.3 80.4 175.4 84.2 166.4 88.0 157.2 91.8 148.2 95.6 140.0 99.5 133.1 103.3 125.1 107.1 114.5 110.9 109.1 114.7 104.1 118.5 98.5 122.4 93.3 126.2 88.8 130.0 84.4 133.8 80.5 137.6 76.6 141.5 73.6 145.3 72.4 149.1 72.4 152.9 72.7 156.7 73.6 160.5 74.0 164.4 74.0 168.2 73.4 172.0 71.8 175.8 69.6 179.6 67.1 183.5 64.6 187.3 60.8 191.1 57.5 194.9 56.6 198.7 57.6 202.5 60.6 206.4 64.5 210.2 68.1 214.0 71.4 217.8 74.0 221.6 75.6 225.5 76.8 229.3 77.6 233.1 78.2 236.9 78.8 240.7 78.9 244.5 79.5 248.4 79.8 252.2 80.1 256.0 80.7 259.8 81.4 263.6 82.1 267.5 82.7 271.3 83.5 275.1 84.3 278.9 85.4 282.7 86.4 286.5 87.6 290.4 88.6 294.2 90.0 298.0 91.4 301.8 92.5 305.6 93.9 309.5 95.4 313.3 97.0 317.1 98.5 320.9 99.8 324.7 101.1 328.5 103.0 332.4 104.5 336.2 106.2 340.0 107.6 343.8 109.3 347.6 110.8 351.5 112.4 355.3 113.9 359.1 115.4 362.9 117.1 366.7 118.5 370.5 120.3 374.4 122.3 378.2 123.7 382.0 125.3 385.8 126.8 389.6 128.4 393.5 129.9 397.3 131.5 401.1 133.0 404.9 134.6 408.7 136.1 412.5 137.7 416.4 139.2 420.2 140.7 424.0 142.3 427.8 143.7 431.6 145.0 435.5 146.2 439.3 147.8 443.1 149.3 446.9 150.8 450.7 151.9 454.5 153.3 458.4 154.6 462.2 155.8 466.0 157.2"/><path class="calculated" d="M46.0 148.6 49.8 168.8 53.6 184.1 57.5 193.2 61.3 195.4 65.1 192.9 68.9 186.9 72.7 179.0 76.5 170.6 80.4 161.5 84.2 152.2 88.0 143.5 91.8 135.1 95.6 127.1 99.5 119.6 103.3 112.7 107.1 106.4 110.9 100.6 114.7 95.3 118.5 90.5 122.4 86.3 126.2 82.3 130.0 78.8 133.8 75.8 137.6 73.0 141.5 70.5 145.3 68.4 149.1 66.5 152.9 64.8 156.7 63.4 160.5 62.3 164.4 61.3 168.2 60.5 172.0 59.9 175.8 59.5 179.6 59.1 183.5 58.9 187.3 58.9 191.1 58.9 194.9 59.1 198.7 59.4 202.5 59.8 206.4 60.3 210.2 60.9 214.0 61.5 217.8 62.3 221.6 63.1 225.5 64.0 229.3 64.9 233.1 65.9 236.9 66.9 240.7 68.0 244.5 69.1 248.4 70.3 252.2 71.5 256.0 72.8 259.8 74.1 263.6 75.5 267.5 76.7 271.3 78.1 275.1 79.4 278.9 80.8 282.7 82.3 286.5 83.8 290.4 85.3 294.2 86.8 298.0 88.3 301.8 89.8 305.6 91.4 309.5 92.9 313.3 94.5 317.1 96.0 320.9 97.5 324.7 99.0 328.5 100.6 332.4 102.1 336.2 103.7 340.0 105.2 343.8 106.8 347.6 108.3 351.5 109.9 355.3 111.4 359.1 112.9 362.9 114.4 366.7 115.9 370.5 117.4 374.4 118.9 378.2 120.4 382.0 121.8 385.8 123.3 389.6 124.8 393.5 126.2 397.3 127.6 401.1 129.0 404.9 130.4 408.7 131.7 412.5 133.1 416.4 134.5 420.2 135.8 424.0 137.1 427.8 138.3 431.6 139.6 435.5 140.9 439.3 142.1 443.1 143.3 446.9 144.5 450.7 145.7 454.5 146.9 458.4 148.0 462.2 149.2 466.0 150.3"/>
+          </svg>
+          <figcaption>Film of about 98&nbsp;nm. The thickness and index come from ellipsometry. I fitted nothing to the reflectance. The measured curve is read from the figure in my thesis.</figcaption>
+        </figure>
+        <h3>The dip moves with the thickness</h3>
+        <table class="svc-table">
+          <thead><tr><th scope="col">Film and oxidant</th><th scope="col">Measured dip</th><th scope="col">Calculated dip</th></tr></thead>
+          <tbody><tr><th scope="row">42 nm, H₂O</th><td>416 nm</td><td>444 nm</td></tr><tr><th scope="row">53 nm, H₂O₂</th><td>515 nm</td><td>527 nm</td></tr><tr><th scope="row">59 nm, O₃</th><td>550 nm</td><td>572 nm</td></tr><tr><th scope="row">98 nm, O₃</th><td>384 nm</td><td>382 nm</td></tr></tbody>
+        </table>
+        <p>For the three thinner films, a thicker film moves the dip to longer wavelengths. The 98&nbsp;nm film shows the next interference order, so its dip is back near 380&nbsp;nm. A property of the material would stay near one wavelength. I used the index of the 98&nbsp;nm film for all four, so the thinner films don’t match exactly.</p>
+        <p class="svc-links"><a href="documents/tio2-optical-constants.csv" download>Download the n, k data (CSV)</a> <a href="research.html#phd-2026">Thesis, Figure 5.3</a> <a href="research.html#ome-2026">Paper, Table 1</a></p>
       </div>
     </section>
 

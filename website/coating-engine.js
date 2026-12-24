@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.4.1';
+  const VERSION = '1.5.0';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -205,6 +205,10 @@
   }
   function cost(stack, goal, nms) {
     const w = goal.kind === 'filter' ? weights(goal, nms) : null;
+    if (nms.length * stack.layers.length > 2000 && !stack.layers.some(l => l.dn)) { // many points: the fast way to the same number
+      const { R, T } = kernel(stack, nms, goal.angle || 0, goal.pol || 'avg')(stack.layers.map(l => l.thickness)), v = w || weights(goal, nms);
+      return nms.reduce((sum, nm, i) => sum + v[i] * term(goal, R[i], T[i], Math.max(0, 1 - R[i] - T[i]), w && inPass(goal, nm)), 0);
+    }
     let sum = 0;
     nms.forEach((nm, i) => {
       const { R, T, A } = at(stack, nm, goal.angle || 0, goal.pol || 'avg'), t = term(goal, R, T, A, w && inPass(goal, nm));
@@ -218,6 +222,7 @@
   // Two numbers that say how well a spectrum meets a goal, from its values at nms:
   //   anti-reflection  mean R, highest R      mirror  mean R, lowest R      beam splitter  mean R, the R farthest from the wanted share
   //   filter           mean T in the pass band, highest T in the blocked band
+  // For a beam splitter also the same two numbers of T, as meanT and farT.
   function judge(goal, nms, R, T) {
     if (goal.kind === 'filter') {
       let sum = 0, n = 0, leak = 0;
@@ -225,7 +230,10 @@
       return { mean: sum / n, worst: leak };
     }
     const mean = R.reduce((a, r) => a + r, 0) / R.length;
-    return { mean, worst: goal.kind === 'split' ? R.reduce((a, r) => Math.abs(r - goal.share) > Math.abs(a - goal.share) ? r : a) : worstOf(R, goal.kind) };
+    if (goal.kind !== 'split') return { mean, worst: worstOf(R, goal.kind) };
+    // A splitter also has to transmit its share: films that absorb can give the right R and too little T.
+    const far = (X, share) => X.reduce((a, x) => Math.abs(x - share) > Math.abs(a - share) ? x : a);
+    return { mean, worst: far(R, goal.share), meanT: T.reduce((a, t) => a + t, 0) / T.length, farT: far(T, 1 - goal.share) };
   }
   const inBlock = (goal, nm) => nm >= goal.block.from - 1e-6 && nm <= goal.block.to + 1e-6;
   // From the shortest to the longest wavelength of a goal; for a filter this includes the gap between its bands.
@@ -238,12 +246,14 @@
   const fineStep = (stack, goal) => goal.kind === 'filter' || stack.layers.length > 16 ? Math.max(0.05, Math.min(1, Math.round((goal.from + goal.to) / 40) / 100)) : 1;
 
   // What each goal is called and which two numbers of judge() describe it. Used by the designer and the report.
-  // key: the quantity shown; least: whether a specification is a lower limit, for the mean and for the worst value.
+  // help: what usually brings a design that misses its specification closer. key: the quantity shown; least: whether a specification is a lower limit, for the mean and for the worst value.
   const GOALS = Object.freeze({
     ar: { name: 'Anti-reflection', title: 'Anti-reflection coating', key: 'R', mean: 'mean R', worst: 'highest R', least: [false, false] },
     hr: { name: 'Mirror', title: 'Mirror', key: 'R', mean: 'mean R', worst: 'lowest R', least: [true, true] },
-    split: { name: 'Beam splitter', title: 'Beam splitter', key: 'R', mean: 'mean R', worst: 'R farthest from target', least: [false, false] },
-    filter: { name: 'Edge filter', title: 'Edge filter', key: 'T', mean: 'mean T, pass band', worst: 'highest T, blocked band', least: [true, false] },
+    split: { name: 'Beam splitter', title: 'Beam splitter', key: 'R', mean: 'mean R', worst: 'R farthest from target', least: [false, false],
+      help: 'More layers or a narrower band usually help.' },
+    filter: { name: 'Edge filter', title: 'Edge filter', key: 'T', mean: 'mean T, pass band', worst: 'highest T, blocked band', least: [true, false],
+      help: 'More layers or a wider gap between the two bands usually help.' },
   });
   // The goal in a design link; older links and unknown goals are read as before, as anti-reflection.
   function readGoal(s) {
@@ -265,13 +275,20 @@
     return '';
   }
   // A starting specification for a design with these two numbers: about twice its losses, rounded to a usual value.
-  // For a filter never stricter than 98 % passed and 2 % leaked: twice the tiny losses of perfect layers is a limit that hardly any real run meets.
+  // For a filter it stays between two pairs of limits. Never stricter than 98 % passed and 2 % leaked: twice the tiny losses of perfect layers is
+  // a limit that hardly any real run meets. Never looser than 90 % passed and 10 % leaked: a weak filter should miss it, not pass a useless limit.
+  // For a beam splitter the same, as distances from the wanted share: the mean within 3 to 5 points and the whole band within 7.5 to 10 points at
+  // 50/50. Suppliers quote about 10 points over the visible. An uneven split changes less with the same errors, and 7.5 points would mean nothing for
+  // a 5 % share, so the limits shrink with 2 sqrt(R (1 - R)): 1 at 50/50, 0.6 at 10/90. This is a simple rule of ours, not an exact law.
   function suggestSpec(goal, b) {
     const nice = [0.001, 0.002, 0.003, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.03, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5];
-    const up = x => nice.find(s => s >= 2 * x) || 0.5, off = x => Math.abs(x - goal.share);
+    const up = x => nice.find(s => s >= 2 * x) || 0.5, off = (r, t = 1 - r) => Math.max(Math.abs(r - goal.share), Math.abs(t - 1 + goal.share));
     if (goal.kind === 'ar') return { mean: 0.005, worst: 0.01 };
-    if (goal.kind === 'split') return { mean: Math.max(0.01, up(off(b.mean))), worst: Math.max(0.02, up(off(b.worst))) };
-    if (goal.kind === 'filter') return { mean: +(1 - Math.max(0.02, up(1 - b.mean))).toFixed(4), worst: Math.max(0.02, up(b.worst)) };
+    if (goal.kind === 'split') {
+      const k = 2 * Math.sqrt(goal.share * (1 - goal.share)), held = (d, least, most) => nice.find(s => s >= Math.min(most * k, Math.max(least * k, 2 * d)) - 1e-9);
+      return { mean: held(off(b.mean, b.meanT), 0.03, 0.05), worst: held(Math.max(off(b.worst), b.farT == null ? 0 : off(1 - b.farT)), 0.075, 0.1) };
+    }
+    if (goal.kind === 'filter') { const held = x => Math.min(0.1, Math.max(0.02, up(x))); return { mean: +(1 - held(1 - b.mean)).toFixed(4), worst: held(b.worst) }; }
     return { mean: +(1 - up(1 - b.mean)).toFixed(4), worst: +(1 - up(1 - b.worst)).toFixed(4) };
   }
   // The limits on the worst value as lines for the chart: [{ from, to, value }].
@@ -287,9 +304,18 @@
     const s = spectrum(stack, { ...goal, step }), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length, worst = Math.max(...s.map(p => p.A));
     const pc = x => (100 * x).toFixed(x < 0.0995 ? 1 : 0) + ' %';
     if (worst < 0.01) return '';
-    if (goal.kind === 'split') return `These films absorb light: ${pc(mean('A'))} on average and up to ${pc(worst)} in the band. This light is neither reflected nor transmitted.`;
-    if (goal.kind === 'filter') return `These films absorb light in the pass band: ${pc(mean('A'))} on average and up to ${pc(worst)}.`;
-    return `These films absorb light: ${pc(mean('A'))} on average and up to ${pc(worst)} in the band. Low reflectance does not mean high transmission here: ${pc(mean('T'))} on average enters the substrate.`;
+    // The k of a published film can be larger than that of a low-loss process, and a thick stack adds it up.
+    const from = stack.layers.some(l => l.material.role === 'metal') || stack.layers.every(l => l.material.own) ? '' : ' The loss is calculated from published films. Films from your process can absorb less or more, and a thick stack adds this up, so use your own n and k if you have them.';
+    if (goal.kind === 'split') return `These films absorb light: ${pc(mean('A'))} on average and up to ${pc(worst)} in the band. This light is neither reflected nor transmitted.${from}`;
+    if (goal.kind === 'filter') return `These films absorb light in the pass band: ${pc(mean('A'))} on average and up to ${pc(worst)}.${from}`;
+    return `These films absorb light: ${pc(mean('A'))} on average and up to ${pc(worst)} in the band. Low reflectance does not mean high transmission here: ${pc(mean('T'))} on average enters the substrate.${from}`;
+  }
+  // A tilted beam splitter treats s- and p-polarised light differently. When the two mean reflectances are more than 5 points apart and the goal is
+  // for unpolarised light: a sentence that says so; otherwise an empty text.
+  function polText(stack, goal, step = 1) {
+    if (goal.kind !== 'split' || !goal.angle || (goal.pol || 'avg') !== 'avg') return '';
+    const [s, p] = ['s', 'p'].map(pol => 100 * bandR(stack, { ...goal, pol }, step).mean);
+    return Math.abs(s - p) > 5 ? `This split is for unpolarised light only: ${s.toFixed(0)} % of s-polarised and ${p.toFixed(0)} % of p-polarised light is reflected on average.` : '';
   }
   const worstOf = (R, kind) => kind === 'hr' ? Math.min(...R) : Math.max(...R);
 
@@ -411,6 +437,105 @@
     }
     return { cost: best, evals };
   }
+  // The cost of a stack and its slope: how the cost changes with every thickness, all layers in one pass. slope(stack, goal, nms) returns
+  // f(thickness, g), which fills g with d cost / d thickness (per nm) and returns the cost. With M the matrix of a layer of thickness t,
+  // dM/dt = K M, K = kz [[0, i / eta], [i eta, 0]]; so the change of [B, C] needs only the product of the layers above and the field below.
+  // Returns null for stacks with metal films, whose fields can grow too large to hold.
+  function slope(stack, goal, nms) {
+    const layers = stack.layers, n = layers.length, angle = goal.angle || 0, pol = goal.pol || 'avg';
+    if (!n || layers.some(l => l.material.role === 'metal' || l.dn)) return null;
+    const pols = pol !== 'avg' ? [pol] : angle === 0 ? ['s'] : ['s', 'p'], np = pols.length, mats = [...new Set(layers.map(l => l.material))], which = layers.map(l => mats.indexOf(l.material)), nm4 = 4 * mats.length;
+    const M = nms.length * np, q = new Float64Array(M * nm4), e0 = new Float64Array(M), sr = new Float64Array(M), si = new Float64Array(M);
+    nms.forEach((nm, i) => pols.forEach((p, a) => {
+      const j = i * np + a, n0 = (stack.ambient || AIR).nk(nm).n, s0 = n0 * Math.sin(angle * Math.PI / 180), s02 = [s0 * s0, 0];
+      const medium = m => { // the same choice of root as solve()
+        const x = m.nk(nm), N = [x.n, -(x.k || 0)]; let c = csqrt(sub([1, 0], div(s02, mul(N, N)))); if (mul(N, c)[1] > 1e-15) c = [-c[0], -c[1]];
+        return { kz: mul(N, c), eta: p === 'p' ? div(N, c) : mul(N, c) };
+      };
+      e0[j] = medium({ nk: () => ({ n: n0, k: 0 }) }).eta[0];
+      const b = medium(stack.substrate).eta; sr[j] = b[0]; si[j] = b[1];
+      mats.forEach((m, k) => { const x = medium(m), o = j * nm4 + 4 * k, f = 2 * Math.PI / nm; q[o] = x.eta[0]; q[o + 1] = x.eta[1]; q[o + 2] = x.kz[0] * f; q[o + 3] = x.kz[1] * f; });
+    }));
+    const w = weights(goal, nms), pass = nms.map(nm => goal.kind === 'filter' && inPass(goal, nm)), m = new Float64Array(6 * n), v = new Float64Array(4 * (n + 1)), dR = new Float64Array(n), dT = new Float64Array(n);
+    return (t, g) => {
+      let sum = 0; g.fill(0);
+      for (let i = 0; i < nms.length; i++) {
+        let R = 0, T = 0; dR.fill(0); dT.fill(0);
+        for (let j = i * np; j < (i + 1) * np; j++) {
+          v[4 * n] = 1; v[4 * n + 1] = 0; v[4 * n + 2] = sr[j]; v[4 * n + 3] = si[j];
+          for (let l = n - 1; l >= 0; l--) { // the field below each layer; the matrices are kept in m
+            const o = j * nm4 + 4 * which[l], er = q[o], ei = q[o + 1], x = q[o + 2] * t[l], y = q[o + 3] * t[l], cx = Math.cos(x), sx = Math.sin(x), h = 6 * l, u = 4 * l;
+            if (y === 0 && ei === 0) { m[h] = cx; m[h + 1] = 0; m[h + 2] = 0; m[h + 3] = sx / er; m[h + 4] = 0; m[h + 5] = sx * er; }
+            else {
+              const ch = Math.cosh(y), sh = Math.sinh(y), r = -cx * sh, s = sx * ch, d = er * er + ei * ei;
+              m[h] = cx * ch; m[h + 1] = -sx * sh; m[h + 2] = (r * er + s * ei) / d; m[h + 3] = (s * er - r * ei) / d; m[h + 4] = r * er - s * ei; m[h + 5] = r * ei + s * er;
+            }
+            const a = v[u + 4], b = v[u + 5], c = v[u + 6], d = v[u + 7];
+            v[u] = m[h] * a - m[h + 1] * b + m[h + 2] * c - m[h + 3] * d; v[u + 1] = m[h] * b + m[h + 1] * a + m[h + 2] * d + m[h + 3] * c;
+            v[u + 2] = m[h + 4] * a - m[h + 5] * b + m[h] * c - m[h + 1] * d; v[u + 3] = m[h + 4] * b + m[h + 5] * a + m[h] * d + m[h + 1] * c;
+          }
+          const f = e0[j], ur = f * v[0] - v[2], ui = f * v[1] - v[3], vr = f * v[0] + v[2], vi = f * v[1] + v[3], den = vr * vr + vi * vi, r = (ur * ur + ui * ui) / den, tt = 4 * f * sr[j] / den;
+          R += r / np; T += tt / np;
+          // The rows [f, -1] and [f, 1] times the layers above: a for the numerator u of r = u / v, b for v.
+          let a0 = f, a1 = 0, a2 = -1, a3 = 0, b0 = f, b1 = 0, b2 = 1, b3 = 0;
+          for (let l = 0; l < n; l++) {
+            const o = j * nm4 + 4 * which[l], er = q[o], ei = q[o + 1], kr = q[o + 2], ki = q[o + 3], u = 4 * l, h = 6 * l, d = er * er + ei * ei;
+            // K [B, C] = i kz [C / eta, eta B]
+            const zr = (v[u + 2] * er + v[u + 3] * ei) / d, zi = (v[u + 3] * er - v[u + 2] * ei) / d, yr = er * v[u] - ei * v[u + 1], yi = er * v[u + 1] + ei * v[u];
+            const x0 = -(kr * zi + ki * zr), x1 = kr * zr - ki * zi, x2 = -(kr * yi + ki * yr), x3 = kr * yr - ki * yi;
+            const pr = a0 * x0 - a1 * x1 + a2 * x2 - a3 * x3, pi = a0 * x1 + a1 * x0 + a2 * x3 + a3 * x2, sr1 = b0 * x0 - b1 * x1 + b2 * x2 - b3 * x3, si1 = b0 * x1 + b1 * x0 + b2 * x3 + b3 * x2;
+            const dv = 2 * (vr * sr1 + vi * si1) / den;
+            dR[l] += (2 * (ur * pr + ui * pi) / den - r * dv) / np; dT[l] -= tt * dv / np;
+            const c0 = m[h], c1 = m[h + 1], p0 = m[h + 2], p1 = m[h + 3], s0 = m[h + 4], s1 = m[h + 5];
+            const A0 = a0 * c0 - a1 * c1 + a2 * s0 - a3 * s1, A1 = a0 * c1 + a1 * c0 + a2 * s1 + a3 * s0, A2 = a0 * p0 - a1 * p1 + a2 * c0 - a3 * c1; a3 = a0 * p1 + a1 * p0 + a2 * c1 + a3 * c0; a0 = A0; a1 = A1; a2 = A2;
+            const B0 = b0 * c0 - b1 * c1 + b2 * s0 - b3 * s1, B1 = b0 * c1 + b1 * c0 + b2 * s1 + b3 * s0, B2 = b0 * p0 - b1 * p1 + b2 * c0 - b3 * c1; b3 = b0 * p1 + b1 * p0 + b2 * c1 + b3 * c0; b0 = B0; b1 = B1; b2 = B2;
+          }
+        }
+        sum += w[i] * term(goal, R, T, Math.max(0, 1 - R - T), pass[i]);
+        let byR = 0, byT = 0; // the slope of term()
+        switch (goal.kind) {
+          case 'hr': byR = -2 * (1 - R); break;
+          case 'target': byR = 2 * (R - goal.target); break;
+          case 'split': byR = 2 * (R - goal.share); byT = 2 * (T - 1 + goal.share); break;
+          case 'filter': byT = pass[i] ? -1 : 1; break;
+          default: byT = -1;
+        }
+        for (let l = 0; l < n; l++) g[l] += w[i] * (byR * dR[l] + byT * dT[l]);
+      }
+      return sum;
+    };
+  }
+  // Brings all thicknesses to the nearest minimum together (BFGS, a quasi-Newton method, with every thickness kept from min to max). descend()
+  // moves one layer at a time and gets stuck where two layers must change together. Changes the layers in place; returns null when slope() does not apply.
+  function slide(stack, goal, nms, { min = 0, max = 600, rounds = 60, tolerance = 1e-7 } = {}) {
+    const f = slope(stack, goal, nms), n = stack.layers.length; if (!f) return null;
+    const hold = x => Math.min(max, Math.max(min, x));
+    let t = Float64Array.from(stack.layers, l => hold(l.thickness)), g = new Float64Array(n), c = f(t, g), next = new Float64Array(n), g2 = new Float64Array(n), fresh = true, small = 0, evals = 1;
+    if (!Number.isFinite(c)) return null;
+    const H = new Float64Array(n * n), d = new Float64Array(n), y = new Float64Array(n), s = new Float64Array(n), Hy = new Float64Array(n);
+    for (let round = 0; round < rounds; round++) {
+      const free = t.map((x, i) => (x <= min && g[i] > 0) || (x >= max && g[i] < 0) ? 0 : 1);
+      if (fresh) { let top = 0; for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(g[i] * free[i])); if (!(top > 0)) break; H.fill(0); for (let i = 0; i < n; i++) H[i * n + i] = 8 / top; } // the first step: 8 nm at most
+      let down = 0, far = 0;
+      for (let i = 0; i < n; i++) { let x = 0; if (free[i]) for (let k = 0; k < n; k++) if (free[k]) x -= H[i * n + k] * g[k]; d[i] = x; down += x * g[i]; far = Math.max(far, Math.abs(x)); }
+      if (!(down < 0)) { if (fresh) break; fresh = true; continue; }
+      let step = Math.min(1, 40 / far), c2 = Infinity, tries = 0;
+      for (; tries < 12; tries++, step /= tries > 2 ? 4 : 2) { for (let i = 0; i < n; i++) next[i] = hold(t[i] + step * d[i]); c2 = f(next, g2); evals++; if (c2 <= c + 1e-4 * step * down) break; }
+      if (tries === 12) { if (fresh) break; fresh = true; continue; }
+      let sy = 0; for (let i = 0; i < n; i++) { s[i] = next[i] - t[i]; y[i] = g2[i] - g[i]; sy += s[i] * y[i]; }
+      if (fresh && sy > 0) { let yy = 0; for (let i = 0; i < n; i++) yy += y[i] * y[i]; H.fill(0); for (let i = 0; i < n; i++) H[i * n + i] = sy / yy; }
+      if (sy > 1e-18) {
+        let yHy = 0; for (let i = 0; i < n; i++) { let x = 0; for (let k = 0; k < n; k++) x += H[i * n + k] * y[k]; Hy[i] = x; yHy += x * y[i]; }
+        const u = (1 + yHy / sy) / sy; for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) H[i * n + k] += u * s[i] * s[k] - (Hy[i] * s[k] + s[i] * Hy[k]) / sy;
+        fresh = false;
+      } else fresh = true;
+      small = c - c2 < tolerance * c ? small + 1 : 0;
+      [t, next] = [next, t]; [g, g2] = [g2, g]; c = c2;
+      if (small >= 3) break;
+    }
+    stack.layers.forEach((l, i) => { l.thickness = t[i]; });
+    return { cost: c, evals };
+  }
   // Layers thinner than minLayer (nm) are removed at the end: real deposition cannot control them well.
   function refine(stack, goal, nms, { maxThickness = 600, minThickness = 0, budget = 3000, minLayer = 0.5 } = {}) {
     const layers = stack.layers.map(l => ({ ...l }));
@@ -428,9 +553,89 @@
     const finalStack = { ...stack, layers: out };
     return { stack: finalStack, cost: cost(finalStack, goal, nms), evals };
   }
+  // Many starts, each brought down with slide(); then the best few are shaken and brought down again, and a shake is kept when it helps (known as
+  // basin hopping). Returns a short list of designs for design() to choose from; an empty one with metals, which slide() does not take.
+  // The search ends after a fixed amount of work, not after a time, so the same inputs always give the same design.
+  function explore(base, goal, { materials, layers = 4, seed = 1, minLayer = 5 } = {}) {
+    if (materials.length < 2) layers = Math.min(layers, 1); // layers of one material are one layer
+    if (materials.some(m => m.role === 'metal') || base.substrate.role === 'metal') return [];
+    const filter = goal.kind === 'filter', reflects = filter ? goal.block : goal, centre = (reflects.from + reflects.to) / 2, fine = filter || layers > 16;
+    const nms = goalGrid(goal, fine ? Math.max(1, Math.round(centre / 130)) : Math.max(1, Math.min(5, (goal.to - goal.from) / 12))), close = goalGrid(goal, fine ? centre / 600 : Math.max(0.5, Math.min(2, (goal.to - goal.from) / 40)));
+    const both = (goal.pol || 'avg') === 'avg' && goal.angle ? 2 : 1, one = nms.length * both * layers, tries = Math.max(12, Math.min(100, Math.round(175000 / one)));
+    let work = 0; const spent = share => work > share * 5e7; // in layers times wavelengths; 5e7 is a few seconds
+    const random = rng(seed ^ 0x2F6E2B1), sorted = [...materials].sort((a, b) => b.nk(centre).n - a.nk(centre).n), lo = sorted[sorted.length - 1], sin2 = Math.sin((goal.angle || 0) * Math.PI / 180) ** 2;
+    const limits = { min: minLayer, max: 600 }, copy = ls => ls.map(l => ({ ...l }));
+    const lower = (ls, list, rounds) => { const r = slide({ ...base, layers: ls }, goal, list, { ...limits, rounds }); if (!r) return null; work += r.evals * list.length * both * ls.length; return { cost: r.cost, layers: ls }; };
+    const start = i => {
+      const first = i % 2, kind = goal.kind === 'hr' || filter ? i % 6 : 4 + i % 3, blur = 0.1 + 0.6 * random(); // kind < 2: quarter waves; 2 and 3: the same, running through the band; else anywhere
+      return Array.from({ length: layers }, (_, j) => {
+        const m = (j + first) % 2 === 0 ? lo : sorted[sorted.length > 2 ? Math.floor(random() * (sorted.length - 1)) : 0], x = layers > 1 ? j / (layers - 1) : 0.5;
+        const nm = kind === 2 || kind === 3 ? reflects.from + (reflects.to - reflects.from) * (kind === 2 ? x : 1 - x) : centre, quarter = nm / (4 * Math.sqrt(Math.max(1, m.nk(nm).n ** 2 - sin2)));
+        return { material: m, thickness: Math.max(minLayer, quarter * (kind < 4 ? 1 + blur * (2 * random() - 1) : 0.1 + (kind === 4 ? 1.8 : 2.8) * random())) };
+      });
+    };
+    const halfWave = m => centre / (2 * Math.sqrt(Math.max(1, m.nk(centre).n ** 2 - sin2)));
+    // Three kinds of shake: many thicknesses a little; one or two layers anew; one layer taken out and put inside another one.
+    const shake = (ls, kind) => {
+      const out = copy(ls), pick = () => Math.floor(random() * out.length), any = m => Math.max(minLayer, 1.2 * halfWave(m) * random());
+      if (kind === 0) { const size = 0.05 + 0.5 * random(); for (const l of out) if (random() < 0.5) l.thickness = Math.max(minLayer, l.thickness * (1 + size * (2 * random() - 1))); return out; }
+      if (kind === 1 || out.length < 4) { for (let i = random() < 0.5 ? 1 : 2; i > 0; i--) { const l = out[pick()]; l.thickness = any(l.material); } return out; }
+      const i = pick(), film = out.splice(i, 1)[0].material;
+      if (i > 0 && i < out.length && out[i - 1].material === out[i].material) { out[i - 1].thickness += out[i].thickness; out.splice(i, 1); }
+      const j = pick(), host = out[j]; if (host.material === film || out.length + 2 > layers) { out.splice(random() < 0.5 ? 0 : out.length, 0, { material: film, thickness: any(film) }); return merged(out); }
+      const x = random(); out.splice(j, 1, { ...host, thickness: Math.max(minLayer, x * host.thickness) }, { material: film, thickness: Math.max(minLayer, 0.5 * any(film)) }, { ...host, thickness: Math.max(minLayer, (1 - x) * host.thickness) });
+      return out;
+    };
+    const merged = ls => { const out = []; for (const l of ls) { const last = out[out.length - 1]; if (last && last.material === l.material) last.thickness += l.thickness; else out.push(l); } return out; };
+    // A half wave more or less changes nothing at one wavelength but does change the rest of the spectrum, and no small step gets there: try it on
+    // every layer of the best design, for as long as it helps.
+    const jump = r => {
+      for (let i = 0, still = 0; still < r.layers.length && !spent(1); i = (i + 1) % r.layers.length, still++) for (const way of [1, -1]) {
+        const t = r.layers[i].thickness + way * halfWave(r.layers[i].material); if (t < minLayer || t > limits.max) continue;
+        const next = lower(copy(r.layers).map((l, k) => k === i ? { ...l, thickness: t } : l), nms, 40);
+        if (next && next.cost < r.cost * (1 - 1e-4)) { r = next; still = -1; }
+      }
+      return r;
+    };
+    const found = [];
+    for (let i = 0; i < tries; i++) { const r = lower(start(i), nms, 25); if (r) found.push(r); } // a short run shows which starts are worth finishing
+    found.sort((a, b) => a.cost - b.cost).splice(Math.ceil(tries * 0.4));
+    for (const r of found) r.cost = lower(r.layers, nms, 80).cost;
+    found.sort((a, b) => a.cost - b.cost);
+    const best = found.filter((r, i) => !i || r.cost > found[i - 1].cost * (1 + 1e-4)).slice(0, layers > 24 ? 2 : 4);
+    best.forEach((r, k) => {
+      for (let i = 0; i < tries * 0.6 && !spent(0.35 + 0.35 * (k + 1) / best.length); i++) {
+        const next = lower(shake(r.layers, i % 3), nms, 60);
+        if (next && next.cost < r.cost) best[k] = r = next;
+      }
+    });
+    best.sort((a, b) => a.cost - b.cost); for (let k = 0; k < Math.min(layers > 24 ? 1 : 2, best.length); k++) best[k] = jump(best[k]);
+    return best.map(r => {
+      let now = lower(copy(r.layers), close, 200);
+      // A film at the thinnest allowed thickness may be there only because the number of layers asks for it: leave it out when that is no worse.
+      for (let i = 0; i < now.layers.length && now.layers.length > 1; i++) {
+        if (now.layers[i].thickness > minLayer + 0.05) continue;
+        const ls = copy(now.layers); ls.splice(i, 1);
+        if (i > 0 && i < ls.length && ls[i - 1].material === ls[i].material) { ls[i - 1].thickness += ls[i].thickness; ls.splice(i, 1); }
+        const less = lower(ls, close, 200); if (less && less.cost <= now.cost) { now = less; i = -1; }
+      }
+      return { ...base, layers: now.layers.map(l => ({ ...l, thickness: Math.round(l.thickness * 10) / 10 })) };
+    });
+  }
   // Start from alternating high and low index layers, quarter-wave at the band centre, with random spread,
   // and keep the best of several starts. materials: the chosen layer materials, highest index first.
   function design(base, goal, options = {}) {
+    const first = steps(base, goal, options), minLayer = options.minLayer ?? 5, fine = goal.kind === 'filter' || (options.layers || 4) > 16;
+    const nms = goalGrid(goal, fine ? (goal.from + goal.to) / 10000 : 1), all = [first.stack, ...explore(base, goal, options)];
+    // The design found one layer at a time, brought down with all layers together, competes too: the result is never worse than it.
+    const polished = first.stack.layers.map(l => ({ ...l }));
+    if (polished.length && slide({ ...base, layers: polished }, goal, goalGrid(goal, fine ? (goal.from + goal.to) / 2000 : 1), { min: minLayer, rounds: 200 }) != null) all.push({ ...base, layers: polished.map(l => ({ ...l, thickness: Math.round(l.thickness * 10) / 10 })) });
+    // Of the designs within 5 % of the lowest cost, the one with the best worst wavelength: a mean that is hardly better is not worth a higher peak, which costs yield.
+    const ranked = all.map(stack => ({ stack, cost: cost(stack, goal, nms) })), least = Math.min(...ranked.map(r => r.cost));
+    const off = r => { const w = bandR(r.stack, goal, nms[1] - nms[0]).worst; return goal.kind === 'hr' ? -w : goal.kind === 'split' ? Math.abs(w - goal.share) : w; };
+    return ranked.filter(r => r.cost <= least * 1.05).map(r => ({ ...r, off: off(r) })).reduce((a, b) => b.off < a.off ? b : a);
+  }
+  function steps(base, goal, options) {
     const { layers = 4 } = options;
     if (goal.kind === 'filter' || goal.kind === 'hr' || layers <= 4) return search(base, goal, options);
     // With many layers the random starts rarely end in a good design. The designs with fewer layers are therefore grown to the number
@@ -548,16 +753,17 @@
     // A filter is simulated over both bands and the gap between them, so its curve is complete; only the bands count.
     const filter = goal.kind === 'filter', span = goalSpan(goal);
     const nms = filter ? [...new Set([...grid(span.from, span.to, Math.max(step, Math.round((span.to - span.from) / 180))), goal.from, goal.to, goal.block.from, goal.block.to])].sort((a, b) => a - b) : grid(span.from, span.to, step);
-    const curves = [], means = [], worsts = [], calc = kernel(stack, nms, goal.angle || 0, goal.pol || 'avg');
+    const curves = [], means = [], worsts = [], meanTs = [], farTs = [], calc = kernel(stack, nms, goal.angle || 0, goal.pol || 'avg');
     for (const d of errorDraws(stack, samples, seed)) {
       const s = withErrors(stack, d, { spread, run, index });
       const { R, T } = calc(s.layers.map(l => l.thickness), s.layers.map(l => l.dn)), j = judge(goal, nms, R, T);
       curves.push(filter ? T : R); means.push(j.mean); worsts.push(j.worst);
+      if (goal.kind === 'split') { meanTs.push(j.meanT); farTs.push(j.farT); }
     }
     const pct = (arr, p) => { const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
     const three = arr => ({ p10: pct(arr, 0.1), p50: pct(arr, 0.5), p90: pct(arr, 0.9) });
     const band = nms.map((nm, j) => ({ nm, ...three(curves.map(c => c[j])) }));
-    return { band, means, worsts, ...three(means), worst: three(worsts), spread, run, index, samples };
+    return { band, means, worsts, meanTs, farTs, ...three(means), worst: three(worsts), spread, run, index, samples };
   }
 
   // How often a simulated run meets a spec on the mean reflectance in the band.
@@ -567,15 +773,22 @@
   }
 
   // Does a pair of numbers from judge() meet a specification with two limits, spec = { mean, worst }? A limit left out is not tested.
-  // For a beam splitter the limits are the largest allowed distances from the wanted share.
+  // For a beam splitter the limits are the largest allowed distances from the wanted share, and T has to keep them too (when x has its numbers).
   function meets(goal, x, spec) {
     const { kind, share } = typeof goal === 'string' ? { kind: goal } : goal;
     const ok = (v, limit, least) => limit == null || (kind === 'split' ? Math.abs(v - share) <= limit + 1e-12 : least ? v >= limit : v <= limit);
-    return ok(x.mean, spec.mean, kind === 'hr' || kind === 'filter') && ok(x.worst, spec.worst, kind === 'hr');
+    return ok(x.mean, spec.mean, kind === 'hr' || kind === 'filter') && ok(x.worst, spec.worst, kind === 'hr') &&
+      (kind !== 'split' || x.meanT == null || (ok(1 - x.meanT, spec.mean) && ok(1 - x.farT, spec.worst)));
+  }
+  // What to try when a design misses its specification without any errors, as a sentence; empty when it meets it.
+  function missText(goal, x, spec) {
+    if (meets(goal, x, spec)) return '';
+    if (goal.kind === 'split' && meets(goal, { mean: x.mean, worst: x.worst }, spec)) return 'R is within the limits, but the films absorb light and T is not. Use materials that absorb less in this band.';
+    return GOALS[goal.kind].help || '';
   }
   // The share of simulated runs that meet it. goal: the goal, or its kind alone for anti-reflection and mirrors.
   function yieldOf(t, spec, goal) {
-    return t.means.filter((mean, i) => meets(goal, { mean, worst: t.worsts[i] }, spec)).length / t.means.length;
+    return t.means.filter((mean, i) => meets(goal, { mean, worst: t.worsts[i], ...(t.meanTs?.length && { meanT: t.meanTs[i], farT: t.farTs[i] }) }, spec)).length / t.means.length;
   }
 
   // The largest thickness error (1 sigma, relative) at which a share `yieldTarget` of runs still meets the spec.
@@ -621,7 +834,7 @@
     const draws = errorDraws(stack, samples, seed), hr = goal.kind === 'hr';
     // How much of its limit a number uses: 1 = exactly at the limit.
     const used = (x, limit, least) => limit == null ? 0 : goal.kind === 'split' ? Math.abs(x - goal.share) / Math.max(1e-9, limit) : least ? (1 - x) / Math.max(1e-9, 1 - limit) : x / Math.max(1e-9, limit);
-    const away = (R, T) => { const x = judge(goal, nms, R, T), y = 12 * (Math.max(used(x.mean, spec.mean, hr || filter), used(x.worst, spec.worst, hr)) - 1); return y > 30 ? y : Math.log1p(Math.exp(y)); };
+    const away = (R, T) => { const x = judge(goal, nms, R, T), inT = x.meanT == null ? 0 : Math.max(used(1 - x.meanT, spec.mean), used(1 - x.farT, spec.worst)), y = 12 * (Math.max(used(x.mean, spec.mean, hr || filter), used(x.worst, spec.worst, hr), inT) - 1); return y > 30 ? y : Math.log1p(Math.exp(y)); };
     const miss = layers => {
       let sum = 0;
       for (const d of draws) {
@@ -657,6 +870,6 @@
     return best.stack;
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, kernel, grid, fineStep, GOALS, readGoal, goalProblem, suggestSpec, limitLines, goalGrid, goalSpan, judge, meets, MAX_LAYERS, cost, descend, descendFast, meanR, bandR, lossText, absorbs, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
+  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, kernel, grid, fineStep, GOALS, readGoal, goalProblem, suggestSpec, limitLines, goalGrid, goalSpan, judge, meets, missText, MAX_LAYERS, cost, descend, descendFast, slope, slide, meanR, bandR, lossText, polText, absorbs, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });
