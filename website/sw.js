@@ -1,4 +1,4 @@
-const CACHE = 'elyvris-studio-v22';
+const CACHE = 'elyvris-studio-v23';
 const PAGE = 'studio.html';
 // Files the page loads later, which are not written in studio.html itself.
 const EXTRA = ['materials-data.json', 'nu-papers.json', 'favicon.svg', 'studio.webmanifest', 'assets/brand/elyvris-mark.svg', 'assets/app/icon-192.png', 'assets/app/icon-512.png', 'notes.html', 'theme.css', 'theme.js', 'notes.css', 'notes.js'];

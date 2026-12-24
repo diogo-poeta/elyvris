@@ -349,7 +349,7 @@
   // Things that concern the conversation: closing it, starting again, the timer.
   async function doChat([what, seconds, about]) {
     if (what === 'close') setTimeout(close, 700);
-    if (what === 'again') setTimeout(again, 700);
+    if (what === 'again') { busy = true; grow(); await new Promise((done) => setTimeout(done, 700)); busy = false; again(); }      // nothing new may slip in before the old chat is gone
     if (what === 'timer') { memory.alarm = { at: Date.now() + seconds * 1000, about }; keep(); setAlarm(); }
   }
   let bell = 0;
@@ -450,7 +450,7 @@
   ui.log.addEventListener('click', () => hurry?.());      // press the text to see all of it at once
   ui.corner.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });    // the page's own shortcuts stay quiet
   $('.close').addEventListener('click', close);
-  const again = () => { if (busy) return; hurry?.(); Object.assign(memory, { turns: [], job: '', asked: null, name: '' }); keep(); hello(); ui.text.focus(); };
+  const again = () => { hurry?.(); if (busy) { setTimeout(again, 200); return; } Object.assign(memory, { turns: [], job: '', asked: null, name: '' }); keep(); hello(); ui.text.focus(); };
   $('.again').addEventListener('click', again);
   ui.knock.addEventListener('click', () => { if (notes().hidden) { note({ hidden: false }); door(); } else open(); });
   ui.away.addEventListener('click', () => { note({ hidden: true }); door(); });
