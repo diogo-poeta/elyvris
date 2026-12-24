@@ -24,7 +24,7 @@ create temp table t (k text primary key, v text);
 grant select, insert, update on t to authenticated;
 
 -- ---------------------------------------------------------------- exact privileges of the API roles
-do $$ declare got text; want text := 'account_settings:INSERT,SELECT,UPDATE|organization_invites:DELETE|organization_members:DELETE,SELECT,UPDATE|organizations:DELETE,SELECT,UPDATE|saved_work:DELETE,INSERT,SELECT,UPDATE'; begin
+do $$ declare got text; want text := 'account_settings:INSERT,SELECT,UPDATE|organization_invites:DELETE|organization_keys:INSERT,SELECT|organization_members:DELETE,SELECT,UPDATE|organizations:DELETE,SELECT,UPDATE|saved_work:DELETE,INSERT,SELECT,UPDATE|saved_work_versions:SELECT|work_notes:DELETE,INSERT,SELECT'; begin
   if exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon') then
     raise exception 'FAIL: anon holds privileges on a public table';
   end if;

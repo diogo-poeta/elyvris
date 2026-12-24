@@ -30,6 +30,8 @@ jobs:
         run: node --test website/scripts/check-coating-processes.cjs
       - name: Test the first-run range of coatings
         run: node website/scripts/check-coating-range.cjs
+      - name: Comparing coating versions, layer table
+        run: node --test website/scripts/check-coating-compare.cjs
       - name: Accounts (rules, pinned client, flow against the mock)
         run: node --test website/scripts/check-accounts.cjs
       - name: Accounts SQL (Row Level Security tests on a throwaway PostgreSQL)

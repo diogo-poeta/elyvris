@@ -97,6 +97,42 @@ test('work encryption round-trip, unique IVs and isolation by user, company and 
   await assert.rejects(V.writer('short'), locked);
 });
 
+test('company key: one passphrase opens everything of the company, now and earlier', async () => {
+  const V = require('../account-crypto.js'), locked = { code: 'vault_locked' };
+  const org = '11111111-1111-4111-8111-111111111111', first = 'first company test phrase', second = 'second company test phrase';
+  const one = await V.newCompanyKey(org, 1, first), opened = await V.openCompanyKey(org, 1, one.wrapped, first);
+  assert.deepEqual(Object.keys(opened), ['1']);
+  assert.deepEqual([...opened[1]], [...one.keys[1]]);
+  assert.ok(!JSON.stringify(one.wrapped).includes(Buffer.from(one.keys[1]).toString('base64')), 'the key itself is never in what is sent');
+  await assert.rejects(V.openCompanyKey(org, 1, one.wrapped, 'some other test phrase'), locked);
+  await assert.rejects(V.openCompanyKey(org.replace('1', '2'), 1, one.wrapped, first), locked, 'bound to its company');
+  await assert.rejects(V.openCompanyKey(org, 2, one.wrapped, first), locked, 'bound to its generation');
+  await assert.rejects(V.newCompanyKey(org, 1, 'short'), locked);
+
+  // A new passphrase makes a new key, and still opens the work saved before.
+  const two = await V.newCompanyKey(org, 2, second, opened), both = await V.openCompanyKey(org, 2, two.wrapped, second);
+  assert.deepEqual(Object.keys(both).sort(), ['1', '2']);
+  assert.notDeepEqual([...both[1]], [...both[2]]);
+  assert.deepEqual([...both[1]], [...one.keys[1]]);
+  await assert.rejects(V.openCompanyKey(org, 2, two.wrapped, first), locked, 'the old passphrase does not open the new key');
+
+  const k1 = await V.usable(one.keys[1]), k2 = await V.usable(two.keys[2]);
+  assert.equal(k1.extractable, false, 'scripts cannot read the kept key out');
+  const box = await V.seal({ data: { l: [['TiO2', 98]] }, note: 'Thicker' }, 1, k1, ['work', 'coating', org]);
+  assert.ok(!JSON.stringify(box).includes('TiO2') && box.gen === 1);
+  assert.deepEqual(await V.open(box, k1, ['work', 'coating', org]), { data: { l: [['TiO2', 98]] }, note: 'Thicker' });
+  for (const [b, k, place] of [[box, k2, ['work', 'coating', org]], [box, k1, ['work', 'studio', org]], [box, k1, ['note', 'coating', org]],
+    [box, k1, ['work', 'coating', 'another']], [{ ...box, gen: 2 }, k1, ['work', 'coating', org]], [{ ...box, elyvris_vault: 1 }, k1, ['work', 'coating', org]]])
+    await assert.rejects(V.open(b, k, place), locked);
+
+  const seen = new Set(Array.from({ length: 200 }, () => V.suggest()));
+  assert.equal(seen.size, 200);
+  for (const s of seen) assert.match(s, /^([bdfgklmnprstvzjh][aeiou]){3}(-([bdfgklmnprstvzjh][aeiou]){3}){3}$/);
+  // 100 changes of passphrase still fit in the 8 kB the database accepts.
+  const many = Object.fromEntries(Array.from({ length: 99 }, (_, i) => [i + 1, one.keys[1]]));
+  assert.ok(JSON.stringify((await V.newCompanyKey(org, 100, second, many)).wrapped).length < 8000);
+});
+
 // ---------------------------------------------------------------- files
 test('vendored Supabase client is the pinned, unchanged file', () => {
   const file = fs.readFileSync(path.join(SITE, 'vendor', 'supabase.js'));
@@ -120,7 +156,7 @@ test('only public values in account-config.js', () => {
 });
 
 test('outside data is never written as HTML by the account code', () => {
-  for (const f of ['account.js', 'account-work.js', 'account-client.js', 'account-core.js', 'account-crypto.js', 'account-exports.js'])
+  for (const f of ['account.js', 'account-work.js', 'account-client.js', 'account-core.js', 'account-crypto.js', 'account-exports.js', 'team.js'])
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(fs.readFileSync(path.join(SITE, f), 'utf8')), f);
   const menu = fs.readFileSync(path.join(SITE, 'account-menu.js'), 'utf8');
   assert.equal((menu.match(/innerHTML/g) || []).length, 1, 'the menu writes only its fixed icon');
@@ -313,6 +349,19 @@ test('business accounts with the real client against the mock', async t => {
   assert.equal((await viewer.from('saved_work').insert({ tool: 'atlas', name: 'v', data: {}, org_id: org }).select().single()).error.code, '42501');
   assert.equal(ok(await viewer.from('saved_work').select('id').eq('org_id', org)).length, 1);
   assert.equal(ok(await outsider.from('saved_work').select('id')).length, 0);
+
+  // Following the work: versions, notes, the company key, and who changed it last.
+  const item = ok(await member.from('saved_work').select('id,revision').eq('org_id', org))[0];
+  ok(await admin.from('saved_work').update({ data: { l: [1] } }).eq('id', item.id).select('id'));
+  assert.equal(ok(await viewer.from('saved_work').select('updated_by').eq('id', item.id).single()).updated_by, admin.uid);
+  assert.equal(ok(await viewer.from('saved_work_versions').select('number,saved_by').eq('work_id', item.id).order('number', { ascending: false })).map(v => v.number + v.saved_by).join(), `2${admin.uid},1${member.uid}`);
+  assert.equal(ok(await outsider.from('saved_work_versions').select('number')).length, 0);
+  ok(await member.from('work_notes').insert({ work_id: item.id, body: { c: 1 } }).select('id').single());
+  assert.equal((await viewer.from('work_notes').insert({ work_id: item.id, body: {} }).select().single()).error.code, '42501');
+  assert.equal(ok(await outsider.from('work_notes').select('id')).length, 0);
+  assert.equal((await member.from('organization_keys').insert({ org_id: org, generation: 1, wrapped: {} }).select().single()).error.code, '42501');
+  ok(await admin.from('organization_keys').insert({ org_id: org, generation: 1, wrapped: { v: 1 } }).select('generation').single());
+  assert.match((await owner.from('organization_keys').insert({ org_id: org, generation: 1, wrapped: {} }).select().single()).error.message, /changed meanwhile/);
 
   // Roles: members cannot change roles; admins cannot touch owners; the last owner stays.
   assert.equal(ok(await member.from('organization_members').update({ role: 'admin' }).eq('org_id', org).select('user_id')).length, 0);

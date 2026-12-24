@@ -36,6 +36,9 @@ rows = {}         # id -> row
 orgs = {}         # id -> company
 members = {}      # "org:user" -> membership
 invites = {}      # id -> invitation (token_hash never sent)
+versions = {}     # "item:number" -> earlier state of a company's coating
+notes = {}        # id -> note on company work
+keys = {}         # "org:generation" -> the company key, encrypted in the browser
 log = []          # what the server was asked to do, for the tests
 
 
@@ -188,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
     # ---------------------------------------------------------------- test helpers
     def mock(self, method, path, q):
         if path == "/mock/reset":
-            for d in (users, by_email, refresh, codes, mail, challenges, settings, rows, orgs, members, invites):
+            for d in (users, by_email, refresh, codes, mail, challenges, settings, rows, orgs, members, invites, versions, notes, keys):
                 d.clear()
             log.clear()
             return self.reply(200, {"ok": True})
@@ -202,6 +205,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, log[-200:])
         if path == "/mock/rows":
             return self.reply(200, list(rows.values()))
+        if path == "/mock/team":
+            return self.reply(200, {"versions": list(versions.values()), "notes": list(notes.values()), "keys": list(keys.values())})
         if path == "/mock/orgs":
             return self.reply(200, {"orgs": list(orgs.values()), "members": list(members.values()),
                                     "invites": [{k: v for k, v in i.items() if k != "token_hash"} for i in invites.values()]})
@@ -321,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
         if q.get("code_challenge_method", "").lower() != "s256" or not q.get("code_challenge"):
             return self.error(400, "pkce_required", "PKCE is required")
         provider = q.get("provider", "")
-        if provider not in ("google", "github"):
+        if provider not in ("google", "github", "azure"):
             return self.error(400, "bad_provider", "Unsupported provider")
         if path == "/authorize":
             email = provider + "-user@test.invalid"
@@ -361,7 +366,8 @@ class Handler(BaseHTTPRequestHandler):
             if not mfa_ok(c):
                 return self.pg(403, "42501", "two-factor needed")
             return self.rpc(table[4:], self.body(), c, uid, role, org_ok, manager, owners)
-        if table not in ("saved_work", "account_settings", "organizations", "organization_members", "organization_invites"):
+        if table not in ("saved_work", "account_settings", "organizations", "organization_members", "organization_invites",
+                         "saved_work_versions", "work_notes", "organization_keys"):
             return self.pg(404, "42P01", "relation does not exist")
         if not mfa_ok(c):   # the restrictive two-factor policy: nothing is visible
             return self.reply(200, [] if method == "GET" else None) if method in ("GET", "PATCH", "DELETE") else self.pg(403, "42501", "new row violates row-level security policy")
@@ -372,7 +378,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.pg(401, "42501", "permission denied for table organization_invites")
         filters = {k: v for k, v in q.items() if k not in ("select", "order", "limit", "offset", "on_conflict", "columns")}
         store = {"saved_work": rows, "account_settings": settings, "organizations": orgs,
-                 "organization_members": members, "organization_invites": invites}[table]
+                 "organization_members": members, "organization_invites": invites,
+                 "saved_work_versions": versions, "work_notes": notes, "organization_keys": keys}[table]
 
         def can_see(r):
             if table == "account_settings":
@@ -381,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
                 return (r.get("org_id") is None and r["user_id"] == uid) or (r.get("org_id") is not None and role(r["org_id"]) and org_ok(r["org_id"]))
             if table == "organizations":
                 return bool(role(r["id"])) and org_ok(r["id"])
-            if table == "organization_members":
+            if table in ("organization_members", "saved_work_versions", "work_notes", "organization_keys"):
                 return bool(role(r["org_id"])) and org_ok(r["org_id"])
             return manager(r["org_id"])
 
@@ -401,7 +408,8 @@ class Handler(BaseHTTPRequestHandler):
             found = [{k: r[k] for k in r if (cols == ["*"] or k in cols) and k != "token_hash"} for r in found]
             if "order" in q:
                 key, _, way = q["order"].partition(".")
-                found.sort(key=lambda r: r.get(key) or "", reverse=way.startswith("desc"))
+                key = key.split(",")[0]
+                found.sort(key=lambda r: r.get(key) if r.get(key) is not None else "", reverse=way.split(",")[0].startswith("desc"))
             if single:
                 if len(found) != 1:
                     return self.pg(406, "PGRST116", "JSON object requested, multiple (or no) rows returned")
@@ -415,12 +423,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.pg(400, "PGRST100", "unsupported filter")
         if method == "GET":
             return shape(found)
+        if method in ("PATCH", "DELETE") and table in ("saved_work_versions", "organization_keys") or method == "PATCH" and table == "work_notes":
+            return self.pg(403, "42501", "permission denied for table " + table)
         if method == "DELETE":
             for r in found:
+                if table == "work_notes":
+                    if manager(r["org_id"]) or (role(r["org_id"]) == "member" and r["written_by"] == uid):
+                        notes.pop(r["id"], None)
+                    continue
                 if table == "saved_work":
                     ok = (r.get("org_id") is None) or manager(r["org_id"]) or (role(r["org_id"]) == "member" and r["user_id"] == uid)
                     if ok:
-                        rows.pop(r["id"], None)
+                        self.drop_item(r["id"])
                 elif table == "account_settings":
                     continue   # no delete policy
                 elif table == "organizations":
@@ -446,8 +460,13 @@ class Handler(BaseHTTPRequestHandler):
                         return self.pg(403, "42501", "new row violates row-level security policy")
                     if b.get("user_id", r["user_id"]) != r["user_id"] or b.get("tool", r["tool"]) != r["tool"] or b.get("org_id", r.get("org_id")) != r.get("org_id"):
                         return self.pg(403, "42501", "owner, company, id, tool and creation time cannot change")
+                    new_state = "data" in b and b["data"] != r["data"]
                     r.update({k: v for k, v in b.items() if k in ("name", "data", "format_version")})
                     r["revision"] += 1
+                    r["updated_by"] = uid
+                    r["updated_at"] = now_iso()
+                    if new_state:
+                        self.keep_version(r)
                 elif table == "account_settings":
                     self.set_settings(r, b)
                 elif table == "organizations":
@@ -474,6 +493,24 @@ class Handler(BaseHTTPRequestHandler):
                 changed.append(r)
             return shape(changed) if "return=representation" in prefer else self.reply(204)
         if method == "POST":
+            if table == "work_notes":
+                b = self.body()
+                org = (rows.get(b.get("work_id")) or {}).get("org_id")
+                if not org or not writer(org) or not saving:
+                    return self.pg(403, "42501", "notes belong to company work")
+                n = {"id": str(uuid.uuid4()), "work_id": b["work_id"], "org_id": org, "body": b.get("body"), "written_by": uid, "created_at": now_iso()}
+                notes[n["id"]] = n
+                return shape([n])
+            if table == "organization_keys":
+                b = self.body()
+                org, gen = b.get("org_id"), b.get("generation")
+                if not manager(org):
+                    return self.pg(403, "42501", "only owners and admins set the company key")
+                if gen != 1 + max([k["generation"] for k in keys.values() if k["org_id"] == org], default=0):
+                    return self.pg(400, "P0001", "the company key was changed meanwhile")
+                k = {"org_id": org, "generation": gen, "wrapped": b.get("wrapped"), "created_by": uid, "created_at": now_iso()}
+                keys[f"{org}:{gen}"] = k
+                return shape([k])
             if table not in ("saved_work", "account_settings"):
                 return self.pg(403, "42501", "new row violates row-level security policy")
             b = self.body()
@@ -511,20 +548,40 @@ class Handler(BaseHTTPRequestHandler):
                     return self.pg(400, "P0001", "company full: at most 2000 saved items")
                 r = {"id": str(uuid.uuid4()), "user_id": uid, "tool": item["tool"], "name": item["name"], "data": item.get("data"),
                      "format_version": item.get("format_version", 1), "client_id": item.get("client_id"), "revision": 1,
-                     "created_at": now_iso(), "updated_at": now_iso(), "org_id": org, "saved_by": uid}
+                     "created_at": now_iso(), "updated_at": now_iso(), "org_id": org, "saved_by": uid, "updated_by": uid}
                 rows[r["id"]] = r
+                self.keep_version(r)
                 out.append(r)
             return shape(out) if "return=representation" in prefer else self.reply(201)
         self.pg(405, "PGRST", "method not allowed")
 
+    @staticmethod
+    def keep_version(r):
+        """Like the saved_work_keep_version trigger."""
+        if not r.get("org_id") or r["tool"] != "coating":
+            return
+        number = 1 + max([v["number"] for v in versions.values() if v["work_id"] == r["id"]], default=0)
+        versions[f"{r['id']}:{number}"] = {"work_id": r["id"], "number": number, "org_id": r["org_id"], "data": r["data"],
+                                           "format_version": r["format_version"], "saved_by": r["updated_by"], "saved_at": r["updated_at"]}
+        versions.pop(f"{r['id']}:{number - 30}", None)
+
+    @staticmethod
+    def drop_item(item):
+        rows.pop(item, None)
+        for d in (versions, notes):
+            for k in [k for k, x in d.items() if x["work_id"] == item]:
+                del d[k]
+
     def drop_org(self, org):
+        for k in [k for k, x in keys.items() if x["org_id"] == org]:
+            del keys[k]
         orgs.pop(org, None)
         for k in [k for k, m in members.items() if m["org_id"] == org]:
             del members[k]
         for k in [k for k, i in invites.items() if i["org_id"] == org]:
             del invites[k]
         for k in [k for k, r in rows.items() if r.get("org_id") == org]:
-            del rows[k]
+            self.drop_item(k)
 
     @staticmethod
     def set_settings(r, new):
@@ -590,6 +647,13 @@ class Handler(BaseHTTPRequestHandler):
                         if r.get("org_id") == m["org_id"] and r["user_id"] == uid:
                             r["user_id"], r["saved_by"] = heir, None
                     members.pop(f"{m['org_id']}:{uid}", None)
+            for r in rows.values():
+                if r.get("updated_by") == uid:
+                    r["updated_by"] = None
+            for d, field in ((versions, "saved_by"), (notes, "written_by"), (keys, "created_by")):
+                for x in d.values():
+                    if x[field] == uid:
+                        x[field] = None
             users.pop(uid)
             by_email.pop(u["email"], None)
             settings.pop(uid, None)
