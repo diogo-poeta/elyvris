@@ -1,5 +1,15 @@
 # Development journal
 
+## 2026-12-24 — Coatings: the anti-reflection goal counts absorption
+
+- Diogo's decision. An anti-reflection design now lowers R + A = 1 − T, the light that does not enter the substrate. Before, it lowered R alone and could choose films that absorb. Mirrors, saved designs, links and the fabrication records are unchanged.
+- Fused silica, 255 to 285 nm, four layers allowed, MgF₂ and Nb₂O₅: before R 0.012 %, A 68 %, T 32 %; now one MgF₂ layer with R 1.76 %, A 0 %, T 98.2 %. With HfO₂ (ALD) as a third choice: T 99.97 % (before 14.7 %).
+- N-BK7, 420 to 680 nm, SiO₂ and TiO₂, or silicon at 1500 to 1600 nm: the same layers as before, because these films do not absorb there.
+- When an anti-reflection design ends with fewer layers than asked, the search runs once more from new starting points and keeps the better result. The message names a chosen film that is not used because it absorbs.
+- "Design for yield" still counts how many runs meet the reflectance limits. In six low-absorption designs it changed the absorption by less than 0.06 percentage points. Starting from an absorbing design it can add more (17 % to 21 % in one case); the warning about absorbed light is then shown.
+- Case study in the UV-C: the same two layers and numbers. The other candidates in its table were found with the old goal, and the page says so.
+- Engine checks: 33 of 33.
+
 ## 2026-12-23 — Coatings: the visitor's own refractive index
 
 - The comparison with published coatings showed that the index of the film causes most of the difference. The designer now accepts the visitor's own index, for a film or a substrate ("Add your own index").
@@ -22,7 +32,7 @@
 - Older: a link with an unknown material, substrate or thickness opened without that layer, or on N-BK7. It is refused.
 - The label of a design saved to an account no longer contains the name of an own substrate, because the account service can read labels.
 - Nu chose SiO₂ with MgF₂ for ultraviolet bands, two films with almost the same index. It now adds the material whose index differs most: HfO₂ (ALD) for 255 to 285 nm. Nb₂O₅ is left out below 400 nm, because it absorbs there.
-- Older, and the most misleading: the anti-reflection goal looks only at R. With MgF₂ and Nb₂O₅ at 255 to 285 nm it found R = 0.012 %, but the films absorb 68 % and only 32 % enters the substrate. The designer and the report now say so when absorption reaches 1 % in the band. The goal itself is unchanged; whether it should count absorption is an open decision.
+- Older, and the most misleading: the anti-reflection goal looks only at R. With MgF₂ and Nb₂O₅ at 255 to 285 nm it found R = 0.012 %, but the films absorb 68 % and only 32 % enters the substrate. The designer and the report now say so when absorption reaches 1 % in the band.
 
 **Validation**
 

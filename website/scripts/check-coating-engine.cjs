@@ -300,11 +300,22 @@ test('every ticked material can be used by the design search', () => {
   assert.deepEqual([...used].sort(), [...ids].sort());
 });
 
+test('the anti-reflection goal counts reflected and absorbed light', () => {
+  const g = { kind: 'ar', from: 255, to: 285, angle: 0, pol: 'avg' }, mean = (s, k) => { const sp = E.spectrum(s, g); return sp.reduce((a, p) => a + p[k], 0) / sp.length; };
+  const made = (...m) => E.design({ layers: [], substrate: lib.FusedSilica }, g, { materials: m.map(x => lib[x]), layers: 4, starts: 10, seed: 1 }).stack, nms = E.grid(255, 285, 5);
+  // R alone gave 0.012 % here, with 68 % absorbed. Nb2O5 absorbs at every wavelength of the band, so one MgF2 film is the best there is.
+  const two = made('MgF2', 'Nb2O5'); assert.deepEqual(two.layers.map(l => l.material.id), ['MgF2']); assert.ok(mean(two, 'T') > 0.982); assert.ok(E.absorbs(lib.Nb2O5, g) && !E.absorbs(lib.HfO2_ALD, g));
+  const three = made('MgF2', 'Nb2O5', 'HfO2_ALD'); assert.ok(mean(three, 'T') > 0.9995); assert.ok(!three.layers.some(l => l.material.id === 'Nb2O5'));
+  close(E.cost(three, g, nms), 1 - nms.reduce((a, nm) => a + E.at(three, nm).T, 0) / nms.length, 1e-12, 'the goal is 1 - T');
+  const clear = { layers: [{ material: lib.MgF2, thickness: 90 }], substrate: lib.NBK7 }, v = { kind: 'ar', from: 420, to: 680 }; // no absorption: the goal is the mean R, as before
+  close(E.cost(clear, v, E.grid(420, 680, 5)), E.meanR(clear, v, 5), 1e-12, 'a clear film');
+});
+
 test('an anti-reflection design that absorbs says so; a clear one and a mirror do not', () => {
-  const g = { kind: 'ar', from: 255, to: 285 }, made = (m, goal) => E.design({ layers: [], substrate: lib.FusedSilica }, goal, { materials: m.map(x => lib[x]), layers: 4, starts: 6, seed: 1 }).stack;
-  const dark = made(['MgF2', 'Nb2O5'], g), s = E.spectrum(dark, g), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length;
+  const g = { kind: 'ar', from: 255, to: 285 }, of = (...l) => ({ layers: l.map(([m, d]) => ({ material: lib[m], thickness: d })), substrate: lib.FusedSilica });
+  const dark = of(['MgF2', 43.2], ['Nb2O5', 8.3], ['MgF2', 17.8], ['Nb2O5', 12.2]), s = E.spectrum(dark, g), mean = k => s.reduce((a, p) => a + p[k], 0) / s.length;
   assert.ok(mean('R') < 0.001 && mean('A') > 0.5); assert.match(E.lossText(dark, g), new RegExp(`${(100 * mean('A')).toFixed(0)} % on average.*${(100 * mean('T')).toFixed(0)} % on average enters`));
-  assert.equal(E.lossText(made(['MgF2', 'HfO2_ALD'], g), g), ''); assert.equal(E.lossText(dark, { ...g, kind: 'hr' }), ''); assert.equal(E.lossText({ layers: [], substrate: lib.Si }, g), '');
+  assert.equal(E.lossText(of(['MgF2', 71.2], ['HfO2_ALD', 6.5], ['MgF2', 55.4], ['HfO2_ALD', 65.2]), g), ''); assert.equal(E.lossText(dark, { ...g, kind: 'hr' }), ''); assert.equal(E.lossText({ layers: [], substrate: lib.Si }, g), '');
 });
 
 test('opaque metal layers give a number: several thick layers reflect like one', () => {

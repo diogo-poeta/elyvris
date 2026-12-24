@@ -18,7 +18,7 @@
   <link rel="preload" href="coating-processes.json?v=9" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=3"></script>
-  <script defer src="coating-engine.js?v=5"></script>
+  <script defer src="coating-engine.js?v=6"></script>
   <script defer src="coating-own.js?v=1"></script>
   <script defer src="coating-own-form.js?v=1"></script>
   <script defer src="coating-chart.js?v=4"></script>
@@ -33,7 +33,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=20"></script>
+  <script defer src="coating.js?v=21"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:title" content="Elyvris Coatings">
@@ -215,7 +215,7 @@
         <summary><h2 id="t-about">Method and sources</h2></summary>
         <div class="about-grid">
           <div>
-            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum.</p>
+            <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum. An anti-reflection design lowers reflected plus absorbed light (R + A = 1 − T); a mirror raises R.</p>
             <p>Tolerance: every simulated run draws normal errors for each layer's thickness, for the thickness of the whole run and for the index of each material (metals keep theirs). A run passes when it meets both limits. Design for yield changes only the thicknesses; it searches with one set of random errors and is measured with another. The starting error values are examples, not measurements of a process.</p>
             <p>Interfaces are matched by chemistry. A missing entry means the database has no matching deposition record. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
             <p>Your own materials: measured n and k, or one value that moves a library curve. They are marked “own” everywhere, and Elyvris does not check them. The values stay in this browser and in the design link, so anyone with the link can read them. If you save the design to your account, they are encrypted first.</p>

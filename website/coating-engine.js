@@ -134,11 +134,13 @@
 
   // ---------- goals ----------
   // goal: { kind: 'ar' | 'hr' | 'target', from, to, angle, pol, target? (R, 0..1) }. Cost is lower = better.
+  // Anti-reflection counts all light that does not enter the substrate: reflected and absorbed in the films, R + A = 1 - T.
+  // Without absorption this is R. A mirror counts 1 - R, which includes both transmitted and absorbed light.
   function cost(stack, goal, nms) {
     let sum = 0;
     for (const nm of nms) {
-      const { R } = at(stack, nm, goal.angle || 0, goal.pol || 'avg');
-      sum += goal.kind === 'hr' ? (1 - R) * (1 - R) : goal.kind === 'target' ? (R - goal.target) ** 2 : R;
+      const { R, A } = at(stack, nm, goal.angle || 0, goal.pol || 'avg');
+      sum += goal.kind === 'hr' ? (1 - R) * (1 - R) : goal.kind === 'target' ? (R - goal.target) ** 2 : R + A;
     }
     return sum / nms.length;
   }
@@ -209,9 +211,9 @@
     const random = rng(seed);
     const sorted = [...materials].sort((a, b) => b.nk(centre).n - a.nk(centre).n);
     const hi = sorted[0], lo = sorted[sorted.length - 1];
-    const search = minThickness => {
+    const search = (minThickness, tries) => {
       let best = null;
-      for (let i = 0; i < starts; i++) {
+      for (let i = 0; i < tries; i++) {
         // layers[0] is next to the air and is the low-index one; the list runs down to the substrate.
         const ls = [];
         for (let j = 0; j < layers; j++) {
@@ -224,16 +226,25 @@
       }
       return best;
     };
-    let best = search(0);
-    // Every layer must be thick enough to deposit. Two ways to get there: drop the layers thinner than minLayer and refine
-    // the rest, or search again with minLayer as a floor. Keep the better one.
-    if (best.stack.layers.some(l => l.thickness < minLayer)) {
-      const fewer = refine({ ...base, layers: best.stack.layers.filter(l => l.thickness >= minLayer) }, goal, nms, { minThickness: minLayer, minLayer });
-      const held = search(minLayer);
-      best = held.cost < fewer.cost ? held : fewer;
-    }
-    return best;
+    const attempt = tries => {
+      let best = search(0, tries);
+      // Every layer must be thick enough to deposit. Two ways to get there: drop the layers thinner than minLayer and refine
+      // the rest, or search again with minLayer as a floor. Keep the better one.
+      if (best.stack.layers.some(l => l.thickness < minLayer)) {
+        const fewer = refine({ ...base, layers: best.stack.layers.filter(l => l.thickness >= minLayer) }, goal, nms, { minThickness: minLayer, minLayer });
+        const held = search(minLayer, tries);
+        best = held.cost < fewer.cost ? held : fewer;
+      }
+      return best;
+    };
+    const best = attempt(starts);
+    if (goal.kind === 'hr' || best.stack.layers.length >= layers) return best;
+    // Fewer layers than asked for can be right (every other film absorbs) or a sign of too few starts: search again from new ones.
+    const more = attempt(starts);
+    return more.cost < best.cost ? more : best;
   }
+  // Does a film of this material absorb in the band? A quarter-wave film loses about pi k / n of the light: 0.1 % or more counts.
+  const absorbs = (material, goal) => grid(goal.from, goal.to, 5).some(nm => { const q = material.nk(nm); return Math.PI * q.k / q.n >= 0.001; });
 
   // ---------- tolerance ----------
   // Three kinds of fabrication error, each normal with the given 1 sigma:
@@ -352,6 +363,6 @@
     return best.stack;
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, lossText, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
+  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, lossText, absorbs, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

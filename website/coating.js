@@ -21,7 +21,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=7');
+      worker = new Worker('coating-worker.js?v=8');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, own: ownInUse(), id }); });
@@ -306,6 +306,11 @@
     busy = on; for (const id of ['design', 'refine', 'tolerance', 'yield', 'add']) $(id).disabled = on; if (!on) $('refine').disabled = !state.layers.length;
     document.querySelector('.coat').classList.toggle('is-busy', on);
   }
+  // The chosen films that an anti-reflection design does without because they absorb, as a sentence.
+  function leftOut(layers) {
+    const out = state.goal === 'hr' ? [] : state.materials.filter(id => !layers.some(l => l.material === id) && E.absorbs(lib[id], goalOf())).map(id => lib[id].label);
+    return out.length ? ` ${out.join(', ')} absorb${out.length > 1 ? '' : 's'} light in this band and ${out.length > 1 ? 'are' : 'is'} not used.` : '';
+  }
   async function design(e) {
     e && e.preventDefault();
     if (busy || !readInputs()) return;
@@ -317,7 +322,7 @@
     try {
       const r = await ask({ type: 'design', goal: goalOf(), substrate: state.substrate, materials: state.materials, layers: state.count, starts: state.count > 8 ? 6 : 10, seed: 1, minLayer: state.min });
       state.layers = r.layers; tol = null; suggestSpec();
-      status(`Done, ${((performance.now() - t0) / 1000).toFixed(1)} s.${r.layers.length < state.count ? ` ${state.count - r.layers.length} layer${state.count - r.layers.length > 1 ? 's' : ''} under ${state.min} nm removed.` : ''}`, 'ok');
+      status(`Done, ${((performance.now() - t0) / 1000).toFixed(1)} s.${r.layers.length < state.count ? ` The best design found has ${r.layers.length} layer${r.layers.length === 1 ? '' : 's'}, not ${state.count}.` : ''}${leftOut(r.layers)}`, 'ok');
       changed(true);
       if ($('main').dataset.view === 'design') window.Workspace.show('spectrum');
     } catch (err) { status('The design could not finish: ' + err.message, 'error'); }
