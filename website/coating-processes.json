@@ -50,6 +50,7 @@
   "SiO2": "SiO2",
   "Al2O3": "Al2O3",
   "HfO2": "HfO2",
+  "HfO2_ALD": "HfO2",
   "Ta2O5": "Ta2O5",
   "Nb2O5": "Nb2O5",
   "TiO2": "TiO2",
@@ -178,7 +179,7 @@
    "thickness_nm": 44,
    "purpose": "Self-consistent optical constants of fluoride films, far UV to IR",
    "results": [
-    "Source of the designer’s MgF₂ (film) n and k."
+    "Source of the designer’s MgF₂ (far-UV film) n and k."
    ],
    "reference": {
     "authors": "L. V. Rodríguez-de Marcos, J. I. Larruquert, J. A. Méndez, J. A. Aznárez",
@@ -553,7 +554,7 @@
    "evidence": "full text",
    "url": "https://www.mdpi.com/2079-6412/13/2/278",
    "checked": false,
-   "notes": "Fused silica discs 25 mm across and 1 mm thick; single-layer films for ellipsometry were grown on Si(100) wafers. Indices at 355 nm in the paper's Table 4: HfO₂ 1.93, SiO₂ 1.45.",
+   "notes": "Fused silica discs 25 mm across and 1 mm thick; single-layer films for ellipsometry were grown on Si(100) wafers. Film indices in the paper's text: HfO₂ 2.01 and SiO₂ 1.47 at 355 nm, 1.93 and 1.45 at 1064 nm. Table 4, the 355 nm design, lists 1.93 and 1.45.",
    "pairs": [
     [
      "HfO2",
@@ -590,7 +591,7 @@
       13.5
      ]
     ],
-    "substitutions": "The designer's SiO₂ and HfO₂ constants (n about 1.49 and 1.96 at 355 nm) stand in for the paper's PEALD films (1.45 and 1.93), so the reflectance minimum lands near 405 nm instead of the UV: a reminder to use your coater's own constants. The 345 to 365 nm band is chosen around the paper's 355 nm design wavelength."
+    "substitutions": "The designer's SiO₂ and HfO₂ constants (n about 1.49 and 1.96 at 355 nm) stand in for the paper's PEALD films (1.47 and 2.01). R at 355 nm is then about 0.43 % per face; with the paper's indices it is about 0.15 %. The lowest R lies near 405 nm here and near 390 nm with the paper's indices. Use your coater's own constants. The 345 to 365 nm band is chosen around the paper's 355 nm design wavelength."
    }
   },
   {

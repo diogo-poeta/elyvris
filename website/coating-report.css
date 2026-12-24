@@ -13,6 +13,7 @@
 .rep-tools input { width: 150px; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: 15px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
 .rep-tools input:focus-visible, .rep-tools button:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
 .rep-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.rep-tools [hidden] { display: none; } /* a link without a report: only the message stays */
 .rep-tools button:disabled { opacity: .5; cursor: default; transform: none; }
 .rep-tools .status { flex: 1 0 100%; margin: 0; min-height: 1.4em; font-size: 14px; color: var(--text-2); }
 .rep-tools .status[data-kind="error"] { color: var(--danger); }

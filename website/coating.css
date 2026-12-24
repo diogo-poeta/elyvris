@@ -278,3 +278,42 @@ tr.is-hot .sw { box-shadow: inset 0 0 0 1.5px var(--beam); }
 .tol-note button { margin-top: 8px; }
 .lg-limit::before { border-top: 1.5px dashed var(--danger); }
 .tol-controls legend span { text-transform: none; }
+
+/* The visitor's own materials */
+#own-list { display: flex; flex-wrap: wrap; gap: 6px; }
+#own-list:empty { display: none; }
+#own-list button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.own-dialog { width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 22px; overflow-y: auto; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.own-dialog::backdrop { background: rgba(5, 7, 10, .72); }
+.own-dialog [hidden] { display: none !important; }
+.own-dialog form { display: grid; gap: 12px; }
+.own-dialog h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.own-dialog label { display: grid; gap: 6px; align-content: start; font-size: 14px; color: var(--text-2); }
+.own-dialog .hint { margin: -4px 0 0; }
+.own-dialog textarea, .own-dialog input[type="text"] { width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: 15px/1.4 var(--sans); }
+.own-dialog textarea { font-family: var(--mono); font-size: 14px; resize: vertical; }
+.own-dialog textarea:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
+.own-dialog input[type="file"] { max-width: 100%; font: 13px var(--sans); color: var(--text-2); }
+.own-dialog .own-check { display: flex; align-items: center; gap: 9px; color: var(--text); }
+.own-check input { width: 18px; height: 18px; flex: none; accent-color: var(--beam); }
+.own-figure { margin: 0; }
+.own-figure:has(svg[hidden]) { display: none; }
+#own-plot { display: block; width: 100%; height: auto; }
+#own-plot text { fill: var(--text-2); font: 12px var(--mono); }
+.op-grid { stroke: var(--line); }
+.op-own, .op-lib { fill: none; stroke-width: 2; }
+.op-own { stroke: var(--beam); }
+.op-lib { stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.op-dot { fill: var(--beam); stroke: var(--surface); }
+.own-figure figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font: 12px var(--mono); color: var(--text-2); }
+.own-figure figcaption span::before { content: ''; display: inline-block; width: 18px; margin-right: 7px; vertical-align: 3px; border-top: 2px solid var(--beam); }
+.own-figure figcaption .ok-lib::before { border-top: 1.5px dashed var(--text-2); }
+.own-say { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--text-2); }
+.own-say[data-kind="error"] { color: var(--danger); }
+.own-say[data-kind="warn"] { color: var(--beam); }
+.own-dialog .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.own-dialog .actions { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px 22px; background: var(--surface); }
+@media (max-width: 560px) {
+  .own-dialog .own-pair { grid-template-columns: minmax(0, 1fr); }
+  #own-plot text { font-size: 17px; }
+}

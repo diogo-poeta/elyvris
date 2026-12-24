@@ -12,16 +12,18 @@
   <meta name="theme-color" content="#0A0D12">
   <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
   <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="coating.css?v=13">
+  <link rel="stylesheet" href="coating.css?v=14">
   <link rel="stylesheet" href="screens.css?v=2">
-  <link rel="preload" href="coating-materials.json?v=3" as="fetch" crossorigin>
-  <link rel="preload" href="coating-processes.json?v=8" as="fetch" crossorigin>
+  <link rel="preload" href="coating-materials.json?v=4" as="fetch" crossorigin>
+  <link rel="preload" href="coating-processes.json?v=9" as="fetch" crossorigin>
   <script defer src="theme.js?v=1"></script>
   <script defer src="screens.js?v=3"></script>
-  <script defer src="coating-engine.js?v=4"></script>
+  <script defer src="coating-engine.js?v=5"></script>
+  <script defer src="coating-own.js?v=1"></script>
+  <script defer src="coating-own-form.js?v=1"></script>
   <script defer src="coating-chart.js?v=4"></script>
-  <script defer src="coating-stack.js?v=2"></script>
-  <script defer src="coating-processes.js?v=4"></script>
+  <script defer src="coating-stack.js?v=3"></script>
+  <script defer src="coating-processes.js?v=5"></script>
   <link rel="stylesheet" href="account.css?v=2">
   <link rel="stylesheet" href="account-ui.css?v=2">
   <script defer src="account-config.js?v=2"></script>
@@ -31,7 +33,7 @@
   <script defer src="account-crypto.js?v=1"></script>
   <script defer src="account-work.js?v=2"></script>
   <script defer src="account-menu.js?v=2"></script>
-  <script defer src="coating.js?v=18"></script>
+  <script defer src="coating.js?v=20"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:url" content="https://diogo-poeta.github.io/elyvris/coating.html">
   <meta property="og:title" content="Elyvris Coatings">
@@ -72,7 +74,7 @@
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <div class="coat-grid screen-fill">
         <section data-pane="design" id="design-pane" class="panel c-setup" aria-labelledby="t-setup">
-          <header class="panel-bar"><h2 id="t-setup">Set up</h2></header>
+          <header class="panel-bar"><h2 id="t-setup">Set up</h2><div class="panel-tools"><button type="button" id="own-add">Add your own index</button></div></header>
           <form class="controls" id="setup" novalidate>
             <label>Goal
               <select id="goal">
@@ -103,6 +105,7 @@
               <p class="hint">Refractive index at the centre wavelength</p>
               <div id="materials"></div>
             </details>
+            <div id="own-list"></div>
             <div class="go-bar">
               <div class="go">
                 <label>Layers <input id="count" type="number" min="1" max="16" step="1" value="4" inputmode="numeric"></label>
@@ -204,6 +207,8 @@
             <p>Characteristic-matrix method (Macleod, <i>Thin-Film Optical Filters</i>), complex indices, any angle, s and p; checked against Rouard's recursion to machine precision. Light from air, front face only, uniform films with sharp interfaces; absorbing substrates keep their k. Designs: seeded pattern search, local optimum.</p>
             <p>Tolerance: every simulated run draws normal errors for each layer's thickness, for the thickness of the whole run and for the index of each material (metals keep theirs). A run passes when it meets both limits. Design for yield changes only the thicknesses; it searches with one set of random errors and is measured with another. The starting error values are examples, not measurements of a process.</p>
             <p>Interfaces are matched by chemistry. A missing entry means the database has no matching deposition record. Data: <a href="coating-processes.json">coating-processes.json</a>.</p>
+            <p>Your own materials: measured n and k, or one value that moves a library curve. They are marked “own” everywhere, and Elyvris does not check them. The values stay in this browser and in the design link, so anyone with the link can read them. If you save the design to your account, they are encrypted first.</p>
+            <p>How close is it to a real coating? <a href="coating-validation.html">18 published coatings, calculated against measured</a>.</p>
           </div>
           <div>
             <ul class="refs" id="refs"></ul>
@@ -211,6 +216,40 @@
         </div>
       </details>
     </div>
+    <dialog class="own-dialog" id="own" aria-labelledby="own-title">
+      <form id="own-form" novalidate>
+        <h2 id="own-title">Your own material</h2>
+        <p class="hint">Your values stay in this browser and in the design link. Anyone with the link can read them.</p>
+        <div class="pair">
+          <label>Name <input id="own-name" type="text" maxlength="40" autocomplete="off" placeholder="My TiO₂"></label>
+          <label>Use as
+            <select id="own-role"><option value="l">Film</option><option value="s">Substrate</option></select>
+          </label>
+        </div>
+        <label>Measured index
+          <textarea id="own-text" rows="4" spellcheck="false" autocomplete="off" aria-describedby="own-help own-say" placeholder="400  2.55  0.001&#10;500  2.42&#10;600  2.36"></textarea>
+        </label>
+        <p class="hint" id="own-help">One line per wavelength: wavelength (nm), n, and k if you have it. Paste from a spreadsheet, or open a text file. One line is enough.</p>
+        <div class="pair own-pair">
+          <label>Closest library material
+            <select id="own-base" aria-describedby="own-base-help"></select>
+          </label>
+          <label>Or open a file <input id="own-file" type="file" accept=".txt,.csv,.tsv,.dat,.nk,text/plain,text/csv"></label>
+        </div>
+        <p class="hint" id="own-base-help">With one value, the library curve is moved to match yours. It also finds the fabrication records.</p>
+        <label class="own-check" id="own-swap-row" hidden><input id="own-swap" type="checkbox" checked> <span id="own-swap-name"></span></label>
+        <p class="own-say" id="own-say" role="status" aria-live="polite"></p>
+        <figure class="own-figure">
+          <svg id="own-plot" viewBox="0 0 460 150" role="img" hidden></svg>
+          <figcaption><span class="ok-own">Yours</span><span class="ok-lib" id="own-key-lib" hidden></span></figcaption>
+        </figure>
+        <div class="actions">
+          <button type="submit" class="btn" id="own-save">Add</button>
+          <button type="button" class="btn btn-quiet" id="own-cancel">Cancel</button>
+          <button type="button" class="btn btn-quiet" id="own-remove" hidden>Remove</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <footer class="foot" id="contact">

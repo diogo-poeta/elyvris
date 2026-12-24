@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.3.0';
+  const VERSION = '1.3.1';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -64,6 +64,11 @@
     return Object.freeze(map);
   }
   // A fixed index, for tests and for the ambient medium.
+  // The materials whose data do not cover the whole band, and a sentence that says so. Outside its range a formula would still give a
+  // number, so the pages check this before they show a result.
+  const gaps = (materials, from, to) => [...new Set(materials)].filter(m => !m.covers(from, to));
+  const gapText = (missing, from, to) => missing.map(m => `${m.label} has data only from ${Math.round(m.range[0])} to ${Math.round(m.range[1])} nm`).join('; ') + `. The band is ${from} to ${to} nm, so its reflectance is not calculated.`;
+
   const constant = (n, k = 0) => Object.freeze({ id: 'n=' + n, label: String(n), nk: () => ({ n, k }), covers: () => true, range: [0, Infinity] });
 
   // ---------- one wavelength ----------
@@ -85,22 +90,27 @@
     const eta0 = admittance([n0, 0]).eta;
     const sub_ = stack.substrate.nk(nm);
     const etaS = admittance([sub_.n, -(sub_.k || 0)]).eta; // absorbing substrates (silicon) keep their k; T is the light entering the substrate
-    let m11 = [1, 0], m12 = [0, 0], m21 = [0, 0], m22 = [1, 0];
+    let scale = 1, m11 = [1, 0], m12 = [0, 0], m21 = [0, 0], m22 = [1, 0];
     for (const layer of stack.layers) {
       const q = layer.material.nk(nm), N = [q.n + (layer.dn || 0), -q.k];
       const { cos, eta } = admittance(N);
       const delta = mul([2 * Math.PI * layer.thickness / nm, 0], mul(N, cos));
+      if (delta[1] < -300) delta[1] = -300; // nothing passes such a layer (e^-600); a larger number would overflow
       const c = ccos(delta), s = csin(delta), is = [-s[1], s[0]]; // i sin
       const a12 = div(is, eta), a21 = mul(is, eta);
       // M = M * [[c, i s / eta], [i eta s, c]]
       const n11 = add(mul(m11, c), mul(m12, a21)), n12 = add(mul(m11, a12), mul(m12, c));
       const n21 = add(mul(m21, c), mul(m22, a21)), n22 = add(mul(m21, a12), mul(m22, c));
       m11 = n11; m12 = n12; m21 = n21; m22 = n22;
+      if (Math.max(Math.abs(m11[0]), Math.abs(m11[1])) > 1e100) { // several opaque layers: R depends only on ratios, and T is 0 to any precision
+        for (const m of [m11, m12, m21, m22]) { m[0] *= 1e-100; m[1] *= 1e-100; }
+        scale *= 1e-100;
+      }
     }
     const B = add(m11, mul(m12, etaS)), C = add(m21, mul(m22, etaS));
     const e0B = mul(eta0, B), den = add(e0B, C);
     const R = abs2(div(sub(e0B, C), den));
-    const T = 4 * eta0[0] * etaS[0] / abs2(den);
+    const T = 4 * eta0[0] * etaS[0] / abs2(den) * scale * scale;
     return { R, T, A: Math.max(0, 1 - R - T) };
   }
   function at(stack, nm, angle = 0, pol = 'avg') {
@@ -197,7 +207,7 @@
         // layers[0] is next to the air and is the low-index one; the list runs down to the substrate.
         const ls = [];
         for (let j = 0; j < layers; j++) {
-          const m = j % 2 === 0 ? lo : (sorted.length > 2 && random() < 0.3 ? sorted[1] : hi);
+          const m = j % 2 === 0 ? lo : (sorted.length > 2 && random() < 0.3 ? sorted[sorted.length > 3 ? 1 + Math.floor(random() * (sorted.length - 2)) : 1] : hi);
           const qw = centre / (4 * m.nk(centre).n);
           ls.push({ material: m, thickness: Math.max(minThickness, qw * (0.2 + 1.6 * random())) });
         }
@@ -334,6 +344,6 @@
     return best.stack;
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
+  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, grid, cost, meanR, bandR, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

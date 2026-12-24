@@ -1,0 +1,901 @@
+{
+ "about": "Published coatings with all layer thicknesses and a measured reflectance (R) or transmittance (T) in per cent, read in the full text of each publication. Layers from the air side, thickness in nm. lib: the library entry whose film process is closest to the publication's, chosen before the calculation. paper_n: the index the publication states, [n, wavelength in nm]; wavelength 0 means that none is given, and n is then used as one constant without absorption. library, paperIndex, low and high are calculated by scripts/make_coating_validation.cjs; low and high hold 90 % of 400 runs with a random 2 % thickness error per layer. Nothing is fitted.",
+ "papers": {
+  "pfeiffer": {
+   "authors": "K. Pfeiffer, U. Schulz, A. Tünnermann, A. Szeghalmi",
+   "title": "Antireflection coatings for strongly curved glass lenses by atomic layer deposition",
+   "journal": "Coatings 7, 118 (2017)",
+   "url": "https://doi.org/10.3390/coatings7080118",
+   "short": "Pfeiffer 2017",
+   "process": "Plasma-enhanced and thermal atomic layer deposition"
+  },
+  "paul": {
+   "authors": "P. Paul, K. Pfeiffer, A. Szeghalmi",
+   "title": "Antireflection coating on PMMA substrates by atomic layer deposition",
+   "journal": "Coatings 10, 64 (2020)",
+   "url": "https://doi.org/10.3390/coatings10010064",
+   "short": "Paul 2020",
+   "process": "Atomic layer deposition at 60 °C"
+  },
+  "zheng": {
+   "authors": "Z. Zheng et al.",
+   "title": "Preparation and performance investigation of broadband antireflection coatings in the visible and near-infrared spectral regions",
+   "journal": "Micromachines 17, 1077 (2026)",
+   "url": "https://doi.org/10.3390/mi17091077",
+   "short": "Zheng 2026",
+   "process": "Ion-assisted electron-beam evaporation"
+  },
+  "muthusamy": {
+   "authors": "O. Muthusamy et al.",
+   "title": "Electron beam ion-assisted deposition of SiO₂–TiO₂ broadband antireflection coatings: substrate temperature effect on optical properties",
+   "journal": "Surf. Interfaces 90, 109259 (2026)",
+   "url": "https://doi.org/10.1016/j.surfin.2026.109259",
+   "short": "Muthusamy 2026",
+   "process": "Ion-assisted electron-beam evaporation"
+  },
+  "marszalek14": {
+   "authors": "K. Marszałek, P. Winkowski, J. Jaglarz",
+   "title": "Optical properties of the Al₂O₃/SiO₂ and Al₂O₃/HfO₂/SiO₂ antireflective coatings",
+   "journal": "Mater. Sci.-Pol. 32, 80 (2014)",
+   "url": "https://doi.org/10.2478/s13536-013-0156-y",
+   "short": "Marszałek 2014",
+   "process": "Electron-beam evaporation"
+  },
+  "marszalek": {
+   "authors": "K. Marszałek, P. Winkowski, M. Marszałek",
+   "title": "Antireflective bilayer coatings based on Al₂O₃ film for UV region",
+   "journal": "Mater. Sci.-Pol. 33, 6 (2015)",
+   "url": "https://doi.org/10.1515/msp-2015-0011",
+   "short": "Marszałek 2015",
+   "process": "Electron-beam and thermal evaporation"
+  },
+  "liu": {
+   "authors": "H. Liu et al.",
+   "title": "Analysis and fabrication of antireflection coating with ultralow residual reflectance for single wavelength",
+   "journal": "Chin. Opt. Lett. 8 (S1), 207 (2010)",
+   "url": "https://doi.org/10.3788/COL201008S1.0207",
+   "short": "Liu 2010",
+   "process": "Ion-beam sputtering"
+  },
+  "lapp": {
+   "authors": "M. Lapp",
+   "title": "Deposition and characterization of dielectric distributed Bragg reflectors",
+   "journal": "Master's thesis, Chalmers University of Technology (2016)",
+   "url": "https://publications.lib.chalmers.se/records/fulltext/237803/237803.pdf",
+   "short": "Lapp 2016",
+   "process": "Sputtering"
+  },
+  "kandrotas": {
+   "authors": "D. Kandrotas",
+   "title": "Optimization of intrinsic stress in SiO₂ thin films deposited by dual ion beam sputtering and its impact on multilayer high-reflectance coatings",
+   "journal": "Master's thesis, Vilnius University (2026)",
+   "url": "https://epublications.vu.lt/object/elaba:308110342/",
+   "short": "Kandrotas 2026",
+   "process": "Dual ion-beam sputtering"
+  }
+ },
+ "coatings": [
+  {
+   "id": "pfeiffer-d1",
+   "paper": "pfeiffer",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 92.3],
+    ["TiO2", 25],
+    ["Al2O3", 13.2],
+    ["TiO2", 30.6],
+    ["Al2O3", 1.5],
+    ["TiO2", 33.3],
+    ["Al2O3", 20.5],
+    ["TiO2", 16.1],
+    ["Al2O3", 75.1]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2_ALD",
+    "Al2O3": "Al2O3_ALD"
+   },
+   "paper_n": {
+    "SiO2": [1.46, 550],
+    "TiO2": [2.44, 550],
+    "Al2O3": [1.62, 550]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "band": [400, 750],
+     "value": 0.3,
+     "main": true,
+     "text": "0.3",
+     "library": 0.4118,
+     "paperIndex": 0.3406,
+     "low": 0.404,
+     "high": 0.4669
+    }
+   ],
+   "note": "Thicknesses as planned for the run (column Coating of Table 3), with the 1.5 nm interlayer.",
+   "group": "visible",
+   "name": "9 layers, fused silica"
+  },
+  {
+   "id": "pfeiffer-d2",
+   "paper": "pfeiffer",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 92.7],
+    ["TiO2", 24.2],
+    ["Al2O3", 14.1],
+    ["TiO2", 24.3],
+    ["Al2O3", 1.5],
+    ["TiO2", 37.5],
+    ["Al2O3", 21.5],
+    ["TiO2", 16.1],
+    ["Al2O3", 76.8]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2_ALD",
+    "Al2O3": "Al2O3_ALD"
+   },
+   "paper_n": {
+    "SiO2": [1.46, 550],
+    "TiO2": [2.44, 550],
+    "Al2O3": [1.62, 550]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "band": [400, 750],
+     "value": 0.3,
+     "main": true,
+     "text": "0.3",
+     "library": 0.4124,
+     "paperIndex": 0.3288,
+     "low": 0.4055,
+     "high": 0.4648
+    }
+   ],
+   "note": "The paper says the lens glass has a slightly higher index than fused silica, without a number.",
+   "group": "visible",
+   "name": "9 layers, half-ball lens"
+  },
+  {
+   "id": "pfeiffer-d3",
+   "paper": "pfeiffer",
+   "faces": 1,
+   "substrate": "NBK7",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 93.7],
+    ["Ta2O5", 43.6],
+    ["Al2O3", 21.8],
+    ["Ta2O5", 35],
+    ["Al2O3", 186.9],
+    ["Ta2O5", 11.2],
+    ["Al2O3", 101.6]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Ta2O5": "Ta2O5",
+    "Al2O3": "Al2O3_ALD"
+   },
+   "paper_n": {
+    "SiO2": [1.46, 550],
+    "Ta2O5": [2.21, 550],
+    "Al2O3": [1.66, 550]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "band": [400, 700],
+     "value": 0.3,
+     "main": true,
+     "text": "0.3",
+     "library": 0.4441,
+     "paperIndex": 0.2603,
+     "low": 0.415,
+     "high": 0.5483
+    }
+   ],
+   "note": "B270 glass replaced by N-BK7. The library has no atomic-layer Ta₂O₅.",
+   "group": "visible",
+   "name": "7 layers, aspheric lens"
+  },
+  {
+   "id": "paul",
+   "paper": "paul",
+   "faces": 2,
+   "substrate": "PMMA",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 105.1],
+    ["TiO2", 23.7],
+    ["Al2O3", 45.1],
+    ["TiO2", 17.3],
+    ["Al2O3t", 94.5]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2_ALD",
+    "Al2O3": "Al2O3_ALD",
+    "Al2O3t": "Al2O3_ALD"
+   },
+   "paper_n": {
+    "SiO2": [1.44, 632.8],
+    "TiO2": [2.29, 632.8],
+    "Al2O3": [1.6, 632.8],
+    "Al2O3t": [1.57, 632.8]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "band": [420, 670],
+     "value": 0.7,
+     "main": true,
+     "text": "about 0.7",
+     "library": 0.7984,
+     "paperIndex": 0.5502,
+     "low": 0.7675,
+     "high": 1.0084
+    },
+    {
+     "q": "T",
+     "band": [420, 670],
+     "value": 99,
+     "text": "about 99",
+     "library": 99.021,
+     "paperIndex": 99.276,
+     "low": 98.7937,
+     "high": 99.0455
+    }
+   ],
+   "note": "Design thicknesses; the second run was corrected to reach them. PMMA taken as n = 1.49, which is not in the library.",
+   "group": "visible",
+   "name": "5 layers, PMMA, both faces"
+  },
+  {
+   "id": "zheng",
+   "paper": "zheng",
+   "faces": 2,
+   "substrate": "NBK7",
+   "angle": 0,
+   "layers": [
+    ["MgF2", 116.63],
+    ["TiO2", 21.82],
+    ["SiO2", 27.74],
+    ["TiO2", 141.68],
+    ["SiO2", 21.89],
+    ["TiO2", 21.91],
+    ["Al2O3", 100.16]
+   ],
+   "lib": {
+    "MgF2": "MgF2_film",
+    "TiO2": "TiO2",
+    "SiO2": "SiO2",
+    "Al2O3": "Al2O3"
+   },
+   "paper_n": null,
+   "measured": [
+    {
+     "q": "T",
+     "band": [400, 1100],
+     "value": 98.72,
+     "main": true,
+     "text": "98.72",
+     "library": 97.5922,
+     "paperIndex": null,
+     "low": 97.471,
+     "high": 97.6602,
+     "other": 98.5091
+    },
+    {
+     "q": "T",
+     "at": 405,
+     "value": 97.85,
+     "text": "97.85",
+     "library": 96.7937,
+     "paperIndex": null,
+     "low": 95.1625,
+     "high": 97.9193,
+     "other": 98.0353
+    },
+    {
+     "q": "T",
+     "at": 970,
+     "value": 99.83,
+     "text": "99.83",
+     "library": 98.8993,
+     "paperIndex": null,
+     "low": 98.6687,
+     "high": 99.0994,
+     "other": 98.9534
+    }
+   ],
+   "note": "K9 glass replaced by N-BK7, its close equivalent.",
+   "group": "visible",
+   "name": "7 layers, K9 glass, both faces",
+   "alt": {
+    "MgF2": "MgF2"
+   }
+  },
+  {
+   "id": "muthusamy-1",
+   "paper": "muthusamy",
+   "faces": "bare",
+   "substrate": "NBK7",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 114.02],
+    ["TiO2", 30.38],
+    ["SiO2", 19.96],
+    ["TiO2", 83.53],
+    ["SiO2", 18.67],
+    ["TiO2", 35.83],
+    ["SiO2", 48.39],
+    ["TiO2", 12.32]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2"
+   },
+   "paper_n": {
+    "SiO2": [1.46, 0],
+    "TiO2": [2.41, 0]
+   },
+   "measured": [
+    {
+     "q": "T",
+     "band": [460, 1100],
+     "value": 94.82,
+     "unc": 0.07,
+     "main": true,
+     "text": "94.82",
+     "library": 94.8028,
+     "paperIndex": 95.1506,
+     "low": 94.7582,
+     "high": 94.8152
+    },
+    {
+     "q": "R",
+     "at": 532,
+     "value": 4.5,
+     "unc": 0.04,
+     "text": "4.5",
+     "library": 5.7142,
+     "paperIndex": 4.7952,
+     "low": 5.4966,
+     "high": 6.0023
+    },
+    {
+     "q": "R",
+     "at": 1064,
+     "value": 4.89,
+     "unc": 0.04,
+     "text": "4.89",
+     "library": 5.3516,
+     "paperIndex": 4.8689,
+     "low": 5.0809,
+     "high": 5.6407
+    }
+   ],
+   "note": "Design thicknesses. The back face is bare. D263 glass (n = 1.52) replaced by N-BK7.",
+   "group": "visible",
+   "name": "8 layers, D263 glass, one face"
+  },
+  {
+   "id": "muthusamy-2",
+   "paper": "muthusamy",
+   "faces": 2,
+   "substrate": "NBK7",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 114.02],
+    ["TiO2", 30.38],
+    ["SiO2", 19.96],
+    ["TiO2", 83.53],
+    ["SiO2", 18.67],
+    ["TiO2", 35.83],
+    ["SiO2", 48.39],
+    ["TiO2", 12.32]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2"
+   },
+   "paper_n": {
+    "SiO2": [1.46, 0],
+    "TiO2": [2.41, 0]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "band": [460, 1100],
+     "value": 1.84,
+     "unc": 0.02,
+     "main": true,
+     "text": "1.84",
+     "library": 2.2305,
+     "paperIndex": 1.4898,
+     "low": 2.2036,
+     "high": 2.3245,
+     "other": 1.5038
+    },
+    {
+     "q": "T",
+     "band": [460, 1100],
+     "value": 98.14,
+     "unc": 0.06,
+     "text": "98.14",
+     "library": 97.7695,
+     "paperIndex": 98.5102,
+     "low": 97.6755,
+     "high": 97.7964,
+     "other": 98.434
+    },
+    {
+     "q": "R",
+     "at": 532,
+     "value": 0.59,
+     "unc": 0.06,
+     "text": "0.59",
+     "library": 3.1394,
+     "paperIndex": 1.1797,
+     "low": 2.6791,
+     "high": 3.7456,
+     "other": 1.2432
+    },
+    {
+     "q": "R",
+     "at": 1064,
+     "value": 1.56,
+     "unc": 0.04,
+     "text": "1.56",
+     "library": 2.7144,
+     "paperIndex": 1.6889,
+     "low": 2.1407,
+     "high": 3.3232,
+     "other": 1.8331
+    }
+   ],
+   "note": "Design thicknesses. Sample made at 160 °C. D263 glass (n = 1.52) replaced by N-BK7.",
+   "group": "visible",
+   "name": "8 layers, D263 glass, both faces",
+   "alt": {
+    "TiO2": "TiO2_ALD"
+   }
+  },
+  {
+   "id": "marszalek-mg",
+   "paper": "marszalek",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["MgF2", 52],
+    ["Al2O3", 44]
+   ],
+   "lib": {
+    "MgF2": "MgF2_film",
+    "Al2O3": "Al2O3_ALD"
+   },
+   "paper_n": {
+    "MgF2": [1.38, 0],
+    "Al2O3": [1.63, 0]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 290,
+     "value": 0.6,
+     "main": true,
+     "text": "0.6",
+     "library": 0.2357,
+     "paperIndex": 0.114,
+     "low": 0.1927,
+     "high": 0.3553
+    }
+   ],
+   "note": "The library's evaporated-type Al₂O₃ starts at 300 nm, so the atomic-layer entry is used. One face is assumed: the paper does not say, but its values are too low to include a bare back face.",
+   "group": "uv",
+   "name": "Al₂O₃/MgF₂, quartz glass",
+   "window": [260, 320]
+  },
+  {
+   "id": "marszalek-si",
+   "paper": "marszalek",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 50],
+    ["Al2O3", 44]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Al2O3": "Al2O3_ALD"
+   },
+   "paper_n": {
+    "SiO2": [1.46, 0],
+    "Al2O3": [1.63, 0]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 290,
+     "value": 1.1,
+     "main": true,
+     "text": "1.1",
+     "library": 0.7826,
+     "paperIndex": 0.7972,
+     "low": 0.7307,
+     "high": 0.9075
+    }
+   ],
+   "note": "Same limits as the coating with MgF₂.",
+   "group": "uv",
+   "name": "Al₂O₃/SiO₂, quartz glass",
+   "window": [260, 320]
+  },
+  {
+   "id": "marszalek14-100",
+   "paper": "marszalek14",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 54.3],
+    ["Al2O3", 51.1]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Al2O3": "Al2O3"
+   },
+   "paper_n": {
+    "SiO2": [1.491, 300],
+    "Al2O3": [1.61, 550]
+   },
+   "measured": [
+    {
+     "q": "Rmin",
+     "band": [300, 400],
+     "value": 1.6,
+     "main": true,
+     "text": "1.6",
+     "library": 0.2929,
+     "paperIndex": 0.8088,
+     "low": 0.2889,
+     "high": 0.3035
+    }
+   ],
+   "note": "Thicknesses measured by ellipsometry. The paper gives the lowest reflectance, near 310 nm. Its Al₂O₃ index is an average over the visible, placed here at 550 nm.",
+   "group": "uv",
+   "name": "Al₂O₃/SiO₂, made at 100 °C",
+   "window": [300, 400]
+  },
+  {
+   "id": "marszalek14-200",
+   "paper": "marszalek14",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 53.6],
+    ["Al2O3", 50.9]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Al2O3": "Al2O3"
+   },
+   "paper_n": {
+    "SiO2": [1.491, 300],
+    "Al2O3": [1.63, 550]
+   },
+   "measured": [
+    {
+     "q": "Rmin",
+     "band": [300, 400],
+     "value": 1.15,
+     "main": true,
+     "text": "1.15",
+     "library": 0.2926,
+     "paperIndex": 0.6097,
+     "low": 0.288,
+     "high": 0.3039
+    }
+   ],
+   "note": "Thicknesses measured by ellipsometry. The paper gives the lowest reflectance, near 310 nm. Its Al₂O₃ index is an average over the visible, placed here at 550 nm.",
+   "group": "uv",
+   "name": "Al₂O₃/SiO₂, made at 200 °C",
+   "window": [300, 400]
+  },
+  {
+   "id": "marszalek14-300",
+   "paper": "marszalek14",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 54.1],
+    ["Al2O3", 49.1]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Al2O3": "Al2O3"
+   },
+   "paper_n": {
+    "SiO2": [1.491, 300],
+    "Al2O3": [1.65, 550]
+   },
+   "measured": [
+    {
+     "q": "Rmin",
+     "band": [300, 400],
+     "value": 0.8,
+     "main": true,
+     "text": "0.8",
+     "library": 0.2864,
+     "paperIndex": 0.4358,
+     "low": 0.2842,
+     "high": 0.2943
+    }
+   ],
+   "note": "Thicknesses measured by ellipsometry. The paper gives the lowest reflectance, near 310 nm. Its Al₂O₃ index is an average over the visible, placed here at 550 nm.",
+   "group": "uv",
+   "name": "Al₂O₃/SiO₂, made at 300 °C",
+   "window": [300, 400]
+  },
+  {
+   "id": "liu",
+   "paper": "liu",
+   "faces": 1,
+   "substrate": "FusedSilica",
+   "angle": 0,
+   "layers": [
+    ["SiO2", 142.8],
+    ["Ta2O5", 27.2]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Ta2O5": "Ta2O5"
+   },
+   "paper_n": {
+    "SiO2": [1.4609, 632.8],
+    "Ta2O5": [2.0706, 632.8]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 632.8,
+     "value": 0.005,
+     "limit": "below",
+     "main": true,
+     "text": "below 0.005",
+     "library": 0.036,
+     "paperIndex": 0.0006,
+     "low": 0.017,
+     "high": 0.1907
+    }
+   ],
+   "note": "Ideal design of Table 2. The paper's indices follow from its thicknesses and quarter-wave coefficients (0.3560 and 1.3187).",
+   "group": "laser",
+   "name": "Ta₂O₅/SiO₂, 632.8 nm",
+   "window": [600, 665]
+  },
+  {
+   "id": "lapp-2",
+   "paper": "lapp",
+   "faces": 1,
+   "substrate": "Si",
+   "angle": 0,
+   "pairs": 2,
+   "pair": [
+    ["TiO2", 107],
+    ["SiO2", 169]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2"
+   },
+   "paper_n": {
+    "SiO2": [1.4488, 980],
+    "TiO2": [2.2784, 980]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 980,
+     "value": 83.02,
+     "unc": 0.13,
+     "main": true,
+     "text": "83.02",
+     "library": 74.8123,
+     "paperIndex": 83.2988,
+     "low": 74.1358,
+     "high": 75.2407,
+     "other": 83.4867
+    }
+   ],
+   "note": "On silicon, TiO₂ outside.",
+   "group": "mirror",
+   "name": "TiO₂/SiO₂ mirror, 2 pairs",
+   "window": [930, 1030],
+   "alt": {
+    "TiO2": "TiO2_ALD"
+   }
+  },
+  {
+   "id": "lapp-4",
+   "paper": "lapp",
+   "faces": 1,
+   "substrate": "Si",
+   "angle": 0,
+   "pairs": 4,
+   "pair": [
+    ["TiO2", 107],
+    ["SiO2", 169]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2"
+   },
+   "paper_n": {
+    "SiO2": [1.4488, 980],
+    "TiO2": [2.2784, 980]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 980,
+     "value": 97.08,
+     "unc": 0.04,
+     "main": true,
+     "text": "97.08",
+     "library": 92.4735,
+     "paperIndex": 97.0575,
+     "low": 91.8344,
+     "high": 92.8359,
+     "other": 97.1209
+    }
+   ],
+   "note": "On silicon, TiO₂ outside.",
+   "group": "mirror",
+   "name": "TiO₂/SiO₂ mirror, 4 pairs",
+   "window": [930, 1030],
+   "alt": {
+    "TiO2": "TiO2_ALD"
+   }
+  },
+  {
+   "id": "lapp-6",
+   "paper": "lapp",
+   "faces": 1,
+   "substrate": "Si",
+   "angle": 0,
+   "pairs": 6,
+   "pair": [
+    ["TiO2", 107],
+    ["SiO2", 169]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2"
+   },
+   "paper_n": {
+    "SiO2": [1.4488, 980],
+    "TiO2": [2.2784, 980]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 980,
+     "value": 99.42,
+     "unc": 0.03,
+     "main": true,
+     "text": "99.42",
+     "library": 97.8778,
+     "paperIndex": 99.5127,
+     "low": 97.6055,
+     "high": 98.0205,
+     "other": 99.5276
+    }
+   ],
+   "note": "On silicon, TiO₂ outside.",
+   "group": "mirror",
+   "name": "TiO₂/SiO₂ mirror, 6 pairs",
+   "window": [930, 1030],
+   "alt": {
+    "TiO2": "TiO2_ALD"
+   }
+  },
+  {
+   "id": "lapp-8",
+   "paper": "lapp",
+   "faces": 1,
+   "substrate": "Si",
+   "angle": 0,
+   "pairs": 8,
+   "pair": [
+    ["TiO2", 107],
+    ["SiO2", 169]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "TiO2": "TiO2"
+   },
+   "paper_n": {
+    "SiO2": [1.4488, 980],
+    "TiO2": [2.2784, 980]
+   },
+   "measured": [
+    {
+     "q": "R",
+     "at": 980,
+     "value": 99.8,
+     "unc": 0.03,
+     "main": true,
+     "text": "99.80",
+     "library": 99.411,
+     "paperIndex": 99.9201,
+     "low": 99.3244,
+     "high": 99.4688,
+     "other": 99.9231
+    }
+   ],
+   "note": "On silicon, TiO₂ outside.",
+   "group": "mirror",
+   "name": "TiO₂/SiO₂ mirror, 8 pairs",
+   "window": [930, 1030],
+   "alt": {
+    "TiO2": "TiO2_ALD"
+   }
+  },
+  {
+   "id": "kandrotas",
+   "paper": "kandrotas",
+   "faces": "bare",
+   "substrate": "FusedSilica",
+   "angle": 8,
+   "layers": [
+    ["Ta2O5", 127],
+    ["SiO2", 180],
+    ["Ta2O5", 127],
+    ["SiO2", 180],
+    ["Ta2O5", 127],
+    ["SiO2", 180],
+    ["Ta2O5", 127],
+    ["SiO2", 180],
+    ["Ta2O5", 127],
+    ["SiO2", 180],
+    ["Ta2O5", 127],
+    ["SiO2", 180],
+    ["Ta2O5", 127]
+   ],
+   "lib": {
+    "SiO2": "SiO2",
+    "Ta2O5": "Ta2O5"
+   },
+   "paper_n": null,
+   "measured": [
+    {
+     "q": "R",
+     "at": 1064,
+     "value": 98,
+     "main": true,
+     "text": "about 98",
+     "library": 98.1844,
+     "paperIndex": null,
+     "low": 98.116,
+     "high": 98.1866
+    }
+   ],
+   "note": "Ta₂O₅ is taken as the first and last layer; the thesis does not state the order. Measured value given as approximately 98 %.",
+   "group": "mirror",
+   "name": "Ta₂O₅/SiO₂ mirror, 13 layers",
+   "window": [1034, 1094]
+  }
+ ]
+}

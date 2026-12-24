@@ -15,6 +15,9 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "fixtures" / "materials"
 OUT = HERE.parent / "coating-materials.json"
 KEEP = (250.0, 2000.0)  # nm
+# Entries used only from a longer wavelength than their file covers.
+# HfO2: the file is a fit without absorption, so k = 0 would be assumed in the UV, where HfO2 starts to absorb.
+START = {"HfO2": 300.0}  # nm
 
 # id, label, role, file, what was measured, reference, DOI
 MATERIALS = [
@@ -29,7 +32,7 @@ MATERIALS = [
      "Amorphous film, pulsed laser deposition; n only (k taken as 0).",
      "R. Boidin et al., Pulsed laser deposited alumina thin films, Ceram. Int. 42, 1177 (2016)", "10.1016/j.ceramint.2015.09.048"),
     ("HfO2", "HfO₂", "layer", "main_HfO2_nk_Al-Kuhaili",
-     "Film, electron-beam evaporated; Cauchy fit, n only (k taken as 0).",
+     "Film, electron-beam evaporated; Cauchy fit, n only (k taken as 0), so used from 300 nm. Low index: about 1.90 at 550 nm, where other HfO₂ films reach 2.1.",
      "M. F. Al-Kuhaili, Optical properties of hafnium oxide thin films and their application in energy-efficient windows, Opt. Mater. 27, 383 (2004)", "10.1016/j.optmat.2004.04.014"),
     ("Ta2O5", "Ta₂O₅", "layer", "main_Ta2O5_nk_Gao",
      "400 nm film, ion-assisted electron-beam deposition on BK7.",
@@ -39,7 +42,7 @@ MATERIALS = [
      "F. Lemarchand, private communication (2013); method in L. Gao, F. Lemarchand, M. Lequime, Opt. Express 20, 15734 (2012)",
      "10.1364/OE.20.015734"),
     ("TiO2", "TiO₂", "layer", "main_TiO2_nk_Sarkar",
-     "200 nm film on glass.",
+     "200 nm film on glass, electron-beam evaporated at 0.2 nm/s (substrate temperature not stated).",
      "S. Sarkar et al., ACS Appl. Mater. Interfaces 11, 13752 (2019)", "10.1021/acsami.8b20535"),
     # ALD oxides
     ("Al2O3_ALD", "Al₂O₃ (ALD)", "layer", "main_Al2O3_nk_Zhukovsky",
@@ -50,13 +53,17 @@ MATERIALS = [
      "20 nm film on Si, atomic layer deposition at 120 °C.",
      "S. V. Zhukovsky et al., Experimental demonstration of effective medium approximation breakdown in deeply subwavelength all-dielectric multilayers, Phys. Rev. Lett. 115, 177402 (2015)",
      "10.1103/PhysRevLett.115.177402"),
+    ("HfO2_ALD", "HfO₂ (ALD)", "layer", "main_HfO2_nk_Siefke",
+     "220 nm film on fused silica, plasma-enhanced atomic layer deposition at 100 °C. k is listed as 0 across this range: the paper reports negligible absorption down to 230 nm.",
+     "T. Siefke et al., Atomic layer deposition for hafnium oxide-based meta-optics in the ultraviolet spectral range, J. Eur. Opt. Society-Rapid Publ. 22, 33 (2026)",
+     "10.1051/jeos/2026036"),
     ("ZnO", "ZnO", "layer", "main_ZnO_nk_Stelling",
      "40 nm film on Si (see the paper's supplementary information for its preparation).",
      "C. Stelling et al., Plasmonic nanomeshes: their ambivalent role as transparent electrodes in organic solar cells, Sci. Rep. 7, 42530 (2017)",
      "10.1038/srep42530"),
     # UV materials
-    ("MgF2_film", "MgF₂ (film)", "layer", "main_MgF2_nk_Rodriguez-de Marcos",
-     "44 nm film, evaporated from a tungsten boat at 250 °C.",
+    ("MgF2_film", "MgF₂ (far-UV film)", "layer", "main_MgF2_nk_Rodriguez-de Marcos",
+     "44 nm film made for the far ultraviolet, evaporated from a tungsten boat at 250 °C. Not for visible coatings: n is 1.42 at 550 nm, where the crystal has 1.38, and the small k there comes from a fit.",
      "L. V. Rodríguez-de Marcos et al., Self-consistent optical constants of MgF2, LaF3, and CeF3 films, Opt. Mater. Express 7, 989 (2017)",
      "10.1364/OME.7.000989"),
     ("LaF3", "LaF₃", "layer", "main_LaF3_nk_Rodriguez-de Marcos",
@@ -130,7 +137,7 @@ def build(spec):
     out = {"id": mid, "label": label, "role": role, "note": note, "reference": reference,
            "doi": doi, "source": "refractiveindex.info database, " + name.replace("_", "/", 3) + " (CC0)"}
     n = k = None
-    lo, hi = KEEP
+    lo, hi = max(KEEP[0], START.get(mid, 0)), KEEP[1]
     for block in data:
         kind = block["type"]
         if kind.startswith("formula"):
