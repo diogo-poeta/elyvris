@@ -22,8 +22,8 @@ window.NU_CHAT_WORDS = {
   ideas: {
     home: ['Make a sphere with a 100 nm radius in the Studio', 'Design a mirror from 500 to 600 nm with 8 layers', 'What can you do?'],
     studio: ['Make an orange sphere, radius 80 nm', 'Surprise me', 'What do you see?', '4 x 4 array of TiO2 pillars, radius 100 nm, height 300 nm, period 400 nm'],
-    coating: ['Design a mirror from 500 to 600 nm with 8 layers', 'Anti-reflection for the visible, 6 layers', 'How does an anti-reflection coating work?'],
-    atlas: ['Resonances of a silicon sphere, radius 90 nm', 'Compare with gold', 'What is an anapole?'],
+    coating: ['Design a mirror for 500 to 600 nm, test it against thickness errors, and improve it if it is weak', 'Design a mirror from 500 to 600 nm with 8 layers', 'Anti-reflection for the visible, 6 layers', 'How does an anti-reflection coating work?'],
+    atlas: ['Resonances of a silicon sphere, radius 90 nm', 'Explain this spectrum', 'Which sphere has a magnetic dipole at 600 nm?', 'Compare with gold'],
     research: ['The PhD thesis, simply', 'What did Diogo find about anapoles?', 'What is SIPS?', 'Which papers are there?'],
   },
 
@@ -56,6 +56,33 @@ window.NU_CHAT_WORDS = {
     sizeLimits: ['1 nm to 1 mm. that’s my range. under that it’s chemistry, over that call an architect.'],
     radiusOrDiameter: ['{size}: is that radius or diameter? factor of two. wars started over less.'],
     period: ['how far apart, center to center? that’s the period. i’m not guessin’ that one.'],
+    // ---- The search for a sphere (nu-goal.js)
+    goal: ['worked backwards. this one:'],
+    goalWave: ['at which wavelength? gimme nanometres.'],
+    goalSphere: ["i can only search single spheres. arrays, pillars n friends need a real simulation, so i won't guess. want a sphere instead? ask me “which sphere resonates at 600 nm”."],
+    goalMaterial: ["no data for that one in the atlas. i got silicon, tio₂, gold, silver, aluminium, germanium n gallium phosphide."],
+    goalMedium: ['the atlas knows spheres in air, water n silica. pick one of those.'],
+    goalCant: ["can't search for that one. i do electric n magnetic dipoles, quadrupoles, octupoles, plasmons, electric anapoles n kerker points."],
+    noWave: ['that’s not a wavelength. gimme a number above 0 nm.'],
+    goalTwo: ['one resonance n one wavelength at a time, no ranges. i got two tiny arms, not four.'],
+    // ---- The spectrum of a sphere, explained (nu-why.js)
+    why: ['k. glasses on:', 'love this question:', 'did the math:'],
+    whySize: ['i do spheres from 5 to 300 nm radius. outside that i got no numbers.'],
+    // ---- Design, test and improve a coating (nu-coating.js)
+    working: ['on it. step by step:'],
+    jobPercent: ['one of those percents, i can’t place it. say it like “at least 99 %”, “2 % thickness errors” or “95 % of the coatings must pass”.'],
+    jobNm: ['i only do errors in percent of each layer. like “2 % thickness errors”.'],
+    jobErrors: ['errors go from 0.1 to 20 %. at more than that it’s not a coating, it’s weather.'],
+    jobLimit: ['that limit points the wrong way. a mirror needs “at least 99 %” reflected, anti-reflection needs “at most 0.5 %”.'],
+    jobLimitFilter: ['for filters n splitters, type the limits under tolerance on the coatings page. i’ll use those.'],
+    // ---- The equation cards (nu-equations.js)
+    checked: ['did the math:', 'k. calculator face on:', 'exact numbers, comin’ up:'],
+    eqSphere: ['for which sphere? gimme a material n a radius.'],
+    eqNumbers: ['need ur numbers for that one. like this:'],
+    eqRange: ['that number can’t be right for this equation. widths, decay rates n sizes r above zero.'],
+    whyOne: ['one peak at a time. gimme one wavelength.'],
+    whySame: ['that’s the sphere u already got. nothin’ moves.'],
+    whichCoating: ['{wave}: should the light go through, or bounce back?'],
     // ---- Atlas, Coatings, Research
     atlas: ['there. real mie theory, no vibes.', 'calculated. watch the peaks run.', 'done. mie would be proud.'],
     read: ['readin’ it off the screen:', 'says here:'],
@@ -65,13 +92,23 @@ window.NU_CHAT_WORDS = {
     opening: ['{page}. c’mon, i know the way.', '{page}? k, follow me.'],
     openingAlone: ["{page}. can't follow u in there, so… see u after."],
     // ---- The conversation itself
+    showWork: ['here’s the working.'],
+    // ---- "What should I do next?" (nu-next.js)
+    next: ['if it was mine, i’d do this:', 'one thing. this one:'],
+    nothingNext: ['nothin’ left here that i can calculate n that matters. now somebody has to measure it. or gimme a new one.'],
+    nothingYet: ['depends. we got nothin’ on the table yet. try one of these:'],
     closing: ['k. poof.'], fresh: ['new chat. who r u?'],
     timer: ['{wait}. on it. keep this tab open or i’ll sleep too.', 'k, {wait}. i’ll yell.'], timerRange: ['between a second n a day. i got limits.'], timerDone: ['TIME. {what}', 'beep beep. time’s up. {what}'],
     nothingToRepeat: ['repeat what? u gave me nothin’.'],
     notDoing: ['k. not doin’ it. easiest job today.'],
+    // ---- Notes (nu-note.js)
+    note: ['wrote it down. fix my wording if u want, then pick a file.', 'one note. short, like me. change what u like.'],
+    noteOwn: ['ur words, my handwriting.', 'got it down. pick a file.'],
+    notePdf: ['no pdf from me. png, jpg or text. pick one.'],
+    noteNothing: ['a note ’bout what? we got nothin’ yet. give me a job first, or type “note: ” n then ur words.'],
     failed: ["that didn't work. {why}"],
     same: ['u said that. twice. i’m flattered.', 'déjà vu.', 'copy-paste, huh?'],
-    help: ["studio: build, paint, move, copy, stack, scale, name, write words, undo. ask what i think of it, i got eyes now. coatings: i design mirrors, anti-reflection, beam splitters n edge filters. atlas: spheres n their peaks. plus sums, refractive indices, optics talk, timers, coin flips, bad jokes. can't: run full simulations, browse the web, or save ur stuff."],
+    help: ["studio: build, paint, move, copy, stack, scale, name, write words, undo. ask what i think of it, i got eyes now. coatings: i design mirrors, anti-reflection, beam splitters n edge filters. say “test it n improve it” n i do that too. then ask “how did u get that?” n i show the maths. atlas: spheres n their peaks, or tell me the wavelength n i find the sphere. ask why a peak is there, or what happens in water. say “write me a note” n i put the answer on a card u can save. plus sums, refractive indices, optics talk, timers, coin flips, bad jokes. can't: run full simulations or browse the web. n i can be wrong, so check what matters."],
     unknown: ["dunno. n i'd rather say that than make stuff up. i'm good at shapes, spheres, coatings n light.", "that's over my head. n my head's just the top layer."],
   },
 
@@ -106,8 +143,10 @@ window.NU_CHAT_WORDS = {
   chips: { unknown: ['What can you do?'], help: ['Surprise me', 'Design a mirror from 500 to 600 nm with 8 layers', 'Show me the resonances of a gold sphere, radius 80 nm', 'Tell me a joke'] },
 
   labels: {
+    check: 'Nu can make mistakes. Check important results.',
+    note: 'Write a note', noteText: 'Text of the note, you can change it', noteChart: 'The chart in this note', noteFile: 'Text', saveAs: 'Save as',
     title: 'Talking to Nu', box: 'say smth', send: 'Send', close: 'Close', again: 'Start again', open: 'Talk to Nu', hide: 'Hide Nu', you: 'You', thinking: 'Nu is thinking',
     rules: 'Nu answers from rules and notes', mind: 'Nu uses a small AI on this computer',
-    small: 'small AI answer: check it', cannot: "outside what nu can do", source: 'source', newTab: 'opens in a new tab',
+    small: 'small AI answer: check it', cannot: "outside what nu can do", source: 'source', next: 'Next step', card: { valid: 'Valid:', fails: 'Limits:', where: 'What the symbols mean', numbers: 'Numbers of this design', sphere: 'Numbers of this sphere', assume: 'What I assumed' }, newTab: 'opens in a new tab',
   },
 };

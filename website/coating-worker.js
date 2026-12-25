@@ -13,12 +13,12 @@ const summary = (t, spec, goal) => ({ p10: t.p10, p50: t.p50, p90: t.p90, worst:
 // Sampling step of the simulated runs, nm: thick stacks have finer fringes.
 const stepOf = stack => stack.layers.length > 16 ? 1 : 2;
 // The share of runs in specification when only one kind of error is present, for each kind that is not zero.
-function alone(stack, goal, spec, errors, samples) {
+function alone(stack, goal, spec, errors, samples, seed) {
   return ['spread', 'run', 'index'].filter(k => errors[k] > 0).map(k => ({ kind: k, size: errors[k],
-    pass: E.yieldOf(E.tolerance(stack, goal, { spread: 0, run: 0, index: 0, [k]: errors[k], samples, step: stepOf(stack) }), spec, goal) }));
+    pass: E.yieldOf(E.tolerance(stack, goal, { spread: 0, run: 0, index: 0, [k]: errors[k], samples, seed, step: stepOf(stack) }), spec, goal) }));
 }
-function check(stack, goal, spec, errors, samples) {
-  const t = E.tolerance(stack, goal, { ...errors, samples, step: stepOf(stack) });
+function check(stack, goal, spec, errors, samples, seed) { // seed: other random errors than the usual ones
+  const t = E.tolerance(stack, goal, { ...errors, samples, seed, step: stepOf(stack) });
   return { ...summary(t, spec, goal), band: t.band, nominal: E.bandR(stack, goal, E.fineStep(stack, goal)), ...errors, spec, samples };
 }
 
@@ -46,8 +46,8 @@ self.onmessage = async e => {
       const nominal = E.bandR(stack, goal, Math.min(2, 2 * E.fineStep(stack, goal)));
       self.postMessage({ id, ok: true, report: { band: main.band, main, budget, limit, impact, angles, alone: alone(stack, goal, spec, errors, samples), nominal: nominal.mean, worst: nominal.worst, meanT: nominal.meanT, farT: nominal.farT } });
     } else if (type === 'tolerance') {
-      const { goal, spec, errors, samples } = e.data, stack = resolve(e.data.stack);
-      self.postMessage({ id, ok: true, tolerance: { ...check(stack, goal, spec, errors, samples), alone: alone(stack, goal, spec, errors, samples) } });
+      const { goal, spec, errors, samples, seed } = e.data, stack = resolve(e.data.stack);
+      self.postMessage({ id, ok: true, tolerance: { ...check(stack, goal, spec, errors, samples, seed), alone: alone(stack, goal, spec, errors, samples, seed) } });
     } else if (type === 'yield') {
       // Search for thicknesses that keep more runs in specification, then measure both designs with the same fresh random errors.
       const { goal, spec, errors, samples, minLayer } = e.data, stack = resolve(e.data.stack);

@@ -21,7 +21,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=12');
+      worker = new Worker('coating-worker.js?v=15');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, own: ownInUse(), id }); });
@@ -281,6 +281,11 @@
     };
     tween = requestAnimationFrame(frame);
   }
+  // Ends the change from one design to the next at once and removes the crosshair: a copy of the chart must show the final curve.
+  function settle() {
+    if (!data) return;
+    cancelAnimationFrame(tween); shown = data.design; holdY = 0; cursor = null; paint(); stack(false);
+  }
   // The cross-section: layers to scale, the beam in, R out (brighter for more reflection), and the evidence on each interface.
   function stack(grow = false, layers = state.layers) {
     const svg = $('stack'); if (!svg) return;
@@ -381,12 +386,14 @@
     catch (err) { status('Refining failed: ' + err.message, 'error'); }
     setBusy(false);
   }
+  const CHANGED = 'The design or its limits changed during the calculation. Run it again.';
   async function tolerance() {
     if (!readyToTest()) return;
+    const asked = JSON.stringify(linkState()), same = () => JSON.stringify(linkState()) === asked; // a result belongs to the design it was made for
     setBusy(true); $('tol-result').textContent = `Simulating ${state.samples} runs…`;
     try {
       const r = await ask({ type: 'tolerance', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate }, spec: state.spec, errors: state.errors, samples: state.samples });
-      tol = r.tolerance; showTol(); draw(); save();
+      if (same()) { tol = r.tolerance; showTol(); draw(); save(); } else $('tol-result').textContent = CHANGED;
     } catch (err) { $('tol-result').textContent = 'The check could not finish: ' + err.message; }
     setBusy(false);
   }
@@ -402,12 +409,15 @@
   // Same materials, order and number of layers; new thicknesses that keep more simulated runs in specification.
   async function forYield() {
     if (!readyToTest()) return;
-    const old = state.layers.map(l => ({ ...l }));
+    const old = state.layers.map(l => ({ ...l })), asked = JSON.stringify(linkState());
     setBusy(true); $('tol-result').textContent = 'Searching for thicknesses that survive the errors…';
     try {
       const r = await ask({ type: 'yield', goal: goalOf(), stack: { layers: old, substrate: state.substrate }, spec: state.spec, errors: state.errors, samples: state.samples, minLayer: state.min });
-      if (r.better) { state.layers = r.layers; changed(true); }
-      tol = r.tolerance; showTol({ better: r.better, before: r.before, old }); draw(r.better); save();
+      if (JSON.stringify(linkState()) !== asked) $('tol-result').textContent = CHANGED;
+      else {
+        if (r.better) { state.layers = r.layers; changed(true); }
+        tol = r.tolerance; showTol({ better: r.better, before: r.before, old }); draw(r.better); save();
+      }
     } catch (err) { $('tol-result').textContent = 'The search could not finish: ' + err.message; }
     setBusy(false);
   }
@@ -672,5 +682,24 @@
       open: data => { location.hash = '#d=' + encodeURIComponent(JSON.stringify(data)); return true; }
     });
   }
+  // For Nu (nu-coating.js): what the page holds, with exact numbers. auto: the limits come from suggestSpec(), not from the visitor;
+  // a design link always carries limits, so they are compared with what the page would suggest.
+  const nominalNow = () => state.layers.length && !missing().length ? E.bandR(stackOf(), goalOf(), E.fineStep(stackOf(), goalOf())) : null;
+  function autoSpec() {
+    if (!state.specSet) return true;
+    if (missing().length) return false;
+    const s = E.suggestSpec(goalOf(), E.bandR(stackOf(), goalOf(), Math.min(2, E.fineStep(stackOf(), goalOf()) * 2)));
+    return s.mean === state.spec.mean && s.worst === state.spec.worst;
+  }
+  window.ElyvrisCoating = Object.freeze({
+    get busy() { return busy || !lib; }, // cheap; read() calculates a spectrum
+    read: () => !lib || !state.layers.length ? { ready: false, busy } : { ready: true, busy, gap: missing().length > 0, goal: goalOf(), on: lib[state.substrate].label, films: [...new Set(state.layers.map(l => lib[l.material].label))].join(' and '), layers: state.layers.map(l => ({ ...l })), count: state.count, least: state.min, nominal: nominalNow(),
+      spec: { ...state.spec }, auto: autoSpec(), errors: { ...state.errors }, samples: state.samples, tol: tol && { pass: tol.pass, alone: tol.alone, samples: tol.samples } },
+    settle, // before nu-note.js copies the chart
+    stack: () => stackOf(), // the layers with their materials: nu-working.js calculates one wavelength step by step
+    use(layers) { if (!busy) { state.layers = layers.map(l => ({ ...l })); changed(true); } },
+    // The same test with other random numbers. It changes nothing on the page.
+    test: ({ samples, seed }) => ask({ type: 'tolerance', goal: goalOf(), stack: { layers: state.layers, substrate: state.substrate }, spec: state.spec, errors: state.errors, samples, seed }).then(r => r.tolerance),
+  });
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();

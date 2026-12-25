@@ -40,6 +40,7 @@
     si: 'Si_Green2008', tio2: 'TiO2_Jolivet2023', au: 'Au_JohnsonChristy1972', ag: 'Ag_JohnsonChristy1972',
     al: 'Al_Rakic1995', ge: 'Ge_AspnesStudna1983', gap: 'GaP_AspnesStudna1983',
   };
+  const ATLAS_MORE = ['Au_McPeak2015', 'Ag_McPeak2015'];      // a second set of measured data for two metals
   const ATLAS_RADIUS = [5, 300];
   const MEDIA = ['air', 'water', 'silica'];
   const MOST = 30;      // actions in one answer
@@ -103,6 +104,8 @@
   // Which shapes: a.indexes counts from 1; without it, the selected one.
   const pickList = (a, all) => (Array.isArray(a.indexes) ? a.indexes.map((i) => i - 1) : [studio().selected()]).filter((i) => Number.isInteger(i) && i >= 0 && i < all.length);
   let before = '';      // the address of the last sphere or coating, for "undo"
+  let lastPeak = null;  // the peak that Nu explained last, for "what happens to it in water?"
+  let found = null;     // the sphere of the last search (nu-goal.js), for "build it in the studio"
 
   // The numbers in the Atlas roll before they stop. Wait until they stand still.
   async function readPeak() {
@@ -125,6 +128,10 @@
   }
 
   // Each action: where it works, and what it does. It returns good(...) or bad(...).
+  const HOW = 'How did you get that?';
+  // What Nu remembers of a coating answer, for that question.
+  const workOf = (kind) => { const now = window.ElyvrisCoating?.read(); return now?.ready && now.nominal ? { kind, key: window.NuWorking.keyOf(now), spec: now.spec, samples: now.tol?.samples, link: location.hash } : null; };
+  const explained = (kind, text) => { const work = workOf(kind); return { ...good(text), ...(work && { work, chips: [HOW] }) }; };
   const ACTIONS = {
     add_shape: { on: 'studio', run(a) {
       if (!Object.hasOwn(SHAPES, a.shape)) return bad('I do not have that shape. I have: ' + Object.keys(SHAPES).join(', ') + '.');
@@ -282,16 +289,54 @@
     } },
 
     atlas_sphere: { on: 'atlas', async run(a) {
-      const id = (m) => Object.hasOwn(ATLAS, m) && ATLAS[m], p = id(a.material), m = MEDIA.includes(a.medium) ? a.medium : 'air', r = Math.round(number(a.radius) || 0);
-      const name = (key) => key[0].toUpperCase() + key.slice(1).replace('io2', 'iO₂').replace('ap', 'aP');
+      const id = (m) => (ATLAS_MORE.includes(m) ? m : Object.hasOwn(ATLAS, m) && ATLAS[m]), p = id(a.material), m = MEDIA.includes(a.medium) ? a.medium : 'air', r = Math.round(number(a.radius) || 0);
+      const name = (key) => (ATLAS_MORE.includes(key) ? key.replace('_McPeak2015', ' (McPeak 2015)') : key[0].toUpperCase() + key.slice(1).replace('io2', 'iO₂').replace('ap', 'aP'));
+      if (a.radii) return bad('The Atlas draws both spheres with the same radius. I can compare two materials, or one material in two surroundings.');
+      const m2 = MEDIA.includes(a.other_medium) ? a.other_medium : m;
+      if (a.other === a.material && m2 === m) return bad('That is twice the same sphere. Give me another material.');
       if (!p || (a.other && !id(a.other))) return bad('The Atlas has no sphere of that material. It has: Si, TiO₂, Au, Ag, Al, Ge and GaP.');
       if (r < ATLAS_RADIUS[0] || r > ATLAS_RADIUS[1]) return bad(`The Atlas calculates radii from ${ATLAS_RADIUS[0]} to ${ATLAS_RADIUS[1]} nm.`);
       before = location.hash.startsWith('#d=') ? location.hash : '';
-      location.hash = '#d=' + encodeURIComponent(JSON.stringify({ p, m, r, ...(a.other && { bp: id(a.other), bm: m }) }));
-      const peak = await readPeak();
-      return good(`The Atlas shows: ${name(a.material)} sphere, radius ${r} nm, in ${m}${a.other ? `, next to one of ${name(a.other)}` : ''}.${peak}`);
+      location.hash = '#d=' + encodeURIComponent(JSON.stringify({ p, m, r, ...(a.other && { bp: id(a.other), bm: m2 }) }));
+      const peak = await readPeak(), work = peak && { kind: 'sphere', ask: 'atlas', block: p, medium: m, radius: r };
+      return { ...good(`The Atlas shows: ${name(a.material)} sphere, radius ${r} nm, in ${m}${a.other ? `, next to one of ${name(a.other)}${m2 === m ? '' : ` in ${m2}`}` : ''}.${peak}`), ...(!a.other && peak && { chips: ['Why is this peak there?', 'Explain this spectrum', 'What happens in water?'].slice(0, m === 'air' ? 3 : 2).map((say) => ({ label: say, say })).concat(HOW) }), ...(work && { work }) };
     } },
-    atlas_read: { on: 'atlas', async run() { const peak = await readPeak(); return peak ? good(peak.trim()) : bad('The spectrum is not ready yet.'); } },
+    // What a peak is, and where it goes: nu-why.js calculates it. Works on every page.
+    explain_sphere: { async run(a) {
+      let told;
+      try { told = await window.NuWhy.answer(a.question); } catch (problem) { console.error(problem); return bad('I could not load the Atlas data. Are you online?'); }
+      if (told.wave && a.question.ask !== 'change') lastPeak = { ...a.question, wave: told.wave };
+      const word = told.show && longName(shortName(a.question.block));      // the second data sets have no word of their own
+      const show = word ? [{ label: 'Show it in the Atlas', say: `Show the spectrum of a ${word} sphere${told.show.medium === 'air' ? '' : ` in ${told.show.medium}`}, radius ${told.show.radius} nm, in the Atlas` }] : [];
+      return { ok: true, text: told.text, chips: [...show, ...told.chips, ...(told.work ? [HOW] : [])], ...(told.work && { work: told.work }) };
+    } },
+    // An equation, for a sphere or for given numbers: nu-equations.js calculates it.
+    check_equation: { async run(a) {
+      try { return { ok: true, text: (await window.NuEquations.calculate(a.check)).text, chips: ['When does it fail?', window.NuEquations.CARDS[a.check.card].ask] }; } catch (problem) { console.error(problem); return bad('I could not load the Atlas data. Are you online?'); }
+    } },
+    // From a wish to a sphere: nu-goal.js searches the Atlas files. Works on every page.
+    goal_sphere: { async run(a) {
+      const Goal = window.NuGoal, goal = a.goal;
+      let result;
+      try { result = await Goal.find(goal); } catch (problem) { console.error(problem); return bad('I could not load the Atlas data. Are you online?'); }
+      const told = Goal.tell(goal, result), answer = { ok: true, text: told.text, say: '' };
+      found = result.best && { material: result.best.material, medium: result.best.medium, radius: result.best.radius };
+      if (!told.found) return { ...answer, say: "nothin' fits. i looked, properly.", chips: [] };
+      if (!found) return { ...answer, say: goal.weakest ? 'weakest first:' : 'strongest first:', chips: [HOW], work: { kind: 'sphere', ask: 'rank', goal, block: Goal.FILE[result.list[0].material], medium: goal.medium || 'air', radius: goal.radius, wave: goal.wave } };
+      const work = { kind: 'sphere', ask: 'goal', goal, block: Goal.FILE[found.material], medium: found.medium, radius: found.radius, wave: result.best.peak, ...(goal.special ? { special: goal.special, tag: 'ED', ...(goal.special === 'anapole' && { anapole: result.best.peak }) } : { tag: result.best.tag }) };
+      const word = longName(found.material), around = found.medium === 'air' ? '' : ` in ${found.medium}`;
+      return { ...answer, work, say: 'worked backwards. this one:', chips: [
+        { label: 'Show it in the Atlas', say: `Show the spectrum of a ${word} sphere${around}, radius ${found.radius} nm, in the Atlas` },
+        { label: 'Build it in the Studio', say: `Build a ${word} sphere, radius ${found.radius} nm, in the Studio` }, HOW] };
+    } },
+    // The Mie formula, numbers and assumptions of a sphere answer: nu-sphere.js. Works on every page.
+    sphere_working: { async run(a) {
+      const s = a.record || (onPage() && { kind: 'sphere', ask: 'atlas', block: onPage().material, medium: onPage().medium, radius: onPage().radius });
+      let shown;
+      try { shown = await window.NuSphere.show(String(a.part), s, number(a.wave)); } catch (problem) { console.error(problem); return bad('I could not load the Atlas data. Are you online?'); }
+      return shown.problem ? bad(shown.problem) : { quiet: true, ...shown, work: { ...(shown.record || s), part: String(a.part).startsWith('symbol') ? s.part : a.part } };
+    } },
+    atlas_read: { on: 'atlas', async run() { const peak = await readPeak(), s = onPage(); return peak ? { ...good(peak.trim()), ...(s && { chips: [HOW], work: { kind: 'sphere', ask: 'atlas', block: s.material, medium: s.medium, radius: s.radius } }) } : bad('The spectrum is not ready yet.'); } },
     atlas_view: { on: 'atlas', run(a) {
       const units = document.querySelector(`input[name="unit"][value="${a.name === 'ev' ? 'eV' : 'nm'}"]`);
       if (a.name === 'ev' || a.name === 'nm') { units.click(); return good(`The axis is in ${units.value} now.`); }
@@ -301,8 +346,9 @@
       return good({ spectrum: 'This is the spectrum.', map: 'This is the radius map.', nk: 'These are the optical constants.', log: 'Log scale switched.', markers: 'Markers switched.' }[a.name]);
     } },
 
-    coating_design: { on: 'coating', async run(a) {
+    coating_design: { on: 'coating', async run(a, { job = false } = {}) {
       if (!await settle(() => $('figures')?.children.length && !$('design').disabled, 15e3)) return bad('Coatings is still busy. Ask me again in a moment.');
+      if (!job && a.goal && number(a.from) !== null) window.NuCoating.forget();      // a new design does not inherit the angle of an earlier job
       const now = (id) => Number($(id).value), from = number(a.from) ?? now('from'), to = number(a.to) ?? now('to');
       if (from < 250 || to > 2000) return bad('Coatings works from 250 to 2000 nm.');
       if (to - from < 10) return bad('The band needs to be at least 10 nm wide.');
@@ -316,7 +362,8 @@
       if (a.goal && a.goal !== $('goal').value) { $('goal').value = a.goal; $('goal').dispatchEvent(new Event('change')); } // the page sets the usual values of the new goal first
       for (const [id, value] of Object.entries(put)) if (value !== undefined && value !== null) $(id).value = String(value);
       $('to').dispatchEvent(new Event('change'));
-      if ($('status').dataset.kind === 'error') return bad($('status').textContent);
+      // Old layers without data for the new band do not matter: the search makes new ones.
+      if ($('status').dataset.kind === 'error' && !window.ElyvrisCoating?.read().gap) return bad($('status').textContent);
       // Materials without data for this band drop out. Two are needed for a stack: add the one whose index differs most from what is left.
       const boxes = [...document.querySelectorAll('#materials input')], chosen = () => boxes.filter((b) => b.checked).length;
       const index = (b) => Number(b.parentElement.querySelector('.m-n').textContent) || 0;
@@ -329,13 +376,28 @@
       if (!await settle(() => !$('design').disabled, 60e3)) return bad('The design takes too long. It may still finish on the page.');
       if ($('status').dataset.kind === 'error') return bad($('status').textContent);
       before = old.startsWith('#d=') ? old : '';
-      return good(`${$('goal').selectedOptions[0].textContent}, ${from} to ${to} nm${$('goal').value === 'filter' ? ` passed, ${now('block-from')} to ${now('block-to')} nm blocked` : ''}${now('angle') ? `, ${now('angle')}°` : ''}, on ${$('substrate').selectedOptions[0].textContent}. ${coatingResult()}${number(a.count) > document.querySelectorAll('#rows tr').length && document.querySelectorAll('#rows tr').length ? ` ${a.count} layers were allowed; the search needed fewer.` : ''}${$('goal').value === 'hr' && parseFloat($('figures').querySelector('dd').textContent) < 50 ? ' Honestly, that is a weak mirror. More layers, or a band where the materials have a bigger index difference, would help.' : ''}`);
+      return explained('design', `${$('goal').selectedOptions[0].textContent}, ${from} to ${to} nm${$('goal').value === 'filter' ? ` passed, ${now('block-from')} to ${now('block-to')} nm blocked` : ''}${now('angle') ? `, ${now('angle')}°` : ''}, on ${$('substrate').selectedOptions[0].textContent}. ${coatingResult()}${number(a.count) > document.querySelectorAll('#rows tr').length && document.querySelectorAll('#rows tr').length ? ` ${a.count} layers were allowed; the search needed fewer.` : ''}${$('goal').value === 'hr' && parseFloat($('figures').querySelector('dd').textContent) < 50 ? ' Honestly, that is a weak mirror. More layers, or a band where the materials have a bigger index difference, would help.' : ''}`);
+    } },
+    // Design, test and improve in one request: nu-coating.js.
+    coating_job: { on: 'coating', async run(a) {
+      const old = location.hash, done = await window.NuCoating.run(a.plan, { design: (x) => ACTIONS.coating_design.run(x, { job: true }), tell: tellSteps });
+      before = old.startsWith('#d=') ? old : '';
+      if (done.problem) return bad(done.problem);
+      const say = done.tested ? (done.passed ? 'shook it. it holds:' : 'shook it. it cracked:') : !done.passed ? 'pushed it hard. still not there:' : done.moved ? 'built it, shook it, fixed it:' : 'built it, shook it. nothin’ to fix:';
+      return { list: done.lines, say: a.plan.design ? say : say.replace(/^built it, /, ''), chips: [...window.NuCoating.buttons(done), HOW], work: { ...done.work, link: location.hash } };
+    } },
+    // The method, formula, numbers and assumptions of the last answer: nu-working.js.
+    coating_working: { on: 'coating', async run(a) {
+      // Coming from another page, Coatings starts with its own first design: bring back the one the answer was about.
+      if (arriving && String(a.record?.link).startsWith('#d=') && location.hash !== a.record.link) { await settle(() => window.ElyvrisCoating && !window.ElyvrisCoating.busy && window.ElyvrisCoating.read().ready, 15e3); location.hash = a.record.link; await new Promise((done) => setTimeout(done, 200)); }
+      const shown = await window.NuWorking.show(String(a.part), a.record);
+      return shown.problem ? bad(shown.problem) : { quiet: true, ...shown, work: { ...a.record, part: String(a.part).startsWith('symbol') ? a.record?.part : a.part } };
     } },
     coating_refine: { on: 'coating', async run() {
       if ($('refine').disabled) return bad('There is nothing to refine right now.');
       const old = location.hash; $('refine').click();
       if (!await settle(() => !$('design').disabled, 60e3)) return bad('That takes too long. It may still finish on the page.');
-      before = old; return $('status').dataset.kind === 'error' ? bad($('status').textContent) : good('Refined. ' + coatingResult());
+      before = old; return $('status').dataset.kind === 'error' ? bad($('status').textContent) : explained('design', 'Refined. ' + coatingResult());
     } },
     coating_tolerance: { on: 'coating', async run(a) {
       if ($('design').disabled) return bad('Coatings is still busy.');
@@ -345,9 +407,9 @@
       const box = $('tol-result'), pass = box.querySelector('.tol-pass'), table = box.querySelector('table');
       if (!pass || !table) return good(box.textContent || 'No result.');
       const words = (el) => [...el.childNodes].map((n) => n.textContent.trim()).join(' '), rows = [...table.querySelectorAll('tr')].map(words);
-      return good(`${words(pass)}. ${table.caption.textContent}: ${rows.join(', ')}.`);
+      return explained('test', `${words(pass)}. ${table.caption.textContent}: ${rows.join(', ')}.`);
     } },
-    coating_read: { on: 'coating', async run() { await settle(() => $('figures')?.children.length, 8e3); return good(coatingResult()); } },
+    coating_read: { on: 'coating', async run() { await settle(() => $('figures')?.children.length, 8e3); return explained('design', coatingResult()); } },
 
     research_open: { on: 'research', run(a) {
       const link = $(String(a.work))?.querySelector(':scope > a.paper');
@@ -371,10 +433,11 @@
    * If an action belongs to another page, "go" is that page and "rest" holds the
    * actions that are still to be done there.
    */
-  async function run(list, { fromElsewhere = false } = {}) {
-    arriving = fromElsewhere;
+  let tellSteps = () => {};      // a long job shows its steps while it works
+  async function run(list, { fromElsewhere = false, steps = () => {} } = {}) {
+    arriving = fromElsewhere; tellSteps = steps;
     const results = [], actions = (Array.isArray(list) ? list : []).slice(0, MOST);
-    let said = 0, say = '', chips = null;      // say: what Nu saw, instead of a ready-made line
+    let said = 0, say = '', chips = null, more = {};      // say: what Nu saw, instead of a ready-made line
     for (let i = 0; i < actions.length; i++) {
       if (actions[i]?.do === 'say') {      // one part of a longer request: read it when its turn comes
         const part = String(actions[i].text), found = ++said <= 12 && understand(part, { part: true });
@@ -389,10 +452,11 @@
       let result;
       try { result = await known.run(a); } catch (problem) { console.error(problem); result = bad('That did not work.'); }
       if (result.go) return { results, go: result.go, alone: result.alone, rest: actions.slice(i + 1) };
-      if (result.say) ({ say, chips } = result);
-      if (!result.quiet) results.push(result);
+      if (result.say) ({ say, chips } = result); else if (result.chips) chips = result.chips;
+      if (result.card || result.work) more = { card: result.card, sources: result.sources, work: result.work };
+      if (result.list) results.push(...result.list); else if (!result.quiet) results.push(result);
     }
-    return { results, say, chips };
+    return { results, say, chips, ...more };
   }
 
   // What the page looks like now, in few words, for the language model.
@@ -408,8 +472,11 @@
       }));
     }
     if (page === 'atlas') {
-      const h = location.hash.match(/^#d=(.+)$/);
-      try { const s = JSON.parse(decodeURIComponent(h[1])); about.sphere = { material: String(s.p).slice(0, 40), medium: String(s.m).slice(0, 20), radius: Number(s.r) }; } catch { /* no sphere in the address */ }
+      // The controls are right at once; the address follows a quarter of a second later.
+      const [p, m, r] = ['particle', 'medium', 'radius-num'].map((id) => $(id)?.value), h = location.hash.match(/^#d=(.+)$/);
+      if (p && m && Number(r)) about.sphere = { material: p, medium: m, radius: Number(r) };
+      if ($('cmp-on')?.checked) about.second = { material: $('particle-b').value, medium: $('medium-b').value };
+      if (!about.sphere) try { const s = JSON.parse(decodeURIComponent(h[1])); about.sphere = { material: String(s.p).slice(0, 40), medium: String(s.m).slice(0, 20), radius: Number(s.r) }; } catch { /* no sphere in the address */ }
     }
     return about;
   }
@@ -419,7 +486,7 @@
   // For the rest it returns { topic: 'unknown' }: then nu-chat.js looks further.
 
   // First make the sentence tidy: small letters, no accents, "u" -> "you", "spehre" -> "sphere".
-  const SHORT = { u: 'you', ur: 'your', yr: 'your', ya: 'you', wat: 'what', wut: 'what', wot: 'what', whats: 'what is', wats: 'what is', wheres: 'where is', hows: 'how is', whos: 'who is', thats: 'that is', im: 'i am', ive: 'i have', youre: 'you are', theyre: 'they are', lets: 'let us', pls: 'please', plz: 'please', plss: 'please', thx: 'thanks', ty: 'thanks', tysm: 'thanks', thnx: 'thanks', gonna: 'going to', wanna: 'want to', gimme: 'give me', lemme: 'let me', cuz: 'because', coz: 'because', bc: 'because', rn: 'right now', idk: 'i dont know', tho: 'though', smth: 'something', sth: 'something', pic: 'picture', luv: 'love', abt: 'about', tmrw: 'tomorrow', tiem: 'time', hav: 'have', teh: 'the', dat: 'that', dis: 'this', wen: 'when' };
+  const SHORT = { u: 'you', ur: 'your', yr: 'your', ya: 'you', wat: 'what', wut: 'what', wot: 'what', whats: 'what is', wats: 'what is', wheres: 'where is', hows: 'how is', whos: 'who is', thats: 'that is', im: 'i am', ive: 'i have', youre: 'you are', theyre: 'they are', theres: 'there is', lets: 'let us', pls: 'please', plz: 'please', plss: 'please', thx: 'thanks', ty: 'thanks', tysm: 'thanks', thnx: 'thanks', gonna: 'going to', wanna: 'want to', gimme: 'give me', lemme: 'let me', cuz: 'because', coz: 'because', bc: 'because', rn: 'right now', idk: 'i dont know', tho: 'though', smth: 'something', sth: 'something', pic: 'picture', luv: 'love', abt: 'about', tmrw: 'tomorrow', tiem: 'time', hav: 'have', teh: 'the', dat: 'that', dis: 'this', wen: 'when' };
   const TERMS = ['sphere', 'cylinder', 'pillar', 'ellipsoid', 'radius', 'diameter', 'period', 'height', 'silicon', 'silver', 'titania', 'germanium', 'aluminium', 'resonance', 'anapole', 'metasurface', 'coating', 'reflection', 'wavelength', 'refractive', 'interference', 'plasmon', 'polarisation', 'quarter', 'frequency', 'substrate', 'duplicate', 'studio', 'spectrum', 'mirror', 'simulate', 'simulation', 'diffraction', 'photonic', 'nanometre', 'research'];
   const FINE = new Set(['orange', 'yellow', 'purple', 'golden', 'colour', 'coloured', 'weight', 'eight', 'silicone', 'aluminum', 'nanometer', 'polarization', 'boating', 'periodic', 'silvery', 'radium', 'studios', 'simulated', 'simulates', 'simulator', 'coatings', 'sphere', 'resonant', 'refraction', 'reflections', 'diffractions', 'terror', 'studied', 'studies', 'eighth']);
   function near(a, b) {      // one letter added, missing, wrong or swapped
@@ -608,38 +675,120 @@
     return null;
   }
 
+  // The materials of the Atlas in a sentence, in order. "in silica" is a surrounding, not a material.
+  const AROUND = new RegExp(`\\b(?:in|inside|and|or) (?:${MEDIA.join('|')})\\b`, 'g');
+  function atlasMaterials(text) {
+    let left = text.replace(AROUND, (m) => ' '.repeat(m.length));
+    const seen = [];
+    for (const word of [...longFirst(FORMULA), ...Object.keys(ATLAS)]) {
+      for (const m of [...left.matchAll(new RegExp(`(?<![a-z0-9])${word}(?![a-z0-9])`, 'g'))]) {
+        seen.push([m.index, FORMULA[word] || word]);
+        left = left.slice(0, m.index) + ' '.repeat(word.length) + left.slice(m.index + word.length);
+      }
+    }
+    return { list: [...new Set(seen.sort((a, b) => a[0] - b[0]).map(([, m]) => m))], other: materialIn(left.replace(new RegExp(`\\b(?:${MEDIA.join('|')})\\b`, 'g'), ' ')) || '' };
+  }
+  const GOAL_HELP = { materials: (t) => atlasMaterials(t).list, strange: (t) => atlasMaterials(t).other };
+  const shortName = (block) => (ATLAS_MORE.includes(block) ? block : Object.keys(ATLAS).find((k) => ATLAS[k] === block));
+  const longName = (key) => Object.keys(FORMULA).find((w) => FORMULA[w] === key);      // the first name: "gold", not "golden", which is a paint
+  // "Why is there a peak at 642 nm?": nu-why.js reads and answers it.
+  function whyJob(t) {
+    const shown = (page === 'atlas' && context().sphere) || null;
+    const asked = window.NuWhy?.read(t, { ...GOAL_HELP, shown, block: (m) => (shown?.material.startsWith(ATLAS[m].split('_')[0] + '_') ? shown.material : ATLAS[m]), word: longName });
+    return asked && (asked.size ? whichSize(t, asked.size) : asked.problem ? { topic: asked.problem } : { topic: 'why', actions: [{ do: 'explain_sphere', question: asked.question }] });
+  }
+  // "a 100 nm silicon sphere": ask, and put the answer into the same sentence.
+  const whichSize = (t, [all, value, unit]) => ({ topic: 'radiusOrDiameter', values: { size: `${value} ${unit}` }, chips: ['radius', 'diameter'].map((word) => ({ label: word[0].toUpperCase() + word.slice(1), say: `${t.replace(all, ' ').replace(/\s+/g, ' ').trim()}, ${word} ${value} ${unit}` })) });
+  // "Does the Kerker condition hold for this sphere?": nu-equations.js reads and answers it.
+  const onPage = () => (page === 'atlas' && context().sphere) || null;
+  window.NuEquations.here = onPage;
+  function equationJob(t, before) {
+    const shown = onPage(), asked = window.NuEquations.read(t, { ...GOAL_HELP, ...before, shown, block: (m) => (shown?.material.startsWith(ATLAS[m].split('_')[0] + '_') ? shown.material : ATLAS[m]) });
+    if (!asked) return null;
+    if (asked.size) return whichSize(t, asked.size);
+    if (asked.problem) return { topic: asked.problem, chips: asked.card ? [window.NuEquations.example(asked.card)] : [] };
+    return asked.check ? { topic: 'checked', card: asked.card, actions: [{ do: 'check_equation', check: asked.check }] } : { topic: 'equation', card: asked.card, part: asked.part };
+  }
+  function goalJob(t) {
+    const wish = window.NuGoal?.read(t, GOAL_HELP);
+    if (!wish) return null;
+    if (wish.size) return whichSize(t, wish.size);
+    if (wish.problem) return { topic: wish.problem, chips: wish.problem === 'goalWave' ? [450, 550, 633].map((w) => ({ label: `${w} nm`, say: `${t} at ${w} nm` })) : [] };
+    return { topic: 'goal', actions: [{ do: 'goal_sphere', goal: wish.goal }] };
+  }
+
+  // Is the sentence only about a sphere? "skin depth of gold at 600 nm" and "a 1064 nm laser" are not.
+  const SPHERE_TALK = new RegExp(`^(?:(?:nano)?(?:spheres?|particles?|balls?|beads?)|a|an|the|this|that|it|its|one|of|with|and|now|then|in|to|is|be|for|me|show|make|give|try|use|set|change|put|take|see|calculate|plot|draw|go|do|what|about|if|was|were|instead|but|same|radius|diameter|size|r|d|material|medium|please|atlas|titanium|dioxide|gallium|phosphide|${MEDIA.join('|')}|${[...Object.keys(FORMULA), ...Object.keys(ATLAS)].filter((w) => !w.includes(' ')).join('|')}|=|[\\d.]+|[\\d.]*(?:nm|um|nanomet(?:er|re)s?|microns?))$`);
+  const aboutSphere = (t) => !/\bat [\d.]/.test(t) && t.split(/[\s,:]+/).filter(Boolean).every((w) => SPHERE_TALK.test(w));
+
   function atlasJob(t, question, input) {
     const here = page === 'atlas', size = lengthOf(t), loose = t.match(new RegExp(`${NUMBER}\\s*${UNIT}`)), medium = MEDIA.find((m) => hasWord(t, `in ${m}`) || (here && hasWord(t, m)));
     const word = longFirst(FORMULA).find((w) => hasWord(t, w)) || Object.keys(ATLAS).find((w) => hasWord(t, w)), material = word && (FORMULA[word] || word);
+    // "compare silicon and tio2 spheres, radius 80 nm": two materials, or one in two surroundings.
+    const versus = /\b(?:compare|versus|vs|next to|against)\b/.test(t) && (here || /\b(?:spheres?|mie|scatter\w*|resonances?|spectra|spectrum)\b/.test(t));
+    if (versus) {
+      const { list, other } = atlasMaterials(t), both = MEDIA.filter((m) => hasWord(t, m)).sort((a, b) => t.indexOf(a) - t.indexOf(b)), sizesSaid = t.match(new RegExp(`${NUMBER}\\s*(?:${UNIT}|(?=(?:and|or|to|vs|versus)\\s+\\d))`, 'g')) || [];
+      const shown = (here && context().sphere) || {}, shownId = shortName(shown.material);
+      const first = list.length > 1 || (list.length && (both.length > 1 || !here)) ? list[0] : here ? shownId || list[0] : list[0], second = other || (list.length > 1 ? list[1] : both.length > 1 ? first : list[0]);
+      if (first && second && (list.length || both.length > 1) && (list.length > 1 || other || both.length > 1 || here)) {
+        if (size === null && loose && sizesSaid.length < 2 && !/\bat \d/.test(t)) return { ask: loose };
+        return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: first, other: second, medium: both[0] || (MEDIA.includes(shown.medium) ? shown.medium : 'air'), ...(both.length > 1 && { other_medium: both[1] }), radius: size ?? shown.radius ?? 100, ...(sizesSaid.length > 1 && { radii: true }) }] };
+      }
+    }
     if (/\b(resonances?|mie|scatter\w*|spectrum|spectra)\b/.test(t) && material && !/^(?:what is|why|explain|define)\b|\b(?:what|which) (?:size|radius|diameter)\b|\bhow (?:big|large)\b/.test(t)) {
       if (size === null && loose) return { ask: loose };
       return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material, medium: medium || 'air', radius: size ?? 100 }] };
     }
-    if (!here) return null;
+    if (!here || /\bstudio\b/.test(t)) return null;
     // A material that the Atlas does not have: say so, and do not show another one.
     const strange = !material && materialIn(MEDIA.reduce((s, m) => s.replace(new RegExp(`\\b${m}\\b`, 'g'), ' '), t));
     if (strange && /\b(?:spheres?|resonances?|spectrum|spectra|mie|scatter\w*|compare|versus|vs|radius|diameter|what about|try|show)\b/.test(t) && !/^(?:what is|why|explain|define)\b|\brefractive\b/.test(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: strange, medium: 'air', radius: 100 }] };
-    const now = context().sphere || {}, id = Object.keys(ATLAS).find((k) => ATLAS[k] === now.material) || 'si', keep = { material: id, medium: MEDIA.includes(now.medium) ? now.medium : 'air', radius: now.radius || 100 };
-    if (/\b(?:where|what|which|read|tell|show)\b.*\b(?:peak|strongest|maximum|dominant|mode|resonance (?:here|now)|result)\b/.test(t) && !/\bwhat is an?\b/.test(t)) return { topic: 'read', actions: [{ do: 'atlas_read' }] };
-    if (/\b(?:compare|versus|vs|next to|against)\b/.test(t) && material) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...keep, other: material }] };
+    const now = context().sphere || {}, id = shortName(now.material) || 'si', keep = { material: id, medium: MEDIA.includes(now.medium) ? now.medium : 'air', radius: now.radius || 100 };
+    if (!/\b(?:narrow\w*|sharp\w*|broad\w*|wide\w*)\b/.test(t) && /\b(?:where|what|which|read|tell|show)\b.*\b(?:peak|strongest|maximum|dominant|mode|resonance (?:here|now)|result)\b/.test(t) && !/\bwhat is an?\b/.test(t)) return { topic: 'read', actions: [{ do: 'atlas_read' }] };
     const view = [['ev', 'in ev|electron ?volts?|photon energy'], ['nm', 'in nm|in nanomet\\w+|in wavelength'], ['map', 'radius map|the map|resonance map'], ['nk', 'optical constants|n and k|refractive ind\\w+'], ['log', 'log(?:arithmic)?(?: scale)?'], ['markers', 'markers?|labels?'], ['spectrum', 'the spectrum']].find(([, words]) => hasWord(t, words));
     if (view && !loose && !/\d\s*(?:ev|thz)\b/.test(t) && t.split(' ').length < 8 && (!question || /^show/.test(t))) return { topic: 'look', actions: [{ do: 'atlas_view', name: view[0] }] };
-    const by = /\b(?:twice|double)\b/.test(t) ? 2 : /\bhalf\b/.test(t) ? 0.5 : /\b(?:bigger|larger|increase)\b/.test(t) ? 1.2 : /\b(?:smaller|decrease|tiny)\b/.test(t) ? 0.8 : 0;
+    const share = t.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/), target = t.match(new RegExp(`\\bto ${NUMBER}\\s*${UNIT}`));      // "50 % bigger", "increase the radius to 90 nm"
+    const by = target ? 0 : share && /\b(?:bigger|larger|increase|smaller|decrease|reduce)\b/.test(t) ? 1 + (/\b(?:smaller|decrease|reduce)\b/.test(t) ? -1 : 1) * Number(share[1]) / 100 : /\b(?:twice|double)\b/.test(t) ? 2 : /\bhalf\b/.test(t) ? 0.5 : /\b(?:bigger|larger|increase)\b/.test(t) ? 1.2 : /\b(?:smaller|decrease|tiny)\b/.test(t) ? 0.8 : 0;
+    // "make the radius 50 nm bigger": a step, not a size and not 20 %.
+    const steps = t.match(new RegExp(`${NUMBER}\\s*${UNIT}\\s+(bigger|larger|smaller)\\b`)) || t.match(new RegExp(`\\bby ${NUMBER}\\s*${UNIT}`));
+    if (steps && !question && t.split(' ').length < 9) {
+      const change = toNm(steps[1], steps[2]) * (/\b(?:smaller|decreas\w*|reduc\w*|shrink\w*)\b/.test(t) ? -1 : 1) / (/\bdiameter\b/.test(t) ? 2 : 1);
+      return { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...keep, radius: Math.max(ATLAS_RADIUS[0], Math.min(ATLAS_RADIUS[1], Math.round(keep.radius + change))) }] };
+    }
+    if (target && !question && /\b(?:increase|decrease|reduce|change|set)\b/.test(t) && /\b(?:radius|diameter)\b/.test(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...keep, radius: Math.round(toNm(target[1], target[2]) / (/\bdiameter\b/.test(t) ? 2 : 1)) }] };
     if (by && !question && t.split(' ').length < 8) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...keep, radius: Math.max(ATLAS_RADIUS[0], Math.min(ATLAS_RADIUS[1], Math.round(keep.radius * by))) }] };
     // "radius 120 nm", "what about silver?" or "in water" change the sphere on the screen.
-    if (t.split(' ').length < 9 && (size !== null || loose || material || medium) && (!question || /^what (about|if)\b/.test(t)) && !/\b(?:transparent|absorbs?|wavelength|color|colour|ev|thz|energy|frequency|quarter|index|n =)\b/.test(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: material || keep.material, medium: medium || keep.medium, radius: size ?? (loose ? toNm(loose[1], loose[2]) : keep.radius) }] };
+    if (t.split(' ').length < 9 && (size !== null || loose || material || medium) && (!question || /^what (about|if)\b/.test(t)) && aboutSphere(t)) return { topic: 'atlas', actions: [{ do: 'atlas_sphere', material: material || keep.material, medium: medium || keep.medium, ...(!material && !medium && context().second && shortName(context().second.material) && { other: shortName(context().second.material), other_medium: context().second.medium }), radius: size ?? (loose ? toNm(loose[1], loose[2]) : keep.radius) }] };
     return null;
   }
 
+  // On Coatings, "for my camera lens, 400 to 700 nm" is enough. "Skin depth of silver at 500 nm" must not start a design.
+  const OTHER_TALK = /\b(?:\w*(?:spheres?|particles?)|balls?|resonat\w*|resonances?|(?:di|quadru|octu|multi)poles?|anapoles?|kerker|huygens|plasmon\w*|mie|scatter\w*|papers?|articles?|thes[ie]s|book|study|skin|depth|compare|versus|vs|waveguides?|gratings?|fib(?:re|er)s?|metasurfaces?|metalens(?:es)?|peaks?|dips?|spectr\w+|hotel|why|who|when)\b/;
+  const aboutCoating = (t) => !OTHER_TALK.test(t);
+  // "Design a mirror for 500 to 600 nm, test it against thickness errors, and improve it if it is weak"
+  function coatingPlan(t) {
+    const here = page === 'coating', question = /^(?:what|why|how|who|when|where|which|is|are|do|does|did|can|should|explain|define|tell me|would|could)\b/.test(t);
+    const got = window.NuCoating.read(t, { here, question, goal: here ? $('goal')?.value : '', design: (text) => coatingJob(text, false) });
+    if (!got) return null;
+    if (got.plain) return got.plain;
+    if (got.problem) return { topic: got.problem };
+    if (got.which) return { topic: 'whichCoating', values: got.which, chips: [['Let it through', 'anti-reflection coating'], ['Reflect it', 'mirror coating']].map(([label, word]) => ({ label, say: t.replace(/\bcoating\b/, word) })) };
+    return { topic: 'coated', actions: [{ do: 'coating_job', plan: got.plan }] };
+  }
   function coatingJob(t, question) {
-    const here = page === 'coating', split = /\bbeam ?-?splitters?\b/.test(t), pass = /\b(?:long|short)[- ]?pass\b|\bdichroic\b|\bedge filters?\b/.test(t), ar = /\banti ?-?\s?reflect\w*|\bar coating|\b(?:no|less|kill the|without) reflections?\b/.test(t), hr = /\b(?:mirror|reflector|high(?:ly)? reflect\w*|reflective)\b/.test(t);
+    const here = page === 'coating', split = /\bbeam ?-?splitters?\b/.test(t), pass = /\b(?:long|short)[- ]?pass\b|\bdichroic\b|\bedge filters?\b/.test(t), ar = /\banti ?-?\s?reflect\w*|\bar coating|\b(?:no|less|kill the|without) reflections?\b/.test(t), hr = /\b(?:mirror|reflector|high(?:ly)? reflect\w*|reflective|(?:that|to|should|must) reflects?)\b/.test(t);
+    if (here && /^(?:test|check|stress[- ]?test|shake) (?:it|this|the (?:design|coating|mirror|filter|splitter))$/.test(t)) return { topic: 'coated', actions: [{ do: 'coating_tolerance', spread: null }] };
     if (here && /^(?:refine|improve|optimi[sz]e|make it better|polish)(?: (?:it|this|the (?:design|coating)))?$/.test(t)) return { topic: 'coated', actions: [{ do: 'coating_refine' }] };
     if (here && !/^(?:what is|why|explain)\b/.test(t) && /\b(?:tolerances?|errors?|robust\w*|yield)\b/.test(t)) return { topic: 'coated', actions: [{ do: 'coating_tolerance', spread: Number(t.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/)?.[1]) || null }] };
     if (here && /\b(?:how good|the result|the reflectance|how thick|how many layers|read it|what (?:is|do) (?:this|it|i have))\b/.test(t)) return { topic: 'read', actions: [{ do: 'coating_read' }] };
-    if (question || /\b(?:frequency|energy|ev|thz|colou?r|refractive|index of|n =|period|sphere|radius|brewster|critical|resolution|photon)\b/.test(t)) return null;
+    // "a coating for a 1064 nm laser": should it reflect or let through? Ask, do not guess.
+    // (On the Coatings page "a coating for 1064 nm" uses the goal that is set there.)
+    const wave = t.match(new RegExp(`(?:${NUMBER}\\s*${UNIT}?\\s*(?:to|-|–|and)\\s*)?${NUMBER}\\s*${UNIT}`)), set = here && !question && (!!wave?.[1] || new RegExp(`\\b(?:at|for|around|of|from)\\s*${NUMBER}`).test(t));
+    if (/\bcoatings?\b/.test(t) && wave && !(split || pass || ar || hr || /\b(?:band ?-?pass|notch)\b/.test(t)) && !set && !/\b(?:how|why|thick\w*|index|quarter|absor\w*|measured?)\b/.test(t) && /\b(?:for|at|which|what|choose|pick|recommend|suggest|need|want|design|make|best|good|find|build|create)\b/.test(t)) return { topic: 'whichCoating', values: { wave: wave[0] }, chips: [{ label: 'Let it through', say: `Design an anti-reflection coating ${wave[1] ? 'from' : 'at'} ${wave[0]}` }, { label: 'Reflect it', say: `Design a mirror ${wave[1] ? 'from' : 'at'} ${wave[0]} with 12 layers` }] };
+    if (question || /\b(?:frequency|energy|ev|thz|colou?r|refractive|index of|n =|period|spheres?|particles?|radius|brewster|critical|resolution|photon)\b/.test(t)) return null;
     if (/\b(?:band ?-?pass|notch)\b/.test(t) && !pass) return { topic: 'coated', actions: [{ do: 'coating_design', goal: 'bandpass' }] };
     const a = { do: 'coating_design' }, count = t.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)[- ]?layers?\b/), band = t.match(new RegExp(`${NUMBER}\\s*${UNIT}?\\s*(?:to|-|–|and|until)\\s*${NUMBER}\\s*${UNIT}?`)), one = t.match(new RegExp(`\\b(?:at|for|around|of)\\s*${NUMBER}\\s*${UNIT}`));
-    const named = [[400, 700, 'visible'], [1500, 1600, 'telecom'], [800, 1200, 'near ?-?infrared|nir'], [300, 400, 'uv|ultraviolet']].find(([, , words]) => hasWord(t, words)), angle = t.match(/(\d{1,2})\s*(?:°|deg(?:rees?)?)/), base = [['FusedSilica', 'fused silica|silica|quartz'], ['Sapphire', 'sapphire'], ['Si', 'silicon'], ['CaF2', 'caf2|calcium fluoride'], ['NBK7', 'n?-?bk7|glass']].find(([, words]) => hasWord(t, `on (?:a |an |my )?(?:${words})`));
+    const named = [[400, 700, 'visible'], [1500, 1600, 'telecom'], [800, 1200, 'near ?-?infrared|nir'], [300, 400, 'uv|ultraviolet']].find(([, , words]) => hasWord(t, words)), angle = t.match(/(\d{1,2})\s*(?:°|deg(?:rees?)?)/), base = [['FusedSilica', 'fused silica|silica|quartz'], ['Sapphire', 'sapphire'], ['Si', 'silicon'], ['CaF2', 'caf2|calcium fluoride'], ['NBK7', 'n?-?bk7|glass']].find(([, words]) => hasWord(t, `(?:on|for) (?:a |an |my )?(?:${words})`));
     if (split || pass) a.goal = split ? 'split' : 'filter'; else if (ar || hr) a.goal = ar ? 'ar' : 'hr';
     if (band && (band[2] || band[4] || Number(band[1]) >= 200)) { a.from = toNm(band[1], band[2] || band[4]); a.to = toNm(band[3], band[4]); if (a.from > a.to) [a.from, a.to] = [a.to, a.from]; }
     else if (one) { const w = toNm(one[1], one[2]); a.from = Math.round(w * 0.97); a.to = Math.round(w * 1.03); }
@@ -657,7 +806,7 @@
     if (/\bs ?-?pol/.test(t)) a.pol = 's'; else if (/\bp ?-?pol/.test(t)) a.pol = 'p'; else if (/\bunpol/.test(t)) a.pol = 'avg';
     if (base) a.substrate = base[0];
     const said = Object.keys(a).length - 1, wish = /\b(?:make|design|build|create|give|want|need|calculate|optimi[sz]e|try|do|get)\b/.test(t);
-    if (((ar || hr || split || pass) && (wish || said > 1)) || (here && said && t.split(' ').length < 14 && !/\bquarter\b/.test(t)) || (here && /^design(?: it| one| a coating)?$/.test(t))) return { topic: 'coated', actions: [a] };
+    if (((ar || hr || split || pass) && (wish || said > 1)) || (here && said && t.split(' ').length < 14 && aboutCoating(t)) || (here && /^design(?: it| one| a coating)?$/.test(t))) return { topic: 'coated', actions: [a] };
     return null;
   }
 
@@ -668,7 +817,7 @@
   const STARTS = 'make|build|create|add|put|place|draw|give|change|set|turn|delete|remove|clear|move|shift|lift|copy|duplicate|select|name|call|load|open|go|show|zoom|design|write|undo|compare|double|lay|stand|rotate|scroll';
   const JOINT = new RegExp(`\\s*(?:;|\\n|\\.\\s+|,?\\s+(?:and )?(?:then|after that|afterwards)\\s+|,?\\s+and\\s+(?=(?:${STARTS})\\b)|,?\\s+and\\s+(?=(?:a|an|another|two|three|four|five)\\s+(?:[a-z0-9]+\\s+){0,2}?${WORD}s?\\b))\\s*`);
 
-  function understand(input, { part = false } = {}) {
+  function understand(input, { part = false, equation = null, work = null } = {}) {
     const whole = normal(input); let text = lead(whole);
     for (const [topic, words] of SERIOUS) if (words.test(whole)) return { topic };
     if (/^(?:do not|dont|never) (?!you\b|i\b|we\b|know\b|think\b|like\b|care\b|worry\b|be\b|want\b|have\b|say\b|tell\b|talk\b|leave\b|go\b|stop\b|cry\b|judge\b|mind\b|gonna\b|mention\b|panic\b|sweat\b)[a-z]/.test(text)) return { topic: 'notDoing' };
@@ -686,6 +835,19 @@
     if (/^(?:scroll|go|take me)(?: \w+)? (?:to the )?(top|bottom|up|down)$/.test(text)) return { topic: 'look', actions: [{ do: 'scroll', to: text.match(/(top|bottom|up|down)$/)[1] }] };
     if (/^(?:undo|go back|take (?:it|that) back|oops|revert|ctrl ?\+? ?z)(?: (?:that|it))?$/.test(text)) return { topic: 'undo', actions: [{ do: 'undo' }] };
 
+    // "How did you get that?", after a sphere answer or beside the Atlas spectrum: nu-sphere.js.
+    const ball = work?.last?.kind === 'sphere' ? work : null, filmWork = ball ? {} : work;
+    const how = !part && window.NuWorking.read(text, { ...filmWork, here: page === 'coating' });
+    if (!part && (ball || (page === 'atlas' && !(filmWork?.fresh && how)))) {
+      // "Why?" after "the strongest scattering is at 770 nm" asks for the cause, not for the maths.
+      if (ball?.fresh && ball.last.ask === 'atlas' && !ball.last.part && page === 'atlas' && /^(?:but )?(?:why|how come)(?: (?:is )?that| there)?$/.test(text)) return whyJob('why is this peak there');
+      const seen = window.NuSphere.read(text, { ...ball, here: page === 'atlas' }) || (ball?.fresh && window.NuWorking.doubts(text) && window.NuSphere.read('how did you get that', ball));
+      if (seen) return { topic: 'showWork', actions: [{ do: 'sphere_working', ...seen, record: ball && (ball.fresh || page !== 'atlas') ? ball.last : null }] };
+    }
+    // The same after a coating answer or beside a design: nu-working.js.
+    if (how) return { topic: 'showWork', actions: [{ do: 'coating_working', part: how, record: filmWork?.last || null }] };
+    if (!part && filmWork?.fresh && window.NuWorking.doubts(text)) return { topic: 'showWork', actions: [{ do: 'coating_working', part: filmWork.last.part || (filmWork.last.kind === 'design' ? 'calc' : 'test'), record: filmWork.last }] };
+    if (!part) { const plan = coatingPlan(text); if (plan) return plan; }      // before the sentence is cut into parts: its steps belong together
     // "make a sphere and then make it gold": several jobs, one after the other.
     if (!part) {
       const parts = lead(normal(String(input).replace(/\n/g, ' ; '))).split(JOINT).map((x) => x?.trim()).filter(Boolean);
@@ -708,6 +870,14 @@
     const size = lengthOf(singular), loose = singular.match(new RegExp(`${NUMBER}\\s*${UNIT}`));
     const which = (at, what = String(input).trim()) => ({ topic: 'radiusOrDiameter', values: { size: `${at[1]} ${at[2]}` }, chips: ['radius', 'diameter'].map((word) => ({ label: word[0].toUpperCase() + word.slice(1), say: `${what.replace(new RegExp(`\\b(?:of\\s+)?${at[1].replace('.', '\\.')}\\s*[a-zµμ]+\\b,?\\s*`, 'i'), '').trim()} ${word} ${at[1]} ${at[2]}` })) });
 
+    // "build it in the studio", after a search.
+    if (found && /^(?:build|make|draw|put|add|open|show|see|plot|load) (?:it|this|that|this one|that one|the sphere)\b(?: \w+)*? (?:studio|atlas)$/.test(text)) return /studio$/.test(text) ? { topic: 'built', actions: [{ do: 'add_shape', shape: 'sphere', radius: found.radius, material: found.material }] } : { topic: 'atlas', actions: [{ do: 'atlas_sphere', ...found }] };
+    // "What happens to it in water?", after an explanation of the same sphere.
+    const now = context().sphere, same = lastPeak && (lastPeak.named || (now && now.material === lastPeak.block && now.medium === lastPeak.medium && now.radius === lastPeak.radius));
+    const spoken = same && /^(?:how (?:narrow|wide|broad|sharp) is|what happens to|how does|where does|does|will|why is|explain) it\b/.test(singular) ? singular.replace(/\bit\b/, `the peak at ${Math.round(lastPeak.wave)} nm`) + (lastPeak.named ? ` for a ${lastPeak.word} sphere in ${lastPeak.medium}, radius ${lastPeak.radius} nm` : '') : singular;
+    const formula = !part && equationJob(singular, equation); if (formula) return formula;
+    const why = whyJob(spoken); if (why) return why;
+    const goal = goalJob(singular); if (goal) return goal;
     const coat = coatingJob(text, question); if (coat) return coat;
     const atlas = atlasJob(singular, question, input); if (atlas) return atlas.ask ? which(atlas.ask) : atlas;
     const job = studioJob(text, question); if (job) return job;
@@ -750,9 +920,12 @@
   function complete(asked, input) {
     const t = lead(normal(input)), length = t.match(new RegExp(`^(?:period|pitch|spacing|about|around|it is|make it)?\\s*(?:of|is|=)?\\s*${LENGTH}$`));
     if (asked.topic === 'radiusOrDiameter') { const word = t.match(/^(?:it is |the |its )?(?:the )?(radius|diameter)$/); return word ? asked.chips.find((c) => c.label.toLowerCase() === word[1])?.say : ''; }
+    if (asked.topic === 'goalWave') { const wave = t.match(new RegExp(`^(?:at |around |about |near )?${NUMBER}\\s*(nm|um|ev)?$`)); const colour = Object.keys(window.NuGoal.COLOURS).find((c) => new RegExp(`^(?:for |at |in )?${c}(?: light)?$`).test(t)); return wave ? `${asked.text} at ${wave[1]} ${wave[2] || 'nm'}` : colour ? `${asked.text} in ${colour} light` : ''; }
     if (asked.topic === 'period' && length) return `${asked.text}, period ${length[1]} ${length[2] || 'nm'}`;
     return '';
   }
 
-  window.NuTools = { page, PAGES, run, context, understand, complete, normal, lead, secret: (text) => SECRET.test(text), actions: Object.keys(ACTIONS) };
+  // What is on the page, as if an answer had been about it: for "what should I do next?"
+  const subject = () => { const s = onPage(), now = page === 'coating' && window.ElyvrisCoating?.read(); return s ? { kind: 'sphere', ask: 'atlas', block: s.material, medium: s.medium, radius: s.radius } : now?.ready ? workOf(now.tol ? 'test' : 'design') : null; };
+  window.NuTools = { page, PAGES, run, subject, context, understand, complete, normal, lead, secret: (text) => SECRET.test(text), actions: Object.keys(ACTIONS) };
 })();

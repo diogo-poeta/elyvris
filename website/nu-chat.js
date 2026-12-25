@@ -8,6 +8,7 @@
  *   1. nu-tools.js       serious subjects first, then things to build, change or open. It does not guess.
  *   2. nu-papers.js      Diogo's articles and theses, with the page each answer comes from
  *   3. nu-knowledge.js   checked physics answers, small calculations, measured refractive indices
+ *      nu-note.js       a note about the last answer, saved as PNG, JPG or text
  *   4. nu-smalltalk.js   everything else people say: "boo", "what time is it"
  *   5. nu-mind.js        a small language model on the visitor's own computer, if there is one
  *   6. nobody            then Nu says that it does not know
@@ -21,8 +22,8 @@
  */
 (() => {
   'use strict';
-  const W = window.NU_CHAT_WORDS, Tools = window.NuTools, Figure = window.NuFigure, Knows = window.NuKnowledge, Mind = window.NuMind, Small = window.NuSmalltalk, Papers = window.NuPapers;
-  if (window.NuChat || !W || !Tools || !Figure || !Knows || !Mind || !Small || !Papers) return;
+  const W = window.NU_CHAT_WORDS, Tools = window.NuTools, Figure = window.NuFigure, Knows = window.NuKnowledge, Mind = window.NuMind, Small = window.NuSmalltalk, Papers = window.NuPapers, Equations = window.NuEquations, Next = window.NuNext, Note = window.NuNote;
+  if (window.NuChat || !W || !Tools || !Figure || !Knows || !Mind || !Small || !Papers || !Next || !Note) return;
 
   const MOST = 600;          // characters in one message
   const KEPT = 24;           // messages kept in the tab
@@ -31,7 +32,7 @@
   const L = W.labels, page = Tools.page;
 
   // ------------------------------------------------------------------ Memory
-  const memory = { turns: [], open: false, pending: null, name: '', job: '', asked: null, alarm: null };      // of this tab
+  const memory = { turns: [], open: false, pending: null, name: '', job: '', asked: null, alarm: null, steps: { seen: [], done: [], asked: [], quiet: 0 } };      // of this tab
   try { Object.assign(memory, JSON.parse(sessionStorage.getItem(STORE)) || {}); } catch { /* storage can be blocked */ }
   function keep() { memory.turns = memory.turns.slice(-KEPT); try { sessionStorage.setItem(STORE, JSON.stringify(memory)); } catch { /* the chat works without it */ } }
   const notes = () => { try { return JSON.parse(localStorage.getItem(NOTES)) || {}; } catch { return {}; } };      // of this browser, shared with nu.js
@@ -76,10 +77,25 @@
   .turn + .turn { margin-top: 12px; }
   .you { padding-left: 11px; margin-left: 1px; border-left: 2px solid #EFB653; color: #B4B8BF; }        /* the visitor's words: beside the beam */
   .done { display: flex; gap: 8px; margin-top: 7px; color: #B4B8BF; font-size: 13.5px; line-height: 1.45; }
-  .done::before { content: "✓"; color: #7FCFA3; } .done.no::before { content: "✕"; color: #E7777B; }
+  .done::before { content: "✓"; color: #7FCFA3; } .done.no::before { content: "✕"; color: #E7777B; } .done.note::before { content: "·"; color: #8E8AA8; width: 9px; text-align: center; }
   .source { margin-top: 8px; color: #B4B8BF; font: 13px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .source a { color: #EFB653; white-space: nowrap; text-underline-offset: 3px; } .source a:hover { color: #F2EEE5; } .source a:focus-visible { outline: 2px solid #EFB653; outline-offset: 2px; }
+  /* An equation card (nu-equations.js): the equation, its symbols, where it works. */
+  .card { margin-top: 9px; font: 13.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #B4B8BF; }
+  .card .name { color: #F2EEE5; } .card .eq { margin: 6px 0; padding: 7px 10px; border-left: 2px solid #6FD8E8; background: rgba(111,216,232,.07); color: #F2EEE5; font: 16px/1.55 "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", serif; overflow-wrap: anywhere; }
+  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 0; } .card dt { color: #EFB653; font-family: Cambria, "Times New Roman", serif; font-size: 15px; } .card dd { margin: 0; }
+  .card p { margin: 5px 0 0; } .card b { color: #F2EEE5; font-weight: 600; } .card ol, .card ul { margin: 4px 0 0; padding-left: 20px; }
+  .card summary { min-height: 32px; padding: 5px 0; color: #EFB653; cursor: pointer; } .card summary:focus-visible { outline: 2px solid #EFB653; outline-offset: 2px; }
+  .card .head { margin-top: 10px; color: #F2EEE5; font-weight: 600; } .card dd { min-width: 0; overflow-wrap: anywhere; } .card dl.numbers dt { max-width: 88px; } .card dl.numbers dd { color: #F2EEE5; }
+  /* A note (nu-note.js): the visitor can change the text before saving it. */
+  .note { margin-top: 9px; } .note img { display: block; width: 100%; margin-top: 7px; border-radius: 8px; }
+  .note textarea { display: block; width: 100%; height: 168px; max-height: none; padding: 9px 11px; border: 1px solid rgba(163,140,217,.6); border-radius: 8px; background: #0E141A; font: 13.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; resize: vertical; }
+  .note textarea:focus-visible { border-color: #EFB653; } .files { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; color: #B4B8BF; font: 13.5px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .files button { min-height: 32px; padding: 5px 14px; border: 1px solid #EFB653; border-radius: 16px; color: #F2EEE5; } .files button:hover { color: #EFB653; } .files button[aria-busy] { opacity: .6; }
+  .check { flex: none; padding: 6px 15px 8px; border-top: 1px solid rgba(163,140,217,.25); color: #B4B8BF; font-size: 12.5px; line-height: 1.4; }
   .flag { margin-top: 6px; color: #EFB653; font-size: 13px; }
+  .next { margin-top: 10px; padding: 7px 10px 9px; border-left: 2px solid #EFB653; background: rgba(239,182,83,.07); color: #B4B8BF; font: 13.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .next p { margin: 0; } .next b { color: #EFB653; font-weight: 600; } .next .chips { margin-top: 7px; } .next .chips button { border-color: #EFB653; color: #F2EEE5; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .chips button { min-height: 32px; padding: 5px 12px; border: 1px solid rgba(163,140,217,.6); border-radius: 16px; background: #1F2731; font-size: 13.5px; line-height: 1.35; text-align: left; }
   .chips button:hover { border-color: #EFB653; color: #EFB653; }
@@ -107,7 +123,7 @@
     .bubble { max-height: 38dvh; } .figure { width: 92px; } textarea { font-size: 16px; } .turn { font-size: 13.5px; }
     .bubble::after { right: 44px; }
   }
-  @media (pointer: coarse) { .chips button { min-height: 40px; } .top button { width: 42px; height: 42px; } }
+  @media (pointer: coarse) { .chips button, .files button { min-height: 40px; } .note textarea { font-size: 16px; } .top button { width: 42px; height: 42px; } }
   @media (max-height: 520px) { .figure { width: 70px; } .bubble { max-height: 46dvh; } }
   @media (prefers-reduced-motion: no-preference) {
     .bubble { animation: speak .26s .18s cubic-bezier(.2,.8,.2,1) both; transform-origin: calc(100% - 60px) 100%; } .left .bubble { transform-origin: 54px 100%; }
@@ -121,8 +137,9 @@
 </style>
 <section class="corner" hidden aria-label="${L.title}">
   <div class="bubble">
-    <div class="top"><span class="who"></span><button type="button" class="again" aria-label="${L.again}" title="${L.again}">${icon('M4 5v5h5M4.600 14a8 8 0 1 0 1.400-7.500L4 10')}</button><button type="button" class="close" aria-label="${L.close}" title="${L.close}">${icon('M6 6l12 12M18 6L6 18')}</button></div>
+    <div class="top"><span class="who"></span><button type="button" class="jot" aria-label="${L.note}" title="${L.note}">${icon('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5')}</button><button type="button" class="again" aria-label="${L.again}" title="${L.again}">${icon('M4 5v5h5M4.600 14a8 8 0 1 0 1.400-7.500L4 10')}</button><button type="button" class="close" aria-label="${L.close}" title="${L.close}">${icon('M6 6l12 12M18 6L6 18')}</button></div>
     <div class="log" tabindex="-1"></div>
+    <div class="check">${L.check}</div>
   </div>
   <form class="ground">
     <div class="line"><textarea rows="1" maxlength="${MOST}" aria-label="${L.box}" placeholder="${L.box}"></textarea><button type="submit" class="send" aria-label="${L.send}" title="${L.send}" disabled>${icon('M4 12h15M13 6l6 6-6 6')}</button></div>
@@ -160,7 +177,7 @@
 </div>`;
 
   const $ = (q) => root.querySelector(q);
-  const ui = { corner: $('.corner'), who: $('.who'), log: $('.log'), form: $('form'), text: $('textarea'), send: $('.send'), figure: $('.figure'), live: $('.live'),
+  const ui = { corner: $('.corner'), who: $('.who'), log: $('.log'), form: $('form'), text: $('.line textarea'), send: $('.send'), figure: $('.figure'), live: $('.live'),
     door: gate.querySelector('.door'), knock: gate.querySelector('.knock'), away: gate.querySelector('.away') };
   const nu = Figure.create(ui.figure, page), guard = page === 'home' ? null : Figure.create(gate.querySelector('.figure'), page);
 
@@ -199,6 +216,8 @@
   let typing = null, busy = false, hurry = null;
   const bottom = () => { ui.log.scrollTop = ui.log.scrollHeight; };
   const make = (tag, name, text = '') => { const el = document.createElement(tag); el.className = name; el.textContent = text; return el; };
+  // One line of a result: done, not reached, or a note
+  const result = (r) => { const line = make('div', !r.ok || r.miss ? 'done no' : r.note ? 'done note' : 'done'); line.append(make('span', '', r.text)); return line; };
   function buttons(list) {      // [text] or [{ label, say }] or [{ label, run }]
     const row = make('div', 'chips');
     for (const item of list) {
@@ -206,6 +225,41 @@
       b.addEventListener('click', () => (item.run ? item.run() : send(item.say || item))); row.append(b);
     }
     return row;
+  }
+  // A card of nu-equations.js.
+  function cardOf(card) {
+    const box = make('div', 'card'), words = L.card;
+    if (card.name) box.append(make('div', 'name', card.name));
+    if (card.method) box.append(make('p', '', card.method));
+    if (card.eq) { const eq = make('div', 'eq'); card.eq.forEach((line) => eq.append(make('div', '', line))); box.append(eq); }
+    const pairs = (rows, kind = '', into = box) => { const list = make('dl', kind); for (const [symbol, what] of rows) list.append(make('dt', '', symbol), make('dd', '', what)); into.append(list); };
+    if (card.where && card.method) { const fold = make('details', ''); fold.append(make('summary', '', words.where)); pairs(card.where, '', fold); box.append(fold); } else if (card.where) pairs(card.where);
+    if (card.numbers) { box.append(make('p', 'head', card.about === 'sphere' ? words.sphere : words.numbers)); pairs(card.numbers, 'numbers'); }
+    if (card.assume) { box.append(make('p', 'head', words.assume)); const list = make('ul', ''); card.assume.forEach((line) => list.append(make('li', '', line))); box.append(list); }
+    for (const key of ['valid', 'fails']) if (card[key]) { const line = make('p', ''); line.append(make('b', '', `${words[key]} `), card[key]); box.append(line); }
+    if (card.list) { const list = make('ol', ''); card.list.forEach((name) => list.append(make('li', '', name))); box.append(list); }
+    return box;
+  }
+  // A note: its text can be changed; three buttons make the file. On the tool pages a download needs a free account, here too.
+  function noteOf(note) {
+    const box = make('div', 'note'), text = make('textarea', '', note.text), row = make('div', 'files', `${L.saveAs} `), picture = Note.pictureOf(note);
+    text.value = note.text; text.setAttribute('aria-label', L.noteText); text.spellcheck = false;
+    text.addEventListener('input', () => { note.text = text.value; keep(); });
+    box.append(text);
+    if (picture) { const image = make('img', ''); image.src = picture; image.alt = L.noteChart; image.addEventListener('load', bottom, { once: true }); box.append(image); }
+    for (const [format, name] of [['png', 'PNG'], ['jpg', 'JPG'], ['txt', L.noteFile]]) {
+      const b = make('button', '', name); b.type = 'button'; b.dataset.format = format; row.append(b);
+      const save = () => Note.save(note, format).catch((problem) => { console.error(problem); add({ who: 'nu', text: pick(W.answers.failed, { why: 'the browser made no file.' }) }); });
+      if (window.AccountExports) window.AccountExports.bind(b, save); else b.addEventListener('click', save);
+    }
+    box.append(row);
+    return box;
+  }
+  // One suggestion with its reason (nu-next.js).
+  function nextStep(step) {
+    const box = make('div', 'next'), line = make('p', ''); line.append(make('b', '', `${L.next}: `), step.text.replace(/(\d) (?=%|nm\b)/g, '$1\u00a0')); box.append(line);
+    if (step.say) box.append(buttons([step]));
+    return box;
   }
   // "source: Optics Letters, p. 7199": each page is a link into the PDF.
   function source(list) {
@@ -225,11 +279,15 @@
     const box = make('div', (turn.who === 'you' ? 'turn you' : 'turn') + (turn.plain ? ' plain' : '') + (live ? ' new' : '')), words = make('div', '');
     box.append(words); ui.log.append(box);
     const rest = () => {
-      for (const r of turn.results || []) { const line = make('div', r.ok ? 'done' : 'done no'); line.append(make('span', '', r.text)); box.append(line); }
+      for (const r of turn.results || []) { box.append(result(r)); }
+      if (turn.card) box.append(cardOf(turn.card));
+      if (turn.note) box.append(noteOf(turn.note));
       if (turn.sources?.length) box.append(source(turn.sources));
       if (L[turn.sure]) box.append(make('div', 'flag', L[turn.sure]));
+      if (live && turn.next) box.append(nextStep(turn.next));
       if (live && turn.chips?.length) box.append(buttons(turn.chips));
       bottom();
+      if (live && turn.card) ui.log.scrollTop = Math.min(ui.log.scrollTop, box.offsetTop - ui.log.offsetTop);      // a long card: its equation comes first
     };
     if (!live || turn.who === 'you' || turn.plain || calm.matches) { words.textContent = turn.text; rest(); if (live && turn.who === 'nu') ui.live.textContent = turn.text; return Promise.resolve(); }
     ui.live.textContent = [turn.text, ...(turn.results || []).map((r) => r.text)].join(' ');
@@ -250,7 +308,7 @@
     });
   }
   function add(turn) { memory.turns.push(turn); keep(); return show(turn, true); }
-  const dropButtons = () => ui.log.querySelectorAll('.chips').forEach((row) => row.remove());
+  const dropButtons = () => ui.log.querySelectorAll('.chips, .next').forEach((row) => row.remove());
 
   async function send(given) {
     const text = String(given ?? ui.text.value).trim();
@@ -258,6 +316,10 @@
     hurry?.();
     const last = memory.turns.at(-1), offered = last?.who === 'nu' && last.chips?.filter((c) => c.run), word = Tools.normal(text);
     if (offered?.length && /^(yes|yeah|yep|sure|ok|okay|do it|no|nope|nah|not now)$/.test(word)) { ui.text.value = ''; grow(); offered[/^n/.test(word) ? offered.length - 1 : 0].run(); return; }
+    // "Yes" and "next" take the suggested step. After three that nobody took, Nu waits until it is asked.
+    const step = last?.who === 'nu' && last.next, wants = step?.say && /^(?:(?:yes|yeah|yep|sure|ok|okay|yes please|please do|do it|do that|go|go on|go ahead|next|next step|lets go|lets do it))$/.test(word);
+    if (wants) { ui.text.value = ''; return send(step.say); }
+    if (step && text === step.say) { memory.steps.quiet = 0; memory.steps.done.push(step.key); } else if (step) memory.steps.quiet++;
     dropButtons();
     if (text.length > MOST) { await add({ who: 'nu', text: pick(W.trouble.long, { most: MOST }) }); return; }
     ui.text.value = ''; busy = true; grow();
@@ -271,7 +333,16 @@
     if (answer.chat) await doChat(answer.chat);
   }
 
-  const GLAD = ['built', 'builtSilicon', 'stacked', 'sculpture', 'selfie', 'surprise', 'word', 'changed', 'copied', 'named', 'atlas', 'coated', 'seen', 'painted'];
+  // A note about the last answer, or in the visitor's own words. With a format, the file is made at once.
+  function jot({ own, format, again } = {}) {
+    const last = memory.turns.findLast((turn) => turn.who === 'nu');
+    const old = again && last?.note, note = old || Note.write(memory.turns, { page, own });
+    if (!note) return { say: pick(W.answers.noteNothing), chips: W.ideas[page].slice(0, 2), mood: 'calm' };
+    if (old) last.note = undefined;      // the same note moves down: one text to change, not two
+    const kind = format === 'pdf' ? 'notePdf' : own ? 'noteOwn' : 'note';
+    return { say: pick(W.answers[kind]), note, format: format === 'pdf' ? undefined : format, mood: 'happy' };
+  }
+  const GLAD = ['built', 'builtSilicon', 'stacked', 'sculpture', 'selfie', 'surprise', 'word', 'changed', 'copied', 'named', 'atlas', 'coated', 'seen', 'painted', 'goal', 'why'];
   let heard = '', times = 0, lastFact = 'fact';
   async function think(text) {
     // An answer to the question Nu just asked, for example "radius" or "400 nm".
@@ -279,12 +350,26 @@
     const whole = asked && Tools.complete(asked, text);
     if (whole) return think(whole);
 
-    const found = Tools.understand(text), { topic, values, actions = [], chips, chat } = found;
+    // Which equation was on the table: "when does it fail?"
+    const past = memory.turns.filter((turn) => turn.who === 'nu').slice(-3), shown = past.findLast((turn) => turn.equation)?.equation;
+    const worked = past.findLast((turn) => turn.work)?.work, last = past.at(-1);      // the same for a coating answer: "how did you get that?"
+    if (Next.asks(Tools.normal(text)) && !last?.about) {      // after an article, "what comes next?" is about the article
+      const lead = await suggest(last?.work || worked || Tools.subject(), { asked: true, built: page === 'studio' });
+      if (lead) return { say: pick(W.answers.next), next: lead, work: last?.work || worked, mood: 'happy' };
+      return { say: pick(W.answers[worked || Tools.subject() ? 'nothingNext' : 'nothingYet']), chips: worked ? [] : W.ideas[page], mood: 'calm' };
+    }
+    const found = Tools.understand(text, { work: worked && { last: worked, fresh: Boolean(last.work) }, equation: shown && { last: shown, fresh: past.at(-1).equation === shown } }), { topic, values, actions = [], chips, chat } = found;
     const tidy = Tools.normal(text), short = Tools.lead(tidy);
     times = tidy === heard ? times + 1 : 0; heard = tidy;
     const slow = () => new Promise((done) => setTimeout(done, calm.matches ? 0 : 260 + Math.random() * 260));      // a moment to see that Nu listens
     const own = (kind, more = {}) => ({ say: pick(W.answers[kind], values), actions, chat, chips: chips?.length ? chips : W.chips[kind] || [], local: true, mood: GLAD.includes(kind) ? 'happy' : kind === 'unknown' ? 'worried' : 'calm', ...more });
 
+    // "Write me a note", or a job with a note at the end. Serious subjects stay serious.
+    const noted = Boolean(memory.turns.findLast((turn) => turn.who === 'nu')?.note), wish = !W.serious[topic] && Note.read(text, { page, noted });
+    if (wish?.job) { const answer = await think(wish.job); return { ...answer, thenNote: { format: wish.format } }; }
+    if (wish) { await slow(); return jot(wish); }
+
+    if (topic === 'equation') { await slow(); return { ...Equations.tell(found.card, found.part), mood: 'happy' }; }
     // His articles and theses. "Open the anapole paper" stays a job for nu-tools.js.
     if (!W.serious[topic] && (['unknown', 'paper', 'opening', 'openingAlone'].includes(topic) || Papers.mine(text))) {
       const last = memory.turns.slice(0, -1).findLast((turn) => turn.who === 'nu')?.about;
@@ -295,17 +380,18 @@
     if (W.serious[topic]) return { say: pick(W.serious[topic]), plain: !['no', 'trick', 'politics', 'money', 'hate'].includes(topic), mood: ['no', 'trick', 'politics', 'money'].includes(topic) ? 'calm' : 'worried' };
     if (topic === 'repeat') { if (memory.job) return think(memory.job); await slow(); return own('nothingToRepeat', { chat: null }); }
     if (topic !== 'unknown') {
-      if (topic === 'radiusOrDiameter' || topic === 'period') memory.asked = { topic, text, chips };
-      else if (actions.length && !['undo', 'opening', 'openingAlone', 'look'].includes(topic)) memory.job = text;
-      await slow(); return own(topic);
+      if (['radiusOrDiameter', 'period', 'goalWave'].includes(topic)) memory.asked = { topic, text, chips };
+      else if (actions.length && !['undo', 'opening', 'openingAlone', 'look', 'showWork'].includes(topic)) memory.job = text;
+      await slow(); return own(topic, found.card ? { equation: found.card } : {});
     }
 
     const measured = await Knows.look(tidy).catch(() => null);
-    if (measured) return { ...measured, mood: 'happy' };
+    if (measured) return { ...measured, mood: 'happy', fact: true };
     const known = Knows.answer(tidy) || Knows.answer(text), clever = Mind.state === 'ready', few = tidy.split(' ').length <= 9;
     const asks = /^(?:what is|what are|explain|define|how does|how do|why|tell me about)\b/.test(short) && !/\byour?\b|\b(?:contact|reach|thesis|paper|research about)\b/.test(short);
     const related = known && known.kind !== 'sum' && Papers.offer(tidy);
-    const checked = known && { ...known, mood: 'happy', ...(related && { chips: [related] }) };
+    const formula = known && known.kind !== 'sum' && Equations?.offer(tidy);
+    const checked = known && { ...known, mood: 'happy', fact: true, ...((related || formula) && { chips: [formula, related].filter(Boolean) }), ...(formula && { equation: formula.equation }) };
     if (known && (known.kind === 'sum' || (asks && (!clever || few)))) { await slow(); return checked; }
 
     const talk = Small.answer(tidy, short, memory, text) || (/^\W+$/.test(text) && Small.answer('what', 'what', memory));
@@ -333,16 +419,42 @@
   }
   const FACTS = ['frequency times wavelength is the speed of light. i’m the frequency. no pressure.', 'the best mirrors r made of layers u can see through. i find that personal.', 'light needs about 8 minutes from the sun. ur tan is old news.', 'an anapole is full of field n barely radiates. introvert of the year.', 'soap bubbles n camera lenses run the same trick: thin-film interference.', 'blue morpho butterflies got no blue pigment. all nanostructure. fashion.', 'rainbows sit around 42° from the point opposite the sun. yes, 42.', 'light crosses ur screen in about a nanosecond.'];
 
+  // The next step after an answer. A suggestion is an extra: if it fails, the answer stays.
+  async function suggest(about, { asked = false, built = false } = {}) {
+    const { seen, done, quiet } = memory.steps;      // suggested before; taken by the visitor; suggestions in a row that nobody took
+    if ((!about && !built) || (!asked && (quiet >= 3 || about?.part))) return null;
+    for (const key of Next.covers(about)) for (const list of [seen, done]) if (!list.includes(key)) list.push(key);
+    // Asked directly, Nu also repeats what was not taken. Asked again, it gives the next one.
+    const shown = memory.turns.findLast((turn) => turn.who === 'nu')?.next?.key;
+    memory.steps.asked = asked ? [...memory.steps.asked, shown].filter(Boolean) : [];
+    try {
+      const step = await Next.after(about, { seen: asked ? [...done, ...memory.steps.asked] : seen, built, here: Tools.context().sphere });
+      if (step) seen.push(step.key); else memory.steps.asked = [];
+      for (const list of ['seen', 'done']) memory.steps[list] = memory.steps[list].slice(-40);
+      return step;
+    } catch (problem) { console.error(problem); return null; }
+  }
+  // The steps of a long job, while it works. The finished answer takes their place.
+  let working = null;
+  function steps(lines) {
+    if (!working) { working = make('div', 'turn'); working.append(make('div', '', pick(W.answers.working))); ui.log.append(working); }
+    working.replaceChildren(working.firstChild, ...lines.map(result));
+    ui.live.textContent = lines.at(-1).text; bottom();
+  }
   async function reply(answer, fromElsewhere = false) {
-    const { results, go, rest, alone, say: seen, chips: more } = await Tools.run(answer.actions, { fromElsewhere });
+    const { results, go, rest, alone, say: seen, chips: more, card, sources, work } = await Tools.run(answer.actions, { fromElsewhere, steps });
+    working?.remove(); working = null;
     const failed = results.find((r) => !r.ok), all = failed && results.every((r) => !r.ok);
     let text = answer.local && seen && !failed ? seen : answer.say, shown = results;      // what Nu saw is better than a ready-made line
     if (answer.local && all) { text = pick(W.answers.failed, { why: failed.text }); shown = results.slice(1); }
-    if (go && !alone) { memory.pending = { rest, page: go, at: Date.now(), say: answer.say }; text = pick(W.answers.opening, { page: Tools.PAGES[go].name }); }
+    if (go && !alone) { memory.pending = { rest, page: go, at: Date.now(), say: answer.say, thenNote: answer.thenNote }; text = pick(W.answers.opening, { page: Tools.PAGES[go].name }); }
     nu.mood = failed ? 'worried' : answer.mood || 'calm';
     if (results.some((r) => r.ok) && !failed) { nu.cheer(); if (innerWidth <= 640) reveal(); }
     if (go && !alone) nu.pose = go;      // dressed for the next page
-    await add({ who: 'nu', text, plain: answer.plain, results: shown, sure: answer.sure, sources: answer.sources, about: answer.about, chips: go ? [] : more?.length ? more : answer.chips });
+    const next = answer.next || (go || failed || !answer.local ? null : await suggest(work, { built: page === 'studio' && answer.actions?.some((a) => /^add_s/.test(a.do)) }));
+    await add({ who: 'nu', text, plain: answer.plain, results: shown, sure: answer.sure, sources: answer.sources || sources, about: answer.about, card: answer.card || card, note: answer.note, fact: answer.fact, page, seen: (results.some((r) => r.ok) || work) && !go ? Note.state(page) || undefined : undefined, work: go ? undefined : work || answer.work, next: next || undefined, equation: answer.equation, chips: go ? [] : Next.others(next, more?.length ? more : answer.chips) });
+    if (answer.note && answer.format) [...ui.log.querySelectorAll('.files button')].findLast((b) => b.dataset.format === answer.format)?.click();
+    if (answer.thenNote && !go && !failed && answer.sure !== 'cannot') { const more = jot(answer.thenNote); if (more.note) await reply(more); }
     if (go) { memory.open = !alone; keep(); setTimeout(() => { location.href = Tools.PAGES[go].file; }, calm.matches ? 0 : 500); } else calmDown();
   }
 
@@ -450,7 +562,8 @@
   ui.log.addEventListener('click', () => hurry?.());      // press the text to see all of it at once
   ui.corner.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });    // the page's own shortcuts stay quiet
   $('.close').addEventListener('click', close);
-  const again = () => { hurry?.(); if (busy) { setTimeout(again, 200); return; } Object.assign(memory, { turns: [], job: '', asked: null, name: '' }); keep(); hello(); ui.text.focus(); };
+  $('.jot').addEventListener('click', () => send(L.note));
+  const again = () => { hurry?.(); if (busy) { setTimeout(again, 200); return; } Note.forget(); Object.assign(memory, { turns: [], job: '', asked: null, name: '', steps: { seen: [], done: [], asked: [], quiet: 0 } }); keep(); hello(); ui.text.focus(); };
   $('.again').addEventListener('click', again);
   ui.knock.addEventListener('click', () => { if (notes().hidden) { note({ hidden: false }); door(); } else open(); });
   ui.away.addEventListener('click', () => { note({ hidden: true }); door(); });
@@ -474,6 +587,6 @@
   const fresh = task && task.page === page && Date.now() - task.at < 60e3;
   if ((memory.open && page !== 'home') || fresh) {
     open({ focus: false });
-    if (fresh) reply({ say: task.rest?.length ? task.say : pick(W.arrived), mood: 'happy', actions: task.rest || [], local: true }, true);
+    if (fresh) { busy = true; grow(); reply({ say: task.rest?.length ? task.say : pick(W.arrived), mood: 'happy', actions: task.rest || [], local: true, thenNote: task.thenNote }, true).finally(() => { busy = false; grow(); }); }      // no second job while this one runs
   } else { memory.open = false; keep(); door(); start(); }
 })();
