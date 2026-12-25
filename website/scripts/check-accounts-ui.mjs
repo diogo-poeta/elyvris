@@ -321,7 +321,7 @@ try {
   await p3.goto(link); await p3.waitForSelector('#v-signin:not([hidden])');
   check('invitation: the secret leaves the address at once', !p3.url().includes('invite='));
   check('invitation: no request carried the secret', !reqs3.some(u => u.includes(link.split('#invite=')[1])));
-  check('invitation: signed-out visitor is told to sign in with the invited address', /invitation to a company/.test(await p3.textContent('#acct-status')));
+  check('invitation: signed-out visitor is told to sign in with the invited address', /invitation to work together/.test(await p3.textContent('#acct-status')));
   await p3.click('#tab-up'); await p3.fill('#in-email', 'colleague@test.invalid'); await p3.fill('#in-password', 'violet beam through thin films');
   await p3.check('#in-consent'); await p3.click('#b-email'); await p3.waitForSelector('#v-sent:not([hidden])');
   const letter2 = await mock('mail?email=colleague@test.invalid');

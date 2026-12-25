@@ -76,6 +76,9 @@
       return { ...Object.fromEntries(Object.entries(before).map(([g, k]) => [g, decode(k)])), [gen]: raw };
     } catch (_) { throw fail('vault_locked'); }
   }
+  // The keys of a shared project, to seal with the key of its host company, so that colleagues there need no second passphrase.
+  const packKeys = keys => Object.fromEntries(Object.entries(keys).map(([g, k]) => [g, encode(k)]));
+  const unpackKeys = packed => Object.fromEntries(Object.entries(packed).map(([g, k]) => [g, decode(k)]));
   const usable = raw => aes(raw, ['encrypt', 'decrypt']);
   // `place` says what the content is and where it belongs: a box moved elsewhere does not open.
   async function seal(data, gen, key, place) {
@@ -131,16 +134,18 @@
   async function forget() { session.clear(); try { await store('readwrite', s => s.clear()); } catch (_) {} }
 
   // ---------- questions ----------
+  const K = word => word[0].toUpperCase() + word.slice(1);
   const add = (parent, tag, props) => { const node = Object.assign(document.createElement(tag), props); parent.append(node); return node; };
-  // Asks for the company passphrase, or for a new one. `attempt(answers)` does the work while the dialog is
+  // Asks for the passphrase of a company or shared project, or for a new one. `attempt(answers)` does the work while the dialog is
   // open, so a wrong passphrase can be corrected in place.
-  function askCompany({ create, change, company, attempt }) {
+  function askCompany({ create, change, company, project, attempt }) {
+    const of = project ? 'project' : 'company', others = project ? 'guests' : 'colleagues';
     return new Promise((resolve, reject) => {
       const d = add(document.body, 'dialog', { className: 'acct-dialog acct-vault acct-company-key' });
-      const box = add(d, 'div', {}), heading = change ? 'New company passphrase' : create ? 'Choose the company passphrase' : 'Company passphrase';
+      const box = add(d, 'div', {}), heading = change ? `New ${of} passphrase` : create ? `Choose the ${of} passphrase` : `${K(of)} passphrase`;
       d.setAttribute('aria-label', heading);
       add(box, 'h2', { textContent: heading });
-      add(box, 'p', { textContent: create ? `One passphrase protects everything ${company} shares here. Each colleague types it once in their browser.`
+      add(box, 'p', { textContent: create ? (project ? `It protects the project “${company}”. Each guest types it once in their browser; your colleagues do not need it. Do not use your company passphrase.` : `One passphrase protects everything ${company} shares here. Each colleague types it once in their browser.`)
         : `Type it once. This browser then opens and saves the work of ${company} until you sign out.` });
       const form = add(box, 'form', { noValidate: true, autocomplete: 'off' });
       const field = (text, type) => add(add(form, 'label', { className: 'acct-field', textContent: text }), 'input', { type, maxLength: 256, autocomplete: 'off', spellcheck: false });
@@ -151,14 +156,14 @@
         lost = add(l, 'input', { type: 'checkbox' }); l.append(' We lost the current passphrase. Start again: work saved until now can no longer be opened.');
         lost.addEventListener('change', () => { old.disabled = lost.checked; });
       }
-      const first = field(create ? 'New passphrase' : 'Company passphrase', create ? 'text' : 'password');
+      const first = field(create ? 'New passphrase' : `${K(of)} passphrase`, create ? 'text' : 'password');
       let stored = null;
       if (create) {
         first.value = suggest();
         const row = add(form, 'p', { className: 'acct-actions' });
         add(row, 'button', { type: 'button', className: 'acct-link', textContent: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(first.value); } catch (_) { first.select(); } } });
         add(row, 'button', { type: 'button', className: 'acct-link', textContent: 'Suggest another', onclick: () => { first.value = suggest(); } });
-        add(form, 'p', { className: 'acct-small', textContent: 'Keep it in your password manager and give it to colleagues by another channel than the invitation. Elyvris never receives it and cannot recover it.' });
+        add(form, 'p', { className: 'acct-small', textContent: `Keep it in your password manager and give it to ${others} by another channel than the invitation. Elyvris never receives it and cannot recover it.` });
         const l = add(form, 'label', { className: 'acct-check' });
         stored = add(l, 'input', { type: 'checkbox' }); l.append(' I have stored it in a safe place');
       }
@@ -168,12 +173,12 @@
       let done = false, result;
       form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (!okPhrase(first.value)) { error.textContent = create ? 'Use at least 16 characters.' : 'The company passphrase has at least 16 characters.'; return; }
+        if (!okPhrase(first.value)) { error.textContent = create ? 'Use at least 16 characters.' : `The ${of} passphrase has at least 16 characters.`; return; }
         if (stored && !stored.checked) { error.textContent = 'Store it first, then tick the box.'; return; }
         if (old && !lost.checked && !okPhrase(old.value)) { error.textContent = 'Type the current passphrase, or tick that you lost it.'; return; }
         go.disabled = true; error.textContent = '';
         try { result = await attempt({ phrase: first.value.trim(), old: old && !lost.checked ? old.value.trim() : null }); done = true; d.close(); }
-        catch (e) { error.textContent = e && e.code === 'vault_locked' ? (change ? 'The current passphrase is not right.' : 'That is not the company passphrase.') : root.AccountCore.explain(e); }
+        catch (e) { error.textContent = e && e.code === 'vault_locked' ? (change ? 'The current passphrase is not right.' : `That is not the ${of} passphrase.`) : root.AccountCore.explain(e); }
         finally { go.disabled = false; }
       });
       d.addEventListener('close', () => { form.reset(); d.remove(); done ? resolve(result) : reject(fail('vault_cancel')); }, { once: true });
@@ -217,7 +222,7 @@
       d.showModal(); first.focus();
     });
   }
-  const api = Object.freeze({ writer, decrypt, ask, newCompanyKey, openCompanyKey, usable, seal, open, suggest, keep, kept, forget, askCompany });
+  const api = Object.freeze({ writer, decrypt, ask, newCompanyKey, openCompanyKey, packKeys, unpackKeys, usable, seal, open, suggest, keep, kept, forget, askCompany });
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.AccountVault = api;
 })(typeof window !== 'undefined' ? window : globalThis);

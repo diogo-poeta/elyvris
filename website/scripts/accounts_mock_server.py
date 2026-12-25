@@ -355,8 +355,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.pg(401, "42501", "permission denied")
         uid = c["sub"]
         aal2 = c.get("aal") == "aal2"
-        role = lambda org: (members.get(f"{org}:{uid}") or {}).get("role")
-        org_ok = lambda org: aal2 or not (orgs.get(org) or {}).get("require_mfa")
+        host = lambda org: (orgs.get(org) or {}).get("host_id")   # a shared project belongs to a company, its host
+        direct = lambda org: (members.get(f"{org}:{uid}") or {}).get("role")
+        role = lambda org: (host(org) and direct(host(org))) or direct(org)
+        org_ok = lambda org: aal2 or not any((orgs.get(o) or {}).get("require_mfa") for o in (org, host(org)))
         writer = lambda org: role(org) in ("owner", "admin", "member") and org_ok(org)
         manager = lambda org: role(org) in ("owner", "admin") and org_ok(org)
         owners = lambda org: [m for m in members.values() if m["org_id"] == org and m["role"] == "owner"]
@@ -428,7 +430,7 @@ class Handler(BaseHTTPRequestHandler):
         if method == "DELETE":
             for r in found:
                 if table == "work_notes":
-                    if manager(r["org_id"]) or (role(r["org_id"]) == "member" and r["written_by"] == uid):
+                    if manager(r["org_id"]) or (role(r["org_id"]) in ("member", "commenter") and r["written_by"] == uid):
                         notes.pop(r["id"], None)
                     continue
                 if table == "saved_work":
@@ -438,7 +440,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif table == "account_settings":
                     continue   # no delete policy
                 elif table == "organizations":
-                    if role(r["id"]) == "owner":
+                    if role(r["id"]) == "owner" or host(r["id"]) and manager(r["id"]):
                         self.drop_org(r["id"])
                 elif table == "organization_members":
                     me_owner = role(r["org_id"]) == "owner"
@@ -485,7 +487,9 @@ class Handler(BaseHTTPRequestHandler):
                         return self.pg(403, "42501", "new row violates row-level security policy")
                     if r["role"] == "owner" and b.get("role") != "owner" and len(owners(r["org_id"])) <= 1:
                         return self.pg(400, "P0001", "a company needs an owner: make someone else owner first, or delete the company")
-                    if b.get("role") in ("owner", "admin", "member", "viewer"):
+                    if b.get("role") not in (("member", "commenter") if host(r["org_id"]) else ("owner", "admin", "member", "viewer")):
+                        return self.pg(403, "42501", "a guest can comment or edit")
+                    else:
                         r["role"] = b["role"]
                 else:
                     continue
@@ -496,7 +500,7 @@ class Handler(BaseHTTPRequestHandler):
             if table == "work_notes":
                 b = self.body()
                 org = (rows.get(b.get("work_id")) or {}).get("org_id")
-                if not org or not writer(org) or not saving:
+                if not org or not (writer(org) or role(org) == "commenter" and org_ok(org)) or not saving:
                     return self.pg(403, "42501", "notes belong to company work")
                 n = {"id": str(uuid.uuid4()), "work_id": b["work_id"], "org_id": org, "body": b.get("body"), "written_by": uid, "created_at": now_iso()}
                 notes[n["id"]] = n
@@ -508,7 +512,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.pg(403, "42501", "only owners and admins set the company key")
                 if gen != 1 + max([k["generation"] for k in keys.values() if k["org_id"] == org], default=0):
                     return self.pg(400, "P0001", "the company key was changed meanwhile")
-                k = {"org_id": org, "generation": gen, "wrapped": b.get("wrapped"), "created_by": uid, "created_at": now_iso()}
+                k = {"org_id": org, "generation": gen, "wrapped": b.get("wrapped"), "host_box": b.get("host_box"), "created_by": uid, "created_at": now_iso()}
                 keys[f"{org}:{gen}"] = k
                 return shape([k])
             if table not in ("saved_work", "account_settings"):
@@ -544,6 +548,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.pg(409, "23505", "duplicate key value violates unique constraint")
                 if org is None and sum(1 for r in rows.values() if r["user_id"] == uid and r.get("org_id") is None) >= 500:
                     return self.pg(400, "P0001", "account full: at most 500 saved items")
+                if org and host(org) and item["tool"] != "coating":
+                    return self.pg(400, "22023", "a project holds coatings only")
                 if org and sum(1 for r in rows.values() if r.get("org_id") == org) >= 2000:
                     return self.pg(400, "P0001", "company full: at most 2000 saved items")
                 r = {"id": str(uuid.uuid4()), "user_id": uid, "tool": item["tool"], "name": item["name"], "data": item.get("data"),
@@ -573,6 +579,8 @@ class Handler(BaseHTTPRequestHandler):
                 del d[k]
 
     def drop_org(self, org):
+        for p in [p for p, o in orgs.items() if o.get("host_id") == org]:
+            self.drop_org(p)
         for k in [k for k, x in keys.items() if x["org_id"] == org]:
             del keys[k]
         orgs.pop(org, None)
@@ -598,24 +606,55 @@ class Handler(BaseHTTPRequestHandler):
             name = str(b.get("p_name") or "").strip()
             country = (b.get("p_country") or "").strip().upper() or None
             vat = (b.get("p_vat") or "").replace(" ", "").upper() or None
-            if sum(1 for o in orgs.values() if o["created_by"] == uid) >= 10:
+            if sum(1 for o in orgs.values() if o["created_by"] == uid and not o["host_id"]) >= 10:
                 return self.pg(400, "P0001", "at most 10 companies per person")
             if not 2 <= len(name) <= 120 or country and not re.fullmatch(r"[A-Z]{2}", country) or vat and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{2,13}", vat):
                 return self.pg(400, "23514", "new row violates check constraint")
             oid = str(uuid.uuid4())
-            orgs[oid] = {"id": oid, "name": name, "country": country, "vat_number": vat, "require_mfa": False, "created_by": uid,
+            orgs[oid] = {"id": oid, "name": name, "country": country, "vat_number": vat, "require_mfa": False, "host_id": None, "created_by": uid,
                          "created_at": now_iso(), "updated_at": now_iso()}
             members[f"{oid}:{uid}"] = {"org_id": oid, "user_id": uid, "role": "owner", "email": u["email"], "joined_at": now_iso()}
             return self.reply(200, oid)
+        host = lambda org: (orgs.get(org) or {}).get("host_id")
+        if fn == "create_project":
+            org, name = b.get("p_host"), str(b.get("p_name") or "").strip()
+            if not manager(org) or host(org):
+                return self.pg(403, "42501", "only owners and admins share a project")
+            if not 2 <= len(name) <= 120:
+                return self.pg(400, "23514", "new row violates check constraint")
+            pid = str(uuid.uuid4())
+            orgs[pid] = {"id": pid, "name": name, "country": None, "vat_number": None, "require_mfa": False, "host_id": org, "created_by": uid,
+                         "created_at": now_iso(), "updated_at": now_iso()}
+            return self.reply(200, pid)
+        if fn == "my_projects":
+            return self.reply(200, sorted(({"id": p["id"], "name": p["name"], "host_id": p["host_id"], "host_name": orgs[p["host_id"]]["name"], "role": role(p["id"]),
+                                            "guest": f"{p['host_id']}:{uid}" not in members, "created_at": p["created_at"]}
+                                           for p in orgs.values() if p["host_id"] and role(p["id"]) and org_ok(p["id"])), key=lambda p: p["name"].lower()))
+        if fn == "project_people":
+            p = b.get("p_project")
+            h = host(p)
+            if not h or not role(p) or not org_ok(p):
+                return self.reply(200, [])
+            did = {orgs[p]["created_by"]} | {r[k] for r in rows.values() if r.get("org_id") == p for k in ("user_id", "saved_by", "updated_by")} \
+                | {v["saved_by"] for v in versions.values() if v["org_id"] == p} | {n["written_by"] for n in notes.values() if n["org_id"] == p}
+            inside = f"{h}:{uid}" in members
+            out = [{"user_id": m["user_id"], "email": m["email"], "role": m["role"], "company": orgs[h]["name"], "guest": False}
+                   for m in members.values() if m["org_id"] == h and (inside or m["user_id"] in did)]
+            out += [{"user_id": m["user_id"], "email": m["email"], "role": m["role"], "company": m["company"], "guest": True}
+                    for m in members.values() if m["org_id"] == p and f"{h}:{m['user_id']}" not in members]
+            return self.reply(200, out)
         if fn == "create_invite":
             org = b.get("p_org")
             if not manager(org):
                 return self.pg(403, "42501", "only owners and admins invite")
-            if b.get("p_role") not in ("admin", "member", "viewer") or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", str(b.get("p_email") or "")):
+            firm = str(b.get("p_company") or "").strip() or None
+            if host(org) and not firm:
+                return self.pg(400, "22023", "name the company of the guest")
+            if b.get("p_role") not in (("member", "commenter") if host(org) else ("admin", "member", "viewer")) or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", str(b.get("p_email") or "")):
                 return self.pg(400, "22023", "unknown role or not an email address")
             secret = secrets.token_hex(32)
             iid = str(uuid.uuid4())
-            invites[iid] = {"id": iid, "org_id": org, "email": b["p_email"].strip().lower(), "role": b["p_role"],
+            invites[iid] = {"id": iid, "org_id": org, "email": b["p_email"].strip().lower(), "role": b["p_role"], "company": firm if host(org) else None,
                             "token_hash": hashlib.sha256(secret.encode()).hexdigest(), "invited_by": uid, "created_at": now_iso(),
                             "expires_at": datetime.fromtimestamp(time.time() + 7 * 86400, timezone.utc).isoformat(), "accepted_at": None}
             return self.reply(200, secret)
@@ -626,7 +665,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.pg(400, "P0001", "this invitation is not valid: it may have expired or been used")
             if not u["confirmed"] or u["email"].lower() != inv["email"]:
                 return self.pg(403, "42501", "this invitation is for another email address")
-            members.setdefault(f"{inv['org_id']}:{uid}", {"org_id": inv["org_id"], "user_id": uid, "role": inv["role"], "email": u["email"].lower(), "joined_at": now_iso()})
+            if f"{host(inv['org_id'])}:{uid}" not in members:
+                members.setdefault(f"{inv['org_id']}:{uid}", {"org_id": inv["org_id"], "user_id": uid, "role": inv["role"], "company": inv["company"], "email": u["email"].lower(), "joined_at": now_iso()})
             inv["accepted_at"] = now_iso()
             return self.reply(200, inv["org_id"])
         if fn == "delete_my_account":
@@ -639,10 +679,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self.pg(400, "P0001", "you are the last owner of a company with other members: make someone else owner first, or delete the company")
             for m in mine:
                 others = [x for x in members.values() if x["org_id"] == m["org_id"] and x["user_id"] != uid]
-                if not others:
+                if not others and not host(m["org_id"]):
                     self.drop_org(m["org_id"])
                 else:
-                    heir = next(x["user_id"] for x in others if x["role"] == "owner")
+                    top = host(m["org_id"]) or m["org_id"]
+                    heir = next(x["user_id"] for x in members.values() if x["org_id"] == top and x["role"] == "owner" and x["user_id"] != uid)
                     for r in rows.values():
                         if r.get("org_id") == m["org_id"] and r["user_id"] == uid:
                             r["user_id"], r["saved_by"] = heir, None
