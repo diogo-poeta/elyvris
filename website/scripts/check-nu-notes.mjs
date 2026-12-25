@@ -50,6 +50,12 @@ same([jotted.note.picture, /^Mirror, 500 to 600 nm, 4 layers/.test(jotted.note.t
 dchat.state.turns.at(-1).page = 'research'; await dsay('what is an anapole?'); dchat.state.turns.at(-1).page = 'research';
 same(/^Mirror, .* 4 layers/.test((await dsay('write me a note')).note.text), true, 'an answer from another page does not hide the design');
 await dsay('what is an anapole?'); same(/^What is an anapole/.test((await dsay('write me a note')).note.text), true, 'an answer from this page is used');
+// A note is not a new subject: a question after it is about the answer before it.
+await dsay('design a mirror from 500 to 600 nm with 8 layers and write me a note'); same(/8 layers/.test((await dsay('how did you get that?')).card?.name), true, 'after a job with a note: its working');
+await dsay('write me a note'); await dsay('save it as a png'); same(/8 layers/.test((await dsay('how did you get that?')).card?.name), true, 'after a note that was saved again');
+await dsay('note: book the chamber'); same(/8 layers/.test((await dsay('are you sure?')).card?.name), true, 'doubt, after a note in own words');
+await dsay('what is the fano equation?'); await dsay('write me a note'); same((await dsay('when does it fail?')).equation, 'fano', 'after a note about an equation');
+await dsay('what is the anapole paper about?'); await dsay('write me a note'); same((await dsay('how was it done?')).about?.work, 'ol-2024', 'after a note about an article');
 same((await dsay('write a note: i want to kill myself')).note, undefined, 'serious subjects stay serious');
 clearInterval(quick); pad.remove(); sessionStorage.removeItem('elyvris-nu-chat'); sessionStorage.removeItem('elyvris-nu-note');
 
