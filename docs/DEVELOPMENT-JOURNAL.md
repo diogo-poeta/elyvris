@@ -8,7 +8,7 @@
 - Coatings and Atlas have a chart. A Studio note is text only, because the Studio exports its own figures.
 - On the tool pages a file needs a free account, like every download there. Home and Research have no connection to the accounts; their notes save at once.
 - Found while testing: the Coatings chart was copied during its 0.45 s change to a new design, so the picture showed about 32 % where the text said 91.78 %. `coating.js` has a new `settle()` that finishes the drawing first.
-- `check-nu-questions.mjs` came close to its time limit, so parts 6 to 9 moved to `check-nu-answers.mjs`. The 1366 checks are the same (698 and 668).
+- `check-nu-questions.mjs` came close to its time limit, so parts 6 to 9 moved to `check-nu-answers.mjs` and `check-nu-coating-steps.mjs`. The 1366 checks are the same.
 - `check-nu-notes.mjs`: 45 checks. Deliberate faults (no `settle()`, an answer about another design, the line hidden) were all found.
 - Limits: not tried with a real signed-in account; the step after the sign-in check was tested alone.
 

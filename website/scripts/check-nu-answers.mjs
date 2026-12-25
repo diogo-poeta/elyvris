@@ -1,5 +1,6 @@
 /*
- * The second half of the checks of Nu; the first half is check-nu-questions.mjs. Two files, because each has a time limit.
+ * The second part of the checks of Nu, after check-nu-questions.mjs. The next step after a coating is in check-nu-coating-steps.mjs.
+ * Several files, because each has a time limit.
  *
  * Part 6 checks the coating job (nu-coating.js): design, test, improve in one request. The pass rates come from a separate GPU program.
  * Part 7 checks "how did you get that?" (nu-working.js): which questions it takes, and whether the printed numbers give the printed result.
@@ -237,18 +238,6 @@ same(step.next, undefined, 'after three suggestions that nobody took, Nu waits')
 nlog.getRootNode().querySelector('.again').click(); step = await nsay('why is there a peak at 770 nm for a silicon sphere in air, radius 100 nm');
 same(step.next?.key, 'size Si_Green2008 MD', 'a new chat starts from the beginning');
 clearInterval(hurry); start.remove();
-// Coatings: the tilt, the limits and the order.
-const cn = await open('coating.html'), { w: cw, C: cc, job: cjob } = await bench(cn), stepsOf = async (r) => { const seen = [], list = []; for (let s; seen.length < 9 && (s = await cw.NuNext.after(r.work, { seen }));) { seen.push(s.key); list.push(s); } return list; };
-const plain = await cjob('design a mirror from 500 to 600 nm with 8 layers'), [strong, ...none] = await stepsOf(plain);
-same([/lowest 89\.07 %. A usual limit for a mirror is R at least 99 % everywhere/.test(strong.text), contains(planOf(cw.NuTools, strong.say), { improve: true, design: { goal: 'hr', from: 500, to: 600 } }), none.length], [true, true, 0], 'a weak mirror: make it stronger');
-const held = await stepsOf(await cjob(MIRROR));
-same([held.map((s) => s.key.split(' ')[0]), /Tilted by 25°, the design misses its limit even without errors: mean R 99\.8\d* %, lowest 98\.\d+ %. Up to 20° it holds/.test(held[0].text), planOf(cw.NuTools, held[0].say).design.angle, held[1].say], [['tilt', 'errors'], true, 25, undefined], 'a mirror that holds: tilted light, then real errors');
-same(cw.NuTools.understand('test it with 1.5 % errors').actions?.[0]?.do, 'coating_tolerance', 'the sentence that Nu quotes works');
-await cjob(held[0].say); same(cc.read().goal.angle, 25, 'the tilted design'); await cjob('anti-reflection for the visible, 6 layers'); same(cc.read().goal.angle, 0, 'the tilt does not stay for the next design');
-same(await cw.NuNext.after(plain.work), null, 'no next step for a design that is gone');
-const few2 = await stepsOf(await cjob('design a mirror from 500 to 600 nm with 14 layers, test it and improve it'));
-same([few2.slice(0, 2).map((s) => s.key.split(' ')[0]), /^If your use allows it, ask for less: (?:9[89]|99\.\d|100) % of the same coatings have R at least 95 % everywhere/.test(few2[1].text)], [['layers', 'limit'], true], 'too few layers: more of them, or an easier limit');      // 99.1 % in the other program
-cn.remove();
 
 // The two buttons under an answer keep the material and the radius, for every material.
 const studio = await open('studio.html'), sw = studio.contentWindow;
