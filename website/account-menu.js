@@ -41,7 +41,7 @@
     pop.className = 'acct-pop'; pop.hidden = true; pop.id = 'acct-pop';
     b.setAttribute('aria-controls', pop.id);
     const who = document.createElement('p'); who.textContent = 'Signed in as ' + user.email; pop.append(who);
-    for (const [text, href] of [['Saved work', 'account.html#work'], ['Account and security', 'account.html'], ['Sign out', 'account.html#signout']]) {
+    for (const [text, href] of [['Team', 'team.html'], ['Saved work', 'account.html#work'], ['Account and security', 'account.html'], ['Sign out', 'account.html#signout']]) {
       const a = document.createElement('a'); a.href = href; a.textContent = text; pop.append(a);
     }
     const toggle = open => { pop.hidden = !open; b.setAttribute('aria-expanded', String(open)); };

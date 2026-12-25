@@ -40,6 +40,7 @@
       }
       if (o.canSave !== false) make('button', { type: 'button', textContent: 'Save to account', onclick: saveDialog }, box);
       make('button', { type: 'button', textContent: 'From account', onclick: openDialog }, box);
+      if (o.tool === 'coating') A.spaces().then(list => { if (list.length && !box.querySelector('.acct-team')) make('a', { className: 'acct-team', target: '_top', href: 'team.html', textContent: 'Team' }, box); }).catch(() => {});
       if (!o.status) box.append(note);
       box.hidden = false;
       return state;
@@ -61,22 +62,30 @@
       if (K.sizeOf(item.data) > K.ITEM_MAX) { say('Too large to save in the account (over 1 MB). Save it as a file instead.', true); return; }
       const link = linked(item.localId);
       const { d, inner } = dialog('Save to your account');
-      make('p', { className: 'acct-small', textContent: 'The content is encrypted in this browser. Use a short label without private details. The account service can read the label.' }, inner);
+      make('p', { className: 'acct-small', textContent: 'The content is encrypted in this browser. The account service can read the label, so keep private details out of it.' }, inner);
       const field = make('label', { className: 'acct-field', textContent: 'File label' }, inner);
       const name = make('input', { type: 'text', maxLength: 120, value: link ? link.name : K.TOOLS[o.tool] + ' · ' + new Date().toLocaleString() }, field);
       // Business accounts: a new item can go to "My work" or to a company where this person may write.
       let where = null, writable = [];
-      try { writable = (await A.orgs()).filter(c => K.canWrite(c.role)); } catch (_) { writable = []; }
+      try { writable = (await A.spaces()).filter(c => K.canWrite(c.role) && (!c.project || o.tool === 'coating')); } catch (_) { writable = []; }
       if (writable.length) {
         const w = make('label', { className: 'acct-field', textContent: link ? 'Save as new to' : 'Save to' }, inner);
         where = make('select', {}, w);
         where.add(new Option('My work', ''));
-        for (const c of writable) where.add(new Option(`${c.name} (shared with its members)`, c.id));
+        for (const c of writable) where.add(new Option(c.project ? `${c.name} (project ${c.guest ? 'of ' + c.host_name : 'with guests'})` : `${c.name} (shared with its members)`, c.id));
       }
       const existing = link && (!link.orgId || writable.some(c => c.id === link.orgId));
       if (existing) {
         const destination = link.orgId ? writable.find(c => c.id === link.orgId).name : 'My work';
         make('p', { className: 'acct-small', textContent: 'Save changes updates the copy in “' + destination + '”.' }, inner);
+      }
+      // Coatings of a company keep their versions: a few words help the colleagues who follow them.
+      let what = null;
+      if (o.tool === 'coating' && writable.length) {
+        const f = make('label', { className: 'acct-field', textContent: 'What did you change? (optional, for the others)' }, inner);
+        what = make('input', { type: 'text', maxLength: 300 }, f);
+        const show = () => { f.hidden = !(where.value || (existing && link.orgId)); };
+        where.addEventListener('change', show); show();
       }
       const row = make('p', { className: 'acct-actions' }, inner);
       if (existing) make('button', { type: 'button', className: 'btn', textContent: 'Save changes', onclick: () => go(true) }, row);
@@ -85,7 +94,7 @@
       d.showModal(); name.select();
       async function go(update) {
         for (const b of row.querySelectorAll('button')) b.disabled = true;
-        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion, orgId: update ? link.orgId : (where?.value || null) };
+        const payload = { name: name.value, data: item.data, formatVersion: item.formatVersion, note: what ? what.value : '', orgId: update ? link.orgId : (where?.value || null) };
         try {
           let saved;
           try {
@@ -99,7 +108,7 @@
           setLinked(item.localId, saved);
           d.close();
           const company = saved.org_id && writable.find(c => c.id === saved.org_id);
-          say(company ? `Saved “${saved.name}” to ${company.name}.` : `Saved “${saved.name}” to your account.`);
+          say(company ? `Saved “${saved.name}” to ${company.name}.` + (company.project ? ' Everyone in the project, guests too, sees it on the Team page.' : o.tool === 'coating' ? ' Your colleagues see it on the Team page.' : '') : `Saved “${saved.name}” to your account.`);
         } catch (e) {
           if (e.code === 'vault_cancel' || e.code === 'vault_locked') {
             for (const b of row.querySelectorAll('button')) b.disabled = false;
@@ -121,7 +130,7 @@
       make('button', { type: 'button', className: 'acct-link', textContent: 'Close', onclick: () => d.close() }, row);
       d.showModal();
       try {
-        const [rows, companies] = await Promise.all([A.list(o.tool), A.orgs().catch(() => [])]);
+        const [rows, companies] = await Promise.all([A.list(o.tool), A.spaces().catch(() => [])]);
         const orgName = Object.fromEntries(companies.map(c => [c.id, c.name]));
         list.replaceChildren();
         if (!rows.length) make('li', { className: 'acct-meta', textContent: 'Nothing saved for this tool yet.' }, list);

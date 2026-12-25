@@ -10,7 +10,7 @@
 })(globalThis, function build() {
   'use strict';
 
-  const VERSION = '1.5.0';
+  const VERSION = '1.6.0';
 
   // ---------- complex numbers as [re, im] ----------
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
@@ -747,7 +747,7 @@
     });
   }
   const withErrors = (stack, d, { spread, run, index }) => ({ ...stack, layers: stack.layers.map((l, i) => (
-    { material: l.material, thickness: Math.max(0, l.thickness * (1 + spread * d.layer[i] + run * d.run)), dn: index * d.index[i] })) });
+    { material: l.material, thickness: Math.max(0, l.thickness * (1 + spread * d.layer[i] + run * d.run)), dn: (Array.isArray(index) ? index[i] : index) * d.index[i] })) });
   // Returns the spread of the spectrum (10th, 50th, 90th percentile per wavelength of R, or of T for a filter) and of the two numbers of judge().
   function tolerance(stack, goal, { spread = 0.02, run = 0, index = 0, samples = 200, seed = 7, step = 2 } = {}) {
     // A filter is simulated over both bands and the gap between them, so its curve is complete; only the bands count.
@@ -764,6 +764,33 @@
     const three = arr => ({ p10: pct(arr, 0.1), p50: pct(arr, 0.5), p90: pct(arr, 0.9) });
     const band = nms.map((nm, j) => ({ nm, ...three(curves.map(c => c[j])) }));
     return { band, means, worsts, meanTs, farTs, ...three(means), worst: three(worsts), spread, run, index, samples };
+  }
+
+  // ---------- first run ----------
+  // How far the index of a real film can be from the one used here (1 sigma), learnt from published coatings (coating-validation.html).
+  // low, high: the RMS gap between the index that authors state for their films and our library, for films below and above n = 1.8.
+  // own: the index is known, but not exactly; it also covers what the model leaves out. held: how many measured coatings lay inside a
+  // 5 to 95 % range made with sizes that were chosen without their own publication. scripts/check-coating-range.cjs repeats the test.
+  const INDEX_DOUBT = Object.freeze({ limit: 1.8, low: 0.04, high: 0.16, own: 0.03, held: Object.freeze({ library: Object.freeze([14, 17]), own: Object.freeze([13, 15]) }) });
+  const indexDoubt = (material, nm) => material.role === 'metal' ? 0 : material.own ? INDEX_DOUBT.own : material.nk(nm).n < INDEX_DOUBT.limit ? INDEX_DOUBT.low : INDEX_DOUBT.high;
+  // Where a real coating can lie when the index of its films has not been confirmed on the machine. The yield above asks another question: how
+  // many runs pass when the index is right. A wrong index is the same in every run, and a calibration run removes it.
+  // Returns the 5 to 95 % range of the two numbers of judge() and the share that meets the specification; null for metal films alone. A good design
+  // sits near its best, where nearly every error makes it worse; so the range is widened, if needed, to hold the value without errors.
+  function firstRun(stack, goal, spec, { spread = 0.02, run = 0.01, index = 0, samples = 1000, seed = 7, step = 2 } = {}) {
+    const films = stack.layers.map(l => l.material), middle = (goal.from + goal.to) / 2;
+    if (films.every(m => m.role === 'metal')) return null;
+    const t = tolerance(stack, goal, { spread, run, index: films.map(m => m.role === 'metal' ? 0 : Math.hypot(index, indexDoubt(m, middle))), samples, seed, step });
+    const exact = bandR(stack, goal, step), range = (a, x) => { const s = [...a].sort((p, q) => p - q); return [Math.min(x, s[Math.floor(0.05 * s.length)]), Math.max(x, s[Math.ceil(0.95 * s.length) - 1])]; };
+    return { mean: range(t.means, exact.mean), worst: range(t.worsts, exact.worst), pass: yieldOf(t, spec, goal), samples };
+  }
+  // What the range is based on, in plain sentences.
+  function firstRunText(stack, goal) {
+    const films = stack.layers.map(l => l.material).filter(m => m.role !== 'metal'), own = films.some(m => m.own), site = films.some(m => !m.own), D = INDEX_DOUBT, say = ([a, b]) => `${a} of ${b}`;
+    return [site ? `The index of a real film can differ from the library, typically by ${D.low} below n = ${D.limit} and by ${D.high} above it. In a test, ranges like this held ${say(D.held.library)} measured coatings.` : '',
+      own ? `For your own index the range assumes an error of ${D.own}. ${site ? 'With' : 'In a test with'} the authors’ own index, ranges like this held ${say(D.held.own)} measured coatings.` : 'Your own n and k make the range narrower.',
+      goal.kind === 'filter' || goal.kind === 'split' ? 'No filter or beam splitter was in the test.' : '',
+      films.length < stack.layers.length ? 'Metal films keep their index here, so the real range is wider.' : ''].filter(Boolean).join(' ');
   }
 
   // How often a simulated run meets a spec on the mean reflectance in the band.
@@ -870,6 +897,6 @@
     return best.stack;
   }
 
-  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, kernel, grid, fineStep, GOALS, readGoal, goalProblem, suggestSpec, limitLines, goalGrid, goalSpan, judge, meets, missText, MAX_LAYERS, cost, descend, descendFast, slope, slide, meanR, bandR, lossText, polText, absorbs, refine, design, designForYield, tolerance, passRate, yieldOf, maxSpread, layerImpact, rng,
+  return Object.freeze({ VERSION, library, makeMaterial, gaps, gapText, constant, AIR, at, solve, spectrum, kernel, grid, fineStep, GOALS, readGoal, goalProblem, suggestSpec, limitLines, goalGrid, goalSpan, judge, meets, missText, MAX_LAYERS, cost, descend, descendFast, slope, slide, meanR, bandR, lossText, polText, absorbs, refine, design, designForYield, tolerance, INDEX_DOUBT, indexDoubt, firstRun, firstRunText, passRate, yieldOf, maxSpread, layerImpact, rng,
     _complex: { add, sub, mul, div, abs2, csqrt, ccos, csin } });
 });

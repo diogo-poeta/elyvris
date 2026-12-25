@@ -16,10 +16,10 @@
   <link rel="stylesheet" href="account.css?v=2">
   <script defer src="theme.js?v=1"></script>
   <script defer src="account-config.js?v=2"></script>
-  <script defer src="account-core.js?v=3"></script>
-  <script defer src="account-client.js?v=5"></script>
-  <script defer src="account-crypto.js?v=1"></script>
-  <script defer src="account.js?v=3"></script>
+  <script defer src="account-core.js?v=5"></script>
+  <script defer src="account-client.js?v=7"></script>
+  <script defer src="account-crypto.js?v=3"></script>
+  <script defer src="account.js?v=5"></script>
   <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/account.html">
 </head>
 <body>
@@ -65,6 +65,7 @@
       <div class="acct-providers">
         <button type="button" class="btn btn-quiet acct-provider" data-provider="google">Continue with Google</button>
         <button type="button" class="btn btn-quiet acct-provider" data-provider="github">Continue with GitHub</button>
+        <button type="button" class="btn btn-quiet acct-provider" data-provider="azure" hidden>Continue with Microsoft</button>
       </div>
       <p class="acct-or"><span>or with email</span></p>
       <form id="f-email" novalidate>
@@ -133,9 +134,9 @@
 
 
       <section class="acct-card" id="join" hidden aria-labelledby="join-title">
-        <h2 id="join-title">Invitation to a company</h2>
-        <p>Someone invited this email address to share saved work in their company on Elyvris. Joining lets its members see your email and role, and lets you open and save the company's work.</p>
-        <p class="acct-actions"><button type="button" class="btn" id="b-join">Join the company</button>
+        <h2 id="join-title">An invitation to work together</h2>
+        <p>Someone invited this email address to their company, or to a project they share with yours. Joining lets the people there see your email and role, and lets you open the work shared there.</p>
+        <p class="acct-actions"><button type="button" class="btn" id="b-join">Join</button>
           <button type="button" class="acct-link" id="b-join-no">Not now</button></p>
       </section>
 
@@ -164,7 +165,7 @@
 
       <section class="acct-card" id="companies" aria-labelledby="companies-title">
         <h2 id="companies-title">Companies</h2>
-        <p>A company shares saved work with colleagues. Each person keeps their own sign-in and private work; in the tools, “Save to account” then asks where to save. Owners and admins invite colleagues with a link that works only for the email address it was made for.</p>
+        <p>A company shares saved work with colleagues, and its coatings can be followed together on the Team page. Each person keeps their own sign-in and private work; in the tools, “Save to account” then asks where to save. Owners and admins invite colleagues with a link that works only for the email address it was made for.</p>
         <div id="org-list"></div>
         <details class="acct-details" id="org-new">
           <summary>Create a company</summary>
@@ -186,7 +187,8 @@
         <ul class="acct-list" id="identity-list"></ul>
         <p class="acct-actions" id="link-row">
           <button type="button" class="acct-link" data-link="google">Add Google</button>
-          <button type="button" class="acct-link" data-link="github">Add GitHub</button></p>
+          <button type="button" class="acct-link" data-link="github">Add GitHub</button>
+          <button type="button" class="acct-link" data-link="azure" hidden>Add Microsoft</button></p>
 
         <div id="pw-block" hidden>
           <h3>Password</h3>

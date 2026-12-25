@@ -69,24 +69,25 @@
   }
   let providers = {};
   async function loadProviders() {
-    if (C.mock) return { google: true, github: true, email: true, signup: true };
+    if (C.mock) return { google: true, github: true, azure: true, email: true, signup: true };
     const response = await fetch(C.url + '/auth/v1/settings', { headers: { apikey: C.key }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('network');
     const config = await response.json();
     return {
       google: config.external?.google === true,
       github: config.external?.github === true,
+      azure: config.external?.azure === true,
       email: C.emailReady && !!C.turnstile && config.external?.email === true && config.mailer_autoconfirm === false,
       signup: config.disable_signup === false
     };
   }
   function showSignIn() {
-    current = null; enrolling = null; companies = []; offered = [];
+    current = null; enrolling = null; companies = []; projects = []; offered = [];
     for (const id of ['work-list', 'org-list', 'import-list', 'identity-list', 'who-email', 'mfa-secret']) $(id).replaceChildren();
     $('mfa-qr').removeAttribute('src');
     for (const f of document.forms) f.reset();
     $('f-delete').hidden = $('mfa-enrol').hidden = $('import').hidden = true;
-    const social = providers.github || providers.google;
+    const social = providers.github || providers.google || providers.azure;
     if (!social && !providers.email) {
       const next = peekNext();
       $('pending-back').href = next === 'account.html' ? './' : next;
@@ -136,7 +137,7 @@
     status('');
     try {
       A.setRemember($('in-remember').checked);
-      const { error } = await (await A.auth()).signInWithOAuth({ provider, options: { redirectTo: accountUrl() } });
+      const { error } = await (await A.auth()).signInWithOAuth({ provider, options: { redirectTo: accountUrl(), ...(provider === 'azure' && { scopes: 'email' }) } });
       if (error) throw error;   // on success the browser is already on its way to the provider
     } catch (e) { fail(e); }
   }
@@ -197,8 +198,9 @@
   async function join() {
     const secret = pendingInvite(); if (!secret) return;
     try {
-      await A.acceptInvite(secret);
+      const id = await A.acceptInvite(secret);
       dropInvite();
+      if ((await A.projects()).some(p => p.id === id)) { location.assign('team.html#project=' + id); return; }   // a guest goes straight to the project
       status('You joined the company. Its saved work is listed below, and the tools now offer it in “Save to account”.', 'ok');
       await renderOrgs(); await renderWork();
     } catch (e) { fail(e); if (!/another email/i.test(String(e && e.message))) dropInvite(); }
@@ -228,7 +230,7 @@
   function renderIdentities() {
     const list = $('identity-list'); list.replaceChildren();
     const ids = current.identities || [];
-    const names = { email: 'Email and password', google: 'Google', github: 'GitHub' };
+    const names = { email: 'Email and password', google: 'Google', github: 'GitHub', azure: 'Microsoft' };
     for (const i of ids) {
       const li = make('li', {}, list);
       make('span', { textContent: names[i.provider] || i.provider }, li);
@@ -312,7 +314,7 @@
   // ---------- saved work ----------
   async function renderWork() {
     const list = $('work-list'); list.replaceChildren();
-    const orgName = Object.fromEntries(companies.map(o => [o.id, o.name]));
+    const places = [...companies, ...projects], orgName = Object.fromEntries(places.map(o => [o.id, o.name]));
     let rows = [];
     try { rows = await A.list(); } catch (e) { fail(e); }
     $('work-empty').hidden = rows.length > 0;
@@ -323,7 +325,7 @@
       make('span', { className: 'acct-meta', textContent: (r.org_id ? (orgName[r.org_id] || 'Company') + ' · ' : 'My work · ') + new Date(r.updated_at).toLocaleString() }, li);
       const open = make('a', { className: 'acct-link', textContent: 'Open', href: K.TOOL_PAGE[r.tool] + '?account-open=' + encodeURIComponent(r.id) + (r.tool === 'notes' ? '#notes' : '') }, li);
       open.setAttribute('aria-label', 'Open ' + r.name);
-      const role = companies.find(o => o.id === r.org_id)?.role;
+      const role = places.find(o => o.id === r.org_id)?.role;
       if (r.org_id && !K.canWrite(role)) continue;
       const rn = make('button', { type: 'button', className: 'acct-link', textContent: 'Rename' }, li);
       rn.addEventListener('click', async () => {
@@ -333,7 +335,7 @@
       if (r.org_id && !K.canManage(role) && r.saved_by !== current.id) continue;
       const del = make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Delete' }, li);
       del.addEventListener('click', async () => {
-        if (!confirm(r.org_id ? `Delete “${r.name}” from the company? Everyone in it loses it.` : `Delete “${r.name}” from your account? Copies in your browsers are not touched.`)) return;
+        if (!confirm(r.org_id ? `Delete “${r.name}” from ${orgName[r.org_id] || 'the company'}? Everyone in it loses it.` : `Delete “${r.name}” from your account? Copies in your browsers are not touched.`)) return;
         try { await A.remove(r.id); await renderWork(); } catch (e) { fail(e); }
       });
     }
@@ -341,17 +343,26 @@
   }
 
   // ---------- companies ----------
-  let companies = [];
+  let companies = [], projects = [];
   async function renderOrgs() {
     const box = $('org-list'); box.replaceChildren();
-    try { companies = await A.orgs(); } catch (e) { companies = []; fail(e); return; }
+    try { [companies, projects] = await Promise.all([A.orgs(), A.projects()]); } catch (e) { companies = []; projects = []; fail(e); return; }
     if (!companies.length) make('p', { className: 'acct-small', textContent: 'You are not in any company yet.' }, box);
     for (const o of companies) box.append(await orgBlock(o));
+    if (projects.length) {
+      make('h3', { textContent: 'Shared projects' }, box); const ul = make('ul', { className: 'acct-list' }, box);
+      for (const p of projects) {
+        const li = make('li', {}, ul); make('span', { className: 'acct-name', textContent: p.name }, li);
+        make('span', { className: 'acct-meta', textContent: p.guest ? `Guest of ${p.host_name} · ${K.GUEST_ROLES[p.role] || ''}` : `Project of ${p.host_name}` }, li);
+        make('a', { className: 'acct-link', href: 'team.html#project=' + p.id, textContent: 'Open' }, li).setAttribute('aria-label', 'Open ' + p.name);
+      }
+    }
   }
   async function orgBlock(o) {
     const el = make('div', { className: 'acct-org' });
     make('h3', { textContent: o.name }, el);
     make('p', { className: 'acct-small', textContent: `Your role: ${K.ROLES[o.role] || o.role}` + (o.country ? ` · ${o.country}` : '') + (o.vat_number ? ` · VAT ${o.vat_number}` : '') + (o.require_mfa ? ' · two-factor required' : '') }, el);
+    make('p', { className: 'acct-actions' }, el).append(make('a', { className: 'btn btn-quiet', href: 'team.html', textContent: 'Open the Team page' }));
     const manage = K.canManage(o.role), owner = o.role === 'owner';
     if (manage) {
       make('h4', { textContent: 'Profile' }, el);
@@ -383,7 +394,7 @@
             try { await A.setRole(o.id, m.user_id, sel.value); status('Role changed.', 'ok'); } catch (err) { fail(err); await renderOrgs(); }
           });
           make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Remove', onclick: async () => {
-            if (!confirm(`Remove ${m.email} from ${o.name}? They lose access to its work at once; what they saved stays in the company.`)) return;
+            if (!confirm(`Remove ${m.email} from ${o.name}? They lose access to its work at once; what they saved stays in the company. Then set a new company passphrase on the Team page, because they know the current one.`)) return;
             try { await A.removeMember(o.id, m.user_id); await renderOrgs(); } catch (err) { fail(err); }
           } }, li);
         } else make('span', { className: 'acct-meta', textContent: K.ROLES[m.role] || m.role }, li);
@@ -404,7 +415,7 @@
         try {
           const link = await A.createInvite(o.id, email.value, role.value);
           out.replaceChildren();
-          make('p', { className: 'acct-small', textContent: `Send this link to ${email.value.trim()} yourself (email, chat). It works once, only when signed in with that address, for 7 days. It is shown only now.` }, out);
+          make('p', { className: 'acct-small', textContent: `Send this link to ${email.value.trim()} yourself (email, chat). It works once, only when signed in with that address, for 7 days. It is shown only now. Give the company passphrase another way, not in the same message.` }, out);
           const r2 = make('div', { className: 'acct-invite-link' }, out), input = make('input', { type: 'text', readOnly: true, value: link }, r2);
           input.setAttribute('aria-label', 'Invitation link');
           make('button', { type: 'button', className: 'btn btn-quiet', textContent: 'Copy', onclick: async () => {
@@ -436,7 +447,7 @@
       try { await A.leaveOrg(o.id); status(`You left ${o.name}.`, 'ok'); await renderOrgs(); await renderWork(); } catch (err) { fail(err); }
     } }, actions);
     if (owner) make('button', { type: 'button', className: 'acct-link acct-danger', textContent: 'Delete the company', onclick: async () => {
-      const typed = prompt(`This deletes ${o.name}, its members' access and all its saved work, for everyone. Type the company name to confirm.`);
+      const typed = prompt(`This deletes ${o.name}, its members' access, all its saved work and the projects it shares, for everyone. Type the company name to confirm.`);
       if (typed === null) return;
       if (typed.trim() !== o.name) { status('The name did not match; nothing was deleted.', 'error'); return; }
       try { await A.deleteOrg(o.id); status(`${o.name} is deleted.`, 'ok'); await renderOrgs(); await renderWork(); } catch (err) { fail(err); }
@@ -585,7 +596,7 @@
       if (link && link.type === 'email_change') status('Your new email address is confirmed.', 'ok');
       if (data.session) await afterSignIn(fresh); else {
         showSignIn();
-        if (invited || pendingInvite()) status('You have an invitation to a company. Sign in, or create an account, with the email address it was sent to; then you can join.', 'ok');
+        if (invited || pendingInvite()) status('You have an invitation to work together. Sign in, or create an account, with the email address it was sent to; then you can join.', 'ok');
       }
     } catch (e) {
       history.replaceState(null, '', accountUrl());
@@ -631,7 +642,7 @@
       } catch (e) { fail(e); }
     });
     for (const b of document.querySelectorAll('[data-link]')) b.addEventListener('click', async () => {
-      try { const { error } = await (await A.auth()).linkIdentity({ provider: b.dataset.link, options: { redirectTo: accountUrl() } }); if (error) throw error; } catch (e) { fail(e); }
+      try { const { error } = await (await A.auth()).linkIdentity({ provider: b.dataset.link, options: { redirectTo: accountUrl(), ...(b.dataset.link === 'azure' && { scopes: 'email' }) } }); if (error) throw error; } catch (e) { fail(e); }
     });
     $('b-mfa-on').addEventListener('click', mfaOn);
     $('b-mfa-off').addEventListener('click', mfaOff);

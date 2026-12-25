@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8775 https://oiufprvpeutcknlrcjpe.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team · Elyvris</title>
+  <meta name="description" content="The coatings your company works on, in one place: who changed what, every earlier version, and notes beside the design. Encrypted in your browser.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="favicon.svg?v=20" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=5">
+  <link rel="stylesheet" href="coating.css?v=17">
+  <link rel="stylesheet" href="screens.css?v=2">
+  <link rel="stylesheet" href="account.css?v=2">
+  <link rel="stylesheet" href="account-ui.css?v=2">
+  <link rel="stylesheet" href="team.css?v=2">
+  <script defer src="theme.js?v=1"></script>
+  <script defer src="coating-engine.js?v=11"></script>
+  <script defer src="coating-own.js?v=2"></script>
+  <script defer src="coating-compare.js?v=1"></script>
+  <script defer src="coating-chart.js?v=5"></script>
+  <script defer src="coating-stack.js?v=3"></script>
+  <script defer src="account-config.js?v=2"></script>
+  <script defer src="account-core.js?v=5"></script>
+  <script defer src="account-client.js?v=7"></script>
+  <script defer src="account-crypto.js?v=3"></script>
+  <script defer src="account-menu.js?v=3"></script>
+  <script defer src="team-share.js?v=1"></script>
+  <script defer src="team.js?v=2"></script>
+  <link rel="canonical" href="https://diogo-poeta.github.io/elyvris/team.html">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./" aria-label="Elyvris home"><img src="assets/brand/elyvris-mark-light.svg" width="26" height="28" alt=""><span class="brand-name">Elyvris</span></a>
+      <nav aria-label="Main navigation">
+        <a href="studio.html">Studio</a>
+        <a href="atlas.html">Atlas</a>
+        <a href="coating.html">Coatings</a>
+        <a href="research.html">Research</a>
+        <a href="play.html">Grid</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="coat team">
+    <div class="wrap">
+      <div class="coat-screen screen-1">
+        <header class="coat-head">
+          <h1 id="team-title">Team</h1>
+          <select id="company" aria-label="Company or project" hidden></select>
+          <div class="people" id="people" role="group" aria-label="Show the work of one person" hidden></div>
+          <span class="t-acts"><a class="acct-link" id="manage" href="account.html#companies" hidden>Invite a colleague</a><button type="button" class="acct-link" id="share" hidden>Share with another company</button><button type="button" class="acct-link" id="guests" hidden>Guests and project</button></span>
+        </header>
+        <p class="t-place" id="place" hidden></p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <noscript><p>The Team page needs JavaScript.</p></noscript>
+
+        <section class="panel gate" id="gate" hidden aria-labelledby="gate-title">
+          <h2 id="gate-title"></h2>
+          <p id="gate-text"></p>
+          <p class="actions" id="gate-actions"></p>
+        </section>
+
+        <div class="coat-grid screen-fill" id="room" hidden>
+          <section class="panel t-list" aria-labelledby="t-shared">
+            <header class="panel-bar"><h2 id="t-shared">Coatings</h2><a class="acct-link" href="coating.html">New design</a></header>
+            <ul id="items"></ul>
+            <p class="hint" id="no-items" hidden></p>
+          </section>
+
+          <section class="panel t-item" id="item" aria-labelledby="item-title" tabindex="-1">
+            <header class="panel-bar">
+              <div class="t-name"><h2 id="item-title"></h2><p id="item-line"></p></div>
+              <div class="panel-tools"><a class="btn" id="open">Open in Coatings</a><a class="btn btn-quiet" id="report">Report</a><button type="button" id="table">Layer table</button><button type="button" id="link">Copy link</button></div>
+            </header>
+            <p class="loss" id="item-problem" hidden></p>
+            <div class="t-view" id="item-view">
+              <div class="t-chart">
+                <div class="legend" aria-hidden="true"><span class="lg lg-design" id="lg-now"></span><span class="lg lg-bare" id="lg-then"></span></div>
+                <div class="chart-wrap"><canvas id="t-chart" role="img"></canvas></div>
+                <dl class="figures" id="figures"></dl>
+              </div>
+              <svg id="t-stack" class="stack" role="img" aria-label="Cross-section of the coating: air, the layers to scale and the substrate"></svg>
+            </div>
+            <div class="t-talk">
+              <section aria-labelledby="t-notes">
+                <h3 id="t-notes">Notes</h3>
+                <ol class="t-feed" id="notes"></ol>
+                <form id="note-form" novalidate>
+                  <textarea id="note" rows="2" maxlength="2000" aria-label="Write a note to your colleagues" placeholder="Write a note to your colleagues"></textarea>
+                  <button type="submit" class="btn btn-quiet">Add note</button>
+                </form>
+                <p class="hint" id="note-off" hidden></p>
+              </section>
+              <section aria-labelledby="t-versions">
+                <h3 id="t-versions">Versions</h3>
+                <ol class="t-feed" id="versions"></ol>
+              </section>
+            </div>
+          </section>
+        </div>
+      </div>
+      <details class="about">
+        <summary><h2>Who can see this</h2></summary>
+        <div class="about-grid" id="about-company"><div>
+          <p>Only the members of your company. Designs, notes and versions are encrypted in your browser with the company passphrase, so Elyvris stores them without being able to read them.</p>
+          <p>The service can see file labels, email addresses, roles and the time of each save. Colleagues see what you save to the company, its versions and your notes. They do not see your own work, when you are online or how long you work.</p>
+        </div><div>
+          <p>A viewer can follow everything the company shares here and change nothing. To work with a customer or supplier, share a project instead: they then see that project only.</p>
+          <p id="key-row" hidden>When someone leaves the company, or if the passphrase is no longer secret: <button type="button" class="acct-link" id="new-key">set a new company passphrase</button>. Earlier work stays readable with the new one.</p>
+        </div></div>
+        <div class="about-grid" id="about-project" hidden><div>
+          <p>The people of the company that owns the project, and its guests. Guests see this project only: its coatings, the versions saved in it and its notes. They see nothing else of the company, and the company sees nothing else of theirs.</p>
+          <p>Coatings are copied into the project. Later changes to the original stay in the company until someone copies or saves them here.</p>
+        </div><div>
+          <p>The project has its own passphrase, separate from the one of the company. Everything in it is encrypted in your browser, so Elyvris stores it without being able to read it. The service can see labels, email addresses, roles and times.</p>
+          <p>A guest who is removed can no longer open the project. Copies they made before stay with them. The company of a guest is written by the person who invites them; Elyvris does not verify it.</p>
+          <p id="leave-row"><button type="button" class="acct-link" id="leave" hidden>Leave this project</button></p>
+        </div></div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-small">
+      <span>© 2026 Diogo Poeta · Elyvris</span>
+      <p class="credits"><a href="privacy.html">Privacy</a> · <a href="https://github.com/diogo-poeta/elyvris/issues/new?template=feedback.yml" rel="noopener noreferrer">Send feedback</a></p>
+      <p class="credits">This project is made with the assistance of artificial intelligence.</p>
+    </div>
+  </footer>
+</body>
+</html>

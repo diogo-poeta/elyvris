@@ -494,3 +494,53 @@ The following dashboard tasks were tracked separately from the code deployment.
 5. Google Cloud: OAuth client with redirect URI `https://oiufprvpeutcknlrcjpe.supabase.co/auth/v1/callback`; paste its ID and secret into Supabase, Providers, Google. GitHub: OAuth app with the same callback; paste into Supabase, Providers, GitHub.
 6. Supabase, JWT expiry 900 s (section 9 A7).
 7. Then, on the live site: create an account with email, confirm it, sign in with Google and with GitHub, turn on two-factor, create a company, invite a second address, accept, save a design to the company, export, delete. Until these pass, report the live sign-in as untested.
+
+## 15. Following coatings together (version 0.1.1)
+
+The Team page (`website/team.html`) shows the coatings a company shares: who started and last saved each one, its versions with what changed, and notes. Migration `20261224000000_company_team.sql`; tests `supabase/tests/team.sql`, `website/scripts/check-team-ui.mjs`, `website/scripts/check-coating-compare.cjs`.
+
+**What it is not.** It shows work that a person chose to save to the company. There is no online status, no time spent, no count per person and no record of who looked at what. The "new" marks are kept in the reader's browser. Keep it this way.
+
+**Tables.** `saved_work.updated_by`, `saved_work_versions` (written only by a trigger, company coatings only, the newest 30, nothing over 128 kB), `work_notes` (added and deleted, never edited; author and company come from the database) and `organization_keys` (added by owners and admins, never changed or deleted). All follow the company role and two-factor policies of section 13.
+
+**Company key.** A random 256-bit key encrypts the content of company work, versions and notes with AES-256-GCM. Each box is bound to its company and tool, or to its design for a note. The key is stored encrypted with a key derived from the company passphrase (PBKDF2-SHA-256, 600,000 iterations). A new passphrase creates a new key and carries the older ones inside it, so earlier work stays readable. If the old passphrase is lost, a manager can start again; what was saved before can then no longer be opened.
+
+**Kept in the browser.** After the passphrase is typed once, the key stays in IndexedDB as a non-extractable `CryptoKey`, for 12 hours, or 30 days with "Keep me signed in". Signing out deletes it. This is a trade: typing the passphrase at every save was safer against someone using an unlocked browser, and nobody would have used it. Script running on our own pages could use the key while it is there, which is why the script policy of these pages allows only our own files.
+
+**Limits to know.**
+- The service sees file labels, email addresses, roles, sizes and times, and which design has notes.
+- A removed member keeps what they copied, and the passphrase they knew. Managers should set a new one.
+- A viewer sees everything the company shares. For a customer who should follow one project, share a project instead (section 16).
+- Changes appear within a minute, or on returning to the page. It is not live editing.
+
+**Order of release.** Apply the migration first, then publish the site. The current site keeps working with the new tables; the new site does not work without them.
+
+**Microsoft sign-in.** The button appears by itself once the Azure provider is on in Supabase.
+1. Microsoft Entra admin centre, App registrations, New registration. Name "Elyvris". Accounts in any organisational directory and personal Microsoft accounts. Redirect URI, platform Web: `https://oiufprvpeutcknlrcjpe.supabase.co/auth/v1/callback`.
+2. Manifest: add the optional claims `xms_edov` and `email` to `idToken` and `xms_edov` to `accessToken`, as in the [Supabase guide](https://supabase.com/docs/guides/auth/social-login/auth-azure). They tell Supabase whether the email address is verified. Do not skip this: accounts are matched by email.
+3. Certificates and secrets, New client secret. Put its expiry date in the calendar; sign-in with Microsoft stops when it expires.
+4. Supabase, Authentication, Sign In / Providers, Azure: paste the client ID and the secret, leave the tenant URL empty.
+
+## 16. Shared projects (version 0.1.2)
+
+A company copies chosen coatings into a project and invites people of other companies. Migration `20261225000000_shared_projects.sql`; tests `supabase/tests/projects.sql` and `website/scripts/check-projects-ui.mjs`; dialogs `website/team-share.js`.
+
+**A project is a row of `organizations` with a `host_id`.** It has its own work, versions, notes, invitations and key, so every policy of sections 13 and 15 applies to it unchanged. A project never contains a project, and its host never changes.
+
+**Who gets in.** `org_role` looks at the caller's role in the host first, then at a direct membership of the project. People of the host therefore keep their company role in its projects, and lose the projects when they leave. The rows of `organization_members` with a project's id are its guests, and only they. A guest has one of two roles: `commenter` (reads, writes notes) or `member` (also saves designs). Only owners and admins of the host create a project, invite, remove, set the passphrase or delete it. If the host requires two-factor, its guests need it too.
+
+**What a guest can read.** The project, its coatings with the versions saved in it, its notes, the name of the host, the other guests, and the email address of the people of the host who worked in the project (`project_people`). Not the other work, projects, members, invitations or key of the host.
+
+**Copies, not links.** Sharing encrypts the current design again with the project key and saves it as version 1. Earlier versions, reasons and notes stay in the company. A later change to the original does not reach the project by itself.
+
+**Keys.** A project has its own random key, wrapped with its own passphrase, exactly like a company key. `organization_keys.host_box` holds the same keys sealed with the host's company key, so people of the host open the project without a second passphrase, and an admin can set a new project passphrase without the old one. Guests can read this box and cannot open it. If the company loses its passphrase and starts again, its people need the project passphrase.
+
+**Account deletion.** A guest is often the only person listed in a project. `delete_my_account` deletes only companies where the person is alone, never projects, and hands work saved in a project to an owner of the host.
+
+**Limits to know.**
+- Removing a guest stops access at once. Copies they made stay with them, and they still know the passphrase: set a new one if the project goes on.
+- The company of a guest is text written by the person who invites. Elyvris does not verify it, and the page says so.
+- Projects hold coatings only, at most 200; a company has at most 50 projects; a project has at most 50 guests.
+- Everyone in the host company sees all its projects, viewers too.
+
+**Order of release.** Migration first, then the site. The migration was applied to the live project on 2026-12-25 (its functions match this file), and the private account report counts companies only (`host_id is null`).

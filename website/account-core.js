@@ -4,18 +4,18 @@
 (function (root) {
   // Pages a sign-in may return to. Anything else returns to the account page itself.
   const PAGES = ['index.html', 'metal-films.html', 'studio.html', 'coating.html', 'atlas.html', 'research.html', 'services.html', 'play.html',
-    'coating-report.html', 'coating-validation.html', 'case-uvc-coating.html', 'case-tio2-anapole.html', 'privacy.html', 'account.html'];
+    'coating-report.html', 'coating-validation.html', 'team.html', 'case-uvc-coating.html', 'case-tio2-anapole.html', 'privacy.html', 'account.html'];
   const TOOLS = { studio: 'Studio', coating: 'Coatings', atlas: 'Atlas', notes: 'Notes' };
   const TOOL_PAGE = { studio: 'studio.html', coating: 'coating.html', atlas: 'atlas.html', notes: 'studio.html' };
   const PASSWORD_MIN = 12, PASSWORD_MAX = 72;   // 72: the longest password the Supabase server accepts
 
-  // The page to return to after signing in: a known page name, optionally with a design link (#d=...).
+  // The page to return to after signing in: a known page name, optionally with a design link (#d=...) or one item of the Team page.
   // Never a full address, so a link cannot send someone to another site after they sign in.
   function safeNext(value) {
     if (typeof value !== 'string' || value.length > 16384) return 'account.html';
     const m = value.match(/^([a-z0-9-]+\.html)(#[A-Za-z0-9%._~!*'()&+=-]*)?$/);
     if (!m || !PAGES.includes(m[1])) return 'account.html';
-    return m[1] + (m[2] && /^#(d=|notes$)/.test(m[2]) ? m[2] : '');
+    return m[1] + (m[2] && /^#(d=|notes$|item=[0-9a-f-]{36}$)/.test(m[2]) ? m[2] : '');
   }
 
   // A fragment never goes to the web host. In particular, keep coating designs out of query strings.
@@ -61,6 +61,9 @@
     const n = String(name || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
     return n || fallback || 'Untitled';
   }
+
+  // A note, or what changed in a version: several lines, at most 2,000 characters.
+  const cleanNote = text => String(text || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, 2000);
 
   // Local work this browser holds, as items ready to copy into the account.
   // studioText: localStorage 'elyvris-studio-project-v1'; notes: the records of IndexedDB 'elyvris-notes'.
@@ -109,6 +112,9 @@
     const known = {
       vault_locked: 'Check the work passphrase. The file may also have been changed or damaged.',
       vault_cancel: 'Cancelled. Your work has not changed.',
+      no_company_key: 'There is no passphrase yet. An owner or admin of the company chooses it on the Team page.',
+      old_key: 'This was saved before the passphrase was lost and replaced, so it cannot be opened.',
+      not_allowed: 'Your role does not allow this.',
       too_big: 'This encrypted item exceeds 1 MB. Save it as a file instead.',
       invalid_credentials: 'The email or the password is wrong, or the email is not confirmed yet.',
       email_not_confirmed: 'The email or the password is wrong, or the email is not confirmed yet.',
@@ -131,6 +137,11 @@
     if (/account full/i.test(msg)) return 'Your account is full (500 items). Delete some saved work first.';
     if (/company full: at most 2000/i.test(msg)) return 'This company is full (2000 items). Delete some of its saved work first.';
     if (/company full: at most 50/i.test(msg)) return 'This company already has 50 members.';
+    if (/at most 50 projects/i.test(msg)) return 'This company has 50 shared projects. Delete one you no longer need first.';
+    if (/project full/i.test(msg)) return 'This project already has 200 coatings.';
+    if (/name the company of the guest/i.test(msg)) return 'Write the company of the guest.';
+    if (/too many notes/i.test(msg)) return 'This design already has 500 notes. Delete some first.';
+    if (/company key was changed meanwhile/i.test(msg)) return 'Someone else set a new passphrase meanwhile. Reload the page.';
     if (/too many open invitations/i.test(msg)) return 'This company has 100 open invitations. Withdraw some first.';
     if (/at most 10 companies/i.test(msg)) return 'You can create at most 10 companies.';
     if (/company needs an owner|last owner/i.test(msg)) return 'A company needs an owner. Make someone else owner first, or delete the company.';
@@ -143,8 +154,10 @@
   }
 
   // Business accounts: roles in plain words, and the invitation secret from an #invite=... link.
-  const ROLES = { owner: 'Owner', admin: 'Admin', member: 'Member', viewer: 'Viewer' };
+  const ROLES = { owner: 'Owner', admin: 'Admin', member: 'Member', viewer: 'Viewer', commenter: 'Can comment' };
+  const GUEST_ROLES = { commenter: 'Can comment', member: 'Can edit' };   // people of another company, in a shared project
   const canWrite = role => role === 'owner' || role === 'admin' || role === 'member';
+  const canComment = role => canWrite(role) || role === 'commenter';
   const canManage = role => role === 'owner' || role === 'admin';
   function inviteSecret(hash) {
     const m = String(hash || '').match(/^#invite=([0-9a-f]{64})$/);
@@ -153,7 +166,7 @@
   const vatOk = v => !v || /^[A-Z]{2}[A-Z0-9]{2,13}$/.test(String(v).replace(/\s+/g, '').toUpperCase());
   const countryOk = c => !c || /^[A-Za-z]{2}$/.test(String(c).trim());
 
-  const api = Object.freeze({ ROLES, canWrite, canManage, inviteSecret, vatOk, countryOk, PAGES, TOOLS, TOOL_PAGE, PASSWORD_MIN, PASSWORD_MAX, ITEM_MAX, safeNext, signInHref, passwordProblem, emailOk,
-    emailLink, storedUser, cleanName, localItems, sizeOf, exportBundle, explain });
+  const api = Object.freeze({ ROLES, GUEST_ROLES, canWrite, canComment, canManage, inviteSecret, vatOk, countryOk, PAGES, TOOLS, TOOL_PAGE, PASSWORD_MIN, PASSWORD_MAX, ITEM_MAX, safeNext, signInHref, passwordProblem, emailOk,
+    emailLink, storedUser, cleanName, cleanNote, localItems, sizeOf, exportBundle, explain });
   if (typeof module === 'object' && module.exports) module.exports = api; else root.AccountCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

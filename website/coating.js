@@ -21,7 +21,7 @@
   const pending = new Map();
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('coating-worker.js?v=15');
+      worker = new Worker('coating-worker.js?v=16');
       worker.onmessage = e => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error)); } };
     }
     return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, own: ownInUse(), id }); });
@@ -100,7 +100,7 @@
     if (m.length) {
       status(gapText(m) + (v.design ? ' The chart shows the part the data cover.' : '') + ' Change the band or the material.', 'error'); gapShown = true;
     } else if (gapShown) { status(''); suggestSpec(); }
-    for (const id of ['save-json', 'save-csv']) $(id).disabled = m.length > 0;
+    for (const id of ['save-json', 'save-csv', 'save-layers']) $(id).disabled = m.length > 0;
     return !m.length;
   }
   function covers(id) { return lib[id].covers(span().from, span().to); }
@@ -440,7 +440,7 @@
       }
       box.append(note);
     }
-    const p = el('p', 'tol-pass'); p.append(el('b', null, share(tol.pass)), document.createTextNode(`of ${tol.samples} simulated runs meet the specification`)); box.append(p);
+    const p = el('p', 'tol-pass'); p.append(el('b', null, share(tol.pass)), document.createTextNode(`of ${tol.samples} simulated runs meet the specification, if the films have the index used here`)); box.append(p);
     if (!E.meets(goal, tol.nominal, tol.spec)) box.append(el('p', 'tol-pass', `The design misses the specification even without errors. ${E.missText(goal, tol.nominal, tol.spec)}`.trimEnd()));
     const facts = el('table', 'tol-facts'); facts.append(el('caption', null, `${g.key} in the band, 10 to 90 % of runs`));
     line(facts, state.goal === 'filter' ? 'Mean, pass' : 'Mean', `${(tol.p10 * 100).toFixed(d)} to ${fmt(tol.p90, d)}`);
@@ -450,6 +450,11 @@
       const one = el('table', 'tol-facts'); one.append(el('caption', null, 'Runs in specification with one error only'));
       for (const x of tol.alone) line(one, `${ERROR_NAMES[x.kind]}, ${errorSize(x.kind, x.size)}`, share(x.pass));
       box.append(one);
+    }
+    if (tol.first) { // the index of the real films is not confirmed yet
+      const f = tol.first, one = el('table', 'tol-facts'), cap = x => x[0].toUpperCase() + x.slice(1), span = ([a, b]) => `${(a * 100).toFixed(d)} to ${fmt(b, d)}`; one.append(el('caption', null, 'First run, index not confirmed: range of 9 in 10 simulated coatings'));
+      line(one, cap(g.mean), span(f.mean)); line(one, cap(g.worst), span(f.worst)); line(one, 'Meet the specification', share(f.pass)); box.append(one);
+      const why = el('p', 'tol-why', E.firstRunText(stackOf(), goal) + ' '); why.append(Object.assign(el('a', null, 'See the test'), { href: 'coating-validation.html#trust' }), '.'); box.append(why);
     }
     box.firstChild.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); // the result can lie below the fold of the panel
   }
@@ -546,7 +551,7 @@
       layers_from_air: state.layers.map((l, i) => ({ position: i + 1, material: l.material, thickness_nm: l.thickness })),
       results: { ...(state.goal === 'filter' && (b => ({ mean_T_pass_band: b.mean, max_T_blocked_band: b.worst }))(E.bandR(stack, goal, E.fineStep(stack, goal)))),
         mean_R_band: d.reduce((s, p) => s + p.R, 0) / d.length, mean_T_band: d.reduce((s, p) => s + p.T, 0) / d.length, max_R_band: Math.max(...d.map(p => p.R)), min_R_band: Math.min(...d.map(p => p.R)), bare_mean_R_band: b.reduce((s, p) => s + p.R, 0) / b.length },
-      tolerance: tol ? { thickness_error_1sigma: tol.spread, run_thickness_error_1sigma: tol.run, index_error_1sigma: tol.index, samples: tol.samples, ...specFields(), share_in_spec: tol.pass } : null,
+      tolerance: tol ? { thickness_error_1sigma: tol.spread, run_thickness_error_1sigma: tol.run, index_error_1sigma: tol.index, samples: tol.samples, ...specFields(), share_in_spec: tol.pass, first_run_index_not_confirmed: tol.first && { [G().key + '_mean_p05_p95']: tol.first.mean, [G().key + '_worst_p05_p95']: tol.first.worst, share_in_spec: tol.first.pass, basis: E.firstRunText(stack, goal) } } : null,
       materials: Object.fromEntries(used.map(id => [id, { label: lib[id].label, note: lib[id].note, reference: lib[id].reference, doi: lib[id].doi, source: lib[id].source,
         ...(lib[id].own && { own_values_nm_n_k: lib[id].values, library_curve_or_records: lib[id].like }) }])),
       fabrication: fab && state.layers.length ? fab.check(state.layers.map(l => l.material), state.substrate, sameAs).interfaces.map(x => ({ position: x.position, film: x.top, on: x.bottom, evidence: x.level, records: x.records.map(r => ({ id: r.id, doi: r.reference.doi, url: r.url, journal_doi: r.reference.journal_version ? r.reference.journal_version.doi : undefined })) })) : null,
@@ -657,6 +662,7 @@
     $('add').addEventListener('click', addLayer);
     window.AccountExports.bind($('save-json'), () => download('elyvris-coating-design.json', JSON.stringify(record(), null, 2) + '\n', 'application/json'));
     window.AccountExports.bind($('save-csv'), () => download('elyvris-coating-spectrum.csv', csv(), 'text/csv'));
+    window.AccountExports.bind($('save-layers'), () => download('elyvris-layer-table.csv', '\ufeff' + window.CoatingCompare.table(window.CoatingCompare.read(linkState(), core)), 'text/csv'));
     window.AccountExports.bind($('copy'), async () => {
       try { await navigator.clipboard.writeText(describe()); status('Copied.', 'ok'); } catch (_) { status(describe(), 'ok'); }
     });
