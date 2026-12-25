@@ -1,5 +1,6 @@
 'use strict';
 // Team page: the coatings a company shares, who changed them, every version and the notes beside them.
+// `company` is the place shown: a company, or a project it shares with guests of other companies.
 // Content is opened in this browser with the company key (account-crypto.js); this file only shows it.
 // It records nothing about the people who look: "new" marks are kept in this browser alone.
 (() => {
@@ -16,7 +17,8 @@
   // ---------- words ----------
   function status(text, kind = '') { const s = $('status'); s.textContent = text; s.dataset.kind = kind; }
   const fail = e => { if (!(e && e.code === 'vault_cancel')) status(K.explain(e), 'error'); };
-  const email = id => members[id] || '';
+  const email = id => members[id]?.email || '', firm = id => company.project && members[id]?.company || '';
+  const outside = () => [...new Set(Object.values(members).filter(m => m.guest).map(m => m.company))];   // companies of the guests
   const name = id => id === me.id ? 'You' : email(id).split('@')[0] || 'Someone who left';
   function when(iso) {
     const t = new Date(iso), min = (Date.now() - t) / 60000;
@@ -25,7 +27,7 @@
     if (min < 60 * 20 && t.toDateString() === new Date().toDateString()) return `${Math.floor(min / 60)} h ago`;
     return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(t.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
   }
-  const badge = (id, parent) => make('span', { className: 'who', textContent: (email(id)[0] || '?'), title: email(id) || 'No longer in the company', ariaHidden: 'true' }, parent);
+  const badge = (id, parent) => make('span', { className: 'who', textContent: (email(id)[0] || '?'), title: email(id) || 'No longer here', ariaHidden: 'true' }, parent);
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
   // ---------- what is new, kept in this browser ----------
@@ -78,12 +80,25 @@
   }
   function drawPeople() {
     const box = $('people'); box.replaceChildren();
-    const ids = Object.keys(members); box.hidden = ids.length < 2;
+    // In a project: the guests, and those of the host who worked in it.
+    const did = new Set([...rows.flatMap(r => [r.saved_by, r.updated_by]), ...noteRows.map(n => n.written_by), me.id]);
+    const ids = Object.keys(members).filter(id => !company.project || members[id].guest || did.has(id)); box.hidden = ids.length < 2;
     for (const id of ids) {
       const b = make('button', { type: 'button', title: email(id), onclick: () => { person = person === id ? '' : id; drawPeople(); drawList(); } }, box);
       b.setAttribute('aria-pressed', String(person === id));
-      badge(id, b); b.append(name(id));
+      badge(id, b); b.append(name(id)); if (firm(id)) make('small', { textContent: firm(id) }, b);
     }
+    drawPlace();
+  }
+
+  // Everyone always sees who else can read: before writing, not after.
+  function drawPlace() {
+    const p = company.project, out = p ? outside() : [];
+    $('place').hidden = !p;
+    if (p) $('place').textContent = company.guest ? `Shared with you by ${company.host_name}. Everyone in the project can read it${out.length > 1 ? ': ' + out.join(', ') : ''}.`
+      : `Project of ${company.host_name}, ${out.length ? 'open to ' + out.join(', ') : 'no guests yet'}.`;
+    const to = !p ? 'Write a note to your colleagues' : company.guest ? `Write a note. ${company.host_name} can read it.` : out.length ? `Write a note. ${out.join(', ')} can read it.` : 'Write a note. Guests you invite can read it.';
+    $('note').placeholder = to; $('note').setAttribute('aria-label', to);
   }
 
   // ---------- one coating ----------
@@ -154,17 +169,17 @@
       drawNotes(notes); drawVersions(); chart();
     } catch (e) { if (mine === turn) fail(e); }
   }
-  const by = (li, id, iso, extra) => { badge(id, li); const s = make('span', { className: 't-by' }, li); make('b', { textContent: name(id) }, s); s.append(`${extra || ''}, ${when(iso)}`); s.title = new Date(iso).toLocaleString('en-GB'); };
+  const by = (li, id, iso, extra) => { badge(id, li); const s = make('span', { className: 't-by' }, li); make('b', { textContent: name(id) }, s); if (firm(id)) s.append(' ', make('span', { className: 't-firm', textContent: firm(id) })); s.append(`${extra || ''}, ${when(iso)}`); s.title = new Date(iso).toLocaleString('en-GB'); };
   function drawNotes(notes) {
     const box = $('notes'); box.replaceChildren();
-    if (!notes.length) make('li', { className: 't-none', textContent: K.canWrite(company.role) ? 'No notes yet. Ask a question or say what to try next.' : 'No notes yet.' }, box);
+    if (!notes.length) make('li', { className: 't-none', textContent: K.canComment(company.role) ? 'No notes yet. Ask a question or say what to try next.' : 'No notes yet.' }, box);
     for (const n of notes) {
       const li = make('li', {}, box); by(li, n.written_by, n.created_at);
       make('p', { textContent: n.text == null ? 'This note cannot be opened with the current passphrase.' : n.text }, li);
-      if (n.written_by === me.id && K.canWrite(company.role) || K.canManage(company.role)) {
+      if (n.written_by === me.id && K.canComment(company.role) || K.canManage(company.role)) {
         const p = make('p', { className: 't-do' }, li);
         make('button', { type: 'button', textContent: 'Delete', onclick: async () => {
-          if (!confirm('Delete this note for everyone in the company?')) return;
+          if (!confirm('Delete this note for everyone?')) return;
           try { await A.removeNote(n.id); await refresh(true); } catch (e) { fail(e); }
         } }, p);
       }
@@ -194,7 +209,7 @@
       await A.save('coating', { id: r.id, revision: r.revision, name: r.name, data: v.design, formatVersion: r.format_version, orgId: company.id, note: `Back to version ${v.number}` });
       against = null; await refresh(true); status(`Version ${v.number} is the latest again.`, 'ok');
     } catch (e) {
-      if (e && e.code === 'conflict') { await refresh(true); status('A colleague saved this coating meanwhile. The page now shows their version.', 'error'); } else fail(e);
+      if (e && e.code === 'conflict') { await refresh(true); status('Someone else saved this coating meanwhile. The page now shows their version.', 'error'); } else fail(e);
     }
   }
   async function addNote(event) {
@@ -210,9 +225,9 @@
   const stamp = (list, notes) => JSON.stringify([list.map(r => [r.id, r.revision, r.name]), notes.map(n => n.id)]);
   async function load() {
     const org = company.id;
-    const [list, notes, people] = await Promise.all([A.teamWork(org), A.noteIndex(org), A.members(org)]);
+    const [list, notes, people] = await Promise.all([A.teamWork(org), A.noteIndex(org), company.project ? A.projectPeople(org) : A.members(org)]);
     if (company.id !== org) return false;
-    noteRows = notes; members = Object.fromEntries(people.map(m => [m.user_id, m.email]));
+    noteRows = notes; members = Object.fromEntries(people.map(m => [m.user_id, m]));
     rows = list.map(r => ({ ...r, ...(r.design ? read(r.design) : {}) }));
     return true;
   }
@@ -234,30 +249,36 @@
   function room() {
     if (!rows.length) {
       const write = K.canWrite(company.role);
-      gate(`Nothing shared in ${company.name} yet`, write ? `Design a coating, press “Save to account” and choose ${company.name}. It then appears here for your colleagues.` : 'When a colleague saves a coating to the company, it appears here.', ...(write ? [['Design a coating', 'coating.html']] : []));
+      gate(`Nothing shared in ${company.name} yet`, write ? `Design a coating, press “Save to account” and choose ${company.name}. It then appears here for ${company.project ? 'everyone in the project' : 'your colleagues'}.` : 'When someone saves a coating here, it appears in this place.', ...(write ? [['Design a coating', 'coating.html']] : []));
       return;
     }
     $('gate').hidden = true; $('room').hidden = false;
     drawPeople();
     const m = location.hash.match(/^#item=([0-9a-f-]{36})$/), wanted = m && rows.find(r => r.id === m[1]);
-    if (m && !wanted) status('The coating of this link is not in this company, or was deleted.', 'error');
+    if (m && !wanted) status('The coating of this link was deleted, or you cannot see it.', 'error');
     select((wanted || rows[0]).id);
     if (wanted) markSeen(wanted);
   }
   async function enter() {
     locked = true; person = ''; selected = null;
-    $('people').hidden = true; $('key-row').hidden = true; $('manage').hidden = !K.canManage(company.role);
+    $('people').hidden = true; $('key-row').hidden = true; drawPlace();
+    const manage = K.canManage(company.role), p = !!company.project, mine = companies.filter(c => c.project && c.host_id === company.id);
+    $('manage').hidden = p || !manage; $('guests').hidden = !p || !manage; $('leave').hidden = !company.guest;
+    $('share').hidden = p || !(manage || K.canWrite(company.role) && mine.length);
+    $('about-company').hidden = p; $('about-project').hidden = !p;
     loadSeen();
     if (!seen || typeof seen.since !== 'number' || !seen.items) { seen = { since: Date.now(), items: {} }; saveSeen(); }
-    const row = await A.keyRow(company.id), manage = K.canManage(company.role);
+    const row = await A.keyRow(company.id);
     if (!row) {
-      if (manage) gate('Choose the company passphrase', `It encrypts what ${company.name} shares, before it leaves the browser. You choose it once and give it to your colleagues; each of them types it once.`, ['Choose the passphrase', unlock]);
-      else gate('Almost ready', `An owner or admin of ${company.name} still has to choose the company passphrase on this page.`);
+      if (manage && p) gate('Choose the project passphrase', 'It encrypts this project. You give it to the guests; your colleagues do not need it.', ['Choose the passphrase', unlock]);
+      else if (manage) gate('Choose the company passphrase', `It encrypts what ${company.name} shares, before it leaves the browser. You choose it once and give it to your colleagues; each of them types it once.`, ['Choose the passphrase', unlock]);
+      else gate('Almost ready', `An owner or admin of ${company.host_name || company.name} still has to choose the passphrase on this page.`);
       return;
     }
-    $('key-row').hidden = !manage;
+    $('key-row').hidden = !manage || p;
     if (!await A.companyKey(company.id, null, true)) {
-      gate(`Open the work of ${company.name}`, 'Type the company passphrase once. This browser then remembers it until you sign out. If you do not have it, ask a colleague.', ['Type the passphrase', unlock]);
+      if (company.guest) gate(`Open “${company.name}”`, `Type the project passphrase once. This browser then remembers it until you sign out. If you do not have it, ask your contact at ${company.host_name}.`, ['Type the passphrase', unlock]);
+      else gate(`Open the work of ${company.name}`, 'Type the company passphrase once. This browser then remembers it until you sign out. If you do not have it, ask a colleague.', ['Type the passphrase', unlock]);
       return;
     }
     locked = false;
@@ -267,7 +288,40 @@
     try { await A.companyKey(company.id); status(''); await enter(); } catch (e) { fail(e); }
   }
   async function newKey() {
-    try { await A.changeCompanyKey(company.id); await enter(); status('The new company passphrase is set. Give it to your colleagues; each types it once.', 'ok'); } catch (e) { fail(e); }
+    try { await A.changeCompanyKey(company.id); await enter(); status(company.project ? 'The new project passphrase is set. Give it to the guests; each types it once.' : 'The new company passphrase is set. Give it to your colleagues; each types it once.', 'ok'); } catch (e) { fail(e); }
+  }
+
+  // ---------- places: companies and shared projects ----------
+  const remember = id => { try { localStorage.setItem('elyvris-team-company-' + me.id, id); } catch (_) {} };
+  function fillPlaces() {
+    const sel = $('company'), firms = companies.filter(c => !c.project), shared = companies.filter(c => c.project); sel.replaceChildren();
+    for (const [label, list] of [['Companies', firms], ['Shared projects', shared]]) {
+      const g = list.length && firms.length && shared.length ? make('optgroup', { label }, sel) : sel;
+      for (const c of list) g.append(new Option(c.guest ? `${c.name} (${c.host_name})` : c.name, c.id));
+    }
+    sel.value = company.id; sel.hidden = companies.length < 2; $('team-title').textContent = companies.length === 1 ? company.name : 'Team';
+  }
+  async function goTo(id, hash = '') {
+    company = companies.find(c => c.id === id) || companies[0]; remember(company.id);
+    try { window.history.replaceState(null, '', location.pathname + hash); } catch (_) {}
+    status(''); fillPlaces(); talkOff(); await enter();
+  }
+  async function reload(id) { companies = await A.spaces(); if (!companies.length) { location.reload(); return; } await goTo(id); }
+  function openShare() {
+    const host = company;
+    window.TeamShare.share({ company: host, projects: companies.filter(c => c.project && c.host_id === host.id), items: rows.filter(r => r.ok), selected,
+      done: async (id, fresh, n, problem) => {
+        try { await reload(id); if (problem) status(`The project is there, but not everything was copied. ${problem}`, 'error'); else status(`${count(n, 'coating', 'coatings')} copied to “${company.name}”.${fresh ? ' Now invite the guests.' : ''}`, 'ok'); if (fresh) openGuests(); } catch (e) { fail(e); }
+      } });
+  }
+  function openGuests() {
+    const p = company;
+    window.TeamShare.guests({ project: p, newKey, gone: () => reload(p.host_id).then(() => status(`“${p.name}” is deleted.`, 'ok')).catch(fail), changed: named => (named ? reload(p.id) : refresh(true)).catch(fail) });
+  }
+  async function leave() {
+    const p = company;
+    if (!confirm(`Leave “${p.name}”? You can no longer open it. What you saved and wrote stays with ${p.host_name}.`)) return;
+    try { await A.leaveOrg(p.id); await reload(); status(`You left “${p.name}”.`, 'ok'); } catch (e) { fail(e); }
   }
 
   async function start() {
@@ -279,25 +333,22 @@
       me = s.user;
       const lvl = await A.level();
       if (lvl.nextLevel === 'aal2' && lvl.currentLevel !== 'aal2') { gate('Finish signing in', 'Your account uses two-factor sign-in.', ['Enter the code', 'account.html']); return; }
-      const [set, list, materials] = await Promise.all([A.settings(), A.orgs(), fetch('coating-materials.json?v=4').then(r => r.json())]);
+      const [set, list, materials] = await Promise.all([A.settings(), A.spaces(), fetch('coating-materials.json?v=4').then(r => r.json())]);
       core = E.library(materials); companies = list; canSave = !!(set && set.save_to_account);
       if (!companies.length) { gate('Start with your company', 'Create a company and invite your colleagues, or open the invitation link a colleague sent you.', ['Create a company', 'account.html#companies']); return; }
       let last = null; try { last = localStorage.getItem('elyvris-team-company-' + me.id); } catch (_) {}
-      const sel = $('company'); for (const c of companies) sel.add(new Option(c.name, c.id));
-      company = companies.find(c => c.id === last) || companies[0]; sel.value = company.id;
-      sel.hidden = companies.length < 2; if (companies.length === 1) $('team-title').textContent = company.name;
-      sel.addEventListener('change', async () => {
-        company = companies.find(c => c.id === sel.value); try { localStorage.setItem('elyvris-team-company-' + me.id, company.id); } catch (_) {}
-        try { window.history.replaceState(null, '', location.pathname); } catch (_) {}
-        status(''); talkOff(); try { await enter(); } catch (e) { fail(e); }
-      });
-      talkOff();
+      // A link names a coating (#item) or a project (#project, after joining it): open its place first.
+      const m = location.hash.match(/^#(item|project)=([0-9a-f-]{36})$/), linked = m && (m[1] === 'project' ? m[2] : await A.itemSpace(m[2]).catch(() => null));
+      company = companies.find(c => c.id === linked) || companies.find(c => c.id === last) || companies[0];
+      fillPlaces(); talkOff();
+      $('company').addEventListener('change', () => goTo($('company').value).catch(fail));
+      $('share').addEventListener('click', openShare); $('guests').addEventListener('click', openGuests); $('leave').addEventListener('click', leave);
       $('note-form').addEventListener('submit', addNote);
       $('note').addEventListener('input', () => drafts.set(selected, $('note').value));
       $('new-key').addEventListener('click', newKey);
       $('link').addEventListener('click', async () => {
         const url = `${location.origin}${location.pathname}#item=${selected}`;
-        try { await navigator.clipboard.writeText(url); status('Link copied. It opens only for members of the company.', 'ok'); } catch (_) { status(url); }
+        try { await navigator.clipboard.writeText(url); status(`Link copied. It opens only for people who are in this ${company.project ? 'project' : 'company'}.`, 'ok'); } catch (_) { status(url); }
       });
       $('table').addEventListener('click', () => {
         const r = current(), a = make('a', { href: URL.createObjectURL(new Blob(['\ufeff' + C.table(r.ok)], { type: 'text/csv' })), download: 'elyvris-layer-table.csv' }, document.body);
@@ -312,10 +363,13 @@
   }
   // Notes follow the same rules as saving: a role that may write, and saving turned on.
   function talkOff() {
-    const write = K.canWrite(company.role);
+    const write = K.canComment(company.role);
     $('note-form').hidden = !write || !canSave; $('note-off').hidden = write && canSave; $('note-off').replaceChildren();
     if (!write) $('note-off').textContent = 'You can follow this company. Writing needs the role Member.';
-    else if (!canSave) $('note-off').append(make('a', { href: 'account.html#saving', textContent: 'Turn on saving to your account' }), ' to write notes.');
+    else if (!canSave) {
+      $('note-off').append('To write notes, allow Elyvris to store what you write. It is encrypted in this browser first. ');
+      make('button', { type: 'button', className: 'btn btn-quiet', textContent: 'Allow', onclick: async () => { try { await A.setSettings({ save_to_account: true }); canSave = true; talkOff(); drawVersions(); $('note').focus(); } catch (e) { fail(e); } } }, $('note-off'));
+    }
   }
   // A page brought back by the Back button must not show work after someone signed out.
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

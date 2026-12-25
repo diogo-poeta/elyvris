@@ -510,7 +510,7 @@ The Team page (`website/team.html`) shows the coatings a company shares: who sta
 **Limits to know.**
 - The service sees file labels, email addresses, roles, sizes and times, and which design has notes.
 - A removed member keeps what they copied, and the passphrase they knew. Managers should set a new one.
-- A viewer sees everything the company shares. Do not use this role for a customer who should follow one project; that needs its own shared space (planned).
+- A viewer sees everything the company shares. For a customer who should follow one project, share a project instead (section 16).
 - Changes appear within a minute, or on returning to the page. It is not live editing.
 
 **Order of release.** Apply the migration first, then publish the site. The current site keeps working with the new tables; the new site does not work without them.
@@ -520,3 +520,27 @@ The Team page (`website/team.html`) shows the coatings a company shares: who sta
 2. Manifest: add the optional claims `xms_edov` and `email` to `idToken` and `xms_edov` to `accessToken`, as in the [Supabase guide](https://supabase.com/docs/guides/auth/social-login/auth-azure). They tell Supabase whether the email address is verified. Do not skip this: accounts are matched by email.
 3. Certificates and secrets, New client secret. Put its expiry date in the calendar; sign-in with Microsoft stops when it expires.
 4. Supabase, Authentication, Sign In / Providers, Azure: paste the client ID and the secret, leave the tenant URL empty.
+
+## 16. Shared projects (version 0.1.2)
+
+A company copies chosen coatings into a project and invites people of other companies. Migration `20261225000000_shared_projects.sql`; tests `supabase/tests/projects.sql` and `website/scripts/check-projects-ui.mjs`; dialogs `website/team-share.js`.
+
+**A project is a row of `organizations` with a `host_id`.** It has its own work, versions, notes, invitations and key, so every policy of sections 13 and 15 applies to it unchanged. A project never contains a project, and its host never changes.
+
+**Who gets in.** `org_role` looks at the caller's role in the host first, then at a direct membership of the project. People of the host therefore keep their company role in its projects, and lose the projects when they leave. The rows of `organization_members` with a project's id are its guests, and only they. A guest has one of two roles: `commenter` (reads, writes notes) or `member` (also saves designs). Only owners and admins of the host create a project, invite, remove, set the passphrase or delete it. If the host requires two-factor, its guests need it too.
+
+**What a guest can read.** The project, its coatings with the versions saved in it, its notes, the name of the host, the other guests, and the email address of the people of the host who worked in the project (`project_people`). Not the other work, projects, members, invitations or key of the host.
+
+**Copies, not links.** Sharing encrypts the current design again with the project key and saves it as version 1. Earlier versions, reasons and notes stay in the company. A later change to the original does not reach the project by itself.
+
+**Keys.** A project has its own random key, wrapped with its own passphrase, exactly like a company key. `organization_keys.host_box` holds the same keys sealed with the host's company key, so people of the host open the project without a second passphrase, and an admin can set a new project passphrase without the old one. Guests can read this box and cannot open it. If the company loses its passphrase and starts again, its people need the project passphrase.
+
+**Account deletion.** A guest is often the only person listed in a project. `delete_my_account` deletes only companies where the person is alone, never projects, and hands work saved in a project to an owner of the host.
+
+**Limits to know.**
+- Removing a guest stops access at once. Copies they made stay with them, and they still know the passphrase: set a new one if the project goes on.
+- The company of a guest is text written by the person who invites. Elyvris does not verify it, and the page says so.
+- Projects hold coatings only, at most 200; a company has at most 50 projects; a project has at most 50 guests.
+- Everyone in the host company sees all its projects, viewers too.
+
+**Order of release.** Migration first, then the site. The migration was applied to the live project on 2026-12-25 (its functions match this file), and the private account report counts companies only (`host_id is null`).

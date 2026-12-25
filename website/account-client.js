@@ -147,10 +147,19 @@
 
   // ---------- the company key ----------
   const place = (org, tool) => ['work', tool, org];
-  const keyRow = async org => (await run((await db('organization_keys')).select('org_id,generation,wrapped,created_by,created_at').eq('org_id', org)
+  const keyRow = async org => (await run((await db('organization_keys')).select('org_id,generation,wrapped,host_box,created_by,created_at').eq('org_id', org)
     .order('generation', { ascending: false }).limit(1)))[0] || null;
   const hours = () => remembered() ? 24 * 30 : 12;
-  // The company key of one generation, or of the newest. Asks for the passphrase when this browser does not have it.
+  const boxPlace = (project, gen) => ['project-keys', project, gen];
+  // The keys of a shared project, for the people of its host company: opened with the company key.
+  async function hostKeys(space, row, quiet) {
+    if (!space || !space.project || space.guest || !row || !row.host_box) return null;
+    try {
+      const k = await companyKey(space.host_id, row.host_box.gen, quiet);
+      return k && vault().unpackKeys((await vault().open(row.host_box, k.key, boxPlace(space.id, row.generation))).keys);
+    } catch (e) { if (e && e.code === 'vault_cancel') throw e; return null; }   // then the project passphrase is asked
+  }
+  // The key of a company or project, of one generation or the newest. Asks for the passphrase when this browser does not have it.
   // quiet: never ask; the answer is then null.
   async function companyKey(org, gen, quiet) {
     const uid = (await session())?.user.id;
@@ -158,14 +167,21 @@
     if (gen) { const key = await vault().kept(uid, org, gen); if (key) return { gen, key }; }
     const row = await keyRow(org);
     if (row && !gen) { const key = await vault().kept(uid, org, row.generation); if (key) return { gen: row.generation, key }; }
+    if (quiet && !(row && row.host_box)) return null;
+    const company = await space(org), shared = await hostKeys(company, row, quiet);
+    if (shared) {
+      await sameUser(uid);
+      await vault().keep(uid, org, shared, hours());
+      const key = await vault().kept(uid, org, gen || row.generation);
+      if (key) return { gen: gen || row.generation, key };
+    }
     if (quiet) return null;
-    const company = (await orgs()).find(o => o.id === org);
     if (!company) throw Object.assign(new Error('not allowed'), { code: 'not_allowed' });
     if (!row) {
       if (!K.canManage(company.role)) throw Object.assign(new Error('no company key'), { code: 'no_company_key' });
       return newKey(company, null, false);
     }
-    const keys = await vault().askCompany({ company: company.name, attempt: a => vault().openCompanyKey(org, row.generation, row.wrapped, a.phrase) });
+    const keys = await vault().askCompany({ company: company.name, project: !!company.project, attempt: a => vault().openCompanyKey(org, row.generation, row.wrapped, a.phrase) });
     await sameUser(uid);
     await vault().keep(uid, org, keys, hours());
     const want = gen || row.generation, key = await vault().kept(uid, org, want);
@@ -174,10 +190,12 @@
   }
   async function newKey(company, row, change) {
     const uid = (await session())?.user.id, org = company.id, gen = (row ? row.generation : 0) + 1;
-    const keys = await vault().askCompany({ create: true, change, company: company.name, attempt: async a => {
-      const older = row && a.old ? await vault().openCompanyKey(org, row.generation, row.wrapped, a.old) : {};
+    const host = company.project ? await companyKey(company.host_id) : null, before = await hostKeys(company, row, true);
+    const keys = await vault().askCompany({ create: true, change: change && !before, company: company.name, project: !!company.project, attempt: async a => {
+      const older = before || (row && a.old ? await vault().openCompanyKey(org, row.generation, row.wrapped, a.old) : {});
       const made = await vault().newCompanyKey(org, gen, a.phrase, older);
-      await run((await db('organization_keys')).insert({ org_id: org, generation: gen, wrapped: made.wrapped }).select('generation').single());
+      const host_box = host && await vault().seal({ keys: vault().packKeys(made.keys) }, host.gen, host.key, boxPlace(org, gen));
+      await run((await db('organization_keys')).insert({ org_id: org, generation: gen, wrapped: made.wrapped, ...(host_box && { host_box }) }).select('generation').single());
       return made.keys;
     } });
     await sameUser(uid);
@@ -186,7 +204,7 @@
   }
   // For owners and admins: a new passphrase and a new key. Earlier work stays readable with the new passphrase.
   async function changeCompanyKey(org) {
-    const company = (await orgs()).find(o => o.id === org), row = await keyRow(org);
+    const company = await space(org), row = await keyRow(org);
     if (!company || !K.canManage(company.role)) throw Object.assign(new Error('not allowed'), { code: 'not_allowed' });
     return newKey(company, row, !!row);
   }
@@ -317,11 +335,21 @@
   async function orgs() {
     const s = await session(); if (!s) return [];
     const [list, mine] = await Promise.all([
-      run((await db('organizations')).select(ORG).order('name')),
+      run((await db('organizations')).select(ORG).is('host_id', null).order('name')),
       run((await db('organization_members')).select('org_id,role').eq('user_id', s.user.id))]);
     const role = Object.fromEntries(mine.map(m => [m.org_id, m.role]));
     return list.map(o => ({ ...o, role: role[o.id] || null }));
   }
+  // Shared projects: spaces that belong to a company (host_id) and are open to guests of other companies.
+  // guest: this person belongs to another company and sees nothing else of the host.
+  async function projects() { return await session() ? (await rpc('my_projects')).map(p => ({ ...p, project: true })) : []; }
+  // Every place this person can work in: companies first, then projects.
+  async function spaces() { return (await Promise.all([orgs(), projects()])).flat(); }
+  const space = async id => (await spaces()).find(s => s.id === id) || null;
+  const createProject = (host, name) => rpc('create_project', { p_host: host, p_name: String(name || '').trim() });
+  const projectPeople = id => rpc('project_people', { p_project: id });
+  // The company or project a saved item belongs to, or null when this person cannot see it.
+  async function itemSpace(id) { const r = await run((await db('saved_work')).select('org_id').eq('id', id)); return r.length ? r[0].org_id : null; }
   const tidyCountry = c => (c || '').trim().toUpperCase() || null;
   const tidyVat = v => (v || '').replace(/\s+/g, '').toUpperCase() || null;
   async function createOrg(name, country, vat) {
@@ -349,11 +377,12 @@
   async function removeMember(orgId, userId) { return run((await db('organization_members')).delete().eq('org_id', orgId).eq('user_id', userId)); }
   async function leaveOrg(orgId) { const s = await session(); return removeMember(orgId, s.user.id); }
   async function invites(orgId) {
-    return run((await db('organization_invites')).select('id,email,role,created_at,expires_at,accepted_at').eq('org_id', orgId).order('created_at', { ascending: false }));
+    return run((await db('organization_invites')).select('id,email,role,company,created_at,expires_at,accepted_at').eq('org_id', orgId).order('created_at', { ascending: false }));
   }
   // Returns the link to send. The secret travels in the fragment (#invite=...), which browsers never send to a server.
-  async function createInvite(orgId, email, role) {
-    const secret = await rpc('create_invite', { p_org: orgId, p_email: String(email || '').trim(), p_role: role });
+  // company: the guest's company, for a shared project.
+  async function createInvite(orgId, email, role, company) {
+    const secret = await rpc('create_invite', { p_org: orgId, p_email: String(email || '').trim(), p_role: role, ...(company && { p_company: String(company).trim() }) });
     return location.origin + location.pathname.replace(/[^/]*$/, '') + 'account.html#invite=' + secret;
   }
   async function withdrawInvite(id) { return run((await db('organization_invites')).delete().eq('id', id)); }
@@ -365,12 +394,13 @@
     if (!u || !u.email_confirmed_at || u.is_anonymous) throw new Error('sign in again');
     const lvl = await level();
     if (lvl.nextLevel === 'aal2' && lvl.currentLevel !== 'aal2') throw new Error('two-factor needed');
-    const [s, rows, companies] = await Promise.all([settings(), pages('*', null, u.id), orgs()]);
+    const [s, rows, companies, shared] = await Promise.all([settings(), pages('*', null, u.id), orgs(), projects()]);
     const written = await run((await db('work_notes')).select('id,work_id,org_id,body,created_at').eq('written_by', u.id).order('created_at'));
     const keys = [];
-    for (const c of companies) { const k = await keyRow(c.id); if (k) keys.push({ company: k.org_id, generation: k.generation, wrapped: k.wrapped }); }
+    for (const c of [...companies, ...shared]) { const k = await keyRow(c.id); if (k) keys.push({ company: k.org_id, generation: k.generation, wrapped: k.wrapped }); }
     await sameUser(u.id);
-    return { ...K.exportBundle(u, s, rows.filter(r => !r.org_id || r.saved_by === u.id), companies), company_keys: keys, notes_on_company_work: written };
+    return { ...K.exportBundle(u, s, rows.filter(r => !r.org_id || r.saved_by === u.id), companies),
+      shared_projects: shared.map(p => ({ id: p.id, name: p.name, host: p.host_name, your_role: p.role, guest: p.guest })), company_keys: keys, notes_on_company_work: written };
   }
   async function deleteAccount() {
     await run((await client()).rpc('delete_my_account'));
@@ -380,5 +410,5 @@
   window.AccountClient = Object.freeze({ enabled: !!(C && C.enabled), client, auth, storedUser, setRemember, remembered,
     session, user, level, verifiedAccess, signOut, settings, setSettings, list, get, save, importItems, rename, remove, removeAll, exportAll, deleteAccount,
     orgs, createOrg, updateOrg, deleteOrg, members, setRole, removeMember, leaveOrg, invites, createInvite, withdrawInvite, acceptInvite,
-    keyRow, companyKey, changeCompanyKey, teamWork, teamList, versions, notes, noteIndex, addNote, removeNote });
+    projects, spaces, createProject, projectPeople, itemSpace, keyRow, companyKey, changeCompanyKey, teamWork, teamList, versions, notes, noteIndex, addNote, removeNote });
 })();
