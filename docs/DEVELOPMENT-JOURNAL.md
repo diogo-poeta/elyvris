@@ -1,5 +1,98 @@
 # Development journal
 
+## 2026-12-25 — Nu writes notes, and says that it can be wrong
+
+- New line at the bottom of the chat, always visible: "Nu can make mistakes. Check important results." The same words are in every saved note, and Nu's own help says it too.
+- New: `nu-note.js`. "Write me a note", the page button in the chat, or a job that ends with "and write me a note" gives a short note: title, date, what was asked, the result, sources, the layers of a coating, and the chart of the page with its legend below it. The text can be changed before saving. Three buttons, PNG, JPG and text; "save it as a jpg" makes the file at once. "Note: ..." keeps the visitor's own words. No PDF.
+- The note repeats answers and figures that are already on the page and adds no claim. If the page shows another design than the last answer, the note is about the page.
+- Coatings and Atlas have a chart. A Studio note is text only, because the Studio exports its own figures.
+- On the tool pages a file needs a free account, like every download there. Home and Research have no connection to the accounts; their notes save at once.
+- Found while testing: the Coatings chart was copied during its 0.45 s change to a new design, so the picture showed about 32 % where the text said 91.78 %. `coating.js` has a new `settle()` that finishes the drawing first.
+- `check-nu-questions.mjs` came close to its time limit, so parts 6 to 9 moved to `check-nu-answers.mjs` and `check-nu-coating-steps.mjs`. The 1366 checks are the same.
+- `check-nu-notes.mjs`: 45 checks. Deliberate faults (no `settle()`, an answer about another design, the line hidden) were all found.
+- Limits: not tried with a real signed-in account; the step after the sign-in check was tested alone.
+
+## 2026-12-25 — Nu suggests a next step
+
+- New: `nu-next.js`. After an answer Nu shows at most one suggestion, with a reason calculated from that result and, where Nu can do it, one button. If no calculation says that something matters, it suggests nothing. "What next?" asks for it directly, "yes" does it. After three suggestions in a row that nobody took, Nu waits until it is asked. The same suggestion does not come back by itself.
+- Spheres, in this order: the peak of the best material; a purer multipole; a material that absorbs less; a sphere about 5 % larger, if the peak then moves by at least a quarter of its width (without a clear width: 10 nm); water, if the peak moves by at least 10 nm or becomes at least 1.3 times as broad; then the Studio, because the Atlas knows one sphere alone. For a Kerker point or an anapole: what is left of it at the same light when the sphere is 5 % larger.
+- Coatings: a mirror or anti-reflection coating below the usual limit is made stronger; a design is tested before it is trusted; a failing one gets more layers, an easier limit that at least 90 % of the same simulated coatings meet, or better thickness control; a design that passes is checked for tilted light in 5 degree steps up to 60 degrees; last, the advice to coat a test film, because the errors of the test are examples.
+- Corrected on the way: the tilt angle of one request stayed in the form for the next design; after "what if it is 5 nm larger" the suggestion spoke about the larger sphere instead of the one before; a tilted filter was judged without the last nanometre of its band, where it leaks most.
+- Checked with separate programs. Spheres: SciPy with its own peak search, 312 suggestions for seven materials in air, water and silica, all agree with the printed digits. Coatings: Fresnel coefficients, eight designs, three of them with a tilt suggestion and one with an easier limit; the angles and the pass share agree. Every button sentence was read back and does what the button says.
+- `check-nu-questions.mjs`, part 9: 1366 checks in all. Five deliberate faults were all found.
+- Diogo Poeta confirmed the physics of the sphere cards of the entry below on 25 December 2026.
+- Limits: fixed rules, not a judgement of what a project needs. 5 % is an example for the size, not a measured spread. The thresholds are choices, not physics. Simulation, not measurement. The checks that need Node were not run on this computer.
+- Cache keys: nu-next 1; nu-chat and nu-chat-words 16, nu-tools 17 (not published yet).
+
+## 2026-12-25 — Nu shows its working for sphere answers
+
+- New: `nu-sphere.js`. After an Atlas answer, "how did you get that?" gives a card with the Mie formulas, the numbers of that sphere, the assumptions and the sources. Follow-ups: how the peak was found, how we know what it is, its width, how it was followed when the size or the surrounding changes, how the search chose a sphere, which refractive indices, what is assumed, and what a symbol means. "The maths of the peak at 577 nm" works too.
+- The main card follows one multipole: size parameter x, relative index m, the waves ψ and ξ at the surface, the coefficient, its part of Q_sca, then the total. The coefficients are calculated in `nu-sphere.js` itself and shown only if they agree with `atlas-mie.js`. Numbers get enough digits to give the printed result again by hand.
+- The name card gives the reasons for "plasmon" or "Mie resonance" with the label rules of the Atlas, version 1.5. In 1620 random samples from the Atlas lists its verdict was the Atlas label every time. A dip gets no name.
+- Checked with a separate SciPy program that solves the conditions at the surface directly: 104 random spheres (nine data sets; air, water, silica), about 20 numbers each, all agree within the printed digits. An earlier round found two faults, now corrected: a flat peak was printed with three equal numbers, and one Q differed by 0.001 when repeated by hand.
+- `check-nu-questions.mjs`, part 8: 1209 checks in all. Five deliberate faults were all found.
+- Sources: V. E. Cachorro and L. L. Salcedo, J. Electromagn. Waves Appl. 5, 913 (1991), arXiv:physics/0103052, Eqs. 1 to 3 (read for this entry; other sign of i); S. A. Maier, Plasmonics (2007), ch. 5, for the plasmon rule (not opened for this entry); Kerker et al. (1983) and Miroshnichenko et al. (2015) as on the equation cards.
+- Limits: one uniform sphere, plane wave, index data of bulk material or films. Simulation, not measurement. The search card explains the method and the result, not every sphere that was compared.
+- Cache keys: nu-sphere 1; the others as in the entries below.
+
+## 2026-12-25 — Nu shows its working for coating answers
+
+- New: `nu-working.js`. After a coating answer, "how did you get that?" gives a card with the method, the formula, the numbers of that design and the assumptions. Follow-ups: how R is calculated, how the errors were tested, how the layers were found, why this limit, which refractive indices, what is assumed.
+- The numbers are calculated when the question comes, for the design on the page. If that is no longer the design of the answer, the card says so. Asked from another page, Coatings first brings back the design of the answer.
+- The reflectance card follows one wavelength, the one that sets the worst value of the design: index of each film, phase of the first layer, the fields B and C, then R. The matrices are multiplied in `nu-working.js` itself and shown only if they agree with `coating-engine.js`. Numbers get enough digits to give the printed R again by hand.
+- The test card repeats the same random coatings as the answer (same seed), with its statistical uncertainty. If none fails, it says how many could still fail (3/N, 95 % confidence).
+- Checked with a separate GPU program (Fresnel coefficients, 40 000 random coatings): seven designs, among them silicon, a silver film, 45 degrees with s and p light, a beam splitter and a filter. The only difference, 0.02 points in one mean R, comes from the 1 nm steps of the page; with the same steps both programs agree.
+- Corrected on the way: the value that one coating in ten passes was printed with false precision ("47.52 %", where the sample allows 20 to 81 %). It now has two digits and "about".
+- `check-nu-questions.mjs`, part 7: 855 checks in all.
+- Sources: H. A. Macleod, Thin-Film Optical Filters, ch. 2, as on the Coatings page; S. J. Byrnes, arXiv:1603.02720, pp. 6 to 9 (read for this entry; other notation); A. V. Tikhonravov et al., Appl. Opt. 35, 5493 (1996) for the needle method.
+- Limits: only coating answers. The search card explains the method and the result, not every step of the search.
+- Cache key: nu-working 1.
+
+## 2026-12-25 — Nu designs, tests and improves a coating in one request
+
+- New: `nu-coating.js`. "Design a mirror for 500 to 600 nm, test it against thickness errors, and improve it if it is weak" runs the design, the tolerance test and "Design for yield" of the Coatings page, one after the other, and tells the result of each step while it works. It also does anti-reflection coatings, beam splitters and edge filters, and "test and improve this" for the design on the page.
+- Weak: fewer than 90 % of the simulated coatings meet the limit, or the share in the request. The limit is the one in the request, then the one typed on the page, then a usual one. For a mirror that is R of at least 99 % everywhere in the band: the page suggests a mirror's limit from the design itself, so every mirror would pass its own limit. Diogo Poeta confirmed both limits, 99 % and 90 %, on 25 December 2026.
+- Improve: first new thicknesses for the same layers. If that is not enough and the request does not fix the number, more layers, up to 40. It stops after a minute of searching or when two more tries do not help, and says which. The last number always comes from 1000 new random coatings.
+- The example: 8, 12 and 16 layers are too weak, 20 layers of Ta2O5 and MgF2 on N-BK7 give mean R 99.92 %, lowest 99.79 %, and 97 % of the simulated coatings pass (errors 1 sigma: 2 % each layer, 1 % whole run, 0.01 index; examples, not values of a real machine).
+- Checked with a separate program (Fresnel coefficients, 40 000 random coatings on the GPU): eight designs, also at 45 degrees and in the ultraviolet. Reflectances agree to the digits shown, pass rates within the stated uncertainty.
+- Corrected on the way: "a coating for silicon" was designed on glass; a mirror for 300 to 400 nm was refused because of the old layers; a layer changed during a test showed the old result beside the new layers; after a change of page a second message could interrupt a running request.
+- `check-nu-questions.mjs`, part 6: 776 checks in all. Three deliberate faults were all found.
+- Limits: normal random errors only. No stress, roughness, drift during the run, or doubt about the index data. A better design may exist: the search does not prove that it is the best. The coating checks that need Node were not run on this computer; `coating-engine.js` is unchanged.
+- Cache keys: nu-coating 1, coating 28, coating-worker 15, coating-report 19.
+
+## 2026-12-25 — Nu: twelve equation cards
+
+- New: `nu-equations.js`. "What is the Kerker condition?" shows the equation, each symbol with its unit, and the page it is on. "When does it fail?" gives the limits. "Does it hold for this sphere?" calculates it for the sphere on the Atlas page, or for a sphere in the question; "Fano q = 2" uses given numbers.
+- The cards: zero light straight back, dipoles of a very small sphere, light straight ahead, ahead/back ratio (Kerker, Wang and Giles 1983); Fano line shape, width and lifetime (Fano 1961); sum of multipoles, anapole condition (Miroshnichenko et al. 2015); leaky resonance and Q, Fabry–Pérot and Friedrich–Wintgen bound states in the continuum (Hsu et al. 2016); size rule of the magnetic dipole (Kuznetsov et al. 2016).
+- How they were checked: each equation was read on the page of the paper, not from the text layer, and tested with a separate SciPy program. The five DOIs were compared with Crossref. The words are our own; the papers are linked, not copied.
+- Found while testing: Kerker et al. print 9.2 × 10⁻³ for the ahead/back ratio at μ = 1.2, m = 1 (p. 767). Their Eq. 24 gives 9.2 × 10⁻⁴. The card says "probably a misprint".
+- For index 4 at 550 nm: the approximate anapole condition P = −ikT is met at a diameter of 204.7 nm, the exact a₁ = 0 at 204.0 nm. The rule 2R ≈ λ/n gives diameters 3 to 4 % above the exact magnetic dipole for n from 2.5 to 5 in air.
+- `check-nu-questions.mjs`, part 5: numbers for five spheres from SciPy, every button of every card, follow-up questions, and sentences that must not reach a card (among them all questions about the papers of Diogo Poeta). Three deliberate faults in the physics were all found.
+- Limits: the sphere calculations are for one homogeneous sphere in air, water or silica. The bound-state cards use the given numbers only, not a real structure. Diogo Poeta checked the physics of the 12 cards on 25 December 2026 and kept the note about the misprint.
+- Cache keys: nu-equations 1; the others as in the entries below.
+
+## 2026-12-24 — Nu explains the spectrum of a sphere
+
+- New: "why is there a peak at 642 nm?", "why is there a dip here?", "explain this spectrum", "how narrow is this peak?", "what happens if the sphere is bigger?" and "how does it move in water?". On the Atlas page Nu takes the sphere on the screen; on other pages the sphere must be in the question. Buttons lead to the next question or show the new sphere in the Atlas.
+- Calculated with the Mie code of the Atlas page: the share of each multipole, the wavelength inside the material against the diameter, the width at half height and the quality factor, and the new place of a peak. A peak is followed in steps of 1 nm of radius, or 24 steps of the surrounding index, so that it stays the same resonance.
+- The names come from the labels of the Atlas: Mie resonance, plasmon, "not a plasmon", anapole. The sentences about the cause are written by hand and use the usual pictures. For a metal sphere Nu compares with a sphere of 5 nm radius: gold of 20 nm peaks at 515 nm and of 5 nm at 514 nm, so there the metal sets the place; at 90 nm it is 589 nm, and size does matter.
+- Corrected: with the second gold or silver data (McPeak 2015) on the page, "radius 120 nm" changed the sphere to silicon.
+- `check-nu-questions.mjs` now has 446 checks. 94 moved peaks are compared with the resonance lists of the Atlas, which were made in Python, followed from radius to radius. When a moved peak is too weak for those lists (3 of 272 tried), Nu says so.
+- Bug hunt on the same day. Wrong explanations corrected: a named multipole was ignored ("why is the electric dipole so broad?" explained the magnetic one); strongly absorbing germanium was explained with a wave that fits inside; a broad gold peak was put down to radiation where absorption takes most of the energy; dips with Q_sca up to 4 were called "little light"; "simple patterns fit first" was said where the order is different. "Higher order" now needs a longer resonance of the same multipole and a node of the field inside; the count agrees with scipy for all 12,342 dipole, quadrupole and octupole entries of Si, TiO2, Ge and GaP in air.
+- Misread sentences corrected: "20 nm bigger" was read as 20 nm, "but not gold" as gold, a range as its last number, "500 THz" as 500 nm, and "a 100 nm sphere" as a wavelength. Questions about the sun or hydrogen are no longer answered with the sphere on the page. On Coatings, "skin depth of silver at 500 nm" no longer starts a design. On the Atlas, "make it 50 nm bigger" always added 20 %; this one is in the published version too.
+- Limits: one homogeneous sphere in air, water or silica. The effect of another material is a comparison, not an explanation. Nu does not suggest what to try next yet.
+- Cache keys: nu-why 1; the others as in the entry below.
+
+## 2026-12-24 — Nu: from a wish to a sphere
+
+- New: Nu works backwards. "Which silicon sphere has a magnetic dipole at 600 nm?" gives a radius (73 nm, peak at 598 nm, 87 % of the scattering there). Also without a material, for a colour, for electric anapoles and first Kerker points, with a largest radius, and "which material scatters most at 400 nm, radius 60 nm?". Works on every page with Nu; two buttons show the sphere in the Atlas or build it in the Studio.
+- Method: the resonance lists in atlas-data/ (radii from 5 to 300 nm, steps of 1 nm) are searched within 1 % of the wavelength, and the smallest matching sphere is taken, because its resonance is the simplest one. Shares and efficiencies come from the Mie code of the Atlas page. Materials are ordered by the scattering of that multipole. Nothing is estimated.
+- Limits, which Nu says: one homogeneous sphere in air, water or silica; no substrate, arrays or other shapes. Data end at 1200 nm (Si, metals) or 826 nm (TiO₂, Ge, GaP). A colour is taken as one wavelength, for example red as 650 nm.
+- Corrected: "compare silicon and tio2 spheres" compared silicon with silicon; on the Atlas page "skin depth of gold at 600 nm" and "a coating for a 1064 nm laser" were read as the radius of a sphere. The skin depth is now calculated from the measured index, and for a coating without a goal Nu asks whether the light should go through or be reflected.
+- New check `check-nu-questions.mjs` with the other browser checks: 136 checks, among them the questions above and five peaks compared with a scan of the spectrum.
+- Not answered yet: why a peak is there, what changes with the radius, and what to try next.
+- Cache keys: nu-goal 1, nu-tools 17, nu-chat and nu-chat-words 16, nu-knowledge 11, sw.js v26.
+
 ## 2026-12-24 — Coatings: what a coating company sees first
 
 - A beam splitter has to keep its limits for R and for T. Before, only R was tested: a 26.4 nm gold film (R 50.0 %, T 34.6 %) passed in 100 % of simulated runs, and now it passes in 0 %. Seven splitters without absorption keep their yield to 0.1 points. When only T fails, the page and the report say that the films absorb light.

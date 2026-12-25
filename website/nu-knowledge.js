@@ -201,11 +201,14 @@
     if (!found) return null;
     // Which radius puts the magnetic dipole at this wavelength?
     const size = nm && /\b(?:which|what) (?:size|radius|diameter)\b|\bhow (?:big|large)\b/.test(t) && /reson|dipole|peak/.test(t);
-    if (!size && !/\b(?:refractive|index|indices|optical constants?|n and k|\bn\b.*\bof\b)\b/.test(t)) return null;
+    const skin = /\b(?:skin|penetration) depth\b/.test(t) && nm;
+    if (!size && !skin && !/\b(?:refractive|index|indices|optical constants?|n and k|\bn\b.*\bof\b)\b/.test(t)) return null;
     if (!nm) return { say: `At which wavelength? The index changes with it. Say it like “index of ${found[0] === 'bk7-schott' ? 'glass' : found[1].split('|')[0]} at 550 nm”.`, sure: 'sure', kind: 'sum' };
     const M = await need(), record = M.list().find((m) => m.id === found[0]);
     if (nm < record.minNm || nm > record.maxNm) return { say: `My table for ${record.label} goes from ${Math.round(record.minNm)} to ${Math.round(record.maxNm)} nm. Outside it I'd be guessing, so no.`, sure: 'sure', kind: 'sum' };
     const { n, k } = M.get(found[0], nm);
+    // The field falls as exp(-2 pi k z / lambda), the intensity twice as fast.
+    if (skin) return { say: k > 0.001 ? `${record.label} at ${round(nm)} nm: k = ${round(k, 3)}, so the field drops to 37 % after λ / (2πk) = ${round(nm / (2 * Math.PI * k), 3)} nm. The intensity does it in half of that, ${round(nm / (4 * Math.PI * k), 3)} nm.` : `${record.label} absorbs next to nothing at ${round(nm)} nm (k = ${round(k, 2)}), so there is no useful skin depth.`, sure: 'sure', kind: 'sum' };
     if (size) return { say: `Rule of thumb for the magnetic dipole: wavelength ≈ n × diameter. With n = ${round(n, 3)} for ${record.label} at ${round(nm)} nm that's a radius of about ${Math.round(nm / n / 2)} nm. An estimate. The Atlas does it properly.`, sure: 'sure', kind: 'sum', chips: /^(silicon|tio2)/.test(found[0]) ? [`Resonances of a ${found[0].startsWith('si') ? 'silicon' : 'titania'} sphere, radius ${Math.round(nm / n / 2)} nm`] : [] };
     return { say: `${record.label} at ${round(nm)} nm: n = ${round(n)}${k > 0 ? `, k = ${round(k, 3)}` : ''}. Measured data, read from the table, not from memory.`, sure: 'sure', kind: 'sum' };
   }

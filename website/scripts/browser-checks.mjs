@@ -1,4 +1,4 @@
-const CHECKS = ['check-studio-code', 'check-studio-py', 'check-studio-gds', 'check-studio-ui'];
+const CHECKS = ['check-studio-code', 'check-studio-py', 'check-studio-gds', 'check-studio-ui', 'check-nu-questions', 'check-nu-answers', 'check-nu-coating-steps', 'check-nu-notes'];
 const LIMIT_S = 45;
 const results = globalThis.ElyvrisCheckResults = [];
 for (const name of CHECKS) {
