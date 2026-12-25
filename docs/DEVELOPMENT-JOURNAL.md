@@ -1,5 +1,14 @@
 # Development journal
 
+## 2026-12-25 — Nu's cards: sources read in the books, one sentence corrected
+
+- Corrected: the card "how do you know what it is?" said that the rule for ε is exact only for a very small sphere. Size is not enough: the loss has to be small too (Maier, p. 68). With the Atlas data, tiny spheres in air peak at Re ε = −2.0 for silver, but −3.9 for gold (Johnson and Christy) or −3.8 (McPeak). The names do not change, because the Atlas accepts every value below the limit.
+- The card now says what is not from Maier: rule 2, |Im ε| < |Re ε|, is a choice of the Atlas. It also says that Maier prints rule 1 for the dipole only. For a higher order l it follows from Eqs. 5.1 to 5.4, and from Eq. 5.28 for a sphere without a core.
+- Corrected: the same card called every multipole "strongest". For a silver sphere of radius 53 nm at 354 nm it said so of the electric quadrupole, which gives 15.1 % of the scattering there. It now says "this multipole", and names the strongest one in the next line. The width card names the multipole it measures.
+- Pages added, all read for this entry: Maier (2007), Eq. 5.8, p. 68, Eqs. 5.1 to 5.4, p. 67, Eq. 5.28, p. 86; Macleod, 4th ed. (2010), Eq. 2.103, pp. 46 to 47, Eqs. 2.113 and 2.115, p. 50. The formulas of the coating card agree with Macleod.
+- Only texts and sources changed, no calculation. New tests in `check-nu-answers.mjs`; they fail with the old texts.
+- Cache keys: nu-sphere 2, nu-working 2, sw.js v27.
+
 ## 2026-12-25 — Nu writes notes, and says that it can be wrong
 
 - New line at the bottom of the chat, always visible: "Nu can make mistakes. Check important results." The same words are in every saved note, and Nu's own help says it too.

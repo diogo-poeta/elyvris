@@ -176,6 +176,14 @@ for (const [question, , key, pattern] of SPHERE_ASKS) {
 }
 const DIP = { kind: 'sphere', ask: 'dip', block: 'Si_Green2008', medium: 'air', radius: 120, wave: 670.49, tag: 'ED' }, gap = await Ball.show('name', DIP);
 same([/^a dip is no resonance/.test(gap.say), gap.card], [true, undefined], 'a dip gets no name');
+// The plasmon rules and their source: Maier prints rule 1 for the dipole; rule 2 is the Atlas' own. Read on the pages of the book.
+const plasmon = await Ball.show('name', { kind: 'sphere', ask: 'why', block: 'Au_JohnsonChristy1972', medium: 'air', radius: 40, wave: 525.3, own: 525.3, tag: 'ED' }), four = await Ball.show('name', { kind: 'sphere', ask: 'why', block: 'Ag_JohnsonChristy1972', medium: 'air', radius: 53, wave: 354, own: 354.03, tag: 'EQ' }), glassy = await Ball.show('name', { kind: 'sphere', ask: 'why', block: 'Si_Green2008', medium: 'air', radius: 100, wave: 770.3, own: 770.7, tag: 'MD' });
+same([plasmon.sources[0].page, /Eqs\. 5\.1–5\.4, p\. 67 Eq\. 5\.28, p\. 86/.test(four.sources.map((s) => s.page).join(' ')), glassy.sources.some((s) => /Maier/.test(s.work))], ['ch. 5, Eq. 5.8, p. 68', true, false], 'the pages of Maier: dipole, quadrupole, and none for a Mie resonance');
+same([plasmon, four, glassy].map((s) => [s.card.assume.some((t) => /^Rule 2 is a choice of the Atlas/.test(t)), s.card.assume.some((t) => /^Maier prints rule 1 for the dipole only/.test(t)), s.card.assume.some((t) => /exact only/.test(t))]), [[true, false, false], [true, true, false], [false, false, false]], 'what comes from the book and what does not');
+// "strongest" only when no other multipole scatters more there.
+same([plasmon, four].map((s) => [rowsOf(s).strongest, rowsOf(s)['this multipole'], rowsOf(s)['strongest there']].map((t) => t && t.replace(/:.*/, ''))), [['electric dipole', undefined, undefined], [undefined, 'electric quadrupole', 'electric dipole']], 'the label of a multipole that is not the strongest');
+same(/only the electric quadrupole, without/.test((await Ball.show('width', { kind: 'sphere', ask: 'width', block: 'Ag_JohnsonChristy1972', medium: 'air', radius: 53, wave: 354.03, own: 354.03, tag: 'EQ' })).card.method), true, 'the width names its multipole');
+{ const d = await hw.NuGoal.block('Au_JohnsonChristy1972__air'), top = hw.NuWhy.features(d, 5).filter((f) => f.kind === 'peak').sort((x, y) => y.Q - x.Q)[0], [n, k] = hw.NuGoal.optics(d, top.wave).index; near(n * n - k * k, -3.9, 0.05, 'the gold example on the card'); }
 // Three equal printed numbers cannot give the top of a level peak.
 const level = rowsOf(await Ball.show('peak', { kind: 'sphere', ask: 'why', block: 'Au_McPeak2015', medium: 'air', radius: 260, wave: 588.5, own: 588.5, tag: 'EO' })), q3 = level['Q₋, Q₀, Q₊'].split(' at ')[0].split(', ').map(number);
 near((q3[0] - q3[2]) / (2 * (q3[0] - 2 * q3[1] + q3[2])), numberOf(level.λ_top, /\+ (−?[\d.]+) =/) || -numberOf(level.λ_top, /− ([\d.]+) =/), 0.0101, 'a level peak by hand');

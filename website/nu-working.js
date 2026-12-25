@@ -21,7 +21,7 @@
   'use strict';
   const PARTS = { calc: 'How is R calculated?', test: 'How did you test it?', search: 'How did you find the layers?', limits: 'Why this limit?', index: 'Which refractive indices?', assume: 'What did you assume?' };
   const FROM = {
-    book: { work: 'Macleod, Thin-Film Optical Filters', page: 'ch. 2', file: 'https://doi.org/10.1201/9781420073034' },
+    book: [{ work: 'Macleod, Thin-Film Optical Filters, 4th ed. (2010)', page: 'ch. 2, Eq. 2.103, pp. 46–47', file: 'https://doi.org/10.1201/9781420073034' }, { work: 'Macleod, Thin-Film Optical Filters, 4th ed. (2010)', page: 'Eqs. 2.113 and 2.115, p. 50', file: 'https://doi.org/10.1201/9781420073034' }],
     notes: { work: 'Byrnes, Multilayer optical calculations (same physics, other notation)', page: 'pp. 6–9', file: 'https://arxiv.org/abs/1603.02720' },
     needle: { work: 'Tikhonravov et al., Appl. Opt. 35, 5493 (1996)', page: 'needle method', file: 'https://doi.org/10.1364/AO.35.005493' },
     page: { work: 'Elyvris', page: 'Method and sources, on this page', file: 'coating.html#t-about' },
@@ -170,7 +170,7 @@
         eq: ['δ = 2π·N·d·cos θ/λ', 'layer = ( cos δ , i·sin δ/η ; i·η·sin δ , cos δ )', '(B, C) = layer₁·layer₂ ⋯ layer_last·(1, η_sub)', 'R = |(η₀·B − C)/(η₀·B + C)|²', 'T = 4·η₀·Re η_sub/|η₀·B + C|²'],
         where: whereCalc(angle), numbers: rows, assume: [FACE, FLAT, DATA],
       },
-      sources: [FROM.book, FROM.notes, FROM.measured],
+      sources: [...FROM.book, FROM.notes, FROM.measured],
     };
   }
   const whereCalc = (angle) => [

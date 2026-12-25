@@ -30,7 +30,8 @@
   const DIP = 'How did you find the dip?';
   const FROM = {
     mie: { work: 'Cachorro & Salcedo, J. Electromagn. Waves Appl. 5, 913 (1991)', page: 'Eqs. 1–3 (other sign of i)', file: 'https://arxiv.org/abs/physics/0103052' },
-    maier: { work: 'Maier, Plasmonics (2007)', page: 'ch. 5', file: 'https://doi.org/10.1007/0-387-37825-1' },
+    maier: [{ work: 'Maier, Plasmonics (2007)', page: 'ch. 5, Eq. 5.8, p. 68', file: 'https://doi.org/10.1007/0-387-37825-1' }],
+    maierOrder: [{ work: 'Maier, Plasmonics (2007)', page: 'ch. 5, Eqs. 5.1–5.4, p. 67', file: 'https://doi.org/10.1007/0-387-37825-1' }, { work: 'Maier, Plasmonics (2007)', page: 'Eq. 5.28, p. 86', file: 'https://doi.org/10.1007/0-387-37825-1' }],
     kerker: { work: 'Kerker et al., J. Opt. Soc. Am. 73, 765 (1983)', page: 'first Kerker condition', file: 'https://doi.org/10.1364/JOSA.73.000765' },
     atlas: { work: 'Elyvris Atlas', page: 'Method & checks: 14 published spheres, recalculated', file: 'atlas.html' },
   };
@@ -227,7 +228,7 @@
     if (record.anapole && !at.asked) return anapole({ d, record, at });
     if (at.kind === 'dip' || (record.ask === 'dip' && !at.asked)) return { say: 'a dip is no resonance of its own. its the gap between them. the atlas has no name for this one.', chips: [PARTS.calc, DIP] };
     const list = Why.strongest(G.at(d, at.wave, at.radius)), tag = at.tag || list[0].tag, n = orderOf(tag), own = at.own || Why.climb((w) => G.at(d, w, at.radius), at.wave, tag, 25, G.range(d)) || at.wave, { index: [re, im], outside } = G.optics(d, own), eps = [re * re - im * im, 2 * re * im], out = outside ** 2, limit = -(n + 1) / n * out;
-    const label = Why.label(d, at.radius, own, tag), electric = tag[0] === 'E', here = Why.strongest(G.at(d, own, at.radius)).find((c) => c.tag === tag), rows = [['strongest', `${G.modeName(tag)}: ${percent(here.share)} of the scattering at ${nm(own)}`], ['ε', `(${cx([re, im], 4)})² = ${cx(eps, 2)}`]], eq = ['ε = (n + ik)²'];
+    const label = Why.label(d, at.radius, own, tag), electric = tag[0] === 'E', there = Why.strongest(G.at(d, own, at.radius)), here = there.find((c) => c.tag === tag), most = there[0], rows = [[most.tag === tag ? 'strongest' : 'this multipole', `${G.modeName(tag)}: ${percent(here.share)} of the scattering at ${nm(own)}`], ...(most.tag === tag ? [] : [['strongest there', `${G.modeName(most.tag)}: ${percent(most.share)}`]]), ['ε', `(${cx([re, im], 4)})² = ${cx(eps, 2)}`]], eq = ['ε = (n + ik)²'];
     let verdict;
     if (eps[0] >= 0) {
       const depth = own / (2 * Math.PI * im), fits = 2 * at.radius * re / own, wave = fits > 0.6 && depth > at.radius;
@@ -236,24 +237,28 @@
       if (depth < 2 * at.radius) rows.push(['depth', `inside, the field falls to 37 % within λ/(2π·k) = ${whole(depth)} nm`]);
     } else if (electric) {
       const far = eps[0] <= limit, calm = Math.abs(eps[1]) < Math.abs(eps[0]);
-      eq.push('plasmon: Re ε ≤ −(l + 1)/l·ε_m and |Im ε| < |Re ε|');
+      eq.push('plasmon, rule 1: Re ε ≤ −(l + 1)/l·ε_m', 'plasmon, rule 2: |Im ε| < |Re ε|');
       rows.push(['rule 1', `Re ε = ${fix(eps[0], 2)}, and −${n + 1}/${n}·${fix(out, 3)} = ${fix(limit, 2)}: ${far ? 'negative enough' : 'not negative enough'}`], ['rule 2', `|Im ε| = ${fix(eps[1], 2)}, |Re ε| = ${fix(-eps[0], 2)}: ${calm ? 'the swing is only weakly damped' : 'too much loss for a clear swing'}`]);
       verdict = far && calm ? 'Both rules hold: a plasmon.' : 'One rule fails: a feature of the metal, not a plasmon.';
       if (n === 1 && far && calm && at.radius > 5) {
         const tiny = Why.features(d, 5).filter((f) => f.kind === 'peak').sort((x, y) => y.Q - x.Q)[0];
         if (tiny) rows.push(['tiny sphere', `with radius 5 nm the peak is at ${nm(tiny.wave)}`]);
       }
-    } else verdict = 'Re ε is negative, and the strongest multipole is magnetic: currents run in loops in the metal. The Atlas calls that a magnetic mode, not a plasmon.';
+    } else verdict = 'Re ε is negative, and this multipole is magnetic: currents run in loops in the metal. The Atlas calls that a magnetic mode, not a plasmon.';
     rows.push(['so', verdict], ['Atlas label', label || 'none: this peak is not on its list']);
     return {
       say: 'names have rules. these ones:',
       card: {
         name: `what it is: ${sphereText(d, at.radius)}, ${whole(own)} nm`,
-        method: 'First: which multipole scatters most at the peak? Then the permittivity ε of the material there decides between a plasmon and a Mie resonance.', eq,
+        method: 'First: which multipole makes the peak? Then the permittivity ε of the material there decides between a plasmon and a Mie resonance.', eq,
         where: [['ε, ε_m', 'permittivity of the sphere, and of the surrounding: n_m² (no unit)'], ['n, k', 'refractive index and absorption of the material (no unit)'], ...(eps[0] < 0 && electric ? [['l', 'order: 1 for a dipole, 2 for a quadrupole (no unit)']] : []), ['λ, r', 'wavelength in vacuum, and radius (nm)'], ['Re, Im', 'real and imaginary part']],
-        numbers: rows, assume: ['These are the naming rules of the Elyvris Atlas, version 1.5. Another author can draw the line elsewhere.', 'The rule for ε is exact only for a very small sphere. A larger size moves a plasmon to more negative Re ε.'],
+        numbers: rows, assume: ['These are the naming rules of the Elyvris Atlas, version 1.5. Another author can draw the line elsewhere.', ...(eps[0] < 0 && electric ? [
+          'Rule 1 comes from the theory of a very small sphere with little loss. There a plasmon sits where Re ε is equal to the limit.',
+          'A larger size moves it to more negative Re ε. Loss can move it too: a tiny gold sphere in air peaks near Re ε = −3.9, not −2 (data of Johnson and Christy). So the Atlas accepts every value below the limit.',
+          ...(n > 1 ? ['Maier prints rule 1 for the dipole only: −2·ε_m. For a higher order it follows from his Eqs. 5.1 to 5.4, and from Eq. 5.28 for a sphere without a core.'] : []),
+          'Rule 2 is a choice of the Atlas. It is not from Maier.'] : [])],
       },
-      sources: [...(eps[0] < 0 && electric ? [FROM.maier] : []), FROM.atlas],
+      sources: [...(eps[0] < 0 && electric ? n > 1 ? FROM.maierOrder : FROM.maier : []), FROM.atlas],
     };
   }
 
@@ -279,7 +284,7 @@
     return {
       say: 'cut it at half height. measured the gap:',
       card: {
-        name: `the width: ${sphereText(d, at.radius)}`, method: `I take only the strongest multipole, without the others, and walk down both sides in steps of 0.25 nm until it has lost half of its height.`,
+        name: `the width: ${sphereText(d, at.radius)}`, method: `I take only the ${G.modeName(tag)}, without the other multipoles, and walk down both sides in steps of 0.25 nm until it has lost half of its height.`,
         eq: ['quality factor = λ₀/Δλ', EQ.sca, EQ.ext], where: [['λ₀', 'top of this multipole (nm)'], ['Δλ', 'full width at half height (nm)'], ['Q_sca, Q_ext', 'light scattered, and light taken out in all: scattered and absorbed (no unit)'], ...WHERE.filter(([k]) => k === 'a, b' || k === 'x, m')],
         numbers: rows, assume: ['λ₀/Δλ is a good quality factor for a narrow line. For a broad or lopsided one it is only a rough number.', 'A real sample with many sizes has a broader peak.', DATA],
       },
