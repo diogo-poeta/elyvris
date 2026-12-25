@@ -340,7 +340,7 @@
     if (!note) return { say: pick(W.answers.noteNothing), chips: W.ideas[page].slice(0, 2), mood: 'calm' };
     if (old) last.note = undefined;      // the same note moves down: one text to change, not two
     const kind = format === 'pdf' ? 'notePdf' : own ? 'noteOwn' : 'note';
-    return { say: pick(W.answers[kind]), note, format: format === 'pdf' ? undefined : format, mood: 'happy' };
+    return { say: pick(W.answers[kind]), note, jotted: true, format: format === 'pdf' ? undefined : format, mood: 'happy' };
   }
   const GLAD = ['built', 'builtSilicon', 'stacked', 'sculpture', 'selfie', 'surprise', 'word', 'changed', 'copied', 'named', 'atlas', 'coated', 'seen', 'painted', 'goal', 'why'];
   let heard = '', times = 0, lastFact = 'fact';
@@ -350,8 +350,9 @@
     const whole = asked && Tools.complete(asked, text);
     if (whole) return think(whole);
 
+    // A note says nothing new: "how did you get that?" after it means the answer before the note.
     // Which equation was on the table: "when does it fail?"
-    const past = memory.turns.filter((turn) => turn.who === 'nu').slice(-3), shown = past.findLast((turn) => turn.equation)?.equation;
+    const past = memory.turns.filter((turn) => turn.who === 'nu' && !turn.jotted).slice(-3), shown = past.findLast((turn) => turn.equation)?.equation;
     const worked = past.findLast((turn) => turn.work)?.work, last = past.at(-1);      // the same for a coating answer: "how did you get that?"
     if (Next.asks(Tools.normal(text)) && !last?.about) {      // after an article, "what comes next?" is about the article
       const lead = await suggest(last?.work || worked || Tools.subject(), { asked: true, built: page === 'studio' });
@@ -372,8 +373,7 @@
     if (topic === 'equation') { await slow(); return { ...Equations.tell(found.card, found.part), mood: 'happy' }; }
     // His articles and theses. "Open the anapole paper" stays a job for nu-tools.js.
     if (!W.serious[topic] && (['unknown', 'paper', 'opening', 'openingAlone'].includes(topic) || Papers.mine(text))) {
-      const last = memory.turns.slice(0, -1).findLast((turn) => turn.who === 'nu')?.about;
-      const read = await Papers.answer(short, { last, onResearch: page === 'research', raw: text });
+      const read = await Papers.answer(short, { last: last?.about, onResearch: page === 'research', raw: text });
       if (read) { await slow(); return { ...read, mood: 'happy' }; }
     }
 
@@ -452,7 +452,7 @@
     if (results.some((r) => r.ok) && !failed) { nu.cheer(); if (innerWidth <= 640) reveal(); }
     if (go && !alone) nu.pose = go;      // dressed for the next page
     const next = answer.next || (go || failed || !answer.local ? null : await suggest(work, { built: page === 'studio' && answer.actions?.some((a) => /^add_s/.test(a.do)) }));
-    await add({ who: 'nu', text, plain: answer.plain, results: shown, sure: answer.sure, sources: answer.sources || sources, about: answer.about, card: answer.card || card, note: answer.note, fact: answer.fact, page, seen: (results.some((r) => r.ok) || work) && !go ? Note.state(page) || undefined : undefined, work: go ? undefined : work || answer.work, next: next || undefined, equation: answer.equation, chips: go ? [] : Next.others(next, more?.length ? more : answer.chips) });
+    await add({ who: 'nu', text, plain: answer.plain, results: shown, sure: answer.sure, sources: answer.sources || sources, about: answer.about, card: answer.card || card, note: answer.note, jotted: answer.jotted, fact: answer.fact, page, seen: (results.some((r) => r.ok) || work) && !go ? Note.state(page) || undefined : undefined, work: go ? undefined : work || answer.work, next: next || undefined, equation: answer.equation, chips: go ? [] : Next.others(next, more?.length ? more : answer.chips) });
     if (answer.note && answer.format) [...ui.log.querySelectorAll('.files button')].findLast((b) => b.dataset.format === answer.format)?.click();
     if (answer.thenNote && !go && !failed && answer.sure !== 'cannot') { const more = jot(answer.thenNote); if (more.note) await reply(more); }
     if (go) { memory.open = !alone; keep(); setTimeout(() => { location.href = Tools.PAGES[go].file; }, calm.matches ? 0 : 500); } else calmDown();
